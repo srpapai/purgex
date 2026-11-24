@@ -52,11 +52,12 @@ public sealed class StressTester
     {
         if (_cts == null) return;
         _cts.Cancel();
-        foreach (var t in _threads) t.Join(2000);
+        // Os workers verificam o token a cada iteração; espera curta evita travar a interface.
+        // O GC.Collect() aqui causava um engasgo visível ao encerrar o stress com RAM.
+        foreach (var t in _threads) t.Join(250);
         _threads.Clear();
         _cts.Dispose();
         _cts = null;
-        GC.Collect();
     }
 
     private void StartThread(ThreadStart body, string name)

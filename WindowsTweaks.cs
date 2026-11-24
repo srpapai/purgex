@@ -236,12 +236,23 @@ public static class WindowsTweaks
     public static IReadOnlyList<string> RestoreAll(IEnumerable<Tweak> tweaks, AppSettings s)
     {
         var failed = new List<string>();
+        var before = new Dictionary<string, string?>(s.TweakBackup);
         foreach (var t in tweaks)
         {
-            try { t.Restore(s); }
+            // Só mexe no que o PURGEX alterou de fato: hibernação/CompactOS têm fallback que desativaria
+            // ajustes que nunca foram tocados se entrassem numa restauração genérica.
+            bool touched = before.Keys.Any(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase)
+                                             || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase));
+            if (!touched) continue;
+            try
+            {
+                t.Restore(s);
+                foreach (var key in before.Keys.Where(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase)
+                                                       || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase)).ToList())
+                    s.TweakBackup.Remove(key);
+            }
             catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
         }
-        s.TweakBackup.Clear();
         s.Save();
         return failed;
     }

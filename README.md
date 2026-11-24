@@ -1,4 +1,4 @@
-# PURGEX — v0.27.0
+# PURGEX — v0.28.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,24 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.28.0
+
+- **Histórico persistido**: ajustes, inicialização, ComDB, USB, limpezas, drivers, apps e OC passam a ficar em
+  `%AppData%\PurgeX\settings.json`. A página *Atualizações* mostra o que mudou, quando e como voltar.
+- **Restaurar tudo**: um único botão devolve ajustes do Windows, programas de inicialização, reservas de COM e drivers
+  seriais ao estado anterior. Limpezas, apps instalados e BIOS continuam sendo permanentes — o app diz isso na confirmação.
+- **Relatório mais completo**: o HTML/JSON agora inclui histórico de alterações, alertas, análise de overclock e erros
+  recentes do aplicativo (além de hardware, sensores e benchmarks). Nenhum número de série entra no arquivo.
+- **Alertas locais**: avisos de erros WHEA/reinício do driver e de CPU acima de um limite configurável (padrão 90 °C),
+  com no máximo um aviso a cada 10 minutos por tipo. Tudo fica neste PC; sem telemetria.
+- **Termos de uso**: na primeira abertura aparece a tela de aceite. O registro fica apenas em `eula.json` e pode ser
+  revisado em `Eula.cs` antes da distribuição.
+- **Estabilidade**: exceções não tratadas em handlers `async void` agora caem num log local (`erros.log`) em vez de
+  desaparecer; `Restaurar originais` não apaga mais backups de itens que falharam.
+- **Testes reais de interface**: `testar-uia.ps1` abre o app como administrador, aceita os termos, localiza controles por
+  `AutomationId`, clica em *Analisar meu PC*, confere título e geometria das 18 páginas. `testar-ui.ps1` continua como
+  smoke test de renderização.
 
 ## Novidades da v0.27.0
 

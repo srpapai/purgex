@@ -617,7 +617,7 @@
                         </StackPanel>
                         <Button x:Name="BtnReport" Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="16,9"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnReport_Click"
-                                ToolTip="Salva um relatório (HTML ou JSON) com sistema, RAM, discos, GPU, sensores e benchmarks. Números de série são omitidos."/>
+                                ToolTip="Salva um relatório (HTML ou JSON) com sistema, discos, GPU, sensores, benchmarks, histórico de alterações, alertas, análise de OC e erros recentes. Números de série são omitidos."/>
                     </Grid>
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
@@ -3387,6 +3387,41 @@
                                 </Grid>
                                 <TextBlock x:Name="UpdFeedHint" Foreground="{DynamicResource Faint}" FontSize="11"
                                            TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
+                                <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros WHEA e temperatura alta da CPU"
+                                          Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Avisar se a CPU passar de" Foreground="{DynamicResource Muted}" FontSize="13"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtTempAlert" Width="58" TextAlignment="Center" LostFocus="TempAlert_LostFocus"/>
+                                    <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13"
+                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
+                                    Os avisos aparecem no painel e não enviam nada para a internet. Erros WHEA são lidos do registro do Windows.
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="HISTÓRICO DE ALTERAÇÕES" Style="{StaticResource Label}"/>
+                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                                    Tudo que o PURGEX mudou neste PC fica guardado aqui e entra no relatório. Nada é enviado para fora.
+                                </TextBlock>
+                                <ListBox x:Name="ChangeHistoryList" Height="112" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button x:Name="BtnRestoreAllChanges" Style="{StaticResource OutlineButton}"
+                                            Content="RESTAURAR TUDO" Padding="16,9" Click="BtnRestoreAllChanges_Click"/>
+                                    <Button x:Name="BtnClearChangeHistory" Style="{StaticResource OutlineButton}"
+                                            Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 

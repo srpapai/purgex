@@ -7,6 +7,8 @@ namespace PurgeX;
 public sealed record ReportNode(string Name, string? Value, List<ReportNode>? Children);
 public sealed record ReportSensor(string Hardware, string Category, string Name, string Value, string Min, string Max);
 public sealed record ReportBench(DateTime Date, string Test, string Summary);
+public sealed record ReportChange(DateTime Date, string Kind, string Name, string Detail, string CanUndo);
+public sealed record ReportAlert(DateTime Date, string Kind, string Message, string Value);
 public sealed record ReportDisk(string Name, string Details, string Verdict, string Reasons, List<KeyValuePair<string, string>> Metrics);
 public sealed record ReportGpu(string Name, string Subtitle, List<ReportNode> Sections);
 
@@ -24,6 +26,10 @@ public sealed class ReportData
     public List<ReportDisk> Network { get; init; } = new();
     public List<ReportSensor> Sensors { get; init; } = new();
     public List<ReportBench> Benchmarks { get; init; } = new();
+    public List<ReportChange> Changes { get; init; } = new();
+    public List<ReportAlert> Alerts { get; init; } = new();
+    public List<string> Errors { get; init; } = new();
+    public List<string> OcAdvice { get; init; } = new();
 }
 
 /// <summary>Gera o relatório em HTML (arquivo único, abre em qualquer navegador) ou JSON. Números de série ficam de fora.</summary>
@@ -54,6 +60,10 @@ public static class ReportBuilder
         rede = d.Network.Select(x => new { x.Name, x.Details, estado = x.Verdict, x.Reasons, metricas = x.Metrics.ToDictionary(m => m.Key, m => m.Value) }),
         sensores = d.Sensors,
         benchmarks = d.Benchmarks,
+        historico_de_alteracoes = d.Changes.Select(c => new { data = c.Date.ToString("s"), tipo = c.Kind, nome = c.Name, detalhe = c.Detail, desfazer = c.CanUndo }),
+        alertas = d.Alerts.Select(a => new { data = a.Date.ToString("s"), tipo = a.Kind, mensagem = a.Message, valor = a.Value }),
+        erros_recentes = d.Errors,
+        analise_de_overclock = d.OcAdvice,
     }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     private static void Section(StringBuilder sb, string title, List<ReportDisk> items)
@@ -131,6 +141,36 @@ public static class ReportBuilder
             foreach (var b in d.Benchmarks)
                 sb.Append($"<tr><td class=\"muted\">{b.Date:dd/MM/yyyy HH:mm}</td><td>{E(b.Test)}</td><td>{E(b.Summary)}</td></tr>");
             sb.Append("</table></div></section>");
+        }
+
+        if (d.Changes.Count > 0)
+        {
+            sb.Append("<section><h2>Histórico de alterações</h2><div class=\"card\"><table><tr><th>Data</th><th>Tipo</th><th>O que mudou</th><th>Como voltar</th></tr>");
+            foreach (var c in d.Changes.AsEnumerable().Reverse())
+                sb.Append($"<tr><td class=\"muted\">{c.Date:dd/MM HH:mm}</td><td>{E(c.Kind)}</td><td>{E(c.Name)}{(c.Detail.Length > 0 ? " · " + E(c.Detail) : "")}</td><td>{E(c.CanUndo)}</td></tr>");
+            sb.Append("</table></div></section>");
+        }
+
+        if (d.Alerts.Count > 0)
+        {
+            sb.Append("<section><h2>Alertas de hardware</h2><div class=\"card\"><table><tr><th>Data</th><th>Tipo</th><th>Aviso</th><th>Valor</th></tr>");
+            foreach (var a in d.Alerts.AsEnumerable().Reverse())
+                sb.Append($"<tr><td class=\"muted\">{a.Date:dd/MM HH:mm}</td><td>{E(a.Kind)}</td><td>{E(a.Message)}</td><td>{E(a.Value)}</td></tr>");
+            sb.Append("</table></div></section>");
+        }
+
+        if (d.OcAdvice.Count > 0)
+        {
+            sb.Append("<section><h2>Análise de overclock</h2><div class=\"card\"><ul>");
+            foreach (string line in d.OcAdvice) sb.Append($"<li>{E(line)}</li>");
+            sb.Append("</ul><p class=\"muted\">Sugestões lidas do hardware; o PURGEX não escreve na BIOS.</p></div></section>");
+        }
+
+        if (d.Errors.Count > 0)
+        {
+            sb.Append("<section><h2>Erros recentes do aplicativo</h2><div class=\"card\"><ul>");
+            foreach (string line in d.Errors) sb.Append($"<li>{E(line)}</li>");
+            sb.Append("</ul><p class=\"muted\">Registro local em %AppData%\\PurgeX\\erros.log.</p></div></section>");
         }
 
         sb.Append("<footer>Gerado pelo PURGEX. Dados lidos do Windows, do driver da placa de vídeo e dos sensores da placa-mãe; podem variar conforme o hardware.</footer>");

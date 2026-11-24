@@ -161,6 +161,8 @@ public partial class MainWindow
             return;
         }
         List<string> list = new List<string>();
+        uint? previousMw = Nvml.PowerLimitMw(ocGpu);
+        uint? previousClock = _ocClockCap;
         int code = Nvml.SetPowerLimitMw(ocGpu, (uint)(OcPower.Value * 1000.0));
         string? text = Nvml.Explain(code);
         list.Add((text != null) ? ("Energia: não aplicado (" + text + ").") : $"Energia: {OcPower.Value:0} W aplicado.");
@@ -197,6 +199,9 @@ public partial class MainWindow
             list.Add((string)item);
         }
         OcGpuResult.Text = string.Join(" ", list) + " Rode o verificador para confirmar a estabilidade.";
+        ChangeJournal.Record(_settings, "Oc", "Ajuste de GPU (NVML)",
+            $"energia {previousMw / 1000.0:0} → {OcPower.Value:0} W · clock {previousClock?.ToString() ?? "sem teto"} → {_ocClockCap?.ToString() ?? "sem teto"}",
+            "RebootOrOcReset");
         UpdateOcGpuState();
     }
 
@@ -237,6 +242,8 @@ public partial class MainWindow
         TextBlock ocGpuResult = OcGpuResult;
         string? text = Nvml.Explain(code) ?? Nvml.Explain(num3);
         ocGpuResult.Text = ((text != null) ? ("Restauração parcial: " + text + ".") : "GPU de volta ao padrão de fábrica.");
+        ChangeJournal.Record(_settings, "Oc", "Restaurar GPU ao padrão",
+            text != null ? "Restauração parcial: " + text : "Energia e clocks de volta ao padrão");
         UpdateOcGpuState();
     }
 

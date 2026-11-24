@@ -6,10 +6,12 @@ namespace PurgeX;
 /// <summary>Aba PURGEX FERRAMENTAS · Inicialização: programas que abrem junto com o Windows.</summary>
 public partial class MainWindow
 {
-    private void ScanStartup()
+    private void ScanStartup() => _ = ScanStartupAsync();
+
+    private async Task ScanStartupAsync()
     {
         List<StartupEntry> list;
-        try { list = StartupManager.List(); }
+        try { list = await Task.Run(StartupManager.List); }
         catch (Exception ex) { StartupResult.Text = $"Não foi possível listar: {ex.Message}"; return; }
 
         StartupList.ItemsSource = list;
@@ -55,6 +57,7 @@ public partial class MainWindow
         {
             _settings.StartupRemoved.Add(StartupManager.Remove(item));
             _settings.Save();
+            ChangeJournal.Record(_settings, "Startup", item.Name, item.Command, "StartupRemoved");
             StartupResult.Text = $"{item.Name} removido da inicialização.";
         }
         catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover ({ex.Message})."; }
@@ -79,6 +82,8 @@ public partial class MainWindow
             catch (Exception ex) { failed.Add($"{b.Name} ({ex.Message})"); }
         }
         _settings.Save();
+        ChangeJournal.Record(_settings, "Startup", "Restaurar removidos",
+            $"{removed.Count - failed.Count} devolvido(s)" + (failed.Count > 0 ? $"; falhas: {string.Join("; ", failed)}" : ""));
         StartupResult.Text = failed.Count == 0 ? "Programas restaurados." : $"Não restaurados: {string.Join("; ", failed)}";
         ScanStartup();
     }

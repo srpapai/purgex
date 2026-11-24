@@ -163,4 +163,14 @@ public static class CoreLogic
         if (!string.IsNullOrWhiteSpace(note)) sb.AppendLine(note);
         return sb.ToString().TrimEnd();
     }
+
+    /// <summary>Linha do histórico persistido (lógica pura para poder ser testada sem WPF).</summary>
+    public static string ChangeLine(DateTime when, string name, string detail, bool hasUndo)
+    {
+        string text = $"{when:dd/MM HH:mm} · {(string.IsNullOrWhiteSpace(name) ? "Alteração" : name)}";
+        string trimmed = (detail ?? "").Trim();
+        if (trimmed.Length > 0) text += " · " + (trimmed.Length > 90 ? trimmed[..90] + "…" : trimmed);
+        if (!hasUndo) text += " · sem desfazer automático";
+        return text;
+    }
 }

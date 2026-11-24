@@ -21,6 +21,32 @@ public sealed class TweakActionRecord
     public Dictionary<string, string?> Backup { get; set; } = new();
 }
 
+/// <summary>
+/// Uma mudança feita pelo PURGEX, guardada para histórico, relatório e "Restaurar tudo".
+/// Não guarda delegates: o tipo de desfazer está em <see cref="UndoKind"/> e os dados em <see cref="Backup"/>.
+/// </summary>
+public sealed class ChangeRecord
+{
+    public DateTime When { get; set; }
+    /// <summary>Tweak | Startup | ComDb | Driver | Usb | Cleanup | Oc | App | Lighting | System.</summary>
+    public string Kind { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Detail { get; set; } = "";
+    /// <summary>TweakBackup | StartupRemoved | ComDbBackup | MakerDrivers | RebootOrOcReset | "" (irreversível).</summary>
+    public string UndoKind { get; set; } = "";
+    public Dictionary<string, string?> Backup { get; set; } = new();
+    public byte[]? BinaryBackup { get; set; }
+}
+
+/// <summary>Aviso de hardware já mostrado ao usuário (fica só neste PC e entra no relatório).</summary>
+public sealed class AlertRecord
+{
+    public DateTime When { get; set; }
+    public string Kind { get; set; } = "";
+    public string Message { get; set; } = "";
+    public string Value { get; set; } = "";
+}
+
 /// <summary>Programa extra que abre antes do jogo (ex.: ferramenta de comando/monitoramento) e pode fechar junto com ele.</summary>
 public sealed class HelperProgram
 {
@@ -75,6 +101,17 @@ public sealed class AppSettings
     public byte[]? ComDbBackup { get; set; }
     /// <summary>Programas de inicialização removidos, para "Restaurar removidos".</summary>
     public List<StartupBackup> StartupRemoved { get; set; } = new();
+    /// <summary>Histórico persistido de mudanças (também alimenta o relatório e o "Restaurar tudo").</summary>
+    public List<ChangeRecord> Changes { get; set; } = new();
+
+    // Alertas de hardware: tudo local, sem envio para a internet.
+    public bool HardwareAlerts { get; set; } = true;
+    public int TempAlertC { get; set; } = 90;
+    public DateTime? LastWheaCheckUtc { get; set; }
+    public DateTime? LastWheaAlertUtc { get; set; }
+    public DateTime? LastTempAlertUtc { get; set; }
+    /// <summary>Últimos avisos exibidos, para o relatório não depender da memória da sessão.</summary>
+    public List<AlertRecord> AlertHistory { get; set; } = new();
 
     // PURGEX JOGOS
     public Dictionary<string, GameProfile> GameProfiles { get; set; } = new();
@@ -131,7 +168,20 @@ public sealed class AppSettings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+            {
+                var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+                // Um settings.json antigo (ou editado à mão) pode trazer listas nulas.
+                s.BenchRuns ??= new();
+                s.BenchRecords ??= new();
+                s.TweakBackup ??= new();
+                s.ActionHistory ??= new();
+                s.StartupRemoved ??= new();
+                s.Changes ??= new();
+                s.AlertHistory ??= new();
+                s.GameProfiles ??= new();
+                s.CustomGames ??= new();
+                return s;
+            }
         }
         catch { }
         return new AppSettings();

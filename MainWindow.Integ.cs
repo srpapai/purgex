@@ -252,7 +252,7 @@ public partial class MainWindow
 
     private async void BtnOrgbOpen_Click(object sender, RoutedEventArgs e)
     {
-        string? exe = FindOpenRgb();
+        string? exe = await Task.Run(FindOpenRgb);
         if (exe == null)
         {
             try { Process.Start(new ProcessStartInfo("https://openrgb.org/") { UseShellExecute = true }); } catch { }

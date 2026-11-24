@@ -125,7 +125,11 @@ public partial class MainWindow
                                 "PURGEX MAKER", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         MakerBusy(true, $"Removendo {p.Title}…");
-        try { MakerStatus.Text = await MakerDrivers.RemovePackageAsync(p); }
+        try
+        {
+            MakerStatus.Text = await MakerDrivers.RemovePackageAsync(p);
+            ChangeJournal.Record(_settings, "Driver", p.Title, p.PublishedName, "MakerDrivers");
+        }
         catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
         await Task.Delay(1000);
         RefreshMakerDevices();

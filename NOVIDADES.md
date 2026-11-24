@@ -1,3 +1,18 @@
+## Novidades da v0.28.0
+
+- **Histórico de alterações** persistido em `settings.json` (no máximo 100 entradas), visível na página Atualizações e
+  exportado no relatório. Reaproveita o backup de tweaks que o app já tinha.
+- **Restaurar tudo** devolve tweaks, inicialização, ComDB e drivers seriais. Usa os mecanismos de restauração existentes
+  e preserva backups de itens que falharam. A confirmação deixa claro o que é permanente.
+- **Relatório ampliado**: histórico, alertas, análise de overclock e erros recentes entram no HTML e no JSON.
+- **Alertas configuráveis** de WHEA/reset de driver e temperatura da CPU (padrão 90 °C), sem internet e com intervalo
+  de 10 minutos entre avisos iguais.
+- **EULA local** exibida no primeiro uso, com aceite registrado em `eula.json`; minuta em `Eula.cs` aguardando revisão final.
+- **Log global de exceções** para os handlers `async void`, e I/O restante (startup, apps, USB, COM, OpenRGB) movido para
+  segundo plano.
+- **Correção de UI**: o título da página de Atualizações não aparece mais como "?" por causa do pontinho de update.
+- **UIAutomation de verdade**: `testar-uia.ps1` clica nos controles; 19 verificações passaram (18 páginas + EULA).
+
 ## Novidades da v0.27.0
 
 - **Abertura enxuta**: nada de Event Log, registro USB/COM ou WHEA antes da janela; a ordem de inicialização foi corrigida

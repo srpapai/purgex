@@ -9,17 +9,21 @@ public partial class MainWindow
     private List<InstallableApp>? _installApps;
     private bool _appsBusy, _appsStop;
 
-    private void InitApps()
+    private void InitApps() => _ = InitAppsAsync();
+
+    private async Task InitAppsAsync()
     {
         if (_appsBusy) return;
+        // Registry dos 3 hives fora da thread da interface; só a atribuição final volta para a UI.
+        var names = await Task.Run(AppInstaller.InstalledNames);
         if (_installApps == null)
         {
             _installApps = AppInstaller.Catalog();
             AppsList.ItemsSource = _installApps;
-            AppInstaller.RefreshInstalled(_installApps);
+            AppInstaller.ApplyInstalled(_installApps, names);
             foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;
         }
-        else AppInstaller.RefreshInstalled(_installApps);
+        else AppInstaller.ApplyInstalled(_installApps, names);
 
         bool winget = AppInstaller.WingetAvailable;
         BtnAppsStore.Visibility = winget ? Visibility.Collapsed : Visibility.Visible;
@@ -88,12 +92,14 @@ public partial class MainWindow
             AppsProgress.ScaleX = (double)done / sel.Count;
         }
 
-        AppInstaller.RefreshInstalled(_installApps);
+        AppInstaller.ApplyInstalled(_installApps, await Task.Run(AppInstaller.InstalledNames));
         _appsBusy = false;
         BtnAppsInstall.Content = "INSTALAR SELECIONADOS";
         BtnAppsInstall.IsEnabled = true;
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
                           (failed.Count > 0 ? $" Falharam: {string.Join(", ", failed)} (veja o motivo na lista)." : "") +
                           (_appsStop ? " Instalação interrompida." : "");
+        ChangeJournal.Record(_settings, "App", "Instalar aplicativos",
+            $"{string.Join(", ", sel.Select(a => a.Name))} · {ok}/{sel.Count} instalados");
     }
 }

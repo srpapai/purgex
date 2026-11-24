@@ -1,0 +1,200 @@
+param(
+    [string]$Exe = "C:\Program Files\PurgeX\PurgeX.exe",
+    [string[]]$Pages = @(
+        "PageDash", "PageSystem", "PageSensors", "PageGpu", "PageOptimize", "PageClean",
+        "PageInteg", "PageDisks", "PageEnergy", "PageOc", "PageApps", "PageMakerPorts",
+        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate"
+    ),
+    [int]$TimeoutSeconds = 25
+)
+
+# Integracao real: abre o app como admin, usa UIAutomation para localizar controles pelo AutomationId
+# (derivado do x:Name), clica no analisador de OC e confere que as paginas nao tem controles invisiveis.
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+
+$root = Split-Path -Parent $PSCommandPath
+if (-not [IO.Path]::IsPathRooted($Exe)) { $Exe = Join-Path $root $Exe }
+if (-not (Test-Path $Exe)) { throw "Executavel nao encontrado: $Exe" }
+
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = New-Object Security.Principal.WindowsPrincipal($id)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw "Execute testar-uia.bat (ele pede administrador)."
+}
+
+function Stop-PurgeX {
+    if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
+        Start-Process -FilePath "taskkill" -ArgumentList "/f /im PurgeX.exe" -Verb RunAs -Wait
+        Start-Sleep -Milliseconds 600
+    }
+}
+
+function Find-ById($parent, [string]$automationId) {
+    try {
+        $cond = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $automationId)
+        return $parent.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    } catch { return $null }
+}
+
+function Wait-AppWindow([int]$processId, [int]$seconds) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+        try {
+            $cond = New-Object System.Windows.Automation.PropertyCondition(
+                [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $processId)
+            $w = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
+                [System.Windows.Automation.TreeScope]::Children, $cond)
+            if ($w -and $w.Current.Name -like "PURGEX*") { return $w }
+        } catch { }
+        Start-Sleep -Milliseconds 200
+    }
+    return $null
+}
+
+function Wait-TitlePart([string]$part, [int]$seconds) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+        try {
+            $cond = New-Object System.Windows.Automation.PropertyCondition(
+                [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                [System.Windows.Automation.ControlType]::Window)
+            $wins = [System.Windows.Automation.AutomationElement]::RootElement.FindAll(
+                [System.Windows.Automation.TreeScope]::Children, $cond)
+            foreach ($w in $wins) { if ($w.Current.Name -like "*$part*") { return $w } }
+        } catch { }
+        Start-Sleep -Milliseconds 200
+    }
+    return $null
+}
+
+function Invoke-Element($el) {
+    $pattern = $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+    $pattern.Invoke()
+}
+
+# Titulo esperado na barra (o sufixo vem do ultimo TextBlock do RadioButton da sidebar).
+# Sem acentos: o PowerShell 5.1 le o arquivo como ANSI e acabaria comparando texto corrompido.
+$expected = @{
+    PageDash = " geral"; PageSystem = "Sistema"; PageSensors = "Sensores"; PageGpu = "Placa";
+    PageOptimize = "Otimiza"; PageClean = "Limpeza"; PageInteg = "Integra"; PageDisks = "Discos";
+    PageEnergy = "Energia"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
+    PageDriver = "Drivers"; PageStartup = "Inicializa"; PageLauncher = "Biblioteca";
+    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"
+}
+
+$failures = 0
+try {
+    # 1) Primeira execucao: EULA deve aparecer e o aceite deve liberar o app.
+    $eulaPath = Join-Path $env:APPDATA "PurgeX\eula.json"
+    Stop-PurgeX
+    Remove-Item -LiteralPath $eulaPath -Force -ErrorAction SilentlyContinue
+    $p = Start-Process -FilePath $Exe -Verb RunAs -PassThru
+    $eula = Wait-TitlePart "Termos de uso" 20
+    if (-not $eula) {
+        Write-Host "FALHA EULA: janela de termos nao apareceu"
+        $failures++
+    } else {
+        $accept = Find-ById $eula "BtnAccept"
+        if (-not $accept) {
+            Write-Host "FALHA EULA: botao de aceite nao encontrado"
+            $failures++
+        } else {
+            Invoke-Element $accept
+            Start-Sleep -Milliseconds 800
+            if (Test-Path -LiteralPath $eulaPath) { Write-Host "OK    EULA exibida e aceite registrado." }
+            else { Write-Host "FALHA EULA: aceite nao foi gravado"; $failures++ }
+        }
+    }
+    Stop-PurgeX
+
+    # 2) Cada pagina: localiza pelo AutomationId e auditoriza geometria.
+    foreach ($page in $Pages) {
+        Stop-PurgeX
+        $proc = Start-Process -FilePath $Exe -ArgumentList "--page=$page" -Verb RunAs -PassThru
+        $win = Wait-AppWindow $proc.Id $TimeoutSeconds
+        if (-not $win) {
+            Write-Host "FALHA $page : janela do app nao apareceu"
+            $failures++
+            continue
+        }
+
+        $title = Find-ById $win "TitlePage"
+        if (-not $title -or $title.Current.Name -notlike "*$($expected[$page])*") {
+            Write-Host "FALHA $page : titulo incorreto ($(if ($title) { $title.Current.Name } else { 'ausente' }))"
+            $failures++
+            continue
+        }
+
+        $zero = 0; $over = 0; $all = $null
+        for ($try = 0; $try -lt 3 -and $null -eq $all; $try++) {
+            try {
+                $all = $win.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                                    [System.Windows.Automation.Condition]::TrueCondition)
+            } catch { Start-Sleep -Milliseconds 300 }
+        }
+        if ($null -eq $all) {
+            Write-Host "FALHA $page : nao foi possivel enumerar controles"
+            $failures++
+            continue
+        }
+        $wr = $win.Current.BoundingRectangle
+        foreach ($el in $all) {
+            if ([string]::IsNullOrWhiteSpace($el.Current.Name)) { continue }
+            # Controles recolhidos (Dashboard, expanders) aparecem no UIA mas nao devem ser contados como "invisiveis".
+            if ($el.Current.IsOffscreen) { continue }
+            $r = $el.Current.BoundingRectangle
+            if ($r.Width -le 0 -or $r.Height -le 0) { $zero++ }
+            elseif ($r.Right -gt $wr.Right + 4 -or $r.Left -lt $wr.Left - 4) { $over++ }
+        }
+        if ($zero -gt 0 -or $over -gt 0) {
+            Write-Host "FALHA $page : zero=$zero overflow=$over"
+            $failures++
+            continue
+        }
+
+        $extra = ""
+        if ($page -eq "PageUpdate") {
+            foreach ($id in @("ChangeHistoryList", "BtnRestoreAllChanges", "BtnClearChangeHistory", "ChkHardwareAlerts", "TxtTempAlert")) {
+                if (-not (Find-ById $win $id)) {
+                    Write-Host "FALHA PageUpdate : controle $id nao encontrado"
+                    $failures++
+                }
+            }
+            $extra = " · historico e alertas OK"
+        }
+        if ($page -eq "PageSystem" -and -not (Find-ById $win "BtnReport")) {
+            Write-Host "FALHA PageSystem : botao de relatorio nao encontrado"
+            $failures++
+        }
+        if ($page -eq "PageOc") {
+            $btn = Find-ById $win "BtnOcAnalyze"
+            if (-not $btn) {
+                Write-Host "FALHA PageOc : botao ANALISAR nao encontrado"
+                $failures++
+                continue
+            }
+            Invoke-Element $btn
+            Start-Sleep -Seconds 3
+            $status = Find-ById $win "OcAnalyzeStatus"
+            $text = if ($status) { $status.Current.Name } else { "" }
+            if ($text -notlike "*recomenda*") {
+                Write-Host "FALHA PageOc : analise nao gerou recomendacoes ($text)"
+                $failures++
+                continue
+            }
+            $extra = " · analise OK"
+        }
+
+        Write-Host "OK    $page ($($all.Count) controles, zero=0, overflow=0$extra)"
+    }
+} finally {
+    Stop-PurgeX
+}
+
+Write-Host ""
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 1) verificacoes passaram."; exit 0 }
+Write-Host "UIAutomation: $failures falha(s)."
+exit 1

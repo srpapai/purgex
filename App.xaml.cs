@@ -19,6 +19,24 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Handlers async void não têm quem capture a exceção. Registramos e mostramos aviso em vez de
+        // deixar a falha sumir em silêncio (ou derrubar o processo sem explicação).
+        DispatcherUnhandledException += (_, args) =>
+        {
+            ErrorLog.Append("interface", args.Exception);
+            try
+            {
+                MessageBox.Show("Ocorreu um erro inesperado. Os detalhes foram salvos em %AppData%\\PurgeX\\erros.log.",
+                                "PURGEX", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            catch { }
+            args.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex) ErrorLog.Append("segundo plano", ex);
+        };
+
         bool first;
         try { _single = new Mutex(true, @"Local\PurgeX.SingleInstance", out first); }
         catch (UnauthorizedAccessException) { first = false; } // criado por outra instância com outro nível de permissão
@@ -42,6 +60,11 @@ public partial class App : Application
         {
             if (new LicenseWindow().ShowDialog() == true) license = Licensing.Status();
             if (!license.Ok) { Shutdown(); return; }
+        }
+
+        if (!Eula.Accepted)
+        {
+            if (new EulaWindow().ShowDialog() != true) { Shutdown(); return; }
         }
 
         // --page=PageOptimize abre direto numa página (usado nos testes de UI e na captura de tela).

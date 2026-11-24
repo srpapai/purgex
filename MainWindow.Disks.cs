@@ -161,6 +161,11 @@ public partial class MainWindow
                          g.Sections.Select(ReportBuilder.ToNode).Where(n => n != null).Cast<ReportNode>().ToList())).ToList(),
                 Sensors = sensorsSnapshot.Select(s => new ReportSensor(s.Hardware, s.Category, s.Name, s.Value, s.Min, s.Max)).ToList(),
                 Benchmarks = BuildBenchList(),
+                Changes = _settings.Changes.Select(c => new ReportChange(c.When, c.Kind, c.Name, c.Detail,
+                    ChangeJournal.UndoLabel(c.UndoKind))).ToList(),
+                Alerts = _settings.AlertHistory.Select(a => new ReportAlert(a.When, a.Kind, a.Message, a.Value)).ToList(),
+                Errors = ErrorLog.ReadRecent(20).ToList(),
+                OcAdvice = _ocAdvice.Select(a => $"{a.Title}: {a.Suggestion} · onde: {a.Where} · risco: {a.Risk}").ToList(),
             };
             var disks = await Task.Run(() => DiskHealth.Read(sensorsSnapshot));
             data.Disks.AddRange(disks.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));

@@ -299,6 +299,28 @@ internal static class Program
             Assert.Equal("INFO", advice[0].Priority);
         });
 
+        r.Test("Histórico: linha mostra data, nome, detalhe e ausência de desfazer", () =>
+        {
+            var when = new DateTime(2026, 11, 24, 16, 42, 0);
+            string withUndo = CoreLogic.ChangeLine(when, "Ajuste: HAGS", "1 ajuste", true);
+            Assert.True(withUndo.Contains("24/11 16:42"));
+            Assert.True(withUndo.Contains("Ajuste: HAGS"));
+            Assert.True(withUndo.Contains("1 ajuste"));
+            Assert.True(!withUndo.Contains("sem desfazer"));
+
+            string irreversible = CoreLogic.ChangeLine(when, "", "Lixeira esvaziada", false);
+            Assert.True(irreversible.Contains("Alteração"));
+            Assert.True(irreversible.Contains("sem desfazer automático"));
+        });
+
+        r.Test("Histórico: detalhe longo é cortado sem estourar o relatório", () =>
+        {
+            string longDetail = new string('x', 200);
+            string line = CoreLogic.ChangeLine(DateTime.Now, "Instalar apps", longDetail, false);
+            Assert.True(line.Contains("…"));
+            Assert.True(line.Length < 160);
+        });
+
         return r.Finish();
     }
 }

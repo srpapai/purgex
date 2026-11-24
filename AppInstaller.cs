@@ -84,9 +84,11 @@ public static class AppInstaller
         return names;
     }
 
-    public static void RefreshInstalled(IEnumerable<InstallableApp> apps)
+    public static void RefreshInstalled(IEnumerable<InstallableApp> apps) => ApplyInstalled(apps, InstalledNames());
+
+    /// <summary>Aplica nomes já lidos (a leitura do registry pode rodar em segundo plano; aqui é só atribuição na UI).</summary>
+    public static void ApplyInstalled(IEnumerable<InstallableApp> apps, HashSet<string> names)
     {
-        var names = InstalledNames();
         foreach (var a in apps)
         {
             a.Installed = names.Any(n => n.StartsWith(a.DisplayPrefix, StringComparison.OrdinalIgnoreCase));

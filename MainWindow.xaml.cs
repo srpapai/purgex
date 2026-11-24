@@ -399,6 +399,8 @@ public partial class MainWindow : Window
                 ? t.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "nunca";
             ChkAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
             ChkUpdateNotify.IsChecked = _settings.UpdateNotify;
+            ChkHardwareAlerts.IsChecked = _settings.HardwareAlerts;
+            TxtTempAlert.Text = _settings.TempAlertC.ToString();
             for (int i = 0; i < CmbUpdateInterval.Items.Count; i++)
                 if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == _settings.UpdateCheckIntervalHours.ToString())
                 { CmbUpdateInterval.SelectedIndex = i; break; }
@@ -412,6 +414,7 @@ public partial class MainWindow : Window
                 ? Visibility.Visible : Visibility.Collapsed;
             UpdateDot.Visibility = dot;
             UpdateNavDot.Visibility = dot;
+            RefreshChangeHistory();
         }
         finally { _refreshingUpdateUi = false; }
     }
@@ -461,8 +464,10 @@ public partial class MainWindow : Window
 
         // Abre a categoria da página (ex.: quando o painel pula direto para o Benchmark)
         // e mostra "CATEGORIA · página" na barra de título.
+        // Ignora icones e o pontinho de atualizacao (texto de 1 caractere): o titulo e o ultimo rotulo legivel.
         string name = item is ContentControl { Content: Panel panel }
-            ? panel.Children.OfType<TextBlock>().LastOrDefault()?.Text ?? "" : "";
+            ? panel.Children.OfType<TextBlock>().LastOrDefault(t =>
+                t.Visibility == Visibility.Visible && !string.IsNullOrWhiteSpace(t.Text) && t.Text.Length > 1)?.Text ?? "" : "";
         if (item.Parent is FrameworkElement { Name: var items } && items.EndsWith("Items")
             && FindName(items[..^5]) is System.Windows.Controls.Primitives.ToggleButton group)
         {
@@ -1105,7 +1110,11 @@ public partial class MainWindow : Window
             Backup = new Dictionary<string, string?>(_settings.TweakBackup)
         });
         if (_settings.ActionHistory.Count > 20) _settings.ActionHistory.RemoveAt(0);
+        ChangeJournal.Record(_settings, "Tweak", name,
+            $"{list.Count} ajuste(s): " + string.Join(", ", list.Take(8).Select(t => t.Title)),
+            "TweakBackup", _settings.TweakBackup);
         RefreshActionHistory();
+        RefreshChangeHistory();
     }
 
     private void RefreshActionHistory()
@@ -1523,6 +1532,8 @@ public partial class MainWindow : Window
         {
             string? error = WindowsCleanup.EmptyRecycleBin();
             QuickCleanStatus.Text = error == null ? "Lixeira esvaziada." : $"Falhou: {error}";
+            ChangeJournal.Record(_settings, "Cleanup", "Esvaziar lixeira",
+                error == null ? "Arquivos excluídos definitivamente" : "Falhou: " + error);
             if (error != null) AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", error);
         }
         catch (Exception ex)
@@ -1618,6 +1629,8 @@ public partial class MainWindow : Window
         long freedMb = result.FreedBytes / 1048576;
         CleanupStatus.Text = $"Liberados: {freedMb:N0} MB · {result.Errors} erro(s). " + string.Join(" ", result.Messages);
         AddEvent(result.Errors == 0 ? "" : "!", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
+        ChangeJournal.Record(_settings, "Cleanup", "Limpeza de arquivos",
+            $"{sel.Count} item(ns) · {freedMb:N0} MB liberados · {result.Errors} erro(s)");
     }
 
     private void CleanupSelectAll_Click(object sender, RoutedEventArgs e)
@@ -1687,11 +1700,13 @@ public partial class MainWindow : Window
 
     private List<UsbDevice> _usb = new();
 
-    private void ScanUsb()
+    private void ScanUsb() => _ = ScanUsbAsync();
+
+    private async Task ScanUsbAsync()
     {
         try
         {
-            _usb = UsbCleaner.List();
+            _usb = await Task.Run(UsbCleaner.List);
         }
         catch (Exception ex) { UsbResult.Text = $"Não foi possível listar os dispositivos: {ex.Message}"; return; }
 
@@ -1709,7 +1724,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var (reserved, inUse) = UsbCleaner.ComStatus();
+            var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
             string R(IEnumerable<int> l) => l.Any() ? string.Join(", ", l.Select(n => $"COM{n}")) : "nenhum";
             UsbComDb.Text = $"{reserved.Count} reservados: {R(reserved)}\nEm uso agora: {R(inUse)}";
         }
@@ -1747,13 +1762,15 @@ public partial class MainWindow : Window
         UsbResult.Text = $"{removed} registros removidos." +
                          (failed.Count > 0 ? $" Não removidos: {string.Join("; ", failed.Take(5))}" : "") +
                          " Para liberar os números COM que eles prendiam, use \"Liberar números COM presos\".";
+        ChangeJournal.Record(_settings, "Usb", "Remover dispositivos fantasmas",
+            $"{removed} registro(s)" + (failed.Count > 0 ? $"; falhas: {failed.Count}" : ""));
         ScanUsb();
     }
 
-    private void BtnComDb_Click(object sender, RoutedEventArgs e)
+    private async void BtnComDb_Click(object sender, RoutedEventArgs e)
     {
         if (!RequireAdmin()) return;
-        var (reserved, inUse) = UsbCleaner.ComStatus();
+        var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
         var freed = reserved.Except(inUse).ToList();
         if (freed.Count == 0) { UsbResult.Text = "Nenhum número COM preso: todos os reservados estão em uso."; return; }
         var r = MessageBox.Show($"Liberar {freed.Count} números COM presos por dispositivos que não estão conectados?\n\n" +
@@ -1765,9 +1782,11 @@ public partial class MainWindow : Window
         if (r != MessageBoxResult.Yes) return;
         try
         {
-            var old = UsbCleaner.RebuildComDb();
+            var old = await Task.Run(UsbCleaner.RebuildComDb);
             _settings.ComDbBackup ??= old; // guarda o original da primeira vez
             _settings.Save();
+            ChangeJournal.Record(_settings, "ComDb", "Liberar números COM presos",
+                string.Join(", ", freed.Select(n => $"COM{n}")), "ComDbBackup", binaryBackup: old);
             UsbResult.Text = $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}. Plugue a placa de novo para ela pegar um número baixo.";
         }
         catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
@@ -1782,6 +1801,7 @@ public partial class MainWindow : Window
             UsbCleaner.RestoreComDb(_settings.ComDbBackup);
             _settings.ComDbBackup = null;
             _settings.Save();
+            ChangeJournal.Record(_settings, "ComDb", "Desfazer liberação de COM", "Reservas originais devolvidas");
             UsbResult.Text = "Reservas de números COM restauradas para como estavam.";
         }
         catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
@@ -1800,17 +1820,7 @@ public partial class MainWindow : Window
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         var all = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).ToList();
-        RecordAction("Restaurar originais", all);
-        bool restart = all.Any(t => t.NeedsRestart && _settings.TweakBackup.ContainsKey(t.Id));
-        var failed = WindowsTweaks.RestoreAll(all, _settings);
-        foreach (var t in all) { t.Refresh(); t.Status = failed.Count == 0 ? "Restaurado." : "Verifique o status."; }
-        if (failed.Count > 0)
-        {
-            AddEvent("!", "PURGEX", "Restaurar originais", string.Join(" | ", failed));
-            MessageBox.Show("Alguns ajustes não voltaram ao original:\n\n" + string.Join("\n", failed),
-                            "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        else if (restart) MessageBox.Show("Alguns ajustes só voltam ao original depois de reiniciar o PC.", "PURGEX OTIMIZA");
+        RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true);
     }
 
     // ---------------- PURGEX BENCH: benchmarks de jogo ----------------

@@ -20,6 +20,16 @@ if (-not [IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path $root $OutDir }
 if (-not (Test-Path $Exe)) { throw "Executavel nao encontrado: $Exe" }
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
+# O app agora exige aceite dos termos. O teste de renderizacao nao clica; registra o aceite local
+# somente para liberar a janela (o teste de integracao testar-uia.ps1 valida a tela de termos de verdade).
+$eulaDir = Join-Path $env:APPDATA "PurgeX"
+$eulaFile = Join-Path $eulaDir "eula.json"
+if (-not (Test-Path -LiteralPath $eulaFile)) {
+    New-Item -ItemType Directory -Path $eulaDir -Force | Out-Null
+    '{"version":"1.0","accepted":true,"at":"' + (Get-Date -Format o) + '"}' |
+        Set-Content -LiteralPath $eulaFile -Encoding UTF8
+}
+
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $principal = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
