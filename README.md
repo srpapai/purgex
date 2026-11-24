@@ -1,7 +1,9 @@
 # PURGEX — v0.24.0
 
-> **Download oficial:** apenas em [github.com/GustavoReset/PurgeX/releases](https://github.com/GustavoReset/PurgeX/releases).
-> O app roda como administrador; não use versões baixadas de outros lugares.
+> **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
+> `publicar-para-mim.bat`; o código-fonte fica no repositório privado
+> [github.com/srpapai/purgex](https://github.com/srpapai/purgex).
+> O app roda como administrador; não use versões obtidas de outros lugares.
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
