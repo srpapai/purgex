@@ -1,0 +1,40 @@
+using System.Windows;
+
+namespace PurgeX;
+
+/// <summary>Tela de ativação exibida antes do app principal quando não há licença válida.</summary>
+public partial class LicenseWindow : Window
+{
+    private readonly string _machineId;
+
+    public LicenseWindow()
+    {
+        InitializeComponent();
+        _machineId = Licensing.MachineId();
+        MachineIdText.Text = _machineId;
+        StatusText.Text = "Sem chave o PURGEX não abre. O ID acima identifica somente este computador.";
+    }
+
+    private void BtnCopyId_Click(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(_machineId); StatusText.Text = "ID copiado. Envie junto com o pedido de chave."; }
+        catch (Exception ex) { StatusText.Text = "Não foi possível copiar: " + ex.Message; }
+    }
+
+    private void BtnActivate_Click(object sender, RoutedEventArgs e)
+    {
+        if (Licensing.Activate(TxtKey.Text, out string message))
+        {
+            DialogResult = true;
+            Close();
+            return;
+        }
+        StatusText.Text = message;
+    }
+
+    private void BtnExit_Click(object sender, RoutedEventArgs e)
+    {
+        DialogResult = false;
+        Close();
+    }
+}

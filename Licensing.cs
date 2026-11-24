@@ -1,0 +1,151 @@
+using System.IO;
+using System.Management;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace PurgeX;
+
+/// <summary>Resultado da checagem de licença feita na abertura do app.</summary>
+public sealed record LicenseStatus(bool Ok, string MachineId, string Message, string? Name, DateTime? ExpiresUtc)
+{
+    public bool IsTrial { get; init; }
+}
+
+internal sealed record LicensePayload(string Name, DateTime? ExpiresUtc);
+
+/// <summary>
+/// Tranca do PURGEX. A chave é um JSON assinado com a chave privada do dono do app;
+/// o app só tem a chave pública, então ninguém consegue forjar uma chave editando arquivos.
+/// </summary>
+public static class Licensing
+{
+    /// <summary>Dias de teste antes de exigir chave. Use 0 para travar desde a primeira abertura.</summary>
+    public static readonly int TrialDays = 0;
+
+    private static readonly string DataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX");
+    private static readonly string LicenseFile = Path.Combine(DataFolder, "license.json");
+    private static readonly string MachineFile = Path.Combine(DataFolder, "machine-id.txt");
+
+    /// <summary>ID estável da máquina (placa-mãe + CPU + disco), gravado para o gerador de chaves ler.</summary>
+    public static string MachineId()
+    {
+        try
+        {
+            string id = ComputeMachineId();
+            Directory.CreateDirectory(DataFolder);
+            CoreLogic.AtomicWriteAllText(MachineFile, id);
+            return id;
+        }
+        catch { return "PX-DESCONHECIDO"; }
+    }
+
+    private static string ComputeMachineId()
+    {
+        var parts = new List<string>();
+        AddWmi(parts, "SELECT SerialNumber FROM Win32_BaseBoard", "SerialNumber");
+        AddWmi(parts, "SELECT ProcessorId FROM Win32_Processor", "ProcessorId");
+        AddWmi(parts, "SELECT SerialNumber FROM Win32_DiskDrive WHERE MediaType='Fixed hard disk media'", "SerialNumber");
+        string raw = string.Join('|', parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+        if (string.IsNullOrWhiteSpace(raw)) raw = Environment.MachineName + "|" + Environment.UserName;
+        using var sha = SHA256.Create();
+        return "PX-" + Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(raw)))[..16];
+    }
+
+    private static void AddWmi(List<string> parts, string query, string property)
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(query);
+            foreach (var obj in searcher.Get())
+            {
+                string? value = obj[property]?.ToString()?.Trim();
+                if (!string.IsNullOrEmpty(value)) parts.Add(value);
+                obj.Dispose();
+                break;
+            }
+        }
+        catch { /* sem WMI: continua com os outros dados */ }
+    }
+
+    /// <summary>Verifica a chave salva. Nunca confia no conteúdo do arquivo: a assinatura é conferida sempre.</summary>
+    public static LicenseStatus Status(DateTime? nowUtc = null)
+    {
+        string id = MachineId();
+        DateTime now = nowUtc ?? DateTime.UtcNow;
+        try
+        {
+            if (File.Exists(LicenseFile))
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(LicenseFile));
+                string code = doc.RootElement.TryGetProperty("Code", out var c) ? c.GetString() ?? "" : "";
+                var info = Verify(code, id);
+                if (info == null)
+                    return new LicenseStatus(false, id, "Chave inválida ou emitida para outro computador.", null, null);
+                if (info.ExpiresUtc is DateTime exp && exp < now)
+                    return new LicenseStatus(false, id, "Licença expirada. Peça uma chave nova.", info.Name, exp);
+                string msg = info.ExpiresUtc is DateTime until
+                    ? $"Licença de {info.Name}, válida até {until:dd/MM/yyyy}."
+                    : $"Licença perpétua de {info.Name}.";
+                return new LicenseStatus(true, id, msg, info.Name, info.ExpiresUtc);
+            }
+        }
+        catch { /* arquivo corrompido cai no bloqueio abaixo */ }
+
+        if (TrialDays > 0)
+        {
+            var settings = AppSettings.Load();
+            settings.FirstRunUtc ??= now;
+            settings.Save();
+            int days = (int)(now - settings.FirstRunUtc.Value.ToUniversalTime()).TotalDays;
+            if (days < TrialDays)
+                return new LicenseStatus(true, id, $"Período de teste: {TrialDays - days} dia(s) restante(s).", null, null)
+                { IsTrial = true };
+            return new LicenseStatus(false, id, "O período de teste terminou. Informe uma chave para continuar.", null, null);
+        }
+        return new LicenseStatus(false, id, "PURGEX bloqueado. Informe a chave de ativação para continuar.", null, null);
+    }
+
+    /// <summary>Grava a chave depois de conferir assinatura, máquina e validade.</summary>
+    public static bool Activate(string code, out string message)
+    {
+        string id = MachineId();
+        var info = Verify(code.Trim(), id);
+        if (info == null) { message = "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final."; return false; }
+        if (info.ExpiresUtc is DateTime exp && exp < DateTime.UtcNow) { message = "Essa chave já expirou."; return false; }
+        try
+        {
+            Directory.CreateDirectory(DataFolder);
+            CoreLogic.AtomicWriteAllText(LicenseFile, JsonSerializer.Serialize(new { Code = code.Trim() }));
+            message = $"Ativado! Licença de {info.Name}.";
+            return true;
+        }
+        catch (Exception ex) { message = "Não foi possível salvar a licença: " + ex.Message; return false; }
+    }
+
+    private static LicensePayload? Verify(string code, string machineId)
+    {
+        if (string.IsNullOrWhiteSpace(code)) return null;
+        try
+        {
+            string[] parts = code.Trim().Split('.');
+            if (parts.Length != 2) return null;
+            byte[] payload = Convert.FromBase64String(parts[0]);
+            byte[] signature = Convert.FromBase64String(parts[1]);
+            using var rsa = RSA.Create();
+            rsa.FromXmlString(LicensingKeys.PublicXml);
+            if (!rsa.VerifyData(payload, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)) return null;
+            using var doc = JsonDocument.Parse(payload);
+            var root = doc.RootElement;
+            string machine = root.TryGetProperty("m", out var m) ? m.GetString() ?? "" : "";
+            if (!string.Equals(machine, machineId, StringComparison.OrdinalIgnoreCase)) return null;
+            string name = root.TryGetProperty("n", out var n) ? n.GetString() ?? "" : "";
+            DateTime? expires = null;
+            if (root.TryGetProperty("e", out var e) && e.ValueKind == JsonValueKind.String &&
+                DateTime.TryParse(e.GetString(), out var d)) expires = d.ToUniversalTime();
+            return new LicensePayload(name, expires);
+        }
+        catch { return null; }
+    }
+}

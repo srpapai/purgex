@@ -1,0 +1,25 @@
+# Build
+bin/
+obj/
+publish/
+PurgeX-dist/
+*.exe
+*.dll
+*.pdb
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local
+*.log
+ui-tests/
+
+# Chave PRIVADA de assinatura das licencas (nunca vai no pacote)
+licenca-privada.xml
+*.pfx
+
+# Drivers seriais embutidos (PURGEX MAKER): as DLLs fazem parte dos pacotes assinados
+!Drivers/**

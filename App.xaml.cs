@@ -1,0 +1,78 @@
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace PurgeX;
+
+public partial class App : Application
+{
+    // Uma única instância: abrir o PURGEX de novo só traz a janela que já está aberta para a frente.
+    private static Mutex? _single;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string title);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr h);
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        bool first;
+        try { _single = new Mutex(true, @"Local\PurgeX.SingleInstance", out first); }
+        catch (UnauthorizedAccessException) { first = false; } // criado por outra instância com outro nível de permissão
+
+        if (!first)
+        {
+            IntPtr h = FindWindow(null, "PURGEX");
+            if (h != IntPtr.Zero)
+            {
+                if (IsIconic(h)) ShowWindow(h, 9); // SW_RESTORE
+                SetForegroundWindow(h);
+            }
+            Shutdown();
+            return;
+        }
+        base.OnStartup(e);
+
+        // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
+        var license = Licensing.Status();
+        if (!license.Ok)
+        {
+            if (new LicenseWindow().ShowDialog() == true) license = Licensing.Status();
+            if (!license.Ok) { Shutdown(); return; }
+        }
+
+        // --page=PageOptimize abre direto numa página (usado nos testes de UI e na captura de tela).
+        string? startPage = null, screenshot = null;
+        foreach (string arg in e.Args)
+        {
+            if (arg.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)) startPage = arg[7..];
+            if (arg.StartsWith("--screenshot=", StringComparison.OrdinalIgnoreCase)) screenshot = arg[13..];
+        }
+        var window = new MainWindow(startPage);
+        if (!string.IsNullOrWhiteSpace(screenshot))
+        {
+            // Renderiza a janela dentro do WPF e sai: funciona mesmo sem framebuffer de desktop (CI, VM, tela bloqueada).
+            var delay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            delay.Tick += (_, _) =>
+            {
+                delay.Stop();
+                try
+                {
+                    var bmp = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96,
+                                                     System.Windows.Media.PixelFormats.Pbgra32);
+                    bmp.Render(window);
+                    var enc = new PngBitmapEncoder();
+                    enc.Frames.Add(BitmapFrame.Create(bmp));
+                    using var fs = File.Create(screenshot);
+                    enc.Save(fs);
+                }
+                finally { window.Close(); }
+            };
+            delay.Start();
+        }
+        window.Show();
+    }
+}
