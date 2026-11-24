@@ -4,7 +4,8 @@
   33 controles marcados; o estado original de cada um é preservado ao desativar.
 - **Fontes de leitura visíveis**: Sensores mostra LHM, PawnIO, NVML, administrador e o estado da CPU, com o motivo
   quando a temperatura não aparece.
-- **UIA** confere o painel de fontes e o travamento/liberação de aplicar OC.
+- **UIA** confere o painel de fontes e o travamento/liberação de aplicar OC. A leitura do título passou a reobter a janela
+  pelo PID e a esperar a interface responder, sem falsas falhas na abertura.
 
 ## Novidades da v0.29.0
 

@@ -56,6 +56,29 @@ function Find-ByName($parent, [string]$name) {
     } catch { return $null }
 }
 
+# A arvore de UIA pode nao responder enquanto a app faz a coleta pesada da abertura,
+# e um AutomationElement guardado pode ficar obsoleto entre processos. Reobtem a janela
+# pelo PID em cada tentativa e espera ate o titulo ter o texto esperado.
+function Wait-TitlePage([int]$processId, [string]$expected, [int]$seconds = 12) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $titleCond = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "TitlePage")
+    while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+        try {
+            $cond = New-Object System.Windows.Automation.PropertyCondition(
+                [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $processId)
+            $w = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
+                [System.Windows.Automation.TreeScope]::Children, $cond)
+            if ($w) {
+                $t = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $titleCond)
+                if ($t -and $t.Current.Name -like "*$expected*") { return $t }
+            }
+        } catch { }
+        Start-Sleep -Milliseconds 250
+    }
+    return $null
+}
+
 function Wait-AppWindow([int]$processId, [int]$seconds) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt $seconds) {
@@ -149,9 +172,9 @@ try {
             continue
         }
 
-        $title = Find-ById $win "TitlePage"
-        if (-not $title -or $title.Current.Name -notlike "*$($expected[$page])*") {
-            Write-Host "FALHA $page : titulo incorreto ($(if ($title) { $title.Current.Name } else { 'ausente' }))"
+        $title = Wait-TitlePage $proc.Id $expected[$page]
+        if (-not $title) {
+            Write-Host "FALHA $page : titulo incorreto (ausente)"
             $failures++
             continue
         }

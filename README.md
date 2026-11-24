@@ -16,7 +16,8 @@
 - **Diagnóstico de fontes** em Sensores: mostra o estado do LibreHardwareMonitor, PawnIO, NVML, acesso de administrador
   e a leitura atual da CPU, com o motivo quando algo não responde.
 - **Teste de interface ampliado**: verifica o painel de fontes, confirma que aplicar OC exige o modo avançado e que o
-  cadeado libera a ação.
+  cadeado libera a ação. A checagem do título agora reobtém a janela pelo PID e espera a interface responder, eliminando
+  falsas falhas durante a coleta pesada da abertura.
 
 ## Novidades da v0.29.0
 
