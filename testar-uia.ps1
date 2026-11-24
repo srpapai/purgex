@@ -214,6 +214,14 @@ try {
                     $failures++
                 }
             }
+            $restore = Find-ById $win "BtnRestoreAllChanges"
+            if (-not $restore -or $restore.Current.IsEnabled) {
+                Write-Host "FALHA PageUpdate : restaurar tudo deveria exigir modo avancado"
+                $failures++
+            } elseif ($restore.Current.HelpText -notlike "*Requer modo*") {
+                Write-Host "FALHA PageUpdate : tooltip do cadeado ausente"
+                $failures++
+            }
             $extra = " · historico e alertas OK"
         }
         if ($page -eq "PageSensors" -and -not (Find-ByName $win "FONTES DE LEITURA")) {
@@ -332,6 +340,6 @@ try {
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 4) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 5) verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1

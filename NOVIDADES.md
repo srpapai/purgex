@@ -1,3 +1,11 @@
+## Novidades da v0.31.0
+
+- **Cadeado sem brecha**: restauração em massa, histórico, presets, inicialização e drivers seriais também travam.
+  São 48 pontos de entrada protegidos; o estado original de cada controle é preservado.
+- **Tooltip explicativo**: botão travado diz que precisa do modo avançado e volta ao tooltip original quando liberado.
+- **Cache dos controles**: trocar de página não varre mais a árvore visual inteira.
+- **UIA**: 23 verificações, incluindo "Restaurar tudo" travado com dica visível.
+
 ## Novidades da v0.30.0
 
 - **Modo avançado**: cadeado na barra de título trava ações permanentes/de alto impacto até confirmação explícita.

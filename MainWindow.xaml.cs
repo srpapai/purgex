@@ -98,7 +98,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
-        ApplyAdvancedMode(_settings.AdvancedMode, save: false);
+        ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
         // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;

@@ -1,4 +1,4 @@
-# PURGEX — v0.30.0
+# PURGEX — v0.31.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,16 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.31.0
+
+- **Cadeado completa a cobertura**: "Restaurar tudo", desfazer/limpar histórico, presets de desempenho, alterações de
+  inicialização e restauração de drivers também passaram a exigir o modo avançado (48 controles no total).
+- **Explicação nos botões travados**: um controle bloqueado mostra no tooltip que precisa do cadeado; o tooltip original
+  volta quando o modo é ativado.
+- **Troca de página mais leve**: a lista de controles travados é descoberta uma vez e reaproveitada; trocar de página não
+  percorre mais a árvore visual inteira.
+- **UIA**: nova checagem confirma que "Restaurar tudo" começa travado e explica o motivo.
 
 ## Novidades da v0.30.0
 
