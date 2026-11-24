@@ -1,3 +1,12 @@
+## Novidades da v0.25.0
+
+- **Titular das licenças**: `Srpapai`. Gerador, `LICENSE` e metadados atualizados; chave local reemitida.
+- **Identidade documental**: `SECURITY.md` e o autor do integrador de iluminação apontam para o repositório privado
+  `srpapai/purgex` (sem e-mail ou link antigo).
+- **Assinatura**: `assinar.bat` passou a incluir os executáveis dos pacotes locais `PurgeX-v*`.
+- **Layout**: espaçamento dos cards de Limpeza ajustado e comentário obsoleto corrigido. Auditoria de UI sem
+  controles invisíveis nem estouro horizontal nas páginas de Limpeza e Otimização.
+
 ## Novidades da v0.24.0
 
 - **Limpeza e Otimização separadas por natureza**:
@@ -10,7 +19,7 @@
 
 ## Novidades da v0.23.1
 
-- **Caixas de seleção legíveis**: os `ComboBox` da página de Otimização (intervalo e limiar da limpeza automática)
+- **Caixas de seleção legíveis**: os `ComboBox` da página de Limpeza (intervalo e limiar da limpeza automática)
   e da página de Atualizações agora usam o tema do app. Antes o texto ficava invisível — a caixa parecia vazia,
   mas ainda era selecionável. O item escolhido aparece com o acento vermelho.
 

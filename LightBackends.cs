@@ -295,7 +295,7 @@ public sealed class RazerChromaBackend : ILightBackend
         {
             title = "PURGEX",
             description = "Controle de iluminação do PURGEX",
-            author = new { name = "RESET", contact = "https://github.com/GustavoReset/PurgeX" },
+            author = new { name = "Srpapai", contact = "https://github.com/srpapai/purgex" },
             device_supported = Kinds.Select(k => k.Key).ToArray(),
             category = "application",
         });

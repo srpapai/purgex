@@ -5,10 +5,8 @@ configurações do Windows, então levamos relatos de segurança a sério.
 
 ## Como reportar uma vulnerabilidade
 
-**Não abra uma issue pública com os detalhes.** Use um destes canais privados:
-
-1. **Relato privado do GitHub (preferido):** na aba **Security** do repositório, clique em **Report a vulnerability**.
-2. **E-mail:** gustavo@resethub.com.br, com o assunto `[SEGURANÇA] PURGEX`.
+**Não abra uma issue pública com os detalhes.** Use o canal privado do repositório `srpapai/purgex`
+(ou contato direto com o mantenedor, **Srpapai**), com o assunto `[SEGURANÇA] PURGEX`.
 
 Inclua, se possível: versão do programa, passos para reproduzir, o impacto que você enxergou e, se tiver, uma sugestão de correção.
 
@@ -20,15 +18,15 @@ Inclua, se possível: versão do programa, passos para reproduzir, o impacto que
 
 ## Versões que recebem correções
 
-Apenas a **versão mais recente** publicada em [Releases](../../releases/latest).
+Apenas a **versão mais recente** do pacote local (gerado por `publicar-para-mim.bat`).
 
 ## Sobre alertas de antivírus
 
 O PURGEX usa funções administrativas do Windows (sensores, drivers, ajustes de sistema), o que pode gerar falsos positivos
-em alguns antivírus. Quando o certificado de assinatura está configurado, os executáveis das releases são assinados com
-carimbo de data/hora; sem ele, o build segue sem assinatura e o log do GitHub Actions avisa. De todo modo, confira sempre
-o arquivo baixado: rode `verificar-assinatura.bat .\PurgeX.exe` (quando o Windows SDK estiver instalado) e compare o
-SHA-256 com o `SHA256SUMS.txt` anexado à release. O código-fonte completo está neste repositório.
+em alguns antivírus. Quando um certificado de assinatura de código estiver configurado, rode `assinar.bat` para assinar o
+executável com carimbo de data/hora. Sem certificado, o build segue sem assinatura. De todo modo, confira sempre o arquivo:
+rode `verificar-assinatura.bat .\PurgeX.exe` (quando o Windows SDK estiver instalado) e compare o SHA-256 com o
+`SHA256.txt` gerado ao lado do executável. O código-fonte completo está neste repositório privado.
 
 ## Sobre a verificação de atualização
 

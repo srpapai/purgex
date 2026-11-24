@@ -1,6 +1,6 @@
 param(
     [string]$MachineId = "",
-    [string]$Name = "PurgeX",
+    [string]$Name = "Srpapai",
     [int]$Days = 0,
     [switch]$Install
 )

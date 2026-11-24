@@ -2329,7 +2329,7 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- ===== INICIALIZAÇÃO (programas que abrem com o Windows) ===== -->
+                <!-- ===== PÁGINA DE LIMPEZA ===== -->
                 <ScrollViewer x:Name="PageClean" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="36,30,36,30">
                         <StackPanel Margin="0,0,0,20">
@@ -2338,7 +2338,7 @@
                         </StackPanel>
 
                         <!-- Memória automática (antes ficava em Otimização) -->
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
                             <StackPanel>
                                 <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">

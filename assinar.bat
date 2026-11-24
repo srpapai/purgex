@@ -45,6 +45,10 @@ for %%f in (
     "dist32\PurgeX-x86.exe"
     "bin\Release\net8.0-windows\PurgeX.exe"
 ) do if exist "%%~f" set "TARGETS=!TARGETS! "%%~f""
+REM Pacotes locais gerados por publicar-para-mim.bat (PurgeX-v*).
+for /d %%d in ("..\PurgeX-para-mim\PurgeX-v*") do (
+    if exist "%%~d\PurgeX.exe" set "TARGETS=!TARGETS! "%%~d\PurgeX.exe""
+)
 if not defined TARGETS (
     echo ERRO: nenhum executavel publicado encontrado. Rode publicar.bat antes de assinar.
     exit /b 1
@@ -67,6 +71,8 @@ for %%f in (!TARGETS!) do (
         echo FALHA na verificacao de %%~f
         exit /b 1
     )
+    REM O hash muda ao assinar: atualiza o SHA256.txt que acompanha o pacote.
+    powershell -NoProfile -Command "(Get-FileHash -LiteralPath '%%~f' -Algorithm SHA256).Hash.ToLower() + '  %%~nxf' | Out-File -Encoding ascii '%%~dpfSHA256.txt'"
 )
 
 echo.

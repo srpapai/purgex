@@ -1,4 +1,4 @@
-# PURGEX — v0.24.0
+# PURGEX — v0.25.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,15 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.25.0
+
+- **Titular definido**: as licenças agora são emitidas em nome de **Srpapai** (`gerar-licenca.ps1`), o aviso de
+  copyright e os metadados do app foram atualizados. A chave deste PC foi reemitida com o novo titular.
+- **Documentação alinhada ao repositório privado**: `SECURITY.md` e a identidade do integrador de iluminação não
+  citam mais o domínio antigo; `assinar.bat` agora também cobre os pacotes locais de `PurgeX-para-mim`.
+- **Ajustes de layout**: espaçamento entre os cards de Limpeza normalizado e comentário obsoleto removido.
+  Auditoria por UIAutomation: nenhum controle invisível ou estouro horizontal nas páginas reorganizadas.
 
 ## Novidades da v0.24.0
 
@@ -21,7 +30,7 @@
 
 ## Novidades da v0.23.1
 
-- **Caixas de seleção legíveis**: os `ComboBox` da página de Otimização (intervalo e limiar da limpeza automática)
+- **Caixas de seleção legíveis**: os `ComboBox` da página de Limpeza (intervalo e limiar da limpeza automática)
   e da página de Atualizações agora usam o tema do app — antes o texto ficava invisível numa caixa aparentemente vazia.
 
 ## Novidades da v0.23
