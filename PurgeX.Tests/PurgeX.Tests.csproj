@@ -12,6 +12,7 @@
   <!-- Só a lógica pura é testada: nada de WPF, registro ou hardware. -->
   <ItemGroup>
     <Compile Include="..\CoreLogic.cs" Link="CoreLogic.cs" />
+    <Compile Include="..\OcAdvisor.cs" Link="OcAdvisor.cs" />
   </ItemGroup>
 
 </Project>

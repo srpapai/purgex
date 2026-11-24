@@ -1,3 +1,14 @@
+## Novidades da v0.26.0
+
+- **Analisador de overclock em PURGEX OC**: botão *Analisar meu PC* gera recomendações concretas (valor inicial, onde
+  configurar, por quê e risco) a partir de sensores, WMI, NVML e do histórico de WHEA/resets.
+- **Sem mudanças escondidas**: o analisador não escreve em BIOS, registro ou hardware. Há *Copiar passos* e
+  *Reiniciar na BIOS* (`shutdown /r /fw`, com confirmação).
+- **Ryzen Master detectado**: o caminho do PBO/Curve Optimizer é ajustado para citar o modo avançado do app da AMD;
+  memória (EXPO/XMP) permanece na BIOS.
+- **Travas de segurança**: WHEA/reset recente, sensores de CPU indisponíveis ou calor excessivo impedem sugestões de
+  aumento.
+
 ## Novidades da v0.25.0
 
 - **Titular das licenças**: `Srpapai`. Gerador, `LICENSE` e metadados atualizados; chave local reemitida.

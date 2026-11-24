@@ -161,6 +161,144 @@ internal static class Program
             Assert.False(CoreLogic.IsNewerVersion("0.18.0", "latest"));
         });
 
+        r.Test("OC: extrai velocidade do part number da memória", () =>
+        {
+            Assert.Equal(3200, OcAdvisor.LabelMhz("TEAMGROUP-UD4-3200"));
+            Assert.Equal(3600, OcAdvisor.LabelMhz("F4-3600C18D-16GTZ"));
+            Assert.Equal(0, OcAdvisor.LabelMhz("Sem velocidade"));
+        });
+
+        r.Test("OC: perfil desligado sugere EXPO/XMP", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                BoardMaker = "ASUSTeK COMPUTER INC.",
+                RamConfiguredMhz = 2666,
+                RamRatedMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                CpuSensorsOk = true
+            });
+            var profile = advice.First(a => a.Title.Contains("perfil da memória"));
+            Assert.True(profile.Suggestion.Contains("3200 MT/s"));
+            Assert.True(profile.Where.Contains("AI Tweaker"));
+        });
+
+        r.Test("OC: erros WHEA vêm antes de qualquer sugestão de aumento", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                RamModules = 2,
+                CpuSensorsOk = true,
+                WheaErrors = 2,
+                RamConfiguredMhz = 3200,
+                RamLabelMhz = 3200
+            });
+            Assert.True(advice[0].Title.Contains("Estabilize"));
+            Assert.False(advice.Any(a => a.Title.Contains("Boost Clock Override")));
+        });
+
+        r.Test("OC: sensores ausentes bloqueiam sugestão de PBO", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                RamConfiguredMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                CpuSensorsOk = false
+            });
+            Assert.True(advice.Any(a => a.Title.Contains("sensores internos")));
+            Assert.False(advice.Any(a => a.Title.Contains("Precision Boost")));
+        });
+
+        r.Test("OC: kits misturados recebem aviso sem overclock de memória", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                RamConfiguredMhz = 3200,
+                RamRatedMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                RamMixedKits = true,
+                CpuSensorsOk = true
+            });
+            var mixed = advice.First(a => a.Title.Contains("Kits de memória diferentes"));
+            Assert.True(mixed.Suggestion.Contains("Mantenha 3200 MT/s"));
+        });
+
+        r.Test("OC: Ryzen Master aparece como opção quando instalado", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                RamConfiguredMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                CpuSensorsOk = true,
+                RyzenMasterInstalled = true
+            });
+            var pbo = advice.First(a => a.Title.Contains("Precision Boost"));
+            Assert.True(pbo.Where.Contains("Ryzen Master"));
+            Assert.True(pbo.Why.Contains("em tempo real"));
+        });
+
+        r.Test("OC: GPU AMD sugere Adrenalin, não NVML", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "AMD Ryzen 7 5700X",
+                GpuName = "AMD Radeon RX 7600",
+                RamConfiguredMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                CpuSensorsOk = true
+            });
+            var gpu = advice.First(a => a.Title.Contains("GPU AMD"));
+            Assert.True(gpu.Where.Contains("Adrenalin"));
+            Assert.False(advice.Any(a => a.Title.Contains("GPU NVIDIA")));
+        });
+
+        r.Test("OC: GPU NVIDIA acima do padrão pede restaurar", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "Intel Core i7-12700K",
+                GpuName = "NVIDIA GeForce RTX 4070",
+                GpuIsNvidia = true,
+                GpuNvmlAvailable = true,
+                GpuPowerLimitW = 260,
+                GpuPowerDefaultW = 200,
+                RamConfiguredMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                CpuSensorsOk = true
+            });
+            var gpu = advice.First(a => a.Title.Contains("acima do limite"));
+            Assert.True(gpu.Suggestion.Contains("200 W"));
+        });
+
+        r.Test("OC: cenário estável e sem gargalo não inventa recomendação", () =>
+        {
+            var advice = OcAdvisor.Analyze(new OcAdviceInput
+            {
+                CpuName = "Processador não identificado",
+                RamConfiguredMhz = 3200,
+                RamRatedMhz = 3200,
+                RamLabelMhz = 3200,
+                RamModules = 2,
+                RamDualChannel = true,
+                CpuSensorsOk = true,
+                CpuTempC = 65,
+                GpuTempC = 60
+            });
+            Assert.Equal(1, advice.Count);
+            Assert.Equal("INFO", advice[0].Priority);
+        });
+
         return r.Finish();
     }
 }

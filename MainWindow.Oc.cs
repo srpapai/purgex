@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using Microsoft.Win32;
+using System.Management;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -14,6 +17,11 @@ public partial class MainWindow
     private uint? _ocPendingCap;
     private CancellationTokenSource? _ocCts;
     private bool _ocRunning;
+    private List<OcAdvice> _ocAdvice = new();
+
+    private static readonly Regex OcChannelRegex = new(
+        @"(?i)(?:channel|chan|ch)[\s_-]*([A-H0-9])|dimm[\s_-]*([A-H])\d|(?:^|[^A-Za-z])([A-H])[12](?:$|[^0-9])",
+        RegexOptions.Compiled);
 
     private nint OcGpu
     {
@@ -523,6 +531,193 @@ public partial class MainWindow
         _settings.Save();
         UpdateOcHistory();
         UpdateRecentErrors();
+    }
+
+    /// <summary>Analisa o PC e preenche a lista de sugestões. Não escreve nada em registro, BIOS ou hardware.</summary>
+    private void BtnOcAnalyze_Click(object sender, RoutedEventArgs e)
+    {
+        OcAnalyzeStatus.Text = "Lendo hardware...";
+        try
+        {
+            _monitor.Refresh();
+            _ocAdvice = OcAdvisor.Analyze(CollectOcAdviceInput());
+            OcAdvice.ItemsSource = _ocAdvice;
+            BtnOcCopyAdvice.IsEnabled = _ocAdvice.Count > 0;
+            OcAnalyzeStatus.Text = _ocAdvice.Count == 0
+                ? "Nenhuma recomendação."
+                : $"{_ocAdvice.Count} recomendação(ões) para este PC · {DateTime.Now:HH:mm:ss} · nada foi aplicado.";
+        }
+        catch (Exception ex)
+        {
+            _ocAdvice = new List<OcAdvice>();
+            OcAdvice.ItemsSource = _ocAdvice;
+            BtnOcCopyAdvice.IsEnabled = false;
+            OcAnalyzeStatus.Text = "Não foi possível analisar: " + ex.Message;
+        }
+    }
+
+    private void BtnOcCopyAdvice_Click(object sender, RoutedEventArgs e)
+    {
+        if (_ocAdvice.Count == 0) return;
+        try
+        {
+            Clipboard.SetText(string.Join("\n\n", _ocAdvice.Select(a => a.Step)));
+            OcAnalyzeStatus.Text = "Passos copiados. Cole onde quiser; nada foi aplicado no PC.";
+        }
+        catch (Exception ex)
+        {
+            OcAnalyzeStatus.Text = "Não foi possível copiar: " + ex.Message;
+        }
+    }
+
+    private void BtnOcBios_Click(object sender, RoutedEventArgs e)
+    {
+        var answer = MessageBox.Show(
+            "O PC vai reiniciar e abrir a BIOS/UEFI para você aplicar os passos mostrados acima. " +
+            "Salve seu trabalho antes. Continuar?",
+            "PURGEX OC", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            var psi = new ProcessStartInfo("cmd.exe", "/c shutdown /r /fw /t 5")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) throw new InvalidOperationException("O Windows não iniciou o comando de reinício.");
+            string error = proc.StandardError.ReadToEnd();
+            if (!proc.WaitForExit(2000)) proc.Kill();
+            if (proc.ExitCode != 0 && !string.IsNullOrWhiteSpace(error))
+                throw new InvalidOperationException(error.Trim());
+            OcAnalyzeStatus.Text = "Reiniciando em 5 segundos. Ajustes de CPU/RAM devem ser feitos na BIOS.";
+        }
+        catch (Exception ex)
+        {
+            OcAnalyzeStatus.Text = "Não foi possível abrir a BIOS: " + ex.Message +
+                                   " (este recurso exige UEFI; nesse caso entre na BIOS com a tecla Del/F2 ao ligar).";
+        }
+    }
+
+    private OcAdviceInput CollectOcAdviceInput()
+    {
+        (string Maker, string Model) board = OcCheck.Motherboard();
+        int cpuMhz = 0;
+        try
+        {
+            using var searcher = new ManagementObjectSearcher("SELECT MaxClockSpeed FROM Win32_Processor");
+            foreach (ManagementObject mo in searcher.Get())
+            {
+                cpuMhz = Convert.ToInt32(mo["MaxClockSpeed"] ?? 0);
+                break;
+            }
+        }
+        catch { }
+
+        int configured = 0, rated = 0, modules = 0;
+        var parts = new List<string>();
+        var locators = new List<string>();
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(
+                "SELECT ConfiguredClockSpeed, Speed, PartNumber, BankLabel, DeviceLocator FROM Win32_PhysicalMemory");
+            foreach (ManagementObject mo in searcher.Get())
+            {
+                modules++;
+                int c = Convert.ToInt32(mo["ConfiguredClockSpeed"] ?? 0);
+                if (c > 0 && (configured == 0 || c < configured)) configured = c;
+                rated = Math.Max(rated, Convert.ToInt32(mo["Speed"] ?? 0));
+                string part = mo["PartNumber"]?.ToString()?.Trim() ?? "";
+                if (!string.IsNullOrWhiteSpace(part)) parts.Add(part);
+                locators.Add((mo["DeviceLocator"]?.ToString() ?? mo["BankLabel"]?.ToString() ?? "").Trim());
+            }
+        }
+        catch { }
+
+        int label = parts.Count > 0 ? parts.Max(OcAdvisor.LabelMhz) : 0;
+        bool mixed = parts.Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1;
+        bool dual = true;
+        if (modules >= 2 && locators.Count >= 2)
+        {
+            var channels = locators.Select(OcChannelOf).Where(c => c != null).Select(c => c!).ToList();
+            dual = channels.Count < 2 || channels.Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 2;
+        }
+
+        HardwareErrors errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
+        GpuInfo? gpu = _gpus.FirstOrDefault();
+        bool nvidia = gpu != null &&
+                      (gpu.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ||
+                       gpu.Vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase));
+        nint handle = gpu?.NvmlHandle ?? IntPtr.Zero;
+        uint? usageMw = handle != IntPtr.Zero ? Nvml.PowerUsageMw(handle) : null;
+        uint? limitMw = handle != IntPtr.Zero ? Nvml.PowerLimitMw(handle) : null;
+        uint? defaultMw = handle != IntPtr.Zero ? Nvml.PowerDefaultMw(handle) : null;
+
+        return new OcAdviceInput
+        {
+            CpuName = _cpuName,
+            BoardMaker = board.Maker,
+            BoardModel = board.Model,
+            CpuBaseMhz = cpuMhz,
+            CpuTempC = _monitor.CpuTemperature,
+            CpuLoadPct = _monitor.CpuLoad,
+            CpuPowerW = _monitor.CpuPower,
+            CpuSensorsOk = _monitor.CpuTemperature != null,
+            RyzenMasterInstalled = RyzenMasterInstalled(),
+            RamConfiguredMhz = configured,
+            RamRatedMhz = rated,
+            RamLabelMhz = label,
+            RamModules = modules,
+            RamMixedKits = mixed,
+            RamDualChannel = dual,
+            GpuName = gpu?.Name ?? "",
+            GpuIsNvidia = nvidia,
+            GpuNvmlAvailable = handle != IntPtr.Zero,
+            GpuTempC = MainGpuTemp(),
+            GpuPowerW = usageMw is uint u ? u / 1000f : MainGpuPower(),
+            GpuPowerLimitW = limitMw is uint l ? l / 1000f : null,
+            GpuPowerDefaultW = defaultMw is uint d ? d / 1000f : null,
+            GpuPerfCap = MainGpuPerfCap(),
+            WheaErrors = errors.Whea,
+            GpuResets = errors.GpuResets
+        };
+    }
+
+    /// <summary>Detecta o Ryzen Master pelo registro, sem precisar abrir ou instalar nada.</summary>
+    private static bool RyzenMasterInstalled()
+    {
+        try
+        {
+            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            foreach (string root in new[]
+                     {
+                         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
+                     })
+            {
+                using var key = hklm.OpenSubKey(root);
+                if (key == null) continue;
+                foreach (string sub in key.GetSubKeyNames())
+                {
+                    using var entry = key.OpenSubKey(sub);
+                    string? name = entry?.GetValue("DisplayName")?.ToString();
+                    if (!string.IsNullOrWhiteSpace(name) && name.Contains("Ryzen Master", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static string? OcChannelOf(string locator)
+    {
+        Match m = OcChannelRegex.Match(locator);
+        if (!m.Success) return null;
+        for (int i = 1; i <= 3; i++) if (m.Groups[i].Success) return m.Groups[i].Value.ToUpperInvariant();
+        return null;
     }
 
     private void BuildOcGuide()

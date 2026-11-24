@@ -2874,6 +2874,71 @@
                             <TextBlock Text="Ajustes da GPU, verificador de estabilidade e guia de overclock na BIOS" Style="{StaticResource Sub}"/>
                         </StackPanel>
 
+                        <!-- Analisador: sugestões concretas, sem aplicar nada -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="ANÁLISE DE OVERCLOCK" Style="{StaticResource Label}"/>
+                                <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0">
+                                    Lê o PC e mostra o que vale a pena ajustar, com valores iniciais e o caminho exato. Nada é aplicado
+                                    automaticamente: CPU e RAM são ajustadas na BIOS; GPU NVIDIA pode ser ajustada no próprio painel.
+                                </TextBlock>
+                                <WrapPanel Margin="0,14,0,0">
+                                    <Button x:Name="BtnOcAnalyze" Style="{StaticResource PrimaryButton}" Content="ANALISAR MEU PC"
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcAnalyze_Click"/>
+                                    <Button x:Name="BtnOcCopyAdvice" Style="{StaticResource OutlineButton}" Content="COPIAR PASSOS"
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcCopyAdvice_Click" IsEnabled="False"/>
+                                    <Button x:Name="BtnOcBios" Style="{StaticResource OutlineButton}" Content="REINICIAR NA BIOS"
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcBios_Click"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <ItemsControl x:Name="OcAdvice" Margin="0,12,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="14,12" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Priority}" DockPanel.Dock="Right" FontFamily="{StaticResource Mono}"
+                                                                   Foreground="{DynamicResource Accent}" Margin="12,0,0,0"/>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                    <Grid Margin="0,8,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="130"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="AGORA" Style="{StaticResource Label}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Current}" Foreground="{DynamicResource Muted}"
+                                                                   FontSize="12" TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                    <Grid Margin="0,4,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="130"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="COLOCAR" Style="{StaticResource Label}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Suggestion}" FontFamily="{StaticResource Mono}"
+                                                                   FontSize="12" TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                    <Grid Margin="0,4,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="130"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="ONDE" Style="{StaticResource Label}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Where}" FontSize="12" TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Why}" Foreground="{DynamicResource Muted}" FontSize="12"
+                                                               TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                                    <TextBlock Text="{Binding Risk}" Foreground="{DynamicResource Faint}" FontSize="11.5"
+                                                               TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
                         <!-- GPU: limite de energia e teto de clock -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>

@@ -1,4 +1,4 @@
-# PURGEX — v0.25.0
+# PURGEX — v0.26.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,18 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.26.0
+
+- **Analisador de overclock**: o botão *Analisar meu PC*, em PURGEX OC, lê CPU, memória, GPU e erros recentes e mostra
+  sugestões com **valor inicial, caminho exato e risco**. Exemplo: ativar EXPO/XMP, começar o Curve Optimizer em -10,
+  ajustar GPU NVIDIA no painel ou usar o Adrenalin em placas AMD.
+- **Nada é aplicado pelo analisador**: CPU/RAM continua sendo ajustada na BIOS (botão *Reiniciar na BIOS* leva direto
+  à UEFI) e a GPU NVIDIA segue usando os controles oficiais do driver. O botão *Copiar passos* exporta o plano.
+- **Ryzen Master**: quando instalado, o analisador aponta o caminho no modo avançado dele para PBO/Curve Optimizer,
+  explicando que a aplicação é em tempo real e o perfil é reaplicado no login — EXPO/XMP continua na BIOS.
+- **Regras de segurança no analisador**: erros WHEA/resets, sensores sem leitura e temperatura alta bloqueiam sugestões
+  de aumento até a estabilidade voltar.
 
 ## Novidades da v0.25.0
 
