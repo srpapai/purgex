@@ -137,6 +137,8 @@ public sealed class AppSettings
     public bool LightTheme { get; set; }
     /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
     public bool SidebarCollapsed { get; set; }
+    /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>
+    public bool AdvancedMode { get; set; }
 
     // Overlay
     public string OverlayCorner { get; set; } = "TL";

@@ -98,6 +98,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
+        ApplyAdvancedMode(_settings.AdvancedMode, save: false);
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
         // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;
@@ -226,6 +227,7 @@ public partial class MainWindow : Window
             foreach (var c in _monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
                 AddChip(c, c);
             UpdateDashboard();
+            RefreshSensorSources();
         }
 
         async Task LoadGpu()
@@ -503,6 +505,7 @@ public partial class MainWindow : Window
         switch (page)
         {
             case "PageDash": UpdateDashboard(); break;
+            case "PageSensors": RefreshSensorSources(); break;
             case "PageDisks": RefreshDiskHealth(); break;
             case "PageEnergy": RefreshEnergy(); break;
             case "PageOc": UpdateOcGpuState(); UpdateRecentErrors(); break;
@@ -518,6 +521,8 @@ public partial class MainWindow : Window
             case "PageStress": UpdateStressHardware(); break;
             case "PageUpdate": RefreshUpdatePage(); break;
         }
+        // Itens criados por DataTemplates (drivers seriais, limpeza) só entram na árvore quando a página abre.
+        ApplyAdvancedMode(_settings.AdvancedMode, save: false);
     }
 
     private void ShowPage(string name)

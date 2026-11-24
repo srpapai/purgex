@@ -1,4 +1,4 @@
-# PURGEX — v0.29.0
+# PURGEX — v0.30.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,16 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.30.0
+
+- **Modo avançado**: um cadeado na barra de título libera, após confirmação, ações com efeito permanente ou alto impacto —
+  limpezas irreversíveis, pontos de restauração, drivers, reservas de COM, aplicação de OC, reinício na BIOS, instalações
+  e benchmarks. A preferência fica em `settings.json`; um botão que já estava inválido por hardware continua inválido.
+- **Diagnóstico de fontes** em Sensores: mostra o estado do LibreHardwareMonitor, PawnIO, NVML, acesso de administrador
+  e a leitura atual da CPU, com o motivo quando algo não responde.
+- **Teste de interface ampliado**: verifica o painel de fontes, confirma que aplicar OC exige o modo avançado e que o
+  cadeado libera a ação.
 
 ## Novidades da v0.29.0
 

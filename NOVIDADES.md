@@ -1,3 +1,11 @@
+## Novidades da v0.30.0
+
+- **Modo avançado**: cadeado na barra de título trava ações permanentes/de alto impacto até confirmação explícita.
+  33 controles marcados; o estado original de cada um é preservado ao desativar.
+- **Fontes de leitura visíveis**: Sensores mostra LHM, PawnIO, NVML, administrador e o estado da CPU, com o motivo
+  quando a temperatura não aparece.
+- **UIA** confere o painel de fontes e o travamento/liberação de aplicar OC.
+
 ## Novidades da v0.29.0
 
 - **Menu recolhível**: botão na barra de título expande/recolhe a sidebar; selecionar uma ação da esquerda recolhe sozinho.

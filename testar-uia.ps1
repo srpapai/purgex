@@ -31,10 +31,27 @@ function Stop-PurgeX {
     }
 }
 
+function Set-AdvancedMode([bool]$value) {
+    $dir = Join-Path $env:APPDATA "PurgeX"
+    $path = Join-Path $dir "settings.json"
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $settings = if (Test-Path -LiteralPath $path) { [IO.File]::ReadAllText($path) | ConvertFrom-Json } else { @{} }
+    $settings.AdvancedMode = $value
+    [IO.File]::WriteAllText($path, ($settings | ConvertTo-Json -Depth 40), [Text.UTF8Encoding]::new($false))
+}
+
 function Find-ById($parent, [string]$automationId) {
     try {
         $cond = New-Object System.Windows.Automation.PropertyCondition(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $automationId)
+        return $parent.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    } catch { return $null }
+}
+
+function Find-ByName($parent, [string]$name) {
+    try {
+        $cond = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::NameProperty, $name)
         return $parent.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
     } catch { return $null }
 }
@@ -119,6 +136,7 @@ try {
         }
     }
     Stop-PurgeX
+    Set-AdvancedMode $false
 
     # 2) Cada pagina: localiza pelo AutomationId e auditoriza geometria.
     foreach ($page in $Pages) {
@@ -175,11 +193,20 @@ try {
             }
             $extra = " · historico e alertas OK"
         }
+        if ($page -eq "PageSensors" -and -not (Find-ByName $win "FONTES DE LEITURA")) {
+            Write-Host "FALHA PageSensors : painel de fontes de leitura nao encontrado"
+            $failures++
+        }
         if ($page -eq "PageSystem" -and -not (Find-ById $win "BtnReport")) {
             Write-Host "FALHA PageSystem : botao de relatorio nao encontrado"
             $failures++
         }
         if ($page -eq "PageOc") {
+            $gated = Find-ById $win "BtnOcApply"
+            if (-not $gated -or $gated.Current.IsEnabled) {
+                Write-Host "FALHA PageOc : aplicar OC deveria exigir modo avancado"
+                $failures++
+            }
             $btn = Find-ById $win "BtnOcAnalyze"
             if (-not $btn) {
                 Write-Host "FALHA PageOc : botao ANALISAR nao encontrado"
@@ -204,8 +231,9 @@ try {
     # 3) Menu lateral: expande manualmente, escolhe uma acao e confirma que recolhe sozinho.
     if ($win) {
         $toggle = Find-ById $win "BtnSidebarToggle"
-        if (-not $toggle) {
-            Write-Host "FALHA menu: botao de expansao nao encontrado"
+        $advanced = Find-ById $win "BtnAdvanced"
+        if (-not $toggle -or -not $advanced) {
+            Write-Host "FALHA menu: botoes de expansao/modo avancado nao encontrados"
             $failures++
         } else {
             Invoke-Element $toggle
@@ -263,11 +291,24 @@ try {
             }
         }
     }
+    # 4) Com o modo avançado ativado, a ação antes travada volta a ficar disponível.
+    Set-AdvancedMode $true
+    Stop-PurgeX
+    $advProc = Start-Process -FilePath $Exe -ArgumentList "--page=PageOc" -Verb RunAs -PassThru
+    $advWin = Wait-AppWindow $advProc.Id $TimeoutSeconds
+    $unlocked = if ($advWin) { Find-ById $advWin "BtnOcApply" } else { $null }
+    if (-not $unlocked -or -not $unlocked.Current.IsEnabled) {
+        Write-Host "FALHA modo avancado: aplicar OC continuou bloqueado"
+        $failures++
+    } else {
+        Write-Host "OK    Modo avancado liberou a acao de OC"
+    }
+    Set-AdvancedMode $false
 } finally {
     Stop-PurgeX
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 3) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 4) verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1
