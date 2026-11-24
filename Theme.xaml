@@ -274,6 +274,40 @@
         </Setter>
     </Style>
 
+    <!-- Item do menu recolhido: só ícone, com o mesmo acento vermelho do menu aberto -->
+    <Style x:Key="NavRailItem" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="GroupName" Value="NavRail"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Margin" Value="8,1"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
+                        <Grid>
+                            <Rectangle x:Name="bar" Width="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Accent}"
+                                       HorizontalAlignment="Left" Margin="3,8,0,8" Visibility="Collapsed"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource Hover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                            <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Número grande de cartão (como os valores em destaque da referência) -->
     <Style x:Key="Hero" TargetType="TextBlock">
         <Setter Property="FontSize" Value="34"/>

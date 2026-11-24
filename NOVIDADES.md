@@ -1,3 +1,10 @@
+## Novidades da v0.29.0
+
+- **Menu recolhível**: botão na barra de título expande/recolhe a sidebar; selecionar uma ação da esquerda recolhe sozinho.
+- **Barra de ícones**: gerada dos botões reais de navegação (sem duplicar páginas), com tooltip, separadores e destaque vermelho.
+- **Estado lembrado**: a preferência fica em `settings.json`; a página atual continua no título mesmo com o menu recolhido.
+- **UIAutomation**: 21 verificações, incluindo expandir, escolher aba, confirmar recolhimento e navegar pelos atalhos.
+
 ## Novidades da v0.28.0
 
 - **Histórico de alterações** persistido em `settings.json` (no máximo 100 entradas), visível na página Atualizações e

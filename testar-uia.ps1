@@ -75,6 +75,16 @@ function Invoke-Element($el) {
     $pattern.Invoke()
 }
 
+function Toggle-Element($el) {
+    $pattern = $el.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $pattern.Toggle()
+}
+
+function Select-Element($el) {
+    $pattern = $el.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+    $pattern.Select()
+}
+
 # Titulo esperado na barra (o sufixo vem do ultimo TextBlock do RadioButton da sidebar).
 # Sem acentos: o PowerShell 5.1 le o arquivo como ANSI e acabaria comparando texto corrompido.
 $expected = @{
@@ -190,11 +200,74 @@ try {
 
         Write-Host "OK    $page ($($all.Count) controles, zero=0, overflow=0$extra)"
     }
+
+    # 3) Menu lateral: expande manualmente, escolhe uma acao e confirma que recolhe sozinho.
+    if ($win) {
+        $toggle = Find-ById $win "BtnSidebarToggle"
+        if (-not $toggle) {
+            Write-Host "FALHA menu: botao de expansao nao encontrado"
+            $failures++
+        } else {
+            Invoke-Element $toggle
+            Start-Sleep -Milliseconds 500
+            # Controles recolhidos nao aparecem na arvore UIA: ausencia tambem conta como escondido.
+            $full = Find-ById $win "NavScroll"
+            $railHidden = Find-ById $win "NavRail"
+            if (-not $full -or $full.Current.IsOffscreen -or ($railHidden -and -not $railHidden.Current.IsOffscreen)) {
+                Write-Host "FALHA menu: botao nao expandiu a lista completa"
+                $failures++
+            } else {
+                $group = Find-ById $win "GrpClean"
+                if (-not $group) {
+                    Write-Host "FALHA menu: categoria de limpeza nao encontrada"
+                    $failures++
+                } else {
+                    Toggle-Element $group
+                    Start-Sleep -Milliseconds 300
+                }
+                $nav = Find-ById $win "NavClean"
+                if (-not $nav) {
+                    Write-Host "FALHA menu: NavClean nao encontrado"
+                    $failures++
+                } else {
+                    Select-Element $nav
+                    Start-Sleep -Milliseconds 700
+                    $title2 = Find-ById $win "TitlePage"
+                    $railShown = Find-ById $win "NavRail"
+                    $fullHidden = Find-ById $win "NavScroll"
+                    if (-not $railShown -or $railShown.Current.IsOffscreen -or
+                        ($fullHidden -and -not $fullHidden.Current.IsOffscreen) -or
+                        -not $title2 -or $title2.Current.Name -notlike "*Limpeza*") {
+                        Write-Host "FALHA menu: nao recolheu ao escolher uma acao"
+                        $failures++
+                    } else {
+                        Write-Host "OK    Menu recolheu sozinho ao escolher Limpeza"
+                    }
+
+                    $railSystem = Find-ById $win "RailPageSystem"
+                    if (-not $railSystem) {
+                        Write-Host "FALHA menu: atalho RailPageSystem nao encontrado"
+                        $failures++
+                    } else {
+                        Select-Element $railSystem
+                        Start-Sleep -Milliseconds 700
+                        $title3 = Find-ById $win "TitlePage"
+                        if (-not $title3 -or $title3.Current.Name -notlike "*Sistema*") {
+                            Write-Host "FALHA menu: atalho da barra nao abriu a pagina"
+                            $failures++
+                        } else {
+                            Write-Host "OK    Menu recolhido navega pelos atalhos"
+                        }
+                    }
+                }
+            }
+        }
+    }
 } finally {
     Stop-PurgeX
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 1) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 3) verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1

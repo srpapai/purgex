@@ -96,6 +96,8 @@ public partial class MainWindow : Window
     public MainWindow(string? startPage = null)
     {
         InitializeComponent();
+        BuildNavRail();
+        ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
         // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;
@@ -125,6 +127,8 @@ public partial class MainWindow : Window
         if (page == "PageDash")
         {
             ShowPage(page);
+            _currentPage = page;
+            SyncRailSelection(page);
         }
         else if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
         {
@@ -135,6 +139,8 @@ public partial class MainWindow : Window
         {
             ShowPage(page);
             LoadPageData(page);
+            _currentPage = page;
+            SyncRailSelection(page);
         }
 
         InitBench();
@@ -478,6 +484,11 @@ public partial class MainWindow : Window
 
         // Algumas páginas carregam dados só quando abertas.
         LoadPageData(page);
+
+        // O menu se recolhe assim que uma ação da esquerda é escolhida.
+        _currentPage = page;
+        SyncRailSelection(page);
+        ApplySidebarCollapsed(true);
     }
 
     /// <summary>Carrega os dados de uma página ao abrir (também usado pelo --page= nos testes de UI).</summary>

@@ -135,6 +135,8 @@ public sealed class AppSettings
 
     // Aparência
     public bool LightTheme { get; set; }
+    /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
+    public bool SidebarCollapsed { get; set; }
 
     // Overlay
     public string OverlayCorner { get; set; } = "TL";

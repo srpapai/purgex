@@ -119,7 +119,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- ===== Barra de título (marca + página atual + botões da janela) ===== -->
-            <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="30,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+            <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="18,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button x:Name="BtnSidebarToggle" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
+                        ToolTip="Recolher menu" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Image x:Name="TitleLogo" Source="Assets/logo.png" Width="22" Height="22" Margin="0,0,12,0" VerticalAlignment="Center"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Text="PURGEX" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
@@ -140,7 +142,7 @@
                     BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20">
                 <DockPanel>
                     <!-- Rodapé: aviso de sensores + leitura ao vivo compacta -->
-                    <StackPanel DockPanel.Dock="Bottom" Margin="16,6,16,16">
+                    <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom" Margin="16,6,16,16">
                         <Border x:Name="CpuSensorWarn" Visibility="Collapsed" BorderBrush="{DynamicResource Fg}" BorderThickness="1"
                                 CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
                             <StackPanel>
@@ -186,7 +188,8 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Navegação por categorias -->
+                    <!-- Navegação: lista completa ou barra de ícones (a escolha de uma página recolhe sozinha) -->
+                    <Grid x:Name="NavArea">
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0">
                         <StackPanel Margin="0,0,0,10">
                             <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True">
@@ -350,6 +353,10 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
+                    <ScrollViewer x:Name="NavRail" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,6,0,10">
+                        <StackPanel x:Name="NavRailItems"/>
+                    </ScrollViewer>
+                    </Grid>
                 </DockPanel>
             </Border>
 

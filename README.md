@@ -1,4 +1,4 @@
-# PURGEX — v0.28.0
+# PURGEX — v0.29.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,17 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.29.0
+
+- **Menu lateral recolhível**: o botão no canto superior esquerdo expande/recolhe a navegação. Ao escolher qualquer
+  aba da esquerda, o menu recolhe sozinho para uma barra de ícones e a página continua identificada na barra de título.
+- **Barra de ícones sem lista duplicada**: os atalhos são gerados a partir dos botões reais da navegação, com tooltips,
+  separadores por categoria e o mesmo acento vermelho do item selecionado. O estado fica em `settings.json`.
+- **Navegação sem recarregar**: clicar no atalho recolhido apenas espelha o botão original; título, cache de página e
+  carregamento de dados continuam no mesmo caminho de antes.
+- **Teste de interface ampliado**: `testar-uia.ps1` agora expande o menu, escolhe uma aba, confirma o recolhimento
+  automático e navega pela barra recolhida (21 verificações no total).
 
 ## Novidades da v0.28.0
 

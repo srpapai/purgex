@@ -1,0 +1,127 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace PurgeX;
+
+/// <summary>
+/// Menu lateral recolhível. A barra de ícones é gerada a partir dos botões reais da navegação,
+/// então não há uma segunda lista de páginas para manter. Escolher uma ação recolhe o menu.
+/// </summary>
+public partial class MainWindow
+{
+    private const double ExpandedSidebarWidth = 256;
+    private const double CollapsedSidebarWidth = 76;
+
+    private readonly Dictionary<string, RadioButton> _railByPage = new(StringComparer.OrdinalIgnoreCase);
+    private bool _syncingRail;
+    private string? _currentPage;
+
+    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject root) where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T found) yield return found;
+            foreach (T nested in FindVisualChildren<T>(child)) yield return nested;
+        }
+    }
+
+    /// <summary>Cria os botões da barra recolhida lendo ícone, texto e página dos botões originais.</summary>
+    private void BuildNavRail()
+    {
+        if (NavRailItems.Children.Count > 0) return;
+
+        string? lastGroup = null;
+        foreach (RadioButton nav in FindVisualChildren<RadioButton>(NavScroll))
+        {
+            if (nav.Tag is not string page || string.IsNullOrWhiteSpace(page)) continue;
+
+            string icon = "\uE700";
+            string label = page;
+            if (nav.Content is Panel panel)
+            {
+                var texts = panel.Children.OfType<TextBlock>().ToList();
+                icon = texts.FirstOrDefault()?.Text ?? icon;
+                label = texts.LastOrDefault(t => t.Visibility == Visibility.Visible
+                                                 && !string.IsNullOrWhiteSpace(t.Text) && t.Text.Length > 1)?.Text ?? page;
+            }
+
+            string group = (nav.Parent as FrameworkElement)?.Name ?? "";
+            if (_railByPage.Count > 0 && group != lastGroup)
+                NavRailItems.Children.Add(new Border
+                {
+                    Height = 1,
+                    Margin = new Thickness(14, 5, 14, 4),
+                    Background = (Brush)FindResource("Line")
+                });
+            lastGroup = group;
+
+            var railItem = new RadioButton
+            {
+                Style = (Style)FindResource("NavRailItem"),
+                Tag = page,
+                ToolTip = label,
+                Content = new TextBlock
+                {
+                    Text = icon,
+                    FontFamily = (FontFamily)FindResource("Icons"),
+                    FontSize = 16,
+                    TextAlignment = TextAlignment.Center
+                }
+            };
+            AutomationProperties.SetAutomationId(railItem, "Rail" + page);
+            railItem.Checked += RailNav_Checked;
+            NavRailItems.Children.Add(railItem);
+            _railByPage[page] = railItem;
+        }
+    }
+
+    private void BtnSidebarToggle_Click(object sender, RoutedEventArgs e) =>
+        ApplySidebarCollapsed(!_settings.SidebarCollapsed);
+
+    private void ApplySidebarCollapsed(bool collapsed, bool save = true)
+    {
+        BuildNavRail();
+        SideCol.Width = new GridLength(collapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
+        NavScroll.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        NavRail.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+        SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        BtnSidebarToggle.Content = "\uE700";
+        BtnSidebarToggle.ToolTip = collapsed ? "Expandir menu" : "Recolher menu";
+
+        if (save && _settings.SidebarCollapsed != collapsed)
+        {
+            _settings.SidebarCollapsed = collapsed;
+            _settings.Save();
+        }
+        if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
+    }
+
+    private void SyncRailSelection(string page)
+    {
+        if (!_railByPage.TryGetValue(page, out RadioButton? rail) || rail.IsChecked == true) return;
+        _syncingRail = true;
+        try { rail.IsChecked = true; }
+        finally { _syncingRail = false; }
+    }
+
+    private void RailNav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_syncingRail) return;
+        if (sender is not RadioButton rail || rail.Tag is not string page) return;
+        _currentPage = page;
+
+        // O botão da barra só espelha o botão original: título, grupo e carregamento de dados
+        // continuam em Nav_Checked, que também recolhe o menu.
+        if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton main)
+        {
+            if (main.IsChecked != true) { main.IsChecked = true; return; }
+        }
+        ShowPage(page);
+        LoadPageData(page);
+        ApplySidebarCollapsed(true);
+    }
+}
