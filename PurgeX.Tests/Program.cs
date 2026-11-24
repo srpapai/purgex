@@ -126,8 +126,8 @@ internal static class Program
 
         r.Test("URL de releases gera a URL da API ou desativa a consulta", () =>
         {
-            Assert.Equal("https://api.github.com/repos/GustavoReset/PurgeX/releases/latest",
-                         CoreLogic.ApiUrlFromReleasesUrl("https://github.com/GustavoReset/PurgeX/releases/latest"));
+            Assert.Equal("https://api.github.com/repos/srpapai/purgex/releases/latest",
+                         CoreLogic.ApiUrlFromReleasesUrl("https://github.com/srpapai/purgex/releases/latest"));
             Assert.True(CoreLogic.ApiUrlFromReleasesUrl("") is null);
             Assert.True(CoreLogic.ApiUrlFromReleasesUrl("https://outro-site.com/x/y") is null);
         });

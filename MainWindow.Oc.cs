@@ -645,7 +645,7 @@ public partial class MainWindow
             dual = channels.Count < 2 || channels.Distinct(StringComparer.OrdinalIgnoreCase).Count() >= 2;
         }
 
-        HardwareErrors errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
+        HardwareErrors errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7), force: true);
         GpuInfo? gpu = _gpus.FirstOrDefault();
         bool nvidia = gpu != null &&
                       (gpu.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ||

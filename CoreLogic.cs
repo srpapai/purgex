@@ -72,7 +72,7 @@ public static class CoreLogic
         $"Volta {tweakCount} ajuste(s) ao estado em que estavam antes dessa ação. Nada mais será alterado.";
 
     /// <summary>Feed padrão. Quem distribui o app pode trocar isso na página Atualizações.</summary>
-    public const string DefaultUpdateFeedUrl = "https://github.com/GustavoReset/PurgeX/releases/latest";
+    public const string DefaultUpdateFeedUrl = "https://github.com/srpapai/purgex/releases/latest";
 
     /// <summary>
     /// Define qual feed usar. A escolha feita pelo usuário na interface vale mais que os arquivos do build

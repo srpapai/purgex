@@ -19,6 +19,13 @@ public partial class MainWindow : Window
     private readonly SensorMonitor _monitor;
     private readonly DispatcherTimer _timer;
     private readonly ICollectionView _view;
+
+    // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
+    private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
+    private const double PageCacheSeconds = 15;
+    // Diagnóstico de sensores consulta registry + identidade do usuário: no máximo a cada 10 s.
+    private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
+
     private string? _category;   // filtro por chip (null = todos)
     private string _search = ""; // filtro por texto
 
@@ -106,6 +113,14 @@ public partial class MainWindow : Window
         RefreshUpdatePage();
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
+        // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
+        _monitor = new SensorMonitor();
+        _view = CollectionViewSource.GetDefaultView(_monitor.Rows);
+        _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SensorRow.Hardware)));
+        SensorGrid.ItemsSource = _view;
+        SystemSub.Text = "Lendo informações do sistema…";
+        StatusText.Text = "Detectando o hardware…";
+
         string page = string.IsNullOrWhiteSpace(startPage) ? "PageDash" : startPage;
         if (page == "PageDash")
         {
@@ -122,19 +137,12 @@ public partial class MainWindow : Window
             LoadPageData(page);
         }
 
-        // Sensores: a lista começa vazia e é preenchida quando a detecção do hardware termina (LoadHardwareAsync).
-        _monitor = new SensorMonitor();
-        _view = CollectionViewSource.GetDefaultView(_monitor.Rows);
-        _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SensorRow.Hardware)));
-        SensorGrid.ItemsSource = _view;
-        SystemSub.Text = "Lendo informações do sistema…";
-        StatusText.Text = "Detectando o hardware…";
-
         InitBench();
         SnapshotUsb();
         RefreshDrives();
         if (page == "PageDash") TitlePage.Text = "Visão geral";
-        UpdateDashboard();
+        // UpdateDashboard() completo antes de Show() fazia Event Log, registry e SetupDi de forma síncrona.
+        // Os dados chegam em LoadHardwareAsync e o timer atualiza a tela com calma depois de aberta.
 
         // A janela aparece já; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
         Loaded += async (_, _) =>
@@ -240,9 +248,11 @@ public partial class MainWindow : Window
     // ---------------- Sensores da CPU (PawnIO) ----------------
 
     /// <summary>Mostra o aviso no menu quando temperatura/consumo da CPU não respondem, com o motivo provável.</summary>
-    private void UpdateCpuSensorWarning()
+    private void UpdateCpuSensorWarning(bool force = false)
     {
         if (!_monitor.IsOpen) return; // ainda detectando: não acusar falta de sensor antes da hora
+        if (!force && (DateTime.Now - _cpuSensorCheckedAt).TotalSeconds < 10) return;
+        _cpuSensorCheckedAt = DateTime.Now;
         var p = _monitor.DiagnoseCpuSensors();
         CpuSensorWarn.Visibility = p == SensorMonitor.CpuSensorProblem.None ? Visibility.Collapsed : Visibility.Visible;
         CpuSensorWarnText.Text = p switch
@@ -468,6 +478,12 @@ public partial class MainWindow : Window
     /// <summary>Carrega os dados de uma página ao abrir (também usado pelo --page= nos testes de UI).</summary>
     private void LoadPageData(string page)
     {
+        // WMI, registry, SetupDi e Event Log não precisam ser refeitos a cada clique nas mesmas abas.
+        // Botões explícitos de "Atualizar" chamam seus próprios métodos e ignoram este cache.
+        if (_pageLoadedAt.TryGetValue(page, out DateTime loadedAt)
+            && (DateTime.Now - loadedAt).TotalSeconds < PageCacheSeconds) return;
+        _pageLoadedAt[page] = DateTime.Now;
+
         switch (page)
         {
             case "PageDash": UpdateDashboard(); break;
@@ -491,7 +507,11 @@ public partial class MainWindow : Window
     private void ShowPage(string name)
     {
         foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
-            p.Visibility = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
+        {
+            // Atribuir Visibility invalida layout mesmo quando o valor é o mesmo.
+            Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
+            if (p.Visibility != desired) p.Visibility = desired;
+        }
     }
 
     // ---------------- Sistema ----------------
@@ -2357,7 +2377,7 @@ public partial class MainWindow : Window
     {
         if (_gpus.Count == 0) return null;
         var g = _gpus[0];
-        if (g.NvmlHandle != IntPtr.Zero && Nvml.PowerUsageMw(g.NvmlHandle) is uint mw) return mw / 1000f;
+        if (g.NvmlHandle != IntPtr.Zero && g.LivePowerW() is float w) return w;
         return _monitor.Rows.FirstOrDefault(r => r.Hardware == g.Name && r.Type == SensorType.Power)?.RawValue;
     }
 

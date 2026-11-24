@@ -1,3 +1,14 @@
+## Novidades da v0.27.0
+
+- **Abertura enxuta**: nada de Event Log, registro USB/COM ou WHEA antes da janela; a ordem de inicialização foi corrigida
+  para criar os sensores antes de navegar (`--page=`).
+- **Cache de página (15 s)**: alternar abas não repete WMI/SetupDi/registry. Botões de atualização explícitos ignoram o cache.
+- **Event Log compartilhado**: dashboard e PURGEX OC reaproveitam a mesma contagem de WHEA/resets por 60 s; *Analisar meu PC*
+  força leitura nova.
+- **GPU NVML compartilhada**: 8 leituras por segundo viraram 1; consumo da GPU também vem dessa leitura.
+- **Aviso de sensores** verificado a cada 10 s em vez de 1 s.
+- **Executável** de ~188 MB para ~83 MB (compressão no single-file). Feed padrão corrigido para `srpapai/purgex`.
+
 ## Novidades da v0.26.0
 
 - **Analisador de overclock em PURGEX OC**: botão *Analisar meu PC* gera recomendações concretas (valor inicial, onde

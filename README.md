@@ -1,4 +1,4 @@
-# PURGEX — v0.26.0
+# PURGEX — v0.27.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,19 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.27.0
+
+- **Abertura mais rápida**: a varredura do Event Log, do registro USB/COM e do WHEA não roda mais antes da janela aparecer.
+  Esses dados são carregados logo depois, junto com a detecção de hardware.
+- **Troca de aba sem recálculo**: consultas caras (disco, energia, startup, apps, USB, drivers e OC) ficam em cache por
+  15 s. Alternar entre abas não refaz WMI/SetupDi; os botões *Atualizar* continuam forçando leitura nova.
+- **Leitura de sensores mais leve**: o diagnóstico de sensores da CPU passou de 1 vez por segundo para 1 a cada 10 s, e
+  as 8 consultas NVML da GPU agora são compartilhadas por tick (dashboard, stress, gargalo e aba GPU usam a mesma leitura).
+- **Pacote 56% menor**: o executável único passou de ~188 MB para ~83 MB com compressão, sem custo perceptível na abertura
+  (~1,3 s aquecido). ReadyToRun foi testado e descartado por deixar a abertura mais lenta.
+- **Identidade única**: o feed padrão aponta para `srpapai/purgex` em vez do repositório antigo. O build local continua
+  sem verificação de atualização (`sem-update.txt`).
 
 ## Novidades da v0.26.0
 

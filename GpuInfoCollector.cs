@@ -15,22 +15,50 @@ public sealed class GpuInfo
     internal IntPtr NvmlHandle { get; set; }
     internal ulong VramBytes { get; set; }
 
+    // NVML custa caro por chamada e o timer pedia as mesmas 8 leituras várias vezes por segundo
+    // (Painel de stress, aba GPU, dashboard e gargalo). Uma leitura compartilhada por tick basta.
+    private List<KeyValuePair<string, string>>? _liveExtras;
+    private DateTime _liveAt = DateTime.MinValue;
+    private float? _livePowerW;
+
+    private void RefreshLiveIfStale()
+    {
+        if (_liveExtras != null && (DateTime.Now - _liveAt).TotalMilliseconds < 900) return;
+        _liveAt = DateTime.Now;
+
+        var list = new List<KeyValuePair<string, string>>();
+        var h = NvmlHandle;
+        _livePowerW = null;
+        if (h != IntPtr.Zero)
+        {
+            if (Nvml.PState(h) is int p) list.Add(new("Estado de desempenho", $"P{p}"));
+            if (Nvml.ThrottleReasons(h) is ulong r) list.Add(new("PerfCap (limitador)", PerfCap(r)));
+            if (Nvml.PowerUsageMw(h) is uint pw)
+            {
+                _livePowerW = pw / 1000f;
+                if (Nvml.PowerLimitMw(h) is uint lim && lim > 0)
+                    list.Add(new("Consumo / limite", $"{pw / 1000.0:0.0} W · {100.0 * pw / lim:0} %"));
+            }
+            if (Nvml.Util(h) is Nvml.Utilization u) list.Add(new("Controlador de memória", $"{u.Memory} %"));
+            if (Nvml.EncoderUtil(h) is uint enc) list.Add(new("Encoder (NVENC)", $"{enc} %"));
+            if (Nvml.DecoderUtil(h) is uint dec) list.Add(new("Decoder (NVDEC)", $"{dec} %"));
+            if (Nvml.CurPcieGen(h) is uint g && Nvml.CurPcieWidth(h) is uint w) list.Add(new("PCIe em uso", $"{PcieName(g)} x{w}"));
+        }
+        _liveExtras = list;
+    }
+
     /// <summary>Leituras dinâmicas que o LibreHardwareMonitor não traz (P-state, PerfCap...).</summary>
     public List<KeyValuePair<string, string>> LiveExtras()
     {
-        var list = new List<KeyValuePair<string, string>>();
-        var h = NvmlHandle;
-        if (h == IntPtr.Zero) return list;
+        RefreshLiveIfStale();
+        return _liveExtras!;
+    }
 
-        if (Nvml.PState(h) is int p) list.Add(new("Estado de desempenho", $"P{p}"));
-        if (Nvml.ThrottleReasons(h) is ulong r) list.Add(new("PerfCap (limitador)", PerfCap(r)));
-        if (Nvml.PowerUsageMw(h) is uint pw && Nvml.PowerLimitMw(h) is uint lim && lim > 0)
-            list.Add(new("Consumo / limite", $"{pw / 1000.0:0.0} W · {100.0 * pw / lim:0} %"));
-        if (Nvml.Util(h) is Nvml.Utilization u) list.Add(new("Controlador de memória", $"{u.Memory} %"));
-        if (Nvml.EncoderUtil(h) is uint enc) list.Add(new("Encoder (NVENC)", $"{enc} %"));
-        if (Nvml.DecoderUtil(h) is uint dec) list.Add(new("Decoder (NVDEC)", $"{dec} %"));
-        if (Nvml.CurPcieGen(h) is uint g && Nvml.CurPcieWidth(h) is uint w) list.Add(new("PCIe em uso", $"{PcieName(g)} x{w}"));
-        return list;
+    /// <summary>Consumo NVML da leitura compartilhada; nulo quando o driver não responde ou não há NVML.</summary>
+    internal float? LivePowerW()
+    {
+        RefreshLiveIfStale();
+        return _livePowerW;
     }
 
     private static string PerfCap(ulong r)

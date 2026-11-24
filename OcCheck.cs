@@ -6,20 +6,50 @@ namespace PurgeX;
 /// <summary>Apoio da aba PURGEX OC: procura erros de hardware no registro do Windows e identifica a placa-mãe.</summary>
 public static class OcCheck
 {
-    /// <summary>Conta erros WHEA (CPU/RAM/PCIe) e reinícios do driver de vídeo desde o instante informado.</summary>
-    public static HardwareErrors ErrorsSince(DateTime since)
+    // O Event Log é caro de varrer (dois EventLogReader completos). Dashboard e PURGEX OC pedem a
+    // mesma janela de 7 dias; uma leitura compartilhada com validade curta evita o trabalho duplicado.
+    private static readonly object _errorsGate = new();
+    private static HardwareErrors? _errorsCached;
+    private static DateTime _errorsCachedAt = DateTime.MinValue;
+    private static DateTime _errorsSinceCached = DateTime.MinValue;
+
+    /// <summary>
+    /// Conta erros WHEA (CPU/RAM/PCIe) e reinícios do driver de vídeo desde o instante informado.
+    /// Reaproveita a leitura por até 60 s; use <paramref name="force"/> numa ação explícita do usuário.
+    /// </summary>
+    public static HardwareErrors ErrorsSince(DateTime since, bool force = false)
     {
+        if (!force)
+        {
+            lock (_errorsGate)
+            {
+                if (_errorsCached is not null
+                    && (DateTime.Now - _errorsCachedAt).TotalSeconds < 60
+                    && Math.Abs((since - _errorsSinceCached).TotalMinutes) < 2)
+                    return _errorsCached;
+            }
+        }
+
         string t = since.ToUniversalTime().ToString("o");
+        HardwareErrors result;
         try
         {
             int whea = Count($"*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and TimeCreated[@SystemTime>='{t}']]]", out string? lastWhea);
             int gpu = Count($"*[System[((Provider[@Name='nvlddmkm'] and (EventID=13 or EventID=153)) or (Provider[@Name='Display'] and EventID=4101) or Provider[@Name='amdkmdag']) and TimeCreated[@SystemTime>='{t}']]]", out string? lastGpu);
-            return new HardwareErrors(whea, gpu, lastWhea ?? lastGpu, null);
+            result = new HardwareErrors(whea, gpu, lastWhea ?? lastGpu, null);
         }
         catch (Exception ex)
         {
-            return new HardwareErrors(0, 0, null, ex.Message);
+            result = new HardwareErrors(0, 0, null, ex.Message);
         }
+
+        lock (_errorsGate)
+        {
+            _errorsCached = result;
+            _errorsCachedAt = DateTime.Now;
+            _errorsSinceCached = since;
+        }
+        return result;
     }
 
     private static int Count(string xpath, out string? last)

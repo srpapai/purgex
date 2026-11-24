@@ -30,7 +30,7 @@ taskkill /f /im PurgeX.exe >nul 2>&1
 if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
 
 echo Gerando PurgeX.exe (%RID%, .NET embutido) ...
-dotnet publish PurgeX.csproj -c Release -r %RID% --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o "%OUT%" -nologo
+dotnet publish PurgeX.csproj -c Release -r %RID% --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o "%OUT%" -nologo
 if errorlevel 1 (
     echo.
     echo FALHOU. Nenhum arquivo publicado.
