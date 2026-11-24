@@ -67,6 +67,8 @@ public partial class MainWindow : Window
     private List<BackgroundApp> _apps = new();
     private readonly List<Tweak> _tweaks = WindowsTweaks.All().Where(t => t.Category == "Jogos").ToList(); // só as definições; o estado é lido ao abrir a página
     private readonly List<Tweak> _cleanTweaks = WindowsTweaks.All().Where(t => t.Category == "Limpeza").ToList();
+    // Ajustes de sistema/desempenho (visualfx, serviços, recursos legados) ficam em Otimização, mas fora dos presets.
+    private readonly List<Tweak> _systemTweaks = WindowsTweaks.All().Where(t => t.Category == "Sistema").ToList();
     private List<CleanupItem> _cleanupItems = WindowsCleanup.ListItems();
     private DispatcherTimer? _autoCleanTimer;
     private bool _autoCleanBusy;
@@ -143,6 +145,9 @@ public partial class MainWindow : Window
                                                 DateTime.UtcNow))
                 _ = CheckForUpdatesAsync(false);
         };
+
+        // A limpeza automática de memória pertence à página Limpeza, mas o timer deve iniciar no arranque.
+        RestoreAutoCleanSettings();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) =>
@@ -1025,6 +1030,22 @@ public partial class MainWindow : Window
     // ---------------- PURGEX OTIMIZA ----------------
 
     /// <summary>Carrega a página PURGEX OTIMIZA quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
+    /// <summary>Restaura as opções de limpeza automática e inicia o timer. Chamado no arranque e ao abrir Limpeza.</summary>
+    private void RestoreAutoCleanSettings()
+    {
+        if (ChkAutoClean == null) return;
+        ChkAutoClean.IsChecked = _settings.AutoCleanMemory;
+        int[] mins = { 1, 3, 5, 10 };
+        int idx = Array.IndexOf(mins, _settings.AutoCleanMemoryMinutes);
+        if (idx < 0) idx = 2;
+        if (CmbAutoCleanInterval != null) CmbAutoCleanInterval.SelectedIndex = idx;
+        int[] thresholds = { 60, 70, 80, 90 };
+        int tidx = Array.IndexOf(thresholds, _settings.AutoCleanRamThresholdPercent);
+        if (tidx < 0) tidx = 1;
+        if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
+        if (_settings.AutoCleanMemory) AutoClean_Changed(null!, null!);
+    }
+
     private void InitOptimize()
     {
         if (!_optInit)
@@ -1036,20 +1057,11 @@ public partial class MainWindow : Window
         }
         RefreshApps();
         UpdateRamStatus();
-
-        // Memória automática: restaura estado salvo
-        if (ChkAutoClean != null)
+        if (OptSystemTweaks != null && OptSystemTweaks.ItemsSource == null)
         {
-            ChkAutoClean.IsChecked = _settings.AutoCleanMemory;
-            int[] mins = { 1, 3, 5, 10 };
-            int idx = Array.IndexOf(mins, _settings.AutoCleanMemoryMinutes);
-            if (idx < 0) idx = 2;
-            if (CmbAutoCleanInterval != null) CmbAutoCleanInterval.SelectedIndex = idx;
-            int[] thresholds = { 60, 70, 80, 90 };
-            int tidx = Array.IndexOf(thresholds, _settings.AutoCleanRamThresholdPercent);
-            if (tidx < 0) tidx = 1;
-            if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
-            if (_settings.AutoCleanMemory) AutoClean_Changed(null!, null!);
+            foreach (var t in _systemTweaks)
+                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
+            OptSystemTweaks.ItemsSource = _systemTweaks;
         }
         RefreshActionHistory();
     }
@@ -1104,7 +1116,7 @@ public partial class MainWindow : Window
         try
         {
             var failed = new List<string>();
-            var all = _tweaks.Concat(_cleanTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+            var all = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
             foreach (var (id, wasOn) in last.States)
             {
                 if (!all.TryGetValue(id, out var t)) continue;
@@ -1117,6 +1129,7 @@ public partial class MainWindow : Window
             _settings.Save();
             OptTweaks.ItemsSource = null;
             OptTweaks.ItemsSource = _tweaks;
+            if (OptSystemTweaks != null) { OptSystemTweaks.ItemsSource = null; OptSystemTweaks.ItemsSource = _systemTweaks; }
             CleanTweaks.ItemsSource = null;
             CleanTweaks.ItemsSource = _cleanTweaks;
             RefreshActionHistory();
@@ -1142,6 +1155,7 @@ public partial class MainWindow : Window
         }
         if (CleanupList != null && CleanupList.ItemsSource == null)
             CleanupList.ItemsSource = _cleanupItems;
+        RestoreAutoCleanSettings();
     }
 
     private void UpdateRamStatus()
@@ -1404,6 +1418,7 @@ public partial class MainWindow : Window
         _settings.Save();
         OptTweaks.ItemsSource = null;
         OptTweaks.ItemsSource = _tweaks;
+        if (OptSystemTweaks != null) { OptSystemTweaks.ItemsSource = null; OptSystemTweaks.ItemsSource = _systemTweaks; }
         CleanTweaks.ItemsSource = null;
         CleanTweaks.ItemsSource = _cleanTweaks;
         return failed;
@@ -1435,8 +1450,8 @@ public partial class MainWindow : Window
 
     private void BtnBattery_Click(object sender, RoutedEventArgs e)
     {
-        // visualfx está entre os ajustes de limpeza; backgroundapps, entre os de jogos.
-        var tweaks = _tweaks.Concat(_cleanTweaks).Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
+        // visualfx está entre os ajustes de sistema; backgroundapps, entre os de jogos.
+        var tweaks = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
         if (!ConfirmImpact("Economia de bateria", tweaks,
                            "Não desativa hibernação, CompactOS nem recursos de segurança.")) return;
         try
@@ -1764,7 +1779,7 @@ public partial class MainWindow : Window
         var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        var all = _tweaks.Concat(_cleanTweaks).ToList();
+        var all = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).ToList();
         RecordAction("Restaurar originais", all);
         bool restart = all.Any(t => t.NeedsRestart && _settings.TweakBackup.ContainsKey(t.Id));
         var failed = WindowsTweaks.RestoreAll(all, _settings);

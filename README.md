@@ -1,10 +1,26 @@
-# PURGEX — v0.23
+# PURGEX — v0.24.0
 
 > **Download oficial:** apenas em [github.com/GustavoReset/PurgeX/releases](https://github.com/GustavoReset/PurgeX/releases).
 > O app roda como administrador; não use versões baixadas de outros lugares.
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.24.0
+
+- **Limpeza e Otimização separadas por natureza**:
+  - A **limpeza automática de memória** saiu de Otimização e passou para o topo de **Limpeza** (o timer agora inicia
+    no arranque, e não só quando a página é aberta).
+  - **Desempenho visual, serviços em segundo plano, SMB1/Telnet e IE11** saíram de "Ajustes de limpeza" e agora
+    aparecem em **Otimização**, no card *AJUSTES DE SISTEMA E SEGURANÇA*. **Limpeza** ficou só com arquivos, memória,
+    limpezas rápidas, manutenção SFC/DISM e privacidade/telemetria.
+  - Os presets **não mudaram de comportamento**: *Máximo desempenho* continua sem desativar serviços e
+    *Economia de bateria* continua usando `visualfx`.
+
+## Novidades da v0.23.1
+
+- **Caixas de seleção legíveis**: os `ComboBox` da página de Otimização (intervalo e limiar da limpeza automática)
+  e da página de Atualizações agora usam o tema do app — antes o texto ficava invisível numa caixa aparentemente vazia.
 
 ## Novidades da v0.23
 
@@ -205,8 +221,8 @@ App WPF (.NET 8) com:
   - **PURGEX** · Sistema, Sensores, Placa de vídeo, Discos, Energia, Rede.
   - **PURGEX JOGOS** · Biblioteca, FPS estimado, Gargalo, Overlay.
   - **PURGEX DESEMPENHO** · Benchmark, Stress test, Overclock.
-  - **PURGEX FERRAMENTAS** · Otimização (em seções), Inicialização, Instalar apps, Drivers, Integração.
-  - **PURGEX LIMPEZA** · Limpeza (arquivos, limpezas rápidas, manutenção SFC/DISM, telemetria e serviços).
+  - **PURGEX FERRAMENTAS** · Otimização (RAM, programas, ajustes de jogos e de sistema, presets), Inicialização, Instalar apps, Drivers, Integração.
+  - **PURGEX LIMPEZA** · Limpeza (arquivos, memória, limpezas rápidas, manutenção SFC/DISM, privacidade e telemetria).
   - **PURGEX MAKER** · Portas COM, Drivers seriais.
 - Botão de **modo escuro/claro** no canto superior direito (`ThemeManager.cs`); a escolha fica salva. O overlay de jogos e os avisos de dispositivo ficam sempre escuros.
 - Leitura ao vivo de temperatura e carga da CPU e da GPU sempre visível no rodapé do menu.

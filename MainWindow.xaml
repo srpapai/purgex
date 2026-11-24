@@ -2140,6 +2140,7 @@
                         </Expander>
 
                         <Expander Header="PROGRAMAS E AJUSTES DO WINDOWS" Style="{StaticResource SectionExpander}" IsExpanded="True">
+                        <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -2225,6 +2226,48 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+
+                        <!-- Ajustes de sistema: antes estavam rotulados como limpeza -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click"/>
+                                </Grid>
+                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                    Desempenho visual, serviços em segundo plano e recursos legados. Não mexemos em segurança
+                                    (Defender, Integridade de Memória, UAC, Windows Update).
+                                </TextBlock>
+                                <ItemsControl x:Name="OptSystemTweaks">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
+                                                              VerticalAlignment="Top" Margin="0,1,12,0"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,110,0"/>
+                                                            <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Muted}"
+                                                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        </StackPanel>
                         </Expander>
 
                         <Expander Header="PRESETS" Style="{StaticResource SectionExpander}" IsExpanded="True">
@@ -2248,35 +2291,6 @@
                                         FontSize="14" Padding="24,14" VerticalAlignment="Center" Click="BtnGameOpt_Click"/>
                             </Grid>
                         </Border>
-                        <!-- Memória automática -->
-                        <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                            <StackPanel>
-                                <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
-                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
-                                    passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
-                                </TextBlock>
-                                <StackPanel Orientation="Horizontal">
-                                    <CheckBox x:Name="ChkAutoClean" Content="Ativar limpeza automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
-                                    <TextBlock Text="a cada" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                                    <ComboBox x:Name="CmbAutoCleanInterval" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
-                                        <ComboBoxItem Content="1 min"/>
-                                        <ComboBoxItem Content="3 min"/>
-                                        <ComboBoxItem Content="5 min"/>
-                                        <ComboBoxItem Content="10 min"/>
-                                    </ComboBox>
-                                    <TextBlock Text="se RAM acima de" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                                    <ComboBox x:Name="CmbAutoCleanThreshold" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
-                                        <ComboBoxItem Content="60%"/>
-                                        <ComboBoxItem Content="70%"/>
-                                        <ComboBoxItem Content="80%"/>
-                                        <ComboBoxItem Content="90%"/>
-                                    </ComboBox>
-                                </StackPanel>
-                                <TextBlock x:Name="AutoCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            </StackPanel>
-                        </Border>
-
                         <!-- Presets -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                             <StackPanel>
@@ -2320,8 +2334,37 @@
                     <StackPanel Margin="36,30,36,30">
                         <StackPanel Margin="0,0,0,20">
                             <TextBlock Text="LIMPEZA" Style="{StaticResource H1}"/>
-                            <TextBlock Text="Limpeza de arquivos e ajustes de telemetria/privacidade do Windows" Style="{StaticResource Sub}"/>
+                            <TextBlock Text="Limpeza de arquivos, memória e ajustes de privacidade do Windows" Style="{StaticResource Sub}"/>
                         </StackPanel>
+
+                        <!-- Memória automática (antes ficava em Otimização) -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                    Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
+                                    passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ChkAutoClean" Content="Ativar limpeza automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
+                                    <TextBlock Text="a cada" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                                    <ComboBox x:Name="CmbAutoCleanInterval" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                        <ComboBoxItem Content="1 min"/>
+                                        <ComboBoxItem Content="3 min"/>
+                                        <ComboBoxItem Content="5 min"/>
+                                        <ComboBoxItem Content="10 min"/>
+                                    </ComboBox>
+                                    <TextBlock Text="se RAM acima de" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                                    <ComboBox x:Name="CmbAutoCleanThreshold" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                        <ComboBoxItem Content="60%"/>
+                                        <ComboBoxItem Content="70%"/>
+                                        <ComboBoxItem Content="80%"/>
+                                        <ComboBoxItem Content="90%"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <TextBlock x:Name="AutoCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
 
                         <!-- Limpeza de arquivos do Windows -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
@@ -2367,17 +2410,17 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Ajustes de limpeza/telemetria do Windows -->
+                        <!-- Privacidade: só telemetria e sugestões (serviços/visualfx foram para Otimização) -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0" VerticalAlignment="Top">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="AJUSTES DE LIMPEZA E TELEMETRIA" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click"/>
                                 </Grid>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Interruptor aplica na hora. O valor original é guardado na primeira alteração. Não mexemos em segurança
-                                    (Defender, Integridade de Memória, UAC, Windows Update).
+                                    Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original
+                                    é guardado na primeira alteração.
                                 </TextBlock>
                                 <ItemsControl x:Name="CleanTweaks">
                                     <ItemsControl.ItemTemplate>

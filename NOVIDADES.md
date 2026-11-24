@@ -1,3 +1,19 @@
+## Novidades da v0.24.0
+
+- **Limpeza e Otimização separadas por natureza**:
+  - A **limpeza automática de memória** saiu de Otimização e passou para o topo de **Limpeza**. O timer agora é
+    iniciado no arranque do app, sem depender da abertura da página.
+  - **Desempenho visual, serviços em segundo plano, SMB1/Telnet e IE11** saíram de "Ajustes de limpeza" e agora
+    ficam em **Otimização**, no card *AJUSTES DE SISTEMA E SEGURANÇA* (categoria `Sistema`). Limpeza ficou com
+    arquivos, memória, limpezas rápidas, manutenção e privacidade/telemetria.
+  - Os presets continuam iguais: *Máximo desempenho* não desativa serviços e *Economia de bateria* usa `visualfx`.
+
+## Novidades da v0.23.1
+
+- **Caixas de seleção legíveis**: os `ComboBox` da página de Otimização (intervalo e limiar da limpeza automática)
+  e da página de Atualizações agora usam o tema do app. Antes o texto ficava invisível — a caixa parecia vazia,
+  mas ainda era selecionável. O item escolhido aparece com o acento vermelho.
+
 ## Novidades da v0.23
 
 - **Logo nova**: imagem própria do PURGEX com fundo transparente na barra de título, no tema claro, no selo e no ícone
