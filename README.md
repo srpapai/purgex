@@ -1,4 +1,4 @@
-# PURGEX — v0.31.0
+# PURGEX — v0.32.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,17 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.32.0
+
+- **Página Diagnóstico**: um painel único responde o que este PC oferece e por quê — administrador, LibreHardwareMonitor,
+  PawnIO, temperatura da CPU, NVML, ray tracing (DXR), erros WHEA, Ryzen Master, SDK Corsair, OpenRGB, winget e drivers
+  seriais embutidos. Cada item traz o valor lido e o motivo quando algo falta; nada é instalado automaticamente.
+- **Coleta fora da interface**: NVML, D3D12, Event Log e a sonda do OpenRGB rodam em segundo plano; o botão
+  *VERIFICAR DE NOVO* força uma leitura nova.
+- **Navegação**: a nova página entra na sidebar e na barra recolhida pelo mesmo mecanismo das demais, sem lista duplicada.
+- **Testes**: `testar-ui.ps1` renderiza 16 páginas; `testar-uia.ps1` faz 25 verificações e espera o diagnóstico carregar
+  antes de auditar a geometria das linhas.
 
 ## Novidades da v0.31.0
 

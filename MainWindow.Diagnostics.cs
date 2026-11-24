@@ -1,0 +1,128 @@
+using System.IO;
+using System.Net.Sockets;
+using System.Windows;
+
+namespace PurgeX;
+
+/// <summary>Uma linha do diagnóstico: o que existe, o valor lido e o motivo de não existir.</summary>
+public sealed record DiagnosticItem(string Group, string Name, string Value, string Detail);
+
+public partial class MainWindow
+{
+    private bool _diagLoading;
+
+    private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadDiagnosticsAsync();
+
+    private async Task LoadDiagnosticsAsync()
+    {
+        if (_diagLoading) return;
+        _diagLoading = true;
+        BtnDiagRefresh.IsEnabled = false;
+        DiagSub.Text = "Verificando…";
+        try
+        {
+            var items = await Task.Run(() => CollectDiagnostics(_monitor));
+            DiagList.ItemsSource = items;
+            DiagSub.Text = $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Append("Diagnóstico", ex);
+            DiagSub.Text = "Não foi possível completar a verificação: " + ex.Message;
+        }
+        finally
+        {
+            BtnDiagRefresh.IsEnabled = true;
+            _diagLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// Reúne num só lugar o estado de cada fonte que o app usa. Roda em segundo plano:
+    /// NVML, D3D12, Event Log e a sonda do OpenRGB podem demorar e não devem travar a interface.
+    /// </summary>
+    private static List<DiagnosticItem> CollectDiagnostics(SensorMonitor monitor)
+    {
+        var list = new List<DiagnosticItem>();
+
+        // Acesso
+        bool admin = SensorMonitor.IsElevated;
+        list.Add(new("Acesso", "Administrador", admin ? "sim" : "não",
+            admin ? "Registro, drivers e leituras internas da CPU liberados."
+                  : "Abra o PURGEX aceitando o pedido de administrador para liberar todas as áreas."));
+
+        // Sensores
+        string lhm = monitor.IsOpen ? $"ativo · {monitor.Rows.Count} leituras" : "iniciando…";
+        list.Add(new("Sensores", "LibreHardwareMonitor", lhm,
+            "CPU, placa-mãe, memória, discos e rede. Ventoinhas e tensões dependem do que a placa expõe."));
+
+        bool pawn = SensorMonitor.IsPawnIOInstalled;
+        list.Add(new("Sensores", "PawnIO", pawn ? "instalado" : "não instalado",
+            pawn ? "Driver da temperatura e do consumo da CPU."
+                 : "Sem ele não há temperatura/consumo da CPU. Instale pelo botão CORRIGIR em Sensores."));
+
+        float? temp = monitor.CpuTemperature;
+        list.Add(new("Sensores", "Temperatura da CPU", temp is float t ? $"{t:0} °C" : "sem leitura",
+            temp is not null ? "Leitura do pacote via PawnIO."
+                             : SensorMonitor.Explain(monitor.DiagnoseCpuSensors())));
+
+        // Vídeo
+        bool nvml = Nvml.Available;
+        list.Add(new("Vídeo", "NVML", nvml ? $"disponível · {Nvml.Devices().Count} GPU" : "sem driver NVIDIA",
+            nvml ? $"Driver NVIDIA {Nvml.DriverVersion() ?? "—"}. Habilita detalhes e ajustes temporários de energia/clock."
+                 : "GPU AMD/Intel não usam NVML; os ajustes de OC por driver não se aplicam."));
+
+        string? dxr = GpuRtBench.CheckSupport("");
+        list.Add(new("Vídeo", "Ray tracing (DXR 1.1)", dxr is null ? "com suporte" : "indisponível",
+            dxr ?? "Núcleos RT de hardware disponíveis para o benchmark DXR."));
+
+        // Confiabilidade
+        try
+        {
+            var errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
+            list.Add(new("Confiabilidade", "Erros de hardware", $"{errors.Whea} WHEA · {errors.GpuResets} resets",
+                errors.Error ?? "Contagem dos últimos 7 dias no registro de eventos do Windows."));
+        }
+        catch (Exception ex)
+        {
+            list.Add(new("Confiabilidade", "Erros de hardware", "indisponível", ex.Message));
+        }
+
+        // Integrações
+        bool ryzen = RyzenMasterInstalled();
+        list.Add(new("Integrações", "Ryzen Master", ryzen ? "instalado" : "não instalado",
+            ryzen ? "Opção citada nos passos de Curve Optimizer; a BIOS continua sendo o caminho permanente."
+                  : "Sem ele, os ajustes de CPU/RAM são feitos direto na BIOS."));
+
+        string corsairDll = Path.Combine(AppSettings.Folder, "iCUESDK.x64_2019.dll");
+        bool corsair = File.Exists(corsairDll);
+        list.Add(new("Integrações", "SDK Corsair", corsair ? "presente" : "não instalado",
+            corsair ? "DLL do iCUE pronta para a integração de iluminação."
+                    : "Use o botão BAIXAR O SDK DA CORSAIR em Integração, se tiver hardware Corsair."));
+
+        string openRgb = OpenRgbStatus();
+        list.Add(new("Integrações", "OpenRGB", openRgb,
+            "Servidor SDK em 127.0.0.1:6742. Cobre Aura, Mystic Light, RGB Fusion e outros."));
+
+        // Ferramentas
+        bool winget = AppInstaller.WingetAvailable;
+        list.Add(new("Ferramentas", "winget", winget ? "disponível" : "não encontrado",
+            winget ? "Instalador dos catálogos de apps, drivers e IDE Arduino."
+                   : "Instale o App Installer da Microsoft Store; em PC recém-formatado ele aparece após atualizar."));
+
+        list.Add(new("Ferramentas", "Drivers seriais embutidos", $"{MakerDrivers.Chips.Length} chips",
+            "Drivers oficiais incluídos no pacote, instaláveis sem internet em PURGEX MAKER."));
+
+        return list;
+    }
+
+    private static string OpenRgbStatus()
+    {
+        try
+        {
+            using var tcp = new TcpClient();
+            return tcp.ConnectAsync("127.0.0.1", 6742).Wait(1200) ? "servidor ativo" : "sem servidor";
+        }
+        catch { return "sem servidor"; }
+    }
+}

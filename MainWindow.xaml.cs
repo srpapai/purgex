@@ -251,6 +251,8 @@ public partial class MainWindow : Window
         }
 
         await Task.WhenAll(LoadInfo(), LoadSensors(), LoadGpu());
+        // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
+        if (_currentPage == "PageDiag") _ = LoadDiagnosticsAsync();
     }
 
     // ---------------- Sensores da CPU (PawnIO) ----------------
@@ -506,6 +508,7 @@ public partial class MainWindow : Window
         {
             case "PageDash": UpdateDashboard(); break;
             case "PageSensors": RefreshSensorSources(); break;
+            case "PageDiag": _ = LoadDiagnosticsAsync(); break;
             case "PageDisks": RefreshDiskHealth(); break;
             case "PageEnergy": RefreshEnergy(); break;
             case "PageOc": UpdateOcGpuState(); UpdateRecentErrors(); break;
@@ -527,7 +530,7 @@ public partial class MainWindow : Window
 
     private void ShowPage(string name)
     {
-        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
+        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageDiag, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
         {
             // Atribuir Visibility invalida layout mesmo quando o valor é o mesmo.
             Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;

@@ -1,3 +1,10 @@
+## Novidades da v0.32.0
+
+- **Página Diagnóstico**: 12 verificações num só lugar — acesso, sensores, vídeo, confiabilidade, integrações e ferramentas.
+  Cada linha mostra o valor e o motivo da ausência, sem inventar leitura e sem instalar nada.
+- **Leitura em segundo plano**: NVML, D3D12, Event Log e OpenRGB não travam a interface; botão para repetir a checagem.
+- **UIA**: 25 verificações; a geometria do diagnóstico é auditada depois que as linhas carregam (86 controles).
+
 ## Novidades da v0.31.0
 
 - **Cadeado sem brecha**: restauração em massa, histórico, presets, inicialização e drivers seriais também travam.

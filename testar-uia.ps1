@@ -3,7 +3,7 @@ param(
     [string[]]$Pages = @(
         "PageDash", "PageSystem", "PageSensors", "PageGpu", "PageOptimize", "PageClean",
         "PageInteg", "PageDisks", "PageEnergy", "PageOc", "PageApps", "PageMakerPorts",
-        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate"
+        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag"
     ),
     [int]$TimeoutSeconds = 25
 )
@@ -110,6 +110,25 @@ function Wait-TitlePart([string]$part, [int]$seconds) {
     return $null
 }
 
+function Wait-ByNameRetry([int]$processId, [string]$name, [int]$seconds = 12) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+        try {
+            $cond = New-Object System.Windows.Automation.PropertyCondition(
+                [System.Windows.Automation.AutomationElement]::ProcessIdProperty, $processId)
+            $w = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst(
+                [System.Windows.Automation.TreeScope]::Children, $cond)
+            if ($w) {
+                $c = New-Object System.Windows.Automation.PropertyCondition(
+                    [System.Windows.Automation.AutomationElement]::NameProperty, $name)
+                if ($w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)) { return $true }
+            }
+        } catch { }
+        Start-Sleep -Milliseconds 250
+    }
+    return $false
+}
+
 function Invoke-Element($el) {
     $pattern = $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
     $pattern.Invoke()
@@ -132,7 +151,7 @@ $expected = @{
     PageOptimize = "Otimiza"; PageClean = "Limpeza"; PageInteg = "Integra"; PageDisks = "Discos";
     PageEnergy = "Energia"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
     PageDriver = "Drivers"; PageStartup = "Inicializa"; PageLauncher = "Biblioteca";
-    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"
+    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"
 }
 
 $failures = 0
@@ -178,6 +197,9 @@ try {
             $failures++
             continue
         }
+
+        # O diagnóstico é assíncrono: esperar o conteúdo antes de auditar a geometria das linhas.
+        if ($page -eq "PageDiag") { [void](Wait-ByNameRetry $proc.Id "LibreHardwareMonitor") }
 
         $zero = 0; $over = 0; $all = $null
         for ($try = 0; $try -lt 3 -and $null -eq $all; $try++) {
@@ -227,6 +249,17 @@ try {
         if ($page -eq "PageSensors" -and -not (Find-ByName $win "FONTES DE LEITURA")) {
             Write-Host "FALHA PageSensors : painel de fontes de leitura nao encontrado"
             $failures++
+        }
+        if ($page -eq "PageDiag") {
+            if (-not (Find-ById $win "DiagList")) {
+                Write-Host "FALHA PageDiag : lista de diagnostico nao encontrada"
+                $failures++
+            } elseif (-not (Wait-ByNameRetry $proc.Id "LibreHardwareMonitor")) {
+                Write-Host "FALHA PageDiag : diagnostico nao carregou"
+                $failures++
+            } else {
+                $extra = " · diagnostico carregado"
+            }
         }
         if ($page -eq "PageSystem" -and -not (Find-ById $win "BtnReport")) {
             Write-Host "FALHA PageSystem : botao de relatorio nao encontrado"
@@ -340,6 +373,6 @@ try {
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 5) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 6) verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1
