@@ -142,13 +142,18 @@ public partial class CleanPage : UserControl
         }
     }
 
-    /// <summary>Log rolante: mantém as últimas linhas para não travar a UI com texto gigante.</summary>
+    /// <summary>
+    /// Log rolante: mantém as últimas linhas para não travar a UI. Acompanha o fim automaticamente
+    /// só enquanto o usuário não rola para cima ler; nesse caso a leitura não é interrompida.
+    /// </summary>
     private void AppendMaint(string text)
     {
+        bool atEnd = MaintLogScroll.VerticalOffset >= MaintLogScroll.ScrollableHeight - 1;
         string all = MaintLog.Text + text;
         var lines = all.Split('\n');
         if (lines.Length > 300) all = string.Join("\n", lines.TakeLast(300));
         MaintLog.Text = all;
+        if (atEnd) MaintLogScroll.ScrollToEnd();
     }
 
     private static int RunCmdStreaming(string cmd, IProgress<string> progress, CancellationToken ct)

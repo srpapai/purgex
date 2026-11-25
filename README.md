@@ -1,4 +1,4 @@
-# PURGEX — v0.42.0
+# PURGEX — v0.43.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.43.0
+
+- **Leitura em ultrawide**: o conteúdo passa a ter teto de 1600 px e fica centralizado. Em monitor largo as linhas não se estendem sem fim; na janela padrão de 1320 px nada muda.
+- **Log da manutenção sem interrupção**: `sfc`/`DISM` acompanham o fim do log automaticamente, mas param de rolar se você subir para ler linhas anteriores.
+- **Testes**: build sem avisos, 62 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.42.0
 

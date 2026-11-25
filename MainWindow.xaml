@@ -335,7 +335,8 @@
             </Border>
 
             <!-- ===== Conteúdo ===== -->
-            <Grid Grid.Row="1" Grid.Column="1">
+            <!-- Teto de leitura: em monitor ultrawide as linhas não se estendem sem fim. -->
+            <Grid Grid.Row="1" Grid.Column="1" MaxWidth="1600" HorizontalAlignment="Center">
 
                 <local:DashPage x:Name="PageDash"/>
 

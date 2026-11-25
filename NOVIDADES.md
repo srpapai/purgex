@@ -1,3 +1,9 @@
+## Novidades da v0.43.0
+
+- **Ultrawide legível**: conteúdo limitado a 1600 px e centralizado; a janela de 1320 px continua igual.
+- **Log de sfc/DISM**: acompanha o fim sozinho, mas respeita a leitura quando você rola para cima.
+- **Validação**: build sem avisos, 62 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.42.0
 
 - **Janela adaptada à tela**: o tamanho inicial respeita a área útil do monitor e é centralizado nela. Notebook 1366×768 abre sem cortar a barra; monitor grande mantém 1320×840.

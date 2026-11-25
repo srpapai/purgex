@@ -132,7 +132,7 @@
                                 <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="DISM RESTOREHEALTH" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnDism_Click"/>
                                 <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click"/>
                             </WrapPanel>
-                            <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                            <ScrollViewer x:Name="MaintLogScroll" MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
                                 <TextBlock x:Name="MaintLog" FontFamily="{StaticResource Mono}" FontSize="10.5" TextWrapping="Wrap"/>
                             </ScrollViewer>
                         </StackPanel>
