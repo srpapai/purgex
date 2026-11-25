@@ -1,4 +1,4 @@
-# PURGEX — v0.44.0
+# PURGEX — v0.45.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.45.0
+
+- **Otimização abre mais rápido**: as quatro consultas DISM dos recursos opcionais passam a rodar em paralelo e com cache de 15 s; a leitura individual continua como fallback e a escrita invalida o cache. A página pronta caiu de ~4,7 s para ~2,4 s no mesmo equipamento.
+- **Auditoria de carga**: confirmado que `LoadPageData` carrega só a aba ativa, que ETW/NVML/bitmap são adiados e que os timers de 10 s têm gates. Nada disso foi alterado.
+- **Validação**: build sem avisos, 71 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI também em 3440×1440.
 
 ## Novidades da v0.44.0
 

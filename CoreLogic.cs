@@ -59,6 +59,15 @@ public static class CoreLogic
         (id.Equals("backgroundapps", StringComparison.OrdinalIgnoreCase) ||
          id.Equals("visualfx", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Interpreta a resposta do DISM sobre um recurso opcional. Mantém a regra antiga: "Enabled Pending"
+    /// também conta como habilitado, porque contém "State : Enabled".
+    /// </summary>
+    public static bool DismFeatureEnabled(string? output) =>
+        output is not null &&
+        (output.Contains("State : Enabled", StringComparison.OrdinalIgnoreCase) ||
+         output.Contains("Estado : Habilitado", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Extrai o percentual de saídas como "Verificação 42% concluída" ou "[==== 75% ====]".</summary>
     public static int? ParsePercent(string? line)
     {

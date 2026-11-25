@@ -1,3 +1,9 @@
+## Novidades da v0.45.0
+
+- **DISM paralelo**: recursos opcionais lidos de uma vez, em paralelo, com cache curto e invalidação após escrita. A aba OTIMIZA fica pronta em ~2,4 s em vez de ~4,7 s; o estado lido é o mesmo.
+- **Auditoria de performance**: nenhum trabalho pesado desnecessário em páginas ocultas; navegação, gates e cache de 15 s permanecem intactos.
+- **Validação**: build sem avisos, 71 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em ultrawide.
+
 ## Novidades da v0.44.0
 
 - **Ultrawide verificado de verdade**: render em 3440×1440 com as 19 páginas; conteúdo centralizado e dentro dos 1600 px tanto com menu recolhido quanto aberto.

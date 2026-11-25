@@ -21,6 +21,8 @@ public sealed class Tweak : INotifyPropertyChanged
     /// <summary>Grupo para a UI: "Jogos" (PURGEX OTIMIZA) ou "Limpeza" (telemetria/serviços/recursos).</summary>
     public string Category { get; init; } = "Jogos";
     internal Func<bool?> Read { get; init; } = () => null;
+    /// <summary>Recursos do DISM que este ajuste lê. Usado para pré-carregá-los em paralelo.</summary>
+    internal string[] Features { get; init; } = Array.Empty<string>();
     internal Action<bool, AppSettings> Write { get; init; } = (_, _) => { };
     internal Action<AppSettings> Restore { get; init; } = _ => { };
 
@@ -348,15 +350,42 @@ public static class WindowsTweaks
     }
 
     // ------------------------------------------------------------------ recursos opcionais do Windows (DISM)
-    private static bool FeatureEnabled(string name)
+    // Cada consulta ao DISM custa ~1 s. Na abertura da página elas são feitas em paralelo uma única vez;
+    // depois, um cache de 15 s evita repeti-las. Escrita sempre invalida o cache.
+    private static Dictionary<string, bool>? _featureStates;
+    private static DateTime _featureStatesAt = DateTime.MinValue;
+    private static readonly TimeSpan FeatureStateTtl = TimeSpan.FromSeconds(15);
+
+    private static bool FeatureEnabledFresh(string name)
     {
         var o = RunProcess("dism.exe", $"/online /get-featureinfo /featurename:{name}");
-        return o.Contains("State : Enabled", StringComparison.OrdinalIgnoreCase) ||
-               o.Contains("Estado : Habilitado", StringComparison.OrdinalIgnoreCase);
+        return CoreLogic.DismFeatureEnabled(o);
     }
+
+    private static bool FeatureEnabled(string name)
+    {
+        if (_featureStates is null || DateTime.UtcNow - _featureStatesAt > FeatureStateTtl)
+            return FeatureEnabledFresh(name); // fora da página, mantém o comportamento de antes
+        return _featureStates.TryGetValue(name, out bool enabled) && enabled;
+    }
+
+    /// <summary>Pré-carrega todos os recursos usados pelos ajustes em paralelo, antes de ler a página.</summary>
+    public static void RefreshFeatureStates(IEnumerable<Tweak> tweaks)
+    {
+        string[] names = tweaks.SelectMany(t => t.Features)
+                               .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (names.Length == 0) return;
+        var tasks = names.Select(n => Task.Run(() => new KeyValuePair<string, bool>(n, FeatureEnabledFresh(n))));
+        var states = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in Task.WhenAll(tasks).GetAwaiter().GetResult()) states[pair.Key] = pair.Value;
+        _featureStates = states;
+        _featureStatesAt = DateTime.UtcNow;
+    }
+
     private static void FeatureSet(string name, bool enable)
     {
         RunProcess("dism.exe", $"/online {(enable ? "/enable-feature" : "/disable-feature")} /featurename:{name} /norestart");
+        _featureStates = null;
     }
     private static Tweak FeatureTweak(string id, string category, string title, string desc, string effect,
                                       string featureName, bool needsRestart, string[]? extraFeatures = null)
@@ -365,6 +394,7 @@ public static class WindowsTweaks
         return new Tweak
         {
             Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category,
+            Features = features,
             Read = () => features.All(f => !FeatureEnabled(f)),
             Write = (disable, s) =>
             {

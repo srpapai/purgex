@@ -32,6 +32,7 @@ public partial class OptimizePage : UserControl
     /// <summary>Carrega a página quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
     public void Init()
     {
+        App.Mark("opt: inicio");
         if (!_optInit)
         {
             _optInit = true;
@@ -39,16 +40,26 @@ public partial class OptimizePage : UserControl
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
             OptTweaks.ItemsSource = GameTweaks;
         }
+        App.Mark("opt: ajustes de jogos");
 
         RefreshApps();
+        App.Mark("opt: apps em segundo plano");
         UpdateRamStatus();
 
         if (OptSystemTweaks != null && OptSystemTweaks.ItemsSource == null)
         {
+            // DISM é caro: consulta todos os recursos de uma vez, em paralelo, antes de ler os ajustes.
+            App.Mark("opt: recursos DISM em paralelo");
+            WindowsTweaks.RefreshFeatureStates(SystemTweaks);
+            App.Mark("opt: recursos DISM prontos");
             foreach (var t in SystemTweaks)
+            {
+                App.Mark("opt: tweak " + t.Id);
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
+            }
             OptSystemTweaks.ItemsSource = SystemTweaks;
         }
+        App.Mark("opt: ajustes de sistema");
 
         if (OptPrivacyTweaks != null && OptPrivacyTweaks.ItemsSource == null)
         {
@@ -56,8 +67,10 @@ public partial class OptimizePage : UserControl
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
             OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
         }
+        App.Mark("opt: privacidade");
 
         RefreshActionHistory();
+        App.Mark("opt: historico");
     }
 
     public void UpdateRamStatus()

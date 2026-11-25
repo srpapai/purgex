@@ -9,6 +9,21 @@ internal static class Program
     {
         var r = new Runner();
 
+        r.Test("DISM: recurso habilitado em inglês", () =>
+            Assert.True(CoreLogic.DismFeatureEnabled("Feature Name : SMB1Protocol\nState : Enabled\n")));
+
+        r.Test("DISM: recurso habilitado em português", () =>
+            Assert.True(CoreLogic.DismFeatureEnabled("Nome do recurso : TelnetClient\nEstado : Habilitado\n")));
+
+        r.Test("DISM: recurso desabilitado", () =>
+            Assert.False(CoreLogic.DismFeatureEnabled("Nome do recurso : TFTP\nEstado : Desabilitado\n")));
+
+        r.Test("DISM: habilitado pendente continua habilitado", () =>
+            Assert.True(CoreLogic.DismFeatureEnabled("State : Enabled Pending\n")));
+
+        r.Test("DISM: resposta vazia não é habilitado", () =>
+            Assert.False(CoreLogic.DismFeatureEnabled("")));
+
         r.Test("SFC: extrai percentual de linha em português", () =>
             Assert.Equal(42, CoreLogic.ParsePercent("Verificação 42% concluída.")));
 
