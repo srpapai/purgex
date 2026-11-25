@@ -1,4 +1,4 @@
-# PURGEX — v0.35.0
+# PURGEX — v0.36.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,14 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.36.0
+
+- **Abertura mais rápida**: o bitmap do Benchmark, a sessão ETW do gargalo e a leitura de NVML do OC agora são criados só quando essas páginas abrem; o histórico de alterações saiu do construtor. A janela pronta caiu de ~1,37 s para ~0,97 s no mesmo PC.
+- **Segundo plano mais leve**: o *health check* do dashboard (Event Log, registry e SetupDi) roda só com a aba na tela; os ticks de faixa lateral e gargalo também são condicionados. As definições de tweaks passaram a ser lidas uma vez, não três.
+- **Menos escrita em disco**: restaurar a limpeza automática no arranque e checar alertas sem novidade não regravam mais `settings.json` a cada 10 s.
+- **Perfil melhor**: `--profile` agora inclui licença/EULA e marca cada coleta de hardware (WMI, LHM, GPU).
+- **Testes**: build sem avisos, 42 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.35.0
 

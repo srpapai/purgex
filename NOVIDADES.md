@@ -1,3 +1,11 @@
+## Novidades da v0.36.0
+
+- **Inicialização sob demanda**: bitmap do Bench, sessão ETW do Gargalo e consultas NVML do OC só quando a página abre. Pedidos feitos antes do hardware ficar pronto ficam pendentes e são atendidos ao fim da coleta. Janela pronta em ~0,97 s (antes ~1,37 s).
+- **Menos custo recorrente**: health do dashboard com Event Log/registry/SetupDi só com a aba visível; painel de Stress e leitura do Gargalo condicionados à aba ou a uma sessão ativa; leitura lateral da CPU separada do painel completo.
+- **Sem escrita redundante**: restaurar a limpeza automática no arranque e alertas sem novidade não chamam mais `Settings.Save()`. O último check WHEA em memória evita regravar `settings.json` a cada 10 s.
+- **Perfil completo**: `--profile` passa a medir licença, EULA e cada coleta de hardware; as três chamadas a `WindowsTweaks.All()` viraram uma.
+- **Validação**: build sem avisos, 42 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.35.0
 
 - **Corrigir erros em mestre/detalhe**: filtros por categoria, busca com contador e estado vazio; seleção mostra descrição, impacto, alvo e o estado atual lido somente para leitura antes do Enter. Log em `Expander` para não roubar altura da lista.

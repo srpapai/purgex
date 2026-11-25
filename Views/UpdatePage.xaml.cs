@@ -14,6 +14,8 @@ public partial class UpdatePage : UserControl
     private string? _lastUpdateUrl;
     private bool _refreshingUpdateUi;
     private DateTime _lastAlertCheck = DateTime.MinValue;
+    // Cadência dos alertas fica em memória: gravar settings.json a cada 10 s não era necessário.
+    private DateTime? _lastWheaCheck;
 
     public UpdatePage() => InitializeComponent();
 
@@ -43,8 +45,12 @@ public partial class UpdatePage : UserControl
 
     private static string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
 
-    /// <summary>Chamado ao abrir a aba (o construtor também chama para pintar a versão).</summary>
-    public void Init() => RefreshUpdatePage();
+    /// <summary>Chamado ao abrir a aba (o construtor só pinta versão/canal e os pontinhos).</summary>
+    public void Init()
+    {
+        RefreshUpdatePage();
+        RefreshChangeHistory();
+    }
 
     /// <summary>Consulta a release; nunca baixa nem executa nada. Só avisa e abre o site se o usuário pedir.</summary>
     public async Task CheckForUpdatesAsync(bool manual)
@@ -140,7 +146,6 @@ public partial class UpdatePage : UserControl
             Visibility dot = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag)
                 ? Visibility.Visible : Visibility.Collapsed;
             SetUpdateDots(dot);
-            RefreshChangeHistory();
         }
         finally { _refreshingUpdateUi = false; }
     }
@@ -245,7 +250,8 @@ public partial class UpdatePage : UserControl
     {
         try
         {
-            DateTime since = Settings.LastWheaCheckUtc?.ToLocalTime() ?? DateTime.Now.AddHours(-1);
+            DateTime since = _lastWheaCheck?.ToLocalTime() ?? Settings.LastWheaCheckUtc?.ToLocalTime()
+                             ?? DateTime.Now.AddHours(-1);
             var errors = await Task.Run(() => OcCheck.ErrorsSince(since));
             float? temp = Monitor.CpuTemperature;
             var now = DateTime.UtcNow;
@@ -260,9 +266,8 @@ public partial class UpdatePage : UserControl
 
             if (lines.Count == 0)
             {
-                Settings.LastWheaCheckUtc = now;
-                Settings.Save();
-                return;
+                _lastWheaCheck = now;
+                return; // sem alerta: nada mudou no settings.json, não há por que regravá-lo
             }
 
             string text = string.Join("\n", lines.Select(l => l.Message));
@@ -281,6 +286,7 @@ public partial class UpdatePage : UserControl
             });
             if (lines.Any(l => l.Kind == "WHEA")) Settings.LastWheaAlertUtc = now;
             if (lines.Any(l => l.Kind == "Temperatura")) Settings.LastTempAlertUtc = now;
+            _lastWheaCheck = now;
             Settings.LastWheaCheckUtc = now;
             Settings.Save();
         }

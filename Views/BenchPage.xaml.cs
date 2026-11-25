@@ -12,6 +12,7 @@ public partial class BenchPage : System.Windows.Controls.UserControl
     public PerfRuntime Runtime { get; set; } = null!;
 
     private System.Windows.Media.Imaging.WriteableBitmap? _benchBitmap;
+    private bool _benchInitialized;
     private DispatcherTimer? _benchTimer;
     private DateTime _benchStart;
     private string _benchPhase = "";
@@ -32,6 +33,8 @@ public partial class BenchPage : System.Windows.Controls.UserControl
     }
 public void Init()
     {
+        if (_benchInitialized) return;
+        _benchInitialized = true;
         _benchBitmap = new System.Windows.Media.Imaging.WriteableBitmap(BenchRenderer.Width, BenchRenderer.Height, 96, 96,
                                                                        PixelFormats.Bgra32, null);
         BenchImage.Source = _benchBitmap;

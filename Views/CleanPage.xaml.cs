@@ -57,7 +57,8 @@ public partial class CleanPage : UserControl
         int tidx = Array.IndexOf(thresholds, Settings.AutoCleanRamThresholdPercent);
         if (tidx < 0) tidx = 1;
         if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
-        if (Settings.AutoCleanMemory) AutoClean_Changed(null!, null!);
+        // Restaurar o que já está no settings.json não deve regravar o arquivo no arranque.
+        if (Settings.AutoCleanMemory) ApplyAutoCleanSettings(save: false);
     }
 
     /// <summary>A aba Limpeza não mostra mais ajustes; o método permanece para o "Restaurar tudo" da janela.</summary>
@@ -175,7 +176,9 @@ public partial class CleanPage : UserControl
 
     // ---------------- Memória automática ----------------
 
-    private void AutoClean_Changed(object sender, RoutedEventArgs e)
+    private void AutoClean_Changed(object sender, RoutedEventArgs e) => ApplyAutoCleanSettings(save: true);
+
+    private void ApplyAutoCleanSettings(bool save)
     {
         // O SelectedIndex do XAML dispara isto durante InitializeComponent, antes da injeção.
         if (Settings is null || ChkAutoClean == null || CmbAutoCleanInterval == null) return;
@@ -190,7 +193,7 @@ public partial class CleanPage : UserControl
         int tidx = CmbAutoCleanThreshold?.SelectedIndex ?? 1;
         if (tidx < 0 || tidx >= thresholds.Length) tidx = 1;
         Settings.AutoCleanRamThresholdPercent = thresholds[tidx];
-        Settings.Save();
+        if (save) Settings.Save();
 
         if (on)
         {

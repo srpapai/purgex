@@ -65,20 +65,8 @@ public partial class App : Application
         }
         base.OnStartup(e);
 
-        // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
-        var license = Licensing.Status();
-        if (!license.Ok)
-        {
-            if (new LicenseWindow().ShowDialog() == true) license = Licensing.Status();
-            if (!license.Ok) { Shutdown(); return; }
-        }
-
-        if (!Eula.Accepted)
-        {
-            if (new EulaWindow().ShowDialog() != true) { Shutdown(); return; }
-        }
-
         // --page=PageOptimize abre direto numa página (usado nos testes de UI e na captura de tela).
+        // Lido antes da licença para que --profile também meça WMI/EULA, sem nenhum efeito colateral.
         string? startPage = null, screenshot = null;
         foreach (string arg in e.Args)
         {
@@ -92,6 +80,23 @@ public partial class App : Application
             catch { }
             Mark("app: inicio");
         }
+
+        // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
+        Mark("licenca: inicio");
+        var license = Licensing.Status();
+        if (!license.Ok)
+        {
+            if (new LicenseWindow().ShowDialog() == true) license = Licensing.Status();
+            if (!license.Ok) { Shutdown(); return; }
+        }
+        Mark("licenca: ok");
+
+        if (!Eula.Accepted)
+        {
+            if (new EulaWindow().ShowDialog() != true) { Shutdown(); return; }
+        }
+        Mark("eula: ok");
+
         var window = new MainWindow(startPage);
         Mark("app: janela construida");
         if (!string.IsNullOrWhiteSpace(screenshot))

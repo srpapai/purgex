@@ -114,7 +114,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateDashScores();
             ShowEvents();
         }
-        if (full || (DateTime.Now - _healthAt).TotalSeconds > 60) UpdateDashHealth();
+        // Event Log, registry e SetupDi só quando a Visão geral está na tela.
+        if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60)) UpdateDashHealth();
     }
 
     private static string F(float? v, string fmt, string unit) => v is float x ? x.ToString(fmt) + unit : "—";

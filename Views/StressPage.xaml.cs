@@ -181,6 +181,15 @@ public partial class StressPage : System.Windows.Controls.UserControl
         StStatusLabel.Foreground = alert ? Ink : Muted;
     }
 
+    /// <summary>Leitura leve da lateral: continua atualizando mesmo com a aba de Stress fechada.</summary>
+    public void UpdateSidebar()
+    {
+        float? temp = Runtime.Monitor.CpuTemperature;
+        float? load = Runtime.Monitor.CpuLoad;
+        Runtime.SetSidebarTemp(temp == null ? "—" : $"{temp:0.#} °C");
+        Runtime.SetSidebarLoad(load == null ? "—" : $"{load:0} %");
+    }
+
     public void UpdatePanel()
     {
         float? temp = Runtime.Monitor.CpuTemperature;

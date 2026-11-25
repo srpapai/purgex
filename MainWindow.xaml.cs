@@ -24,6 +24,9 @@ public partial class MainWindow : Window
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
     private const double PageCacheSeconds = 15;
+    // Páginas abertas antes do hardware ficar pronto são inicializadas assim que a coleta termina.
+    private readonly HashSet<string> _pendingPageInit = new(StringComparer.OrdinalIgnoreCase);
+    private bool _hardwareReady;
     // Diagnóstico de sensores consulta registry + identidade do usuário: no máximo a cada 10 s.
     private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
 
@@ -48,10 +51,12 @@ public partial class MainWindow : Window
 
     // PURGEX OTIMIZA / LIMPEZA
     // As listas ficam na janela: dashboard e "Restaurar tudo" também as usam. Os controles recebem as mesmas instâncias.
-    private readonly List<Tweak> _tweaks = WindowsTweaks.All().Where(t => t.Category == "Jogos").ToList(); // só as definições; o estado é lido ao abrir a página
-    private readonly List<Tweak> _cleanTweaks = WindowsTweaks.All().Where(t => t.Category == "Limpeza").ToList();
+    // Uma única leitura das definições: antes eram três chamadas idênticas no arranque.
+    private static readonly List<Tweak> TweakDefinitions = WindowsTweaks.All();
+    private readonly List<Tweak> _tweaks = TweakDefinitions.Where(t => t.Category == "Jogos").ToList(); // só as definições; o estado é lido ao abrir a página
+    private readonly List<Tweak> _cleanTweaks = TweakDefinitions.Where(t => t.Category == "Limpeza").ToList();
     // Ajustes de sistema/desempenho (visualfx, serviços, recursos legados) ficam em Otimização, mas fora dos presets.
-    private readonly List<Tweak> _systemTweaks = WindowsTweaks.All().Where(t => t.Category == "Sistema").ToList();
+    private readonly List<Tweak> _systemTweaks = TweakDefinitions.Where(t => t.Category == "Sistema").ToList();
 
     // Stress de GPU (estilo FurMark)
     private readonly GpuBurn _burn;
@@ -192,8 +197,7 @@ public partial class MainWindow : Window
             SyncRailSelection(page);
         }
 
-        PageBench.Init();
-        App.Mark("ctor: bench + pagina inicial");
+        App.Mark("ctor: pagina inicial");
         SnapshotUsb();
         RefreshDrives();
         if (page == "PageDash") TitlePage.Text = "Visão geral";
@@ -221,11 +225,12 @@ public partial class MainWindow : Window
             if (_gpuBenchActive) return;
             _monitor.Refresh();
             PageSensors.UpdateStatus();
-            PageStress.UpdatePanel();
+            PageStress.UpdateSidebar();
+            if (PageStress.IsVisible || TestRunning || _gpuBurnOn) PageStress.UpdatePanel();
             UpdateGpuLive();
             UpdateCpuSensorWarning();
             CollectDashSample();
-            PageBottleneck.Update();
+            if (PageBottleneck.IsVisible || PageBottleneck.SessionActive) PageBottleneck.Update();
             if (PageBench.IsVisible) PageBench.UpdateLive();
             if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
         };
@@ -258,11 +263,13 @@ public partial class MainWindow : Window
     /// <summary>Coletas lentas da abertura, em paralelo e fora da thread da janela; cada parte preenche a tela quando fica pronta.</summary>
     private async Task LoadHardwareAsync()
     {
+        App.Mark("hw: inicio");
         async Task LoadInfo()
         {
             try
             {
                 var info = await Task.Run(SystemInfoCollector.Collect);
+                App.Mark("hw: sistema (WMI)");
                 PageSystem.SetCategories(info, 0);
                 PageSystem.Status = $"{Environment.MachineName} · {info.Count} categorias";
             }
@@ -273,6 +280,7 @@ public partial class MainWindow : Window
         {
             try { await _monitor.OpenAsync(); }
             catch (Exception ex) { PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
+            App.Mark("hw: sensores (LHM)");
             _monitor.Refresh();
             UpdateCpuSensorWarning();
             PageSensors.AddCategoryChips();
@@ -283,16 +291,21 @@ public partial class MainWindow : Window
         {
             try { _gpus = await Task.Run(GpuInfoCollector.Collect); }
             catch { _gpus = new(); }
+            App.Mark("hw: gpu (DXGI/NVML/WMI)");
             PageGpu.SetGpus(_gpus);
 
-            // Dependem do nome da GPU/CPU
+            // Dependem do nome da GPU/CPU. Gargalo/OC não são abertos aqui: ETW e NVML
+            // só valem o custo quando o usuário entra nessas páginas (EnsurePageReady).
             InitGames();
-            PageBottleneck.Init(); PageOverlay.Init();
-            PageOc.Init();
+            PageOverlay.Init();
             UpdateDashboard();
         }
 
         await Task.WhenAll(LoadInfo(), LoadSensors(), LoadGpu());
+        App.Mark("hw: pronto");
+        _hardwareReady = true;
+        foreach (string page in _pendingPageInit.ToArray()) EnsurePageReady(page);
+        _pendingPageInit.Clear();
         // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
         if (_currentPage == "PageDiag") PageDiag.Reload();
     }
@@ -393,6 +406,25 @@ public partial class MainWindow : Window
         ApplySidebarCollapsed(true);
     }
 
+    /// <summary>
+    /// ETW/NVML/bitmap só são criados quando a página abre. Se o hardware ainda está sendo lido,
+    /// o pedido fica pendente e é atendido no fim de LoadHardwareAsync.
+    /// </summary>
+    private void EnsurePageReady(string page)
+    {
+        if (!_hardwareReady)
+        {
+            _pendingPageInit.Add(page);
+            return;
+        }
+        switch (page)
+        {
+            case "PageBench": PageBench.Init(); break;
+            case "PageBottleneck": PageBottleneck.Init(); break;
+            case "PageOc": PageOc.Init(); break;
+        }
+    }
+
     /// <summary>Carrega os dados de uma página ao abrir (também usado pelo --page= nos testes de UI).</summary>
     private void LoadPageData(string page)
     {
@@ -410,7 +442,9 @@ public partial class MainWindow : Window
             case "PageRepair": PageRepair.Init(); break;
             case "PageDisks": PageDisks.Reload(); break;
             case "PageEnergy": PageEnergy.Reload(); break;
-            case "PageOc": PageOc.Refresh(); break;
+            case "PageOc": EnsurePageReady(page); PageOc.Refresh(); break;
+            case "PageBench": EnsurePageReady(page); break;
+            case "PageBottleneck": EnsurePageReady(page); break;
             case "PageInteg": PageInteg.Init(); break;
             case "PageLauncher": PageLauncher.Init(); break;
             case "PageDriver": PageDriver.Init(); break;

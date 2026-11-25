@@ -18,7 +18,8 @@ public partial class OcPage : System.Windows.Controls.UserControl
     private Brush Fg => (Brush)FindResource("Fg");
     private Brush Ink => (Brush)FindResource("Ink");
     private Brush Card => (Brush)FindResource("Card");
-private uint? _ocClockCap;
+private bool _ocInitialized;
+    private uint? _ocClockCap;
     private uint? _ocPendingCap;
     private CancellationTokenSource? _ocCts;
     private bool _ocRunning;
@@ -42,6 +43,8 @@ private uint? _ocClockCap;
 
     public void Init()
     {
+        if (_ocInitialized) return; // os chips de clock são criados uma única vez
+        _ocInitialized = true;
         nint ocGpu = OcGpu;
         OcGpuTitle.Text = ((Runtime.Gpus.Count > 0) ? ("GPU · " + GameCatalog.ShortGpuName(Runtime.Gpus[0].Name).ToUpperInvariant()) : "GPU");
         if (ocGpu == IntPtr.Zero)
