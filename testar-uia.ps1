@@ -145,6 +145,29 @@ function Select-Element($el) {
     $pattern.Select()
 }
 
+function Set-Value($el, [string]$text) {
+    $pattern = $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $pattern.SetValue($text)
+}
+
+# Os CheckBox das listas so aparecem na raw view depois que o filtro é aplicado.
+function Count-RawCheckboxes($el) {
+    if (-not $el) { return 0 }
+    $stack = New-Object 'System.Collections.Generic.Stack[System.Windows.Automation.AutomationElement]'
+    $stack.Push($el)
+    $total = 0
+    while ($stack.Count -gt 0) {
+        $node = $stack.Pop()
+        if ($node.Current.ControlType -eq [System.Windows.Automation.ControlType]::CheckBox) { $total++ }
+        $child = [System.Windows.Automation.TreeWalker]::RawViewWalker.GetFirstChild($node)
+        while ($child) {
+            $stack.Push($child)
+            $child = [System.Windows.Automation.TreeWalker]::RawViewWalker.GetNextSibling($child)
+        }
+    }
+    return $total
+}
+
 # Titulo esperado na barra (o sufixo vem do ultimo TextBlock do RadioButton da sidebar).
 # Sem acentos: o PowerShell 5.1 le o arquivo como ANSI e acabaria comparando texto corrompido.
 $expected = @{
@@ -292,6 +315,48 @@ try {
                 Write-Host "FALHA PageOptimize : privacidade/telemetria nao esta na aba de otimizacao"
                 $failures++
             } else { $extra = " · privacidade em Otimizacao" }
+
+            # Filtro rapido e os dois ajustes novos: verificacoes de UIA sem tocar registry.
+            $optWin = Wait-AppWindow $proc.Id 5
+            $search = if ($optWin) { Find-ById $optWin "TweakSearch" } else { $null }
+            $clear = if ($optWin) { Find-ById $optWin "BtnClearFilter" } else { $null }
+            $chipAll = if ($optWin) { Find-ById $optWin "ChipAll" } else { $null }
+            if (-not $search -or -not $clear -or -not $chipAll) {
+                Write-Host "FALHA PageOptimize : campo de busca ou chips do filtro ausentes"
+                $failures++
+            } else {
+                Write-Host "OK    Filtro rapido: campo de busca e chips presentes"
+                $before = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
+
+                Set-Value $search "toggle_keys_off"
+                Start-Sleep -Milliseconds 900
+                $optWin = Wait-AppWindow $proc.Id 5
+                $toggles = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
+                if ($toggles -ne 1) {
+                    Write-Host "FALHA PageOptimize : ToggleKeys nao apareceu sozinho no filtro ($toggles)"
+                    $failures++
+                } else { Write-Host "OK    Filtro rapido: ToggleKeys encontrado pelo ID" }
+
+                $search = Find-ById $optWin "TweakSearch"
+                if ($search) { Set-Value $search "wer_off" }
+                Start-Sleep -Milliseconds 900
+                $optWin = Wait-AppWindow $proc.Id 5
+                $wers = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
+                if ($wers -ne 1) {
+                    Write-Host "FALHA PageOptimize : relatorio de erro nao apareceu sozinho no filtro ($wers)"
+                    $failures++
+                } else { Write-Host "OK    Filtro rapido: relatorio de erro encontrado pelo ID" }
+
+                $clear = Find-ById $optWin "BtnClearFilter"
+                if ($clear) { Invoke-Element $clear }
+                Start-Sleep -Milliseconds 600
+                $optWin = Wait-AppWindow $proc.Id 5
+                $after = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
+                if ($after -ne $before) {
+                    Write-Host "FALHA PageOptimize : LIMPAR nao restaurou a lista ($after/$before)"
+                    $failures++
+                } else { Write-Host "OK    Filtro rapido: LIMPAR restaurou a lista" }
+            }
         }
         if ($page -eq "PageClean" -and (Find-ById $win "CleanTweaks")) {
             Write-Host "FALHA PageClean : privacidade/telemetria ainda aparece na limpeza"
@@ -396,8 +461,16 @@ try {
     Stop-PurgeX
     $advProc = Start-Process -FilePath $Exe -ArgumentList "--page=PageOc" -Verb RunAs -PassThru
     $advWin = Wait-AppWindow $advProc.Id $TimeoutSeconds
-    $unlocked = if ($advWin) { Find-ById $advWin "BtnOcApply" } else { $null }
-    if (-not $unlocked -or -not $unlocked.Current.IsEnabled) {
+    $unlocked = $null
+    for ($try = 0; $try -lt 12; $try++) {
+        $fresh = Wait-AppWindow $advProc.Id 5
+        if ($fresh) {
+            $candidate = Find-ById $fresh "BtnOcApply"
+            if ($candidate -and $candidate.Current.IsEnabled) { $unlocked = $candidate; break }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $unlocked) {
         Write-Host "FALHA modo avancado: aplicar OC continuou bloqueado"
         $failures++
     } else {
@@ -409,6 +482,6 @@ try {
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 6) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 11) verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1

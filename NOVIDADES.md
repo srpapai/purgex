@@ -1,3 +1,10 @@
+## Novidades da v0.53.0
+
+- **`testar-uia.ps1` com 33 verificações**: mantém as 22 páginas e as 6 checagens anteriores e acrescenta 5 no `PageOptimize`: presença de `TweakSearch`/`BtnClearFilter`/`ChipAll`, `ToggleKeys` encontrado pelo ID, relatório de erro encontrado pelo ID e `LIMPAR` restaurando a lista completa.
+- **Contagem pela raw view**: `Count-RawCheckboxes` usa `TreeWalker.RawViewWalker` porque, depois de filtrar, os `CheckBox` não aparecem na control view do UIA. As verificações só leem a árvore; nenhum ajuste é aplicado e nenhuma chave é escrita.
+- **Estabilidade**: a checagem final do modo avançado agora tenta por até 6 s antes de declarar falha, evitando falsos negativos quando a página OC termina de carregar.
+- **Validação**: build sem avisos, 93 testes de lógica, 33 verificações UIAutomation no build e no instalado, 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.52.0
 
 - **Dois ajustes novos vindos do `Papai.bat`** (somente leitura; conceitos adaptados, código não copiado): `toggle_keys_off` escreve `Flags=58` em `HKCU\Control Panel\Accessibility\ToggleKeys` e volta para `62`; `wer_off` escreve `Disabled=1` em `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting` e em `HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting`, voltando para `0`.

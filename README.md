@@ -1,4 +1,4 @@
-# PURGEX — v0.52.0
+# PURGEX — v0.53.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.53.0
+
+- **Testes oficiais ampliados**: `testar-uia.ps1` passa de 28 para **33 verificações** e agora cobre o filtro rápido (campo/chips, busca por ID de *ToggleKeys* e do relatório de erro, botão **LIMPAR**) na própria suíte UIAutomation.
+- **Sem efeito colateral**: as novas verificações apenas filtram a lista e contam os controles na raw view; não aplicam ajustes, não escrevem registry e não alteram `TweakBackup`. A checagem do modo avançado também ficou mais estável.
+- **Validação**: build sem avisos, 93 testes de lógica, 33 verificações UIAutomation no build e no instalado, 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.52.0
 
