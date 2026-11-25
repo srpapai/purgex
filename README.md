@@ -1,4 +1,4 @@
-# PURGEX — v0.40.0
+# PURGEX — v0.41.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,11 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.41.0
+
+- **Publicação 100% local**: removido o workflow de GitHub Actions que criava e atualizava releases automaticamente a cada push. O repositório agora não faz upload, não publica release e não dispara build na nuvem; a única forma de gerar o executável é `publicar-para-mim.bat`, na sua máquina.
+- **Testes**: build sem avisos, 59 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.40.0
 

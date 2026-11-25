@@ -1,3 +1,8 @@
+## Novidades da v0.41.0
+
+- **Sem CI, sem release automática**: removido `.github/workflows/publicar.yml`, que publicava no GitHub a cada push. Nada é enviado para fora; o build continua sendo apenas o `publicar-para-mim.bat` local.
+- **Validação**: build sem avisos, 59 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.40.0
 
 - **settings.json protegido**: JSON inválido é movido para `settings.json.invalid.*`, limitado a 3 quarentenas, e o app avisa que recomeçou com valores padrão. O erro também entra no relatório local.
