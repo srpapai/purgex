@@ -12,7 +12,9 @@ namespace PurgeX;
 public partial class RepairPage : UserControl
 {
     private readonly StringBuilder _log = new();
-    private RepairSnapshot _snapshot = RepairTools.LoadSnapshot() ?? new();
+    private RepairSnapshot _snapshot = new();
+    private string _snapshotProblem = "";
+    private bool _snapshotSaveFailed;
     private CancellationTokenSource? _cts;
     private CancellationTokenSource? _previewCts;
     private bool _busy;
@@ -22,10 +24,38 @@ public partial class RepairPage : UserControl
     public RepairPage()
     {
         InitializeComponent();
+        ReloadSnapshot();
         ApplyFilter();
         UpdateUndoSummary();
         UpdateRevertButton();
-        if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
+        if (_snapshotProblem.Length > 0) SetStatus("Atenção: " + _snapshotProblem);
+        else if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
+    }
+
+    /// <summary>Recarrega o registro do disco, a menos que a gravação tenha falhado nesta sessão.</summary>
+    private void ReloadSnapshot()
+    {
+        if (_snapshotSaveFailed && !_snapshot.IsEmpty) return;
+        _snapshot = RepairTools.LoadSnapshot(out _snapshotProblem) ?? new();
+        _snapshotSaveFailed = false;
+    }
+
+    /// <summary>Snapshot válida para usar agora: a do disco, ou a em memória se o disco falhou.</summary>
+    private RepairSnapshot CurrentSnapshot(out string problem)
+    {
+        if (_snapshotSaveFailed)
+        {
+            problem = "o registro da última correção não pôde ser gravado; R usará o estado em memória e será perdido ao fechar o app";
+            return _snapshot;
+        }
+        var disk = RepairTools.LoadSnapshot(out problem);
+        if (problem.Length > 0) _snapshotProblem = problem;
+        if (disk is null && !_snapshot.IsEmpty)
+        {
+            problem = "arquivo de desfazer ausente; usando o estado em memória desta sessão";
+            return _snapshot;
+        }
+        return disk ?? new();
     }
 
     /// <summary>Evento da janela para o histórico/toast.</summary>
@@ -36,9 +66,12 @@ public partial class RepairPage : UserControl
     /// <summary>Chamado ao abrir a aba: recarrega o estado salvo caso outra instância tenha revertido.</summary>
     public void Init()
     {
-        _snapshot = RepairTools.LoadSnapshot() ?? new();
+        ReloadSnapshot();
         UpdateUndoSummary();
         UpdateRevertButton();
+        if (_snapshotProblem.Length > 0) SetStatus("Atenção: " + _snapshotProblem);
+        else if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
+        else SetStatus("Nada para desfazer. Selecione uma ferramenta e confirme com Enter.");
         Focus();
     }
 
@@ -195,10 +228,24 @@ public partial class RepairPage : UserControl
         {
             var result = await RepairTools.RunAsync(tool, _snapshot, progress, _cts.Token);
             tool.LastStatus = result.Ok ? "OK" : "FALHOU";
-            if (!_snapshot.IsEmpty) RepairTools.SaveSnapshot(_snapshot);
-            SetStatus($"{tool.Title}: {result.Message}");
-            AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} · {result.Message}");
-            AddEvent(result.Ok ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + result.Message);
+            string status = result.Message;
+            if (!_snapshot.IsEmpty)
+            {
+                bool saved = RepairTools.TrySaveSnapshot(_snapshot, out string saveError);
+                _snapshotSaveFailed = !saved;
+                if (saved)
+                {
+                    _snapshotProblem = "";
+                }
+                else
+                {
+                    _snapshotProblem = "reparo executado, mas o registro para R não pôde ser salvo: " + saveError;
+                    status += " | " + _snapshotProblem;
+                }
+            }
+            SetStatus($"{tool.Title}: {status}");
+            AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} · {status}");
+            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
             if (result.Output.Length > 0)
                 foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     AppendLog("         " + line);
@@ -225,15 +272,18 @@ public partial class RepairPage : UserControl
     private async Task RevertAsync()
     {
         if (_busy) return;
-        var snapshot = RepairTools.LoadSnapshot() ?? _snapshot;
+        var snapshot = CurrentSnapshot(out string currentProblem);
         if (snapshot.IsEmpty)
         {
-            SetStatus("Nada para reverter: não há uma correção registrada.");
+            SetStatus(currentProblem.Length > 0
+                ? "Nada para reverter. Atenção: " + currentProblem
+                : "Nada para reverter: não há uma correção registrada.");
             return;
         }
         string what =
             $"Serviços: {snapshot.Services.Count} · adaptadores: {snapshot.Adapters.Count} · pastas: {snapshot.Renames.Count}";
-        if (MessageBox.Show($"Reverter estados de serviços/adaptadores da última correção?\n\n{what}",
+        string warning = currentProblem.Length > 0 ? "\n\nAtenção: " + currentProblem : "";
+        if (MessageBox.Show($"Reverter estados de serviços/adaptadores da última correção?\n\n{what}{warning}",
                             "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
@@ -245,12 +295,13 @@ public partial class RepairPage : UserControl
         var progress = new Progress<string>(line => AppendLog("         " + line));
         try
         {
-            var result = await RepairTools.RevertAsync(snapshot, progress, _cts.Token);
-            if (result.Ok) RepairTools.ClearSnapshot();
-            _snapshot = result.Ok ? new() : snapshot;
-            SetStatus(result.Message);
-            AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {result.Message}");
-            AddEvent(result.Ok ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + result.Message);
+            var outcome = await RepairTools.RevertDetailedAsync(snapshot, progress, _cts.Token);
+            _snapshot = outcome.Remaining;
+            _snapshotSaveFailed = !outcome.StorageOk;
+            _snapshotProblem = outcome.StorageOk ? "" : outcome.StorageProblem;
+            SetStatus(outcome.Message);
+            AppendLog($"{DateTime.Now:HH:mm:ss}  {(outcome.Ok ? "OK    " : "FALHA ")} {outcome.Message}");
+            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
         }
         catch (Exception ex)
         {
@@ -280,14 +331,14 @@ public partial class RepairPage : UserControl
 
     private void UpdateUndoSummary()
     {
-        var s = RepairTools.LoadSnapshot() ?? _snapshot;
+        var s = CurrentSnapshot(out _);
         UndoSummary.Text = s.IsEmpty
             ? "Nada para desfazer."
             : $"Última correção: {s.At:dd/MM HH:mm} · {s.Services.Count} serviços · {s.Adapters.Count} adaptadores · {s.Renames.Count} pastas";
     }
 
     private void UpdateRevertButton()
-        => BtnRepairRevert.IsEnabled = !_busy && !(RepairTools.LoadSnapshot() ?? _snapshot).IsEmpty;
+        => BtnRepairRevert.IsEnabled = !_busy && !CurrentSnapshot(out _).IsEmpty;
 
     private void SetStatus(string text) => RepairStatus.Text = text;
 

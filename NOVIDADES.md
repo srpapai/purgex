@@ -1,3 +1,10 @@
+## Novidades da v0.37.0
+
+- **Snapshot confiável**: `repair-undo.json` passa por validação antes de qualquer reversão. Arquivo corrompido é separado em `repair-undo.invalid.*`; entradas inválidas são removidas com aviso, sem mover pastas ou tocar serviços arbitrários.
+- **Reversão parcial consciente**: itens restaurados com sucesso saem da snapshot, o restante é regravado e uma nova tentativa não repete o que já foi feito. Falha ao gravar é informada e o estado em memória continua válido até o app fechar.
+- **sc.exe sem palpite**: `START_TYPE`/`STATE` são interpretados de forma estrita; leitura ilegível não vira `DEMAND_START`. Adaptadores com identificador inesperado são ignorados antes de qualquer chamada WMI.
+- **Validação**: build sem avisos, 51 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.36.1
 
 - **Bundle sem compressão**: `publicar-para-mim.bat` não comprime mais os assemblies dentro do exe. O arquivo passa de ~87 MB para ~188 MB, mas a memória cai de ~333 MB para ~232 MB e a abertura aquecida de ~1,34 s para ~1,06 s. Continua sendo apenas um pacote local.

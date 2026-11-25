@@ -1,3 +1,4 @@
+using System.Text.Json;
 using PurgeX;
 
 namespace PurgeX.Tests;
@@ -320,6 +321,128 @@ internal static class Program
             string line = CoreLogic.ChangeLine(DateTime.Now, "Instalar apps", longDetail, false);
             Assert.True(line.Contains("…"));
             Assert.True(line.Length < 160);
+        });
+
+        // ---------------- Robustez do Corrigir erros ----------------
+
+        r.Test("Reparo: sc.exe converte START_TYPE e STATE sem depender do idioma", () =>
+        {
+            const string qc = "SERVICE_NAME: Spooler\n  START_TYPE : 2 AUTO_START\n";
+            const string query = "SERVICE_NAME: Spooler\n  STATE : 4 RUNNING\n";
+            Assert.True(RepairLogic.TryParseScService(qc, query, out var info));
+            Assert.Equal("AUTO_START", info!.StartType);
+            Assert.Equal("RUNNING", info.Status);
+        });
+
+        r.Test("Reparo: estado pendente e inicialização manual", () =>
+        {
+            const string qc = "START_TYPE: 3 DEMAND_START";
+            const string query = "STATE: 2 START_PENDING";
+            Assert.True(RepairLogic.TryParseScService(qc, query, out var info));
+            Assert.Equal("DEMAND_START", info!.StartType);
+            Assert.Equal("START_PENDING", info.Status);
+        });
+
+        r.Test("Reparo: sc.exe inesperado não vira palpite", () =>
+        {
+            Assert.False(RepairLogic.TryParseScService("resposta sem START_TYPE", "STATE: 999", out _));
+            Assert.False(RepairLogic.TryParseScService("START_TYPE: 9", "STATE: 4", out _));
+            var fallback = RepairLogic.ParseScService("nada", "nada");
+            Assert.Equal("DEMAND_START", fallback.StartType);
+            Assert.Equal("UNKNOWN", fallback.Status);
+        });
+
+        r.Test("Reparo: JSON corrompido é recusado sem exceção", () =>
+        {
+            Assert.True(RepairLogic.FromJson("{") is null);
+            Assert.True(RepairLogic.FromJson("") is null);
+            Assert.True(RepairLogic.FromJson("null") is null);
+        });
+
+        r.Test("Reparo: snapshot inválida é limpa e avisa o que removeu", () =>
+        {
+            string json = JsonSerializer.Serialize(new
+            {
+                At = new DateTime(2026, 11, 25, 10, 0, 0),
+                Services = new[]
+                {
+                    new { Name = "Spooler", StartType = "AUTO_START", Status = "RUNNING" },
+                    new { Name = "bad name", StartType = "AUTO_START", Status = "RUNNING" },
+                    new { Name = "BthServ", StartType = "ERRO", Status = "STOPPED" }
+                },
+                Adapters = new[]
+                {
+                    new { Name = "Wi-Fi", DeviceId = @"PCI\VEN_1234", Enabled = true },
+                    new { Name = "Perigo", DeviceId = "id'com'aspas", Enabled = true }
+                },
+                Renames = new[]
+                {
+                    new { From = @"C:\Windows\SoftwareDistribution", To = @"C:\Windows\SoftwareDistribution.purgex-1" },
+                    new { From = @"C:\Windows\Temp", To = @"C:\Users\Public" }
+                }
+            });
+
+            Assert.True(RepairLogic.TryFromJson(json, out var snapshot, out string problem));
+            Assert.True(problem.Contains("serviço"));
+            Assert.True(problem.Contains("adaptador"));
+            Assert.True(problem.Contains("pasta"));
+            Assert.Equal(1, snapshot!.Services.Count);
+            Assert.Equal(1, snapshot.Adapters.Count);
+            Assert.Equal(1, snapshot.Renames.Count);
+            Assert.Equal("Spooler", snapshot.Services[0].Name);
+        });
+
+        r.Test("Reparo: listas nulas no JSON viram listas vazias", () =>
+        {
+            var snapshot = new RepairSnapshot { Services = null!, Adapters = null!, Renames = null! };
+            RepairLogic.Normalize(snapshot);
+            Assert.True(snapshot.IsEmpty);
+            Assert.Equal(0, snapshot.Services.Count);
+            Assert.Equal(0, snapshot.Adapters.Count);
+            Assert.Equal(0, snapshot.Renames.Count);
+        });
+
+        r.Test("Reparo: R só aceita renomes feitos pelo próprio app", () =>
+        {
+            Assert.True(RepairLogic.IsOwnBackupPath(@"C:\Windows\SoftwareDistribution",
+                                                     @"C:\Windows\SoftwareDistribution.purgex-20261125"));
+            Assert.False(RepairLogic.IsOwnBackupPath(@"C:\Windows\Temp", @"C:\Users\Public"));
+            Assert.False(RepairLogic.IsOwnBackupPath("SoftwareDistribution", @"SoftwareDistribution.purgex-1"));
+            Assert.False(RepairLogic.IsOwnBackupPath(@"C:\Windows\..\Users", @"C:\Windows\..\Users.purgex-1"));
+        });
+
+        r.Test("Reparo: tipo de inicialização desconhecido não vira demand", () =>
+        {
+            Assert.Equal("auto", RepairLogic.StartTypeToSc("AUTO_START"));
+            Assert.Equal("disabled", RepairLogic.StartTypeToSc("Disabled"));
+            bool threw = false;
+            try { RepairLogic.StartTypeToSc("bogus"); }
+            catch (InvalidOperationException) { threw = true; }
+            Assert.True(threw);
+        });
+
+        r.Test("Reparo: reversão parcial remove só o que já voltou", () =>
+        {
+            var s1 = new RepairServiceState("Spooler", "AUTO_START", "RUNNING");
+            var s2 = new RepairServiceState("BthServ", "DEMAND_START", "STOPPED");
+            var a1 = new RepairAdapterState("Wi-Fi", @"PCI\VEN_1111", true);
+            var a2 = new RepairAdapterState("Ethernet", @"PCI\VEN_2222", true);
+            var r1 = new RepairRename(@"C:\Windows\SoftwareDistribution", @"C:\Windows\SoftwareDistribution.purgex-1");
+            var r2 = new RepairRename(@"C:\Windows\System32\catroot2", @"C:\Windows\System32\catroot2.purgex-1");
+            var snapshot = new RepairSnapshot
+            {
+                Services = new() { s1, s2 },
+                Adapters = new() { a1, a2 },
+                Renames = new() { r1, r2 }
+            };
+
+            RepairLogic.PruneRestored(snapshot, new[] { s1 }, new[] { a1 }, new[] { r1 });
+            Assert.Equal(1, snapshot.Services.Count);
+            Assert.Equal("BthServ", snapshot.Services[0].Name);
+            Assert.Equal(1, snapshot.Adapters.Count);
+            Assert.Equal("Ethernet", snapshot.Adapters[0].Name);
+            Assert.Equal(1, snapshot.Renames.Count);
+            Assert.Equal(r2, snapshot.Renames[0]);
         });
 
         return r.Finish();

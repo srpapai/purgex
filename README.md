@@ -1,4 +1,4 @@
-# PURGEX — v0.36.1
+# PURGEX — v0.37.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,13 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.37.0
+
+- **Corrigir erros mais seguro**: o registro usado pelo `R` é lido com validação; JSON corrompido é separado em `repair-undo.invalid.*` e nunca usado como origem de reversão. Entradas com nome de serviço, identificador de adaptador ou caminho de backup fora do padrão são descartadas e avisadas.
+- **Falha parcial sem perda**: uma reversão que não termina remove do registro só o que já voltou, salva o restante e permite nova tentativa sem repetir trabalho. Se o disco não aceitar a gravação, o app avisa e mantém o estado em memória apenas para a sessão atual.
+- **Leitura de serviço estrita**: saída inesperada do `sc.exe` não é mais convertida em "manual" por palpite; estados ilegíveis abortam a leitura em vez de gerar uma snapshot errada.
+- **Testes**: build sem avisos, 51 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.36.1
 

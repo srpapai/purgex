@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="..\CoreLogic.cs" Link="CoreLogic.cs" />
     <Compile Include="..\OcAdvisor.cs" Link="OcAdvisor.cs" />
+    <Compile Include="..\RepairLogic.cs" Link="RepairLogic.cs" />
   </ItemGroup>
 
 </Project>

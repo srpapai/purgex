@@ -39,25 +39,8 @@ public sealed record RepairTool(
 /// <summary>Resultado de uma ferramenta executada.</summary>
 public sealed record RepairResult(bool Ok, string Message, string Output = "");
 
-/// <summary>Estado de um serviço capturado antes de um reparo.</summary>
-public sealed record RepairServiceState(string Name, string StartType, string Status);
-
-/// <summary>Estado de um adaptador de rede capturado antes de um reparo.</summary>
-public sealed record RepairAdapterState(string Name, string DeviceId, bool Enabled);
-
-/// <summary>Pasta renomeada durante um reparo (Windows Update).</summary>
-public sealed record RepairRename(string From, string To);
-
-/// <summary>Estado necessário para desfazer a última correção.</summary>
-public sealed class RepairSnapshot
-{
-    public DateTime At { get; set; } = DateTime.Now;
-    public List<RepairServiceState> Services { get; set; } = new();
-    public List<RepairAdapterState> Adapters { get; set; } = new();
-    public List<RepairRename> Renames { get; set; } = new();
-
-    public bool IsEmpty => Services.Count == 0 && Adapters.Count == 0 && Renames.Count == 0;
-}
+/// <summary>Resultado detalhado de uma reversão, inclusive do registro em disco.</summary>
+public sealed record RevertOutcome(bool Ok, string Message, RepairSnapshot Remaining, bool StorageOk, string StorageProblem);
 
 /// <summary>
 /// Catálogo e execução das ferramentas de conectividade, dispositivos e reparo do Windows.
@@ -138,32 +121,101 @@ public static class RepairTools
     };
 
     /// <summary>Carrega o estado da última correção, se houver.</summary>
-    public static RepairSnapshot? LoadSnapshot()
+    public static RepairSnapshot? LoadSnapshot() => LoadSnapshot(out _);
+
+    /// <summary>
+    /// Carrega o estado e informa problemas de leitura. Um arquivo corrompido é separado em
+    /// repair-undo.invalid.* para não ser usado como fonte de reversão.
+    /// </summary>
+    public static RepairSnapshot? LoadSnapshot(out string problem)
     {
+        problem = "";
         try
         {
             if (!File.Exists(SnapshotPath)) return null;
-            return JsonSerializer.Deserialize<RepairSnapshot>(File.ReadAllText(SnapshotPath));
+            string json = File.ReadAllText(SnapshotPath);
+            if (!RepairLogic.TryFromJson(json, out var snapshot, out string invalid))
+            {
+                problem = "registro de desfazer corrompido";
+                QuarantineSnapshot(out string note);
+                if (note.Length > 0) problem += " (" + note + ")";
+                return null;
+            }
+            if (invalid.Length > 0)
+            {
+                problem = "registro de desfazer com entradas inválidas removidas: " + invalid;
+                if (!TrySaveSnapshot(snapshot!, out string saveError))
+                    problem += "; não foi possível regravar o registro: " + saveError;
+            }
+            return snapshot;
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            problem = "não foi possível ler o registro de desfazer: " + ex.Message;
+            return null;
+        }
     }
 
-    /// <summary>Grava o estado de forma atômica para não corromper se o app fechar no meio.</summary>
+    private static void QuarantineSnapshot(out string note)
+    {
+        note = "";
+        string dest = SnapshotPath + ".invalid." + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        try
+        {
+            File.Move(SnapshotPath, dest);
+            note = "separado em " + Path.GetFileName(dest);
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(SnapshotPath);
+                note = "removido (não pôde ser separado)";
+            }
+            catch { }
+        }
+    }
+
+    /// <summary>Grava o estado de forma atômica. Falha é informada, nunca silenciosa.</summary>
+    public static bool TrySaveSnapshot(RepairSnapshot snapshot, out string error)
+    {
+        error = "";
+        string tmp = SnapshotPath + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SnapshotPath)!);
+            File.WriteAllText(tmp, RepairLogic.ToJson(snapshot));
+            if (File.Exists(SnapshotPath)) File.Replace(tmp, SnapshotPath, null);
+            else File.Move(tmp, SnapshotPath);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            error = ex.Message;
+            return false;
+        }
+    }
+
+    /// <summary>Compatibilidade com chamadas que esperavam exceção em caso de falha.</summary>
     public static void SaveSnapshot(RepairSnapshot snapshot)
     {
-        var dir = Path.GetDirectoryName(SnapshotPath)!;
-        Directory.CreateDirectory(dir);
-        string tmp = SnapshotPath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true }));
-        if (File.Exists(SnapshotPath)) File.Replace(tmp, SnapshotPath, null);
-        else File.Move(tmp, SnapshotPath);
+        if (!TrySaveSnapshot(snapshot, out string error)) throw new IOException(error);
     }
 
     /// <summary>Apaga o estado depois que a reversão terminou.</summary>
-    public static void ClearSnapshot()
+    public static bool TryClearSnapshot(out string error)
     {
-        try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch { }
+        error = "";
+        try
+        {
+            if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath);
+            return true;
+        }
+        catch (Exception ex) { error = ex.Message; return false; }
     }
+
+    public static void ClearSnapshot() => TryClearSnapshot(out _);
 
     /// <summary>Executa uma ferramenta e devolve o resultado para a interface.</summary>
     public static async Task<RepairResult> RunAsync(RepairTool tool, RepairSnapshot snapshot,
@@ -191,15 +243,36 @@ public static class RepairTools
     public static async Task<RepairResult> RevertAsync(RepairSnapshot snapshot,
         IProgress<string>? progress, CancellationToken ct)
     {
+        var outcome = await RevertDetailedAsync(snapshot, progress, ct).ConfigureAwait(false);
+        return new RepairResult(outcome.Ok, outcome.Message);
+    }
+
+    /// <summary>
+    /// Reversão que também informa o que sobrou no registro. Itens já restaurados são removidos
+    /// da snapshot para que uma nova tentativa não repita trabalho feito.
+    /// </summary>
+    public static async Task<RevertOutcome> RevertDetailedAsync(RepairSnapshot snapshot,
+        IProgress<string>? progress, CancellationToken ct)
+    {
         var problems = new List<string>();
+        var restoredServices = new List<RepairServiceState>();
+        var restoredAdapters = new List<RepairAdapterState>();
+        var restoredRenames = new List<RepairRename>();
 
         foreach (var s in snapshot.Services)
         {
             ct.ThrowIfCancellationRequested();
+            if (!RepairLogic.IsSafeServiceName(s.Name) || !RepairLogic.IsKnownStartType(s.StartType))
+            {
+                problems.Add($"serviço {s.Name}: estado inválido no registro, ignorado");
+                restoredServices.Add(s);
+                continue;
+            }
             try
             {
                 progress?.Report($"Restaurando serviço {s.Name} ...");
                 await RestoreServiceAsync(s, progress, ct).ConfigureAwait(false);
+                restoredServices.Add(s);
             }
             catch (Exception ex) { problems.Add($"{s.Name}: {ex.Message}"); }
         }
@@ -207,10 +280,17 @@ public static class RepairTools
         foreach (var a in snapshot.Adapters)
         {
             ct.ThrowIfCancellationRequested();
+            if (!RepairLogic.IsSafeDeviceId(a.DeviceId))
+            {
+                problems.Add($"adaptador {a.Name}: identificador inválido no registro, ignorado");
+                restoredAdapters.Add(a);
+                continue;
+            }
             try
             {
                 progress?.Report($"Restaurando adaptador {a.Name} ...");
                 await SetAdapterAsync(a.DeviceId, a.Enabled, ct).ConfigureAwait(false);
+                restoredAdapters.Add(a);
             }
             catch (Exception ex) { problems.Add($"{a.Name}: {ex.Message}"); }
         }
@@ -218,17 +298,46 @@ public static class RepairTools
         foreach (var r in snapshot.Renames)
         {
             ct.ThrowIfCancellationRequested();
+            string label = Path.GetFileName(r.From);
+            if (!RepairLogic.IsOwnBackupPath(r.From, r.To))
+            {
+                problems.Add($"{label}: pasta de backup fora do padrão, ignorada");
+                restoredRenames.Add(r);
+                continue;
+            }
             try
             {
-                progress?.Report($"Restaurando pasta {Path.GetFileName(r.From)} ...");
+                progress?.Report($"Restaurando pasta {label} ...");
                 if (!Directory.Exists(r.From) && Directory.Exists(r.To)) Directory.Move(r.To, r.From);
+                else if (!Directory.Exists(r.To)) problems.Add($"{label}: pasta de backup não encontrada");
+                restoredRenames.Add(r);
             }
-            catch (Exception ex) { problems.Add($"{Path.GetFileName(r.From)}: {ex.Message}"); }
+            catch (Exception ex) { problems.Add($"{label}: {ex.Message}"); }
         }
 
-        return problems.Count == 0
-            ? new RepairResult(true, "Estado anterior restaurado.")
-            : new RepairResult(false, "Reversão parcial: " + string.Join("; ", problems));
+        RepairLogic.PruneRestored(snapshot, restoredServices, restoredAdapters, restoredRenames);
+
+        string storageProblem = "";
+        bool storageOk = true;
+        if (!snapshot.IsEmpty && problems.Count > 0)
+        {
+            if (!TrySaveSnapshot(snapshot, out storageProblem))
+            {
+                problems.Add("registro parcial não foi salvo: " + storageProblem);
+                storageOk = false;
+            }
+        }
+        else if (!TryClearSnapshot(out storageProblem))
+        {
+            problems.Add("registro não foi apagado: " + storageProblem);
+            storageOk = false;
+        }
+
+        bool ok = problems.Count == 0;
+        string message = ok
+            ? "Estado anterior restaurado."
+            : "Reversão parcial: " + string.Join("; ", problems);
+        return new RevertOutcome(ok, message, snapshot, storageOk, storageProblem);
     }
 
     // ---------------- Prévia (somente leitura) ----------------
@@ -400,45 +509,15 @@ public static class RepairTools
 
     // ---------------- Serviços (sc.exe: não exige referência extra) ----------------
 
-    public sealed record ScServiceInfo(string StartType, string Status);
-
     /// <summary>
     /// Lê START_TYPE e STATE da saída do sc.exe. Os números são estáveis mesmo no Windows em português.
+    /// Compatibilidade com a API antiga: use TryParseScService quando a leitura precisar ser estrita.
     /// </summary>
     public static ScServiceInfo ParseScService(string qcOutput, string queryOutput)
-    {
-        string start = FirstNumber(qcOutput, "START_TYPE") switch
-        {
-            "0" => "BOOT_START",
-            "1" => "SYSTEM_START",
-            "2" => "AUTO_START",
-            "3" => "DEMAND_START",
-            "4" => "DISABLED",
-            _ => "DEMAND_START"
-        };
-        string status = FirstNumber(queryOutput, "STATE") switch
-        {
-            "1" => "STOPPED",
-            "2" => "START_PENDING",
-            "3" => "STOP_PENDING",
-            "4" => "RUNNING",
-            _ => "UNKNOWN"
-        };
-        return new ScServiceInfo(start, status);
-    }
+        => RepairLogic.ParseScService(qcOutput, queryOutput);
 
-    private static string FirstNumber(string output, string key)
-    {
-        foreach (string line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-        {
-            int p = line.IndexOf(key, StringComparison.OrdinalIgnoreCase);
-            if (p < 0) continue;
-            string rest = line[(p + key.Length)..];
-            foreach (string token in rest.Split(new[] { ' ', '\t', ':', '=' }, StringSplitOptions.RemoveEmptyEntries))
-                if (int.TryParse(token, out _)) return token;
-        }
-        return "";
-    }
+    public static bool TryParseScService(string qcOutput, string queryOutput, out ScServiceInfo? info)
+        => RepairLogic.TryParseScService(qcOutput, queryOutput, out info);
 
     private static async Task<(int Code, string Output)> ScAsync(string name, string command, CancellationToken ct)
         => await RunProcessAsync("sc.exe", $"{command} {name}", null, ct).ConfigureAwait(false);
@@ -447,16 +526,20 @@ public static class RepairTools
     {
         var (code, qc) = await ScAsync(name, "qc", ct).ConfigureAwait(false);
         if (code != 0) return null;
-        var (_, query) = await ScAsync(name, "query", ct).ConfigureAwait(false);
-        return ParseScService(qc, query);
+        var (queryCode, query) = await ScAsync(name, "query", ct).ConfigureAwait(false);
+        if (queryCode != 0 || !TryParseScService(qc, query, out var info) || info is null)
+            throw new InvalidOperationException($"não foi possível ler o estado de {name}");
+        return info;
     }
 
-    private static async Task RecordServiceAsync(RepairSnapshot snapshot, string name, CancellationToken ct)
+    private static async Task<RepairServiceState> RecordServiceAsync(RepairSnapshot snapshot, string name, CancellationToken ct)
     {
         var info = await ReadServiceAsync(name, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException("serviço não encontrado");
+        var state = new RepairServiceState(name, info.StartType, info.Status);
         snapshot.Services.RemoveAll(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-        snapshot.Services.Add(new RepairServiceState(name, info.StartType, info.Status));
+        snapshot.Services.Add(state);
+        return state;
     }
 
     private static async Task WaitForServiceAsync(string name, string desired, CancellationToken ct)
@@ -482,9 +565,8 @@ public static class RepairTools
             try
             {
                 progress?.Report($"Reiniciando {name} ...");
-                await RecordServiceAsync(snapshot, name, ct).ConfigureAwait(false);
-                var (_, qc) = await ScAsync(name, "query", ct).ConfigureAwait(false);
-                if (FirstNumber(qc, "STATE") != "1")
+                var state = await RecordServiceAsync(snapshot, name, ct).ConfigureAwait(false);
+                if (state.Status != "STOPPED")
                 {
                     await ScAsync(name, "stop", ct).ConfigureAwait(false);
                     await WaitForServiceAsync(name, "STOPPED", ct).ConfigureAwait(false);
@@ -517,15 +599,7 @@ public static class RepairTools
     }
 
     /// <summary>Converte o valor lido de sc.exe para o valor aceito por sc config.</summary>
-    public static string StartTypeToSc(string value) => value switch
-    {
-        "BOOT_START" => "boot",
-        "SYSTEM_START" => "system",
-        "AUTO_START" or "Automatic" or "AutomaticDelayedStart" => "auto",
-        "DEMAND_START" or "Manual" => "demand",
-        "DISABLED" or "Disabled" => "disabled",
-        _ => "demand"
-    };
+    public static string StartTypeToSc(string value) => RepairLogic.StartTypeToSc(value);
 
     private static async Task SetServiceStartTypeAsync(string name, string value, CancellationToken ct)
     {
@@ -562,6 +636,11 @@ public static class RepairTools
                 string id = adapter["DeviceID"]?.ToString() ?? "";
                 bool enabled = adapter["NetEnabled"] is bool b && b;
                 if (id.Length == 0) continue;
+                if (!RepairLogic.IsSafeDeviceId(id))
+                {
+                    problems.Add($"{name}: identificador inesperado, adaptador ignorado");
+                    continue;
+                }
                 try
                 {
                     snapshot.Adapters.RemoveAll(a => a.DeviceId == id);
