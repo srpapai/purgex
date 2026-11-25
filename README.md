@@ -1,4 +1,4 @@
-# PURGEX — v0.32.0
+# PURGEX — v0.34.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,20 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.34.0
+
+- **Corrigir erros**: nova página com 15 ferramentas de conectividade, dispositivos e reparos do Windows. Cada ação pede
+  confirmação (Enter confirma a seleção) e mostra a saída do comando; R desfaz serviços, adaptadores e pastas da última correção.
+- **Privacidade e telemetria em Otimização**: os cinco ajustes saíram da Limpeza e agora ficam no card
+  *PRIVACIDADE E TELEMETRIA* de **Otimização**, mantendo IDs, backup e restauração.
+- **Testes**: `testar-ui.ps1` renderiza 18 páginas; `testar-uia.ps1` faz 27 verificações, incluindo a presença da nova página
+  e a ausência do card de privacidade na Limpeza.
+
+## Novidades da v0.33.0
+
+- **Interface modular**: todas as 24 páginas viraram UserControls em `Views/`; `MainWindow.xaml` ficou com moldura, sidebar e navegação.
+- **Estado compartilhado**: `PerfRuntime` concentra sensores, benchmarks e travas de "um teste por vez".
 
 ## Novidades da v0.32.0
 
@@ -109,8 +123,8 @@
   - A **limpeza automática de memória** saiu de Otimização e passou para o topo de **Limpeza** (o timer agora inicia
     no arranque, e não só quando a página é aberta).
   - **Desempenho visual, serviços em segundo plano, SMB1/Telnet e IE11** saíram de "Ajustes de limpeza" e agora
-    aparecem em **Otimização**, no card *AJUSTES DE SISTEMA E SEGURANÇA*. **Limpeza** ficou só com arquivos, memória,
-    limpezas rápidas, manutenção SFC/DISM e privacidade/telemetria.
+    aparecem em **Otimização**, nos cards *AJUSTES DE SISTEMA E SEGURANÇA* e *PRIVACIDADE E TELEMETRIA*.
+    **Limpeza** ficou só com arquivos, memória, limpezas rápidas e manutenção SFC/DISM.
   - Os presets **não mudaram de comportamento**: *Máximo desempenho* continua sem desativar serviços e
     *Economia de bateria* continua usando `visualfx`.
 
@@ -318,8 +332,8 @@ App WPF (.NET 8) com:
   - **PURGEX** · Sistema, Sensores, Placa de vídeo, Discos, Energia, Rede.
   - **PURGEX JOGOS** · Biblioteca, FPS estimado, Gargalo, Overlay.
   - **PURGEX DESEMPENHO** · Benchmark, Stress test, Overclock.
-  - **PURGEX FERRAMENTAS** · Otimização (RAM, programas, ajustes de jogos e de sistema, presets), Inicialização, Instalar apps, Drivers, Integração.
-  - **PURGEX LIMPEZA** · Limpeza (arquivos, memória, limpezas rápidas, manutenção SFC/DISM, privacidade e telemetria).
+  - **PURGEX FERRAMENTAS** · Otimização (RAM, programas, ajustes de jogos, sistema e privacidade/telemetria, presets), Corrigir erros, Inicialização, Instalar apps, Drivers, Integração.
+  - **PURGEX LIMPEZA** · Limpeza (arquivos, memória, limpezas rápidas, manutenção SFC/DISM).
   - **PURGEX MAKER** · Portas COM, Drivers seriais.
 - Botão de **modo escuro/claro** no canto superior direito (`ThemeManager.cs`); a escolha fica salva. O overlay de jogos e os avisos de dispositivo ficam sempre escuros.
 - Leitura ao vivo de temperatura e carga da CPU e da GPU sempre visível no rodapé do menu.
@@ -425,13 +439,15 @@ Ao criar uma tag (`git tag v0.12` e `git push --tags`), também sai uma release 
 - ✔ Abertura rápida: janela na hora, hardware carregado em paralelo (v0.16)
 - ✔ Instalar apps essenciais pós-formatação pelo winget (v0.16)
 - ✔ PURGEX MAKER: portas COM e drivers seriais CH340/CP210x/FTDI/Prolific/Arduino (v0.16)
-- ✔ PURGEX LIMPEZA: limpeza de arquivos temporários/caches e ajustes de telemetria, privacidade e serviços (reversíveis) (v0.17)
+- ✔ PURGEX LIMPEZA: limpeza de arquivos temporários/caches; ajustes de telemetria/privacidade e serviços ficaram em Otimização (v0.17, realocado na v0.34)
 - ✔ Otimização em seções, progresso real no SFC/DISM, auto-clean com limite de RAM, presets separados, confirmação de impacto, testes e assinatura (v0.18)
 - ✔ Instalador/desinstalador, verificação de atualização, teste de regressão de UI e assinatura verificada no build (v0.19)
 - ✔ Página dedicada de atualizações, notificações e canal de releases configurável (v0.20)
 - ✔ Tranca por chave assinada, ativação offline e gerador de licenças (v0.21)
 - ✔ Identidade PURGEX ZERO e acento vermelho em títulos/números (v0.22)
 - ✔ Logo nova transparente e acento nos controles ativos (v0.23)
+- ✔ Páginas isoladas em UserControls, estado de desempenho compartilhado (v0.33)
+- ✔ Corrigir erros com 15 reparos, confirmação por Enter e reversão por R; privacidade/telemetria em Otimização (v0.34)
 
 ## Próximas ideias
 - Relatório em CSV e com gráficos

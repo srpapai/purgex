@@ -1,3 +1,10 @@
+## Novidades da v0.34.0
+
+- **Página Corrigir erros**: 15 ferramentas de conectividade, dispositivos e reparos do Windows, com confirmação individual por Enter e log de saída.
+- **Reversão com R**: serviços, adaptadores de rede e pastas do Windows Update são capturados antes da correção e restaurados da última execução.
+- **Privacidade em Otimização**: os cinco ajustes de telemetria e sugestões saíram da Limpeza e agora ficam ao lado dos demais ajustes do Windows, com os mesmos IDs e backup.
+- **Validação**: build sem avisos, 42 testes de lógica, 27 verificações UIAutomation e 18 de regressão de UI.
+
 ## Novidades da v0.33.0
 
 - **Interface modular**: todas as 24 páginas — incluindo gargalo, overlay, benchmarks, stress test, overclock e Visão geral — agora são UserControls em `Views/`. O `MainWindow.xaml` ficou só com a moldura, a sidebar e a navegação.

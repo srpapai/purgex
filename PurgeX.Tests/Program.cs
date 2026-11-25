@@ -120,6 +120,7 @@ internal static class Program
         {
             Assert.Equal("NavOptimize", CoreLogic.NavNameForPage("PageOptimize"));
             Assert.Equal("NavMakerPorts", CoreLogic.NavNameForPage("PageMakerPorts"));
+            Assert.Equal("NavRepair", CoreLogic.NavNameForPage("PageRepair"));
             Assert.True(CoreLogic.NavNameForPage("Page") is null);
             Assert.True(CoreLogic.NavNameForPage(null) is null);
         });

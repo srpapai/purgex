@@ -39,12 +39,6 @@ public partial class CleanPage : UserControl
 
     public void Init()
     {
-        if (CleanTweaks != null && CleanTweaks.ItemsSource == null)
-        {
-            foreach (var t in CleanupTweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            CleanTweaks.ItemsSource = CleanupTweaks;
-        }
         if (CleanupList != null && CleanupList.ItemsSource == null)
             CleanupList.ItemsSource = _cleanupItems;
         RestoreAutoCleanSettings();
@@ -66,14 +60,8 @@ public partial class CleanPage : UserControl
         if (Settings.AutoCleanMemory) AutoClean_Changed(null!, null!);
     }
 
-    public void RefreshTweakLists()
-    {
-        if (CleanTweaks != null)
-        {
-            CleanTweaks.ItemsSource = null;
-            CleanTweaks.ItemsSource = CleanupTweaks;
-        }
-    }
+    /// <summary>A aba Limpeza não mostra mais ajustes; o método permanece para o "Restaurar tudo" da janela.</summary>
+    public void RefreshTweakLists() { }
 
     /// <summary>Encerramento da janela: para o timer e cancela sfc/DISM se estiverem rodando.</summary>
     public void Shutdown()
@@ -376,41 +364,4 @@ public partial class CleanPage : UserControl
         foreach (var it in _cleanupItems) it.Selected = false;
     }
 
-    private void Tweak_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not CheckBox { Tag: Tweak t } box) return;
-        bool turnOn = box.IsChecked == true;
-        try
-        {
-            // O undo por ação continua pertencendo à aba Otimiza, via janela.
-            RecordTweakAction($"Ajuste: {t.Title}", new[] { t });
-            t.Write(turnOn, Settings);
-            Settings.Save();
-            t.Refresh();
-            t.Status = t.IsOn == turnOn
-                ? (turnOn ? "Aplicado." : "Desligado.") + (t.NeedsRestart ? " Reinicie o PC para valer." : "")
-                : "O Windows não aceitou a mudança (pode exigir administrador).";
-        }
-        catch (Exception ex)
-        {
-            t.Refresh();
-            t.Status = $"Falhou: {ex.Message}";
-        }
-        box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
-    }
-
-    private void BtnRestoreTweaks_Click(object sender, RoutedEventArgs e)
-    {
-        if (Settings.TweakBackup.Count == 0)
-        {
-            MessageBox.Show("Nenhum ajuste foi alterado pelo PURGEX ainda.", "PURGEX OTIMIZA",
-                            MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
-                                "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-        var all = GameTweaks.Concat(SystemTweaks).Concat(CleanupTweaks).ToList();
-        RestoreTweaks(all);
-    }
 }

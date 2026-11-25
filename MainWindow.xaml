@@ -269,6 +269,12 @@
                                     <TextBlock Text="Otimização" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavRepair" Style="{StaticResource NavItem}" Tag="PageRepair" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Corrigir erros" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="NavStartup" Style="{StaticResource NavItem}" Tag="PageStartup" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE823;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
@@ -366,6 +372,9 @@
 
                 <!-- ===== DIAGNÓSTICO (UserControl isolado) ===== -->
                 <local:DiagPage x:Name="PageDiag" Margin="36,30,36,30" Visibility="Collapsed"/>
+
+                <!-- ===== CORRIGIR ERROS (UserControl isolado) ===== -->
+                <local:RepairPage x:Name="PageRepair" Visibility="Collapsed"/>
 
                 <!-- ===== PLACA DE VÍDEO ===== -->
                 <!-- ===== PLACA DE VÍDEO (UserControl isolado) ===== -->

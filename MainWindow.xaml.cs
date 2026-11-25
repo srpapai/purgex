@@ -73,9 +73,11 @@ public partial class MainWindow : Window
     public MainWindow(string? startPage = null)
     {
         InitializeComponent();
+        App.Mark("ctor: XAML + paginas");
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
         ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
+        App.Mark("ctor: navegacao + gates");
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
         // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;
@@ -93,6 +95,7 @@ public partial class MainWindow : Window
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
+        App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
         _frames = new FrameMonitor();
         _bench = new BenchRenderer();
@@ -115,6 +118,7 @@ public partial class MainWindow : Window
             SetSidebarLoad = text => SideLoad.Text = text,
             SetOverlayEnabled = on => PageOverlay.SetEnabled(on),
         };
+        App.Mark("ctor: servicos");
         PageSensors.Monitor = _monitor;
         PageSensors.Bind();
         PageGpu.Monitor = _monitor;
@@ -132,20 +136,15 @@ public partial class MainWindow : Window
         PageOptimize.Settings = _settings;
         PageOptimize.GameTweaks = _tweaks;
         PageOptimize.SystemTweaks = _systemTweaks;
-        PageOptimize.CleanupTweaks = _cleanTweaks;
+        PageOptimize.PrivacyTweaks = _cleanTweaks;
         PageOptimize.AddEvent = AddEvent;
         PageOptimize.RefreshChangeHistory = PageUpdate.RefreshChangeHistory;
         PageOptimize.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); };
-        PageOptimize.RefreshCleanTweakLists = PageClean.RefreshTweakLists;
 
         PageClean.Settings = _settings;
-        PageClean.GameTweaks = _tweaks;
-        PageClean.SystemTweaks = _systemTweaks;
-        PageClean.CleanupTweaks = _cleanTweaks;
         PageClean.AddEvent = AddEvent;
         PageClean.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null;
-        PageClean.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); };
-        PageClean.RecordTweakAction = PageOptimize.RecordAction;
+        PageRepair.AddEvent = AddEvent;
         PageSystem.RefreshDrives = RefreshDrives;
         PageSystem.ReportButton.Click += BtnReport_Click;
         PageSystem.Status = "Lendo informações do sistema…";
@@ -159,6 +158,7 @@ public partial class MainWindow : Window
         PageOc.Runtime = _perf;
 
         PageLauncher.Settings = _settings;
+        App.Mark("ctor: injecoes");
 
         PageUpdate.Settings = _settings;
         PageUpdate.Monitor = _monitor;
@@ -193,6 +193,7 @@ public partial class MainWindow : Window
         }
 
         PageBench.Init();
+        App.Mark("ctor: bench + pagina inicial");
         SnapshotUsb();
         RefreshDrives();
         if (page == "PageDash") TitlePage.Text = "Visão geral";
@@ -229,6 +230,7 @@ public partial class MainWindow : Window
             if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
         };
         _timer.Start();
+        App.Mark("ctor: timer + auto-clean");
 
         StateChanged += (_, _) =>
         {
@@ -239,6 +241,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _timer.Stop(); PageClean.Shutdown();
+            PageRepair.Shutdown();
             PageOverlay.Shutdown(); PageStress.Shutdown();
             PageBench.Shutdown(); PageOc.Shutdown();
             _toast?.Close();
@@ -404,6 +407,7 @@ public partial class MainWindow : Window
             case "PageDash": UpdateDashboard(); break;
             case "PageSensors": PageSensors.RefreshSources(); break;
             case "PageDiag": PageDiag.Reload(); break;
+            case "PageRepair": PageRepair.Init(); break;
             case "PageDisks": PageDisks.Reload(); break;
             case "PageEnergy": PageEnergy.Reload(); break;
             case "PageOc": PageOc.Refresh(); break;
@@ -425,7 +429,7 @@ public partial class MainWindow : Window
 
     private void ShowPage(string name)
     {
-        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageDiag, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
+        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageDiag, PageRepair, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
         {
             // Atribuir Visibility invalida layout mesmo quando o valor é o mesmo.
             Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;

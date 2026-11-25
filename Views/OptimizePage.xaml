@@ -169,6 +169,47 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
+
+                    <!-- Privacidade e telemetria saíram da Limpeza: mesmo IDs, mesmo backup, agora aqui -->
+                    <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" local:AdvancedGate.IsGated="True" Click="BtnRestoreTweaks_Click"/>
+                            </Grid>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original
+                                é guardado na primeira alteração.
+                            </TextBlock>
+                            <ItemsControl x:Name="OptPrivacyTweaks">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
+                                                          VerticalAlignment="Top" Margin="0,1,12,0"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,110,0"/>
+                                                        <TextBlock Text="{Binding Badge}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Muted}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                    <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                    <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Expander>
 

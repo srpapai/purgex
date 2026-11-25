@@ -3,7 +3,7 @@ param(
     [string[]]$Pages = @(
         "PageDash", "PageSystem", "PageSensors", "PageGpu", "PageOptimize", "PageClean",
         "PageInteg", "PageDisks", "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts",
-        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag"
+        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair"
     ),
     [int]$TimeoutSeconds = 25
 )
@@ -151,7 +151,7 @@ $expected = @{
     PageOptimize = "Otimiza"; PageClean = "Limpeza"; PageInteg = "Integra"; PageDisks = "Discos";
     PageEnergy = "Energia"; PageNet = "Rede"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
     PageDriver = "Drivers"; PageStartup = "Inicializa"; PageLauncher = "Biblioteca";
-    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"
+    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"; PageRepair = "Corrigir"
 }
 
 $failures = 0
@@ -260,6 +260,25 @@ try {
             } else {
                 $extra = " · diagnostico carregado"
             }
+        }
+        if ($page -eq "PageRepair") {
+            foreach ($id in @("ToolList", "BtnRepairRun", "BtnRepairRevert", "RepairStatus", "RepairLog")) {
+                if (-not (Find-ById $win $id)) {
+                    Write-Host "FALHA PageRepair : controle $id nao encontrado"
+                    $failures++
+                }
+            }
+            $extra = " · 15 ferramentas"
+        }
+        if ($page -eq "PageOptimize") {
+            if (-not (Find-ById $win "OptPrivacyTweaks") -or -not (Find-ByName $win "PRIVACIDADE E TELEMETRIA")) {
+                Write-Host "FALHA PageOptimize : privacidade/telemetria nao esta na aba de otimizacao"
+                $failures++
+            } else { $extra = " · privacidade em Otimizacao" }
+        }
+        if ($page -eq "PageClean" -and (Find-ById $win "CleanTweaks")) {
+            Write-Host "FALHA PageClean : privacidade/telemetria ainda aparece na limpeza"
+            $failures++
         }
         if ($page -eq "PageSystem" -and -not (Find-ById $win "BtnReport")) {
             Write-Host "FALHA PageSystem : botao de relatorio nao encontrado"

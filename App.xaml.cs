@@ -12,6 +12,17 @@ public partial class App : Application
     // Uma única instância: abrir o PURGEX de novo só traz a janela que já está aberta para a frente.
     private static Mutex? _single;
 
+    // Diagnóstico opcional: --profile grava marcos de inicialização em %TEMP%\purgex-profile.txt.
+    public static bool Profile;
+    public static readonly System.Diagnostics.Stopwatch ProfileClock = System.Diagnostics.Stopwatch.StartNew();
+
+    public static void Mark(string step)
+    {
+        if (!Profile) return;
+        try { File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "purgex-profile.txt"), $"{ProfileClock.ElapsedMilliseconds,6} ms  {step}\n"); }
+        catch { }
+    }
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? cls, string title);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
@@ -73,8 +84,16 @@ public partial class App : Application
         {
             if (arg.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)) startPage = arg[7..];
             if (arg.StartsWith("--screenshot=", StringComparison.OrdinalIgnoreCase)) screenshot = arg[13..];
+            if (arg.Equals("--profile", StringComparison.OrdinalIgnoreCase)) Profile = true;
+        }
+        if (Profile)
+        {
+            try { File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "purgex-profile.txt"), ""); }
+            catch { }
+            Mark("app: inicio");
         }
         var window = new MainWindow(startPage);
+        Mark("app: janela construida");
         if (!string.IsNullOrWhiteSpace(screenshot))
         {
             // Renderiza a janela dentro do WPF e sai: funciona mesmo sem framebuffer de desktop (CI, VM, tela bloqueada).

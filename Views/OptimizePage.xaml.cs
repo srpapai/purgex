@@ -18,7 +18,7 @@ public partial class OptimizePage : UserControl
 
     public IReadOnlyList<Tweak> GameTweaks { get; set; } = Array.Empty<Tweak>();
     public IReadOnlyList<Tweak> SystemTweaks { get; set; } = Array.Empty<Tweak>();
-    public IReadOnlyList<Tweak> CleanupTweaks { get; set; } = Array.Empty<Tweak>();
+    public IReadOnlyList<Tweak> PrivacyTweaks { get; set; } = Array.Empty<Tweak>();
 
     /// <summary>Evento local da janela (histórico/toast).</summary>
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
@@ -28,9 +28,6 @@ public partial class OptimizePage : UserControl
 
     /// <summary>Chama RestoreAllTweaksCore na janela, mantendo o acoplamento com MainWindow.Changes.cs.</summary>
     public Action<IEnumerable<Tweak>> RestoreTweaks { get; set; } = _ => { };
-
-    /// <summary>Atualiza a lista de ajustes da aba Limpeza quando um preset mexe em todos.</summary>
-    public Action? RefreshCleanTweakLists { get; set; }
 
     /// <summary>Carrega a página quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
     public void Init()
@@ -51,6 +48,13 @@ public partial class OptimizePage : UserControl
             foreach (var t in SystemTweaks)
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
             OptSystemTweaks.ItemsSource = SystemTweaks;
+        }
+
+        if (OptPrivacyTweaks != null && OptPrivacyTweaks.ItemsSource == null)
+        {
+            foreach (var t in PrivacyTweaks)
+                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
+            OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
         }
 
         RefreshActionHistory();
@@ -81,7 +85,11 @@ public partial class OptimizePage : UserControl
             OptSystemTweaks.ItemsSource = null;
             OptSystemTweaks.ItemsSource = SystemTweaks;
         }
-        RefreshCleanTweakLists?.Invoke();
+        if (OptPrivacyTweaks != null)
+        {
+            OptPrivacyTweaks.ItemsSource = null;
+            OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
+        }
     }
 
     /// <summary>Guarda o estado anterior dos ajustes antes de uma ação, para permitir desfazer só ela.</summary>
@@ -142,7 +150,7 @@ public partial class OptimizePage : UserControl
         try
         {
             var failed = new List<string>();
-            var all = GameTweaks.Concat(SystemTweaks).Concat(CleanupTweaks)
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
                                 .ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
             foreach (var (id, wasOn) in last.States)
             {
@@ -228,7 +236,7 @@ public partial class OptimizePage : UserControl
     private void BtnBattery_Click(object sender, RoutedEventArgs e)
     {
         // visualfx está entre os ajustes de sistema; backgroundapps, entre os de jogos.
-        var tweaks = GameTweaks.Concat(SystemTweaks).Concat(CleanupTweaks)
+        var tweaks = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
                                 .Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
         if (!ConfirmImpact("Economia de bateria", tweaks,
                            "Não desativa hibernação, CompactOS nem recursos de segurança.")) return;
@@ -341,7 +349,7 @@ public partial class OptimizePage : UserControl
         var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        var all = GameTweaks.Concat(SystemTweaks).Concat(CleanupTweaks).ToList();
+        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToList();
         RestoreTweaks(all);
     }
 }
