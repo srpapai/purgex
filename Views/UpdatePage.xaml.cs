@@ -1,0 +1,289 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace PurgeX;
+
+/// <summary>
+/// Aba ATUALIZAÇÕES: versão, canal, avisos de hardware e histórico de alterações.
+/// A consulta à release é somente leitura: nada é baixado nem executado automaticamente.
+/// </summary>
+public partial class UpdatePage : UserControl
+{
+    private string? _lastUpdateUrl;
+    private bool _refreshingUpdateUi;
+    private DateTime _lastAlertCheck = DateTime.MinValue;
+
+    public UpdatePage() => InitializeComponent();
+
+    /// <summary>Configurações compartilhadas com a janela.</summary>
+    public AppSettings Settings { get; set; } = null!;
+
+    /// <summary>Sensor de CPU usado pelo alerta de temperatura.</summary>
+    public SensorMonitor Monitor { get; set; } = null!;
+
+    public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
+    public Action<string, string, string> Toast { get; set; } = (_, _, _) => { };
+
+    /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
+    public Func<bool> IsRestoringAll { get; set; } = () => false;
+
+    /// <summary>Habilita/desabilita o botão de verificação da barra lateral.</summary>
+    public Action<bool> SetSidebarCheckEnabled { get; set; } = _ => { };
+
+    /// <summary>Texto de status exibido na barra lateral.</summary>
+    public Action<string> SetSidebarStatus { get; set; } = _ => { };
+
+    /// <summary>Mostra/esconde os pontinhos de versão nova na lateral.</summary>
+    public Action<Visibility> SetUpdateDots { get; set; } = _ => { };
+
+    /// <summary>Restauração completa pertence à janela (ela conhece todas as páginas).</summary>
+    public Func<Task> RestoreAllChanges { get; set; } = () => Task.CompletedTask;
+
+    private static string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
+
+    /// <summary>Chamado ao abrir a aba (o construtor também chama para pintar a versão).</summary>
+    public void Init() => RefreshUpdatePage();
+
+    /// <summary>Consulta a release; nunca baixa nem executa nada. Só avisa e abre o site se o usuário pedir.</summary>
+    public async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl))
+        {
+            string msg = "Verificação de atualização desativada nesta instalação.";
+            UpdateStatusPlaceholder(msg);
+            return;
+        }
+        SetSidebarCheckEnabled(false);
+        BtnUpdateCheck.IsEnabled = false;
+        UpdateStatusPlaceholder("Verificando…");
+        try
+        {
+            var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
+            Settings.LastUpdateCheckUtc = DateTime.UtcNow;
+            Settings.LastUpdateTag = info?.Tag;
+            Settings.Save();
+            if (info == null)
+            {
+                UpdateStatusPlaceholder("Não foi possível ler a versão publicada.");
+                return;
+            }
+            _lastUpdateUrl = info.Url;
+            bool newer = CoreLogic.IsNewerVersion(CurrentVersion, info.Tag);
+            if (newer)
+            {
+                string msg = $"Nova versão {info.Tag} disponível (você tem v{CurrentVersion}).";
+                UpdateStatusPlaceholder(msg);
+                UpdResult.Text = msg + " Clique em ABRIR SITE para baixar.";
+                if (Settings.UpdateNotify && !manual)
+                    Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
+            }
+            else UpdateStatusPlaceholder($"Você já tem a versão mais recente ({info.Tag}).");
+            RefreshUpdatePage();
+        }
+        catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            UpdateStatusPlaceholder("Canal de atualização não encontrado (404). Confira o endereço em CANAL DE ATUALIZAÇÃO.");
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusPlaceholder("Falha ao verificar: " + ex.Message);
+        }
+        finally
+        {
+            SetSidebarCheckEnabled(true);
+            BtnUpdateCheck.IsEnabled = true;
+        }
+    }
+
+    /// <summary>Mantém o texto da barra lateral e o resultado da página em sincronia.</summary>
+    private void UpdateStatusPlaceholder(string msg)
+    {
+        SetSidebarStatus(msg);
+        UpdResult.Text = msg;
+    }
+
+    private async void BtnUpdateCheck_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
+
+    private void BtnUpdateSite_Click(object sender, RoutedEventArgs e)
+    {
+        string url = _lastUpdateUrl ?? Settings.UpdateFeedUrl ?? UpdateChecker.ReleasesUrl;
+        if (string.IsNullOrWhiteSpace(url)) url = UpdateChecker.ReleasesUrl;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; }
+    }
+
+    public void RefreshUpdatePage()
+    {
+        if (_refreshingUpdateUi) return;
+        _refreshingUpdateUi = true;
+        try
+        {
+            UpdCurrent.Text = "v" + CurrentVersion;
+            UpdLatest.Text = string.IsNullOrWhiteSpace(Settings.LastUpdateTag) ? "—" : Settings.LastUpdateTag;
+            UpdLastCheck.Text = Settings.LastUpdateCheckUtc is DateTime t
+                ? t.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "nunca";
+            ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
+            ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
+            ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
+            TxtTempAlert.Text = Settings.TempAlertC.ToString();
+            for (int i = 0; i < CmbUpdateInterval.Items.Count; i++)
+                if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == Settings.UpdateCheckIntervalHours.ToString())
+                { CmbUpdateInterval.SelectedIndex = i; break; }
+            TxtUpdateFeed.Text = Settings.UpdateFeedUrl ?? "";
+            bool enabled = !string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl);
+            UpdFeed.Text = "Canal: " + (enabled ? Settings.UpdateFeedUrl : "(desativado)");
+            UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
+                : Settings.UpdateFeedConfigured ? "Canal escolhido por você nesta instalação."
+                : "Canal padrão deste build.";
+            Visibility dot = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag)
+                ? Visibility.Visible : Visibility.Collapsed;
+            SetUpdateDots(dot);
+            RefreshChangeHistory();
+        }
+        finally { _refreshingUpdateUi = false; }
+    }
+
+    private void UpdatePref_Changed(object sender, RoutedEventArgs e)
+    {
+        // O XAML dispara Checked/Unchecked durante InitializeComponent, antes da injeção.
+        if (Settings is null || _refreshingUpdateUi) return;
+        Settings.AutoCheckUpdates = ChkAutoUpdate.IsChecked == true;
+        Settings.UpdateNotify = ChkUpdateNotify.IsChecked == true;
+        Settings.Save();
+    }
+
+    private void UpdateInterval_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi || CmbUpdateInterval.SelectedItem is not ComboBoxItem item) return;
+        if (int.TryParse(item.Tag?.ToString(), out int hours))
+        {
+            Settings.UpdateCheckIntervalHours = hours;
+            Settings.Save();
+        }
+    }
+
+    private void BtnSaveFeed_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.UpdateFeedUrl = TxtUpdateFeed.Text.Trim();
+        Settings.UpdateFeedConfigured = true;
+        Settings.LastUpdateCheckUtc = null;
+        Settings.LastUpdateTag = null;
+        Settings.Save();
+        RefreshUpdatePage();
+        UpdResult.Text = string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl)
+            ? "Verificação desativada." : "Canal salvo. Clique em VERIFICAR AGORA para testar.";
+    }
+
+    private void BtnOfficialFeed_Click(object sender, RoutedEventArgs e)
+    {
+        TxtUpdateFeed.Text = CoreLogic.DefaultUpdateFeedUrl;
+        BtnSaveFeed_Click(sender, e);
+    }
+
+    // ---------------- histórico ----------------
+
+    public void RefreshChangeHistory()
+    {
+        if (ChangeHistoryList == null) return;
+        var items = Settings.Changes.AsEnumerable().Reverse().Select(ChangeJournal.Line).ToList();
+        ChangeHistoryList.ItemsSource = items;
+        BtnRestoreAllChanges.IsEnabled = items.Count > 0 && !IsRestoringAll();
+        BtnClearChangeHistory.IsEnabled = items.Count > 0;
+        if (items.Count == 0) ChangeStatus.Text = "Nenhuma alteração registrada.";
+    }
+
+    private void BtnClearChangeHistory_Click(object sender, RoutedEventArgs e)
+    {
+        var r = MessageBox.Show("Limpar o histórico do PURGEX? Os ajustes atuais e os backups para restauração não são alterados.",
+                                "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (r != MessageBoxResult.Yes) return;
+        Settings.Changes.Clear();
+        Settings.Save();
+        RefreshChangeHistory();
+        ChangeStatus.Text = "Histórico limpo. Nada foi restaurado.";
+    }
+
+    private async void BtnRestoreAllChanges_Click(object sender, RoutedEventArgs e) => await RestoreAllChanges();
+
+    /// <summary>Usado por "Restaurar tudo" na janela para escrever o resultado na página.</summary>
+    public void SetChangeStatus(string text) => ChangeStatus.Text = text;
+
+    // ---------------- preferências de alerta ----------------
+
+    private void AlertPref_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null) return;
+        Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
+        Settings.Save();
+        ChangeStatus.Text = Settings.HardwareAlerts
+            ? "Alertas de hardware ativados (somente neste PC)."
+            : "Alertas de hardware desativados.";
+    }
+
+    private void TempAlert_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(TxtTempAlert.Text.Trim(), out int c)) c = Settings.TempAlertC;
+        Settings.TempAlertC = Math.Clamp(c, 50, 110);
+        TxtTempAlert.Text = Settings.TempAlertC.ToString();
+        Settings.Save();
+    }
+
+    // ---------------- alertas ----------------
+
+    /// <summary>Chamado pelo timer do dashboard; nunca bloqueia a interface com leitura de Event Log.</summary>
+    public void HardwareAlertsTick()
+    {
+        if (!Settings.HardwareAlerts || IsRestoringAll()) return;
+        if ((DateTime.Now - _lastAlertCheck).TotalSeconds < 10) return;
+        _lastAlertCheck = DateTime.Now;
+        _ = CheckHardwareAlertsAsync();
+    }
+
+    private async Task CheckHardwareAlertsAsync()
+    {
+        try
+        {
+            DateTime since = Settings.LastWheaCheckUtc?.ToLocalTime() ?? DateTime.Now.AddHours(-1);
+            var errors = await Task.Run(() => OcCheck.ErrorsSince(since));
+            float? temp = Monitor.CpuTemperature;
+            var now = DateTime.UtcNow;
+            var lines = new List<(string Kind, string Message, string Value)>();
+
+            if (errors.Total > 0 && (Settings.LastWheaAlertUtc == null || (now - Settings.LastWheaAlertUtc.Value).TotalMinutes > 10))
+                lines.Add(("WHEA", $"{errors.Whea} erro(s) WHEA e {errors.GpuResets} reinício(s) do driver de vídeo desde a última verificação.",
+                           errors.LastDetail ?? ""));
+
+            if (temp is float t && t >= Settings.TempAlertC && (Settings.LastTempAlertUtc == null || (now - Settings.LastTempAlertUtc.Value).TotalMinutes > 10))
+                lines.Add(("Temperatura", $"CPU em {t:0} °C (limite {Settings.TempAlertC} °C).", $"{t:0} °C"));
+
+            if (lines.Count == 0)
+            {
+                Settings.LastWheaCheckUtc = now;
+                Settings.Save();
+                return;
+            }
+
+            string text = string.Join("\n", lines.Select(l => l.Message));
+            await Dispatcher.InvokeAsync(() =>
+            {
+                foreach (var l in lines)
+                {
+                    AddEvent("!", "ALERTA DE HARDWARE", l.Kind, l.Message);
+                    Settings.AlertHistory.Insert(0, new AlertRecord
+                    {
+                        When = DateTime.Now, Kind = l.Kind, Message = l.Message, Value = l.Value
+                    });
+                }
+                while (Settings.AlertHistory.Count > 30) Settings.AlertHistory.RemoveAt(Settings.AlertHistory.Count - 1);
+                Toast("ALERTA DE HARDWARE", text, "!");
+            });
+            if (lines.Any(l => l.Kind == "WHEA")) Settings.LastWheaAlertUtc = now;
+            if (lines.Any(l => l.Kind == "Temperatura")) Settings.LastTempAlertUtc = now;
+            Settings.LastWheaCheckUtc = now;
+            Settings.Save();
+        }
+        catch (Exception ex) { ErrorLog.Append("alertas", ex); }
+    }
+}

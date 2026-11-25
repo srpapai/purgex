@@ -6,8 +6,16 @@ using Microsoft.Win32;
 namespace PurgeX;
 
 /// <summary>Aba PURGEX JOGOS: lista os jogos instalados, guarda um perfil por jogo e inicia aplicando o perfil.</summary>
-public partial class MainWindow
+public partial class LauncherPage : UserControl
 {
+    public LauncherPage() => InitializeComponent();
+
+    /// <summary>Configurações compartilhadas com a janela (perfis por jogo e jogos adicionados à mão).</summary>
+    public AppSettings Settings { get; set; } = null!;
+
+    /// <summary>Cancela o acompanhamento do jogo ao fechar a janela.</summary>
+    public void Shutdown() => _launchCts?.Cancel();
+
     private List<LibGame> _libGames = new();
     private LibGame? _lg;
     private GameProfile? _lp;
@@ -24,7 +32,7 @@ public partial class MainWindow
          "Atenção: a Valve diz que usar esta opção pode reduzir o seu Fator de Confiança (Trust Factor) no matchmaking."),
     };
 
-    private void InitLauncher()
+    public void Init()
     {
         if (_launcherInited) return;
         _launcherInited = true;
@@ -55,7 +63,7 @@ public partial class MainWindow
         LGameCount.Text = "Procurando seus jogos…";
         try
         {
-            var custom = _settings.CustomGames.ToList();
+            var custom = Settings.CustomGames.ToList();
             _libGames = await Task.Run(() => GameLibrary.Scan(custom));
             ApplyGameFilter();
             var byStore = _libGames.GroupBy(g => g.Store).Select(x => $"{x.Key} {x.Count()}");
@@ -87,11 +95,11 @@ public partial class MainWindow
     private async void BtnAddExe_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog { Filter = "Programas (*.exe)|*.exe", Title = "Escolha o .exe do jogo" };
-        if (dlg.ShowDialog(this) != true) return;
-        if (!_settings.CustomGames.Any(c => c.Exe.Equals(dlg.FileName, StringComparison.OrdinalIgnoreCase)))
+        if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
+        if (!Settings.CustomGames.Any(c => c.Exe.Equals(dlg.FileName, StringComparison.OrdinalIgnoreCase)))
         {
-            _settings.CustomGames.Add(new CustomGame { Name = Path.GetFileNameWithoutExtension(dlg.FileName), Exe = dlg.FileName });
-            _settings.Save();
+            Settings.CustomGames.Add(new CustomGame { Name = Path.GetFileNameWithoutExtension(dlg.FileName), Exe = dlg.FileName });
+            Settings.Save();
         }
         await ScanGamesAsync();
         LGameList.SelectedItem = (LGameList.ItemsSource as IEnumerable<LibGame>)?.FirstOrDefault(g => g.Store == "Manual" && g.Id == dlg.FileName);
@@ -114,7 +122,7 @@ public partial class MainWindow
         LEmpty.Visibility = Visibility.Collapsed;
 
         var g = _lg;
-        if (!_settings.GameProfiles.TryGetValue(g.Key, out var p)) { p = new GameProfile(); _settings.GameProfiles[g.Key] = p; }
+        if (!Settings.GameProfiles.TryGetValue(g.Key, out var p)) { p = new GameProfile(); Settings.GameProfiles[g.Key] = p; }
         _lLoading = true;
         _lp = p;
         LTitle.Text = g.Name;
@@ -173,7 +181,7 @@ public partial class MainWindow
         _lp.Hz = int.TryParse(CheckedTag(LHzPanel), out int hz) ? hz : 0;
         _lp.Style = CheckedTag(LStylePanel) ?? "source";
         _lp.Extra = LExtra.Text.Trim();
-        try { _settings.Save(); } catch { }
+        try { Settings.Save(); } catch { }
         UpdateLauncherPreview();
     }
 
@@ -208,9 +216,9 @@ public partial class MainWindow
             Filter = "Programas (*.exe)|*.exe", Title = "Escolha o .exe do jogo",
             InitialDirectory = Directory.Exists(_lg.InstallDir) ? _lg.InstallDir : "",
         };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         _lp.ExePath = dlg.FileName;
-        try { _settings.Save(); } catch { }
+        try { Settings.Save(); } catch { }
         await ShowExeAsync(_lg, _lp);
     }
 
@@ -220,9 +228,9 @@ public partial class MainWindow
     {
         if (_lp == null) return;
         var dlg = new OpenFileDialog { Filter = "Programas e scripts|*.exe;*.bat;*.cmd;*.lnk", Title = "Programa para abrir junto com o jogo" };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         _lp.Helpers.Add(new HelperProgram { Path = dlg.FileName, CloseWithGame = LHelperClose.IsChecked == true });
-        try { _settings.Save(); } catch { }
+        try { Settings.Save(); } catch { }
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = _lp.Helpers;
     }
@@ -231,7 +239,7 @@ public partial class MainWindow
     {
         if (_lp == null || ((FrameworkElement)sender).Tag is not HelperProgram h) return;
         _lp.Helpers.Remove(h);
-        try { _settings.Save(); } catch { }
+        try { Settings.Save(); } catch { }
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = _lp.Helpers;
     }
@@ -248,7 +256,7 @@ public partial class MainWindow
         {
             if (SteamInfo.IsRunning)
             {
-                var ask = MessageBox.Show(this,
+                var ask = MessageBox.Show(Window.GetWindow(this),
                     "A Steam precisa ser fechada para gravar as opções de inicialização (senão ela as sobrescreve ao sair).\n\n" +
                     "Fechar a Steam agora? Jogos abertos serão encerrados. Feito um backup do arquivo antes de alterar.",
                     "PURGEX JOGOS · Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
@@ -283,7 +291,7 @@ public partial class MainWindow
                     if (!string.Equals(p.ExePath, exe, StringComparison.OrdinalIgnoreCase))
                     {
                         p.ExePath = exe;
-                        try { _settings.Save(); } catch { }
+                        try { Settings.Save(); } catch { }
                         if (_lg == g) LExeText.Text = "Executável: " + exe;
                     }
                 })),
@@ -296,4 +304,7 @@ public partial class MainWindow
             BtnPlay.Content = "JOGAR";
         }
     }
+
+    private static string? CheckedTag(Panel panel)
+        => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
 }

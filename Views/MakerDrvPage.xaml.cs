@@ -1,19 +1,53 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PurgeX;
 
 /// <summary>Aba PURGEX MAKER · Drivers seriais: CH340, CP210x, FTDI, Prolific, Arduino e Arduino IDE.</summary>
-public partial class MainWindow
+public partial class MakerDrvPage : UserControl
 {
     private bool _makerInit, _makerBusy;
     private List<SerialDeviceRow> _makerDevices = new();
 
-    private void InitMakerDrivers()
+    public MakerDrvPage() => InitializeComponent();
+
+    /// <summary>Configurações compartilhadas, usadas para registrar remoções no diário de alterações.</summary>
+    public AppSettings Settings { get; set; } = null!;
+
+    /// <summary>Permissão de administrador, fornecida pela janela; evita referência de volta ao MainWindow.</summary>
+    public Func<bool> RequireAdmin { get; set; } = () => false;
+
+    /// <summary>Primeira abertura faz a varredura completa; aberturas seguintes só relêem os conectados.</summary>
+    public void Init()
     {
-        if (_makerInit) { RefreshMakerDevices(); return; }
+        if (_makerInit) { RefreshDevices(); return; }
         _makerInit = true;
         BtnMakerScan_Click(this, new RoutedEventArgs());
+    }
+
+    /// <summary>Varredura completa equivalente ao botão VERIFICAR.</summary>
+    public void Reload() => BtnMakerScan_Click(this, new RoutedEventArgs());
+
+    /// <summary>Usado pelo WM_DEVICECHANGE para atualizar só a lista de placas conectadas.</summary>
+    public void RefreshDevices()
+    {
+        try { _makerDevices = MakerDrivers.ConnectedDevices(); }
+        catch (Exception ex) { MakerStatus.Text = $"Não foi possível listar os dispositivos: {ex.Message}"; _makerDevices = new(); }
+        MakerDevices.ItemsSource = _makerDevices;
+        MakerNoDevices.Visibility = _makerDevices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Usado por "Restaurar tudo" para reler pacotes, embutidos e backups depois da restauração.</summary>
+    public async Task RefreshPackagesAsync()
+    {
+        List<SerialDriverPackage> pkgs;
+        try { pkgs = await MakerDrivers.DriverPackagesAsync(_makerDevices); }
+        catch (Exception ex) { MakerStatus.Text = $"Não foi possível ler os drivers: {ex.Message}"; pkgs = new(); }
+        MakerPackages.ItemsSource = pkgs;
+        MakerNoPackages.Visibility = pkgs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        MakerBundled.ItemsSource = MakerDrivers.Bundled(pkgs);
+        BtnMakerRestore.IsEnabled = MakerDrivers.HasBackups;
     }
 
     private void MakerBusy(bool busy, string? status = null)
@@ -27,33 +61,14 @@ public partial class MainWindow
     {
         if (_makerBusy) return;
         MakerBusy(true, "Verificando placas, conversores e drivers…");
-        RefreshMakerDevices();
-        await RefreshMakerPackagesAsync();
+        RefreshDevices();
+        await RefreshPackagesAsync();
         RefreshMakerIde();
         MakerBusy(false);
         int bad = _makerDevices.Count(d => !d.Ok);
         MakerStatus.Text = _makerDevices.Count == 0 ? "Nenhuma placa conectada agora. Os drivers instalados aparecem abaixo."
                          : bad == 0 ? $"{_makerDevices.Count} conectados, todos funcionando."
                          : $"{bad} de {_makerDevices.Count} com problema: veja a orientação em cada um.";
-    }
-
-    private void RefreshMakerDevices()
-    {
-        try { _makerDevices = MakerDrivers.ConnectedDevices(); }
-        catch (Exception ex) { MakerStatus.Text = $"Não foi possível listar os dispositivos: {ex.Message}"; _makerDevices = new(); }
-        MakerDevices.ItemsSource = _makerDevices;
-        MakerNoDevices.Visibility = _makerDevices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private async Task RefreshMakerPackagesAsync()
-    {
-        List<SerialDriverPackage> pkgs;
-        try { pkgs = await MakerDrivers.DriverPackagesAsync(_makerDevices); }
-        catch (Exception ex) { MakerStatus.Text = $"Não foi possível ler os drivers: {ex.Message}"; pkgs = new(); }
-        MakerPackages.ItemsSource = pkgs;
-        MakerNoPackages.Visibility = pkgs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        MakerBundled.ItemsSource = MakerDrivers.Bundled(pkgs);
-        BtnMakerRestore.IsEnabled = MakerDrivers.HasBackups;
     }
 
     private void RefreshMakerIde()
@@ -74,7 +89,7 @@ public partial class MainWindow
         try { MakerStatus.Text = await MakerDrivers.ReinstallAsync(row.Device); }
         catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
         await Task.Delay(1500); // dá tempo do Windows terminar a instalação antes de reler
-        RefreshMakerDevices();
+        RefreshDevices();
         MakerBusy(false);
     }
 
@@ -109,8 +124,8 @@ public partial class MainWindow
             catch (Exception ex) { results.Add($"{c.Name}: falhou ({ex.Message})"); }
         }
         await Task.Delay(1000);
-        RefreshMakerDevices();
-        await RefreshMakerPackagesAsync();
+        RefreshDevices();
+        await RefreshPackagesAsync();
         MakerBusy(false, string.Join(" ", results.Where(r => !r.Contains("não está incluído"))));
     }
 
@@ -128,12 +143,12 @@ public partial class MainWindow
         try
         {
             MakerStatus.Text = await MakerDrivers.RemovePackageAsync(p);
-            ChangeJournal.Record(_settings, "Driver", p.Title, p.PublishedName, "MakerDrivers");
+            ChangeJournal.Record(Settings, "Driver", p.Title, p.PublishedName, "MakerDrivers");
         }
         catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
         await Task.Delay(1000);
-        RefreshMakerDevices();
-        await RefreshMakerPackagesAsync();
+        RefreshDevices();
+        await RefreshPackagesAsync();
         MakerBusy(false);
     }
 
@@ -146,8 +161,8 @@ public partial class MainWindow
         MakerBusy(true, "Restaurando drivers…");
         try { MakerStatus.Text = await MakerDrivers.RestoreBackupsAsync(); }
         catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
-        RefreshMakerDevices();
-        await RefreshMakerPackagesAsync();
+        RefreshDevices();
+        await RefreshPackagesAsync();
         MakerBusy(false);
     }
 

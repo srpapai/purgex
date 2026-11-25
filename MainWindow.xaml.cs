@@ -61,16 +61,12 @@ public partial class MainWindow : Window
     private string _benchPhase = "";
     private DateTime _benchPhaseStart;
 
-    // PURGEX OTIMIZA
-    private List<BackgroundApp> _apps = new();
+    // PURGEX OTIMIZA / LIMPEZA
+    // As listas ficam na janela: dashboard e "Restaurar tudo" também as usam. Os controles recebem as mesmas instâncias.
     private readonly List<Tweak> _tweaks = WindowsTweaks.All().Where(t => t.Category == "Jogos").ToList(); // só as definições; o estado é lido ao abrir a página
     private readonly List<Tweak> _cleanTweaks = WindowsTweaks.All().Where(t => t.Category == "Limpeza").ToList();
     // Ajustes de sistema/desempenho (visualfx, serviços, recursos legados) ficam em Otimização, mas fora dos presets.
     private readonly List<Tweak> _systemTweaks = WindowsTweaks.All().Where(t => t.Category == "Sistema").ToList();
-    private List<CleanupItem> _cleanupItems = WindowsCleanup.ListItems();
-    private DispatcherTimer? _autoCleanTimer;
-    private bool _autoCleanBusy;
-    private bool _optInit;
 
     // Stress de GPU (estilo FurMark)
     private readonly GpuBurn _burn = new();
@@ -104,7 +100,6 @@ public partial class MainWindow : Window
             _settings.UpdateFeedConfigured, buildFeed, privateBuild, CoreLogic.DefaultUpdateFeedUrl);
         var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
-        RefreshUpdatePage();
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
@@ -119,9 +114,44 @@ public partial class MainWindow : Window
         PageApps.Settings = _settings;
         PageStartup.Settings = _settings;
         PageStartup.RequireAdmin = RequireAdmin;
+        PageMakerPorts.Settings = _settings;
+        PageMakerPorts.RequireAdmin = RequireAdmin;
+        PageMakerDrv.Settings = _settings;
+        PageMakerDrv.RequireAdmin = RequireAdmin;
+        PageOptimize.Settings = _settings;
+        PageOptimize.GameTweaks = _tweaks;
+        PageOptimize.SystemTweaks = _systemTweaks;
+        PageOptimize.CleanupTweaks = _cleanTweaks;
+        PageOptimize.AddEvent = AddEvent;
+        PageOptimize.RefreshChangeHistory = PageUpdate.RefreshChangeHistory;
+        PageOptimize.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); };
+        PageOptimize.RefreshCleanTweakLists = PageClean.RefreshTweakLists;
+
+        PageClean.Settings = _settings;
+        PageClean.GameTweaks = _tweaks;
+        PageClean.SystemTweaks = _systemTweaks;
+        PageClean.CleanupTweaks = _cleanTweaks;
+        PageClean.AddEvent = AddEvent;
+        PageClean.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null;
+        PageClean.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); };
+        PageClean.RecordTweakAction = PageOptimize.RecordAction;
         PageSystem.RefreshDrives = RefreshDrives;
         PageSystem.ReportButton.Click += BtnReport_Click;
         PageSystem.Status = "Lendo informações do sistema…";
+        PageInteg.Monitor = _monitor;
+
+        PageLauncher.Settings = _settings;
+
+        PageUpdate.Settings = _settings;
+        PageUpdate.Monitor = _monitor;
+        PageUpdate.AddEvent = AddEvent;
+        PageUpdate.Toast = (title, msg, icon) => Toast(title, msg, icon);
+        PageUpdate.IsRestoringAll = () => _restoringAll;
+        PageUpdate.SetSidebarCheckEnabled = on => BtnCheckUpdate.IsEnabled = on;
+        PageUpdate.SetSidebarStatus = msg => UpdateStatus.Text = msg;
+        PageUpdate.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; };
+        PageUpdate.RestoreAllChanges = () => RestoreAllChangesAsync();
+        PageUpdate.RefreshUpdatePage();
         PageSensors.Status = "Detectando o hardware…";
 
         string page = string.IsNullOrWhiteSpace(startPage) ? "PageDash" : startPage;
@@ -158,11 +188,11 @@ public partial class MainWindow : Window
             if (CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
                                                 DateTime.UtcNow))
-                _ = CheckForUpdatesAsync(false);
+                _ = PageUpdate.CheckForUpdatesAsync(false);
         };
 
         // A limpeza automática de memória pertence à página Limpeza, mas o timer deve iniciar no arranque.
-        RestoreAutoCleanSettings();
+        PageClean.RestoreAutoCleanSettings();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) =>
@@ -178,7 +208,7 @@ public partial class MainWindow : Window
             CollectDashSample();
             UpdateBottleneck();
             if (PageBench.IsVisible) UpdateBenchLive();
-            if (PageOptimize.IsVisible) UpdateRamStatus();
+            if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
         };
         _timer.Start();
 
@@ -190,14 +220,14 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
-            _timer.Stop(); _overlayTimer?.Stop(); _autoCleanTimer?.Stop();
+            _timer.Stop(); _overlayTimer?.Stop(); PageClean.Shutdown();
             _stress.Stop(); _burn.Stop(); _benchCts?.Cancel();
             _overlay?.Close();
             _toast?.Close();
             _frames.Dispose();
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
-            ShutdownInteg();
-            _launchCts?.Cancel();
+            PageInteg.Shutdown();
+            PageLauncher.Shutdown();
             PageNet.Cancel();
             PageGames.CancelFetch();
             _monitor.Dispose();
@@ -306,156 +336,12 @@ public partial class MainWindow : Window
 
     // ---------------- Atualizações ----------------
 
-    private static string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
-    private string? _lastUpdateUrl;
-    private bool _refreshingUpdateUi;
-
     /// <summary>Botão da lateral: abre a página de atualizações e já faz a consulta.</summary>
     private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
     {
         NavUpdate.IsChecked = true;
-        await CheckForUpdatesAsync(true);
+        await PageUpdate.CheckForUpdatesAsync(true);
     }
-
-    private async void BtnUpdateCheck_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
-
-    private void BtnUpdateSite_Click(object sender, RoutedEventArgs e)
-    {
-        string url = _lastUpdateUrl ?? _settings.UpdateFeedUrl ?? UpdateChecker.ReleasesUrl;
-        if (string.IsNullOrWhiteSpace(url)) url = UpdateChecker.ReleasesUrl;
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; }
-    }
-
-    /// <summary>Consulta a release; nunca baixa nem executa nada. Só avisa e abre o site se o usuário pedir.</summary>
-    private async Task CheckForUpdatesAsync(bool manual)
-    {
-        if (string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl))
-        {
-            string msg = "Verificação de atualização desativada nesta instalação.";
-            UpdateStatus.Text = msg;
-            UpdResult.Text = msg;
-            return;
-        }
-        BtnCheckUpdate.IsEnabled = false;
-        BtnUpdateCheck.IsEnabled = false;
-        UpdateStatus.Text = "Verificando…";
-        UpdResult.Text = "Consultando as releases…";
-        try
-        {
-            var info = await UpdateChecker.CheckAsync(_settings.UpdateFeedUrl);
-            _settings.LastUpdateCheckUtc = DateTime.UtcNow;
-            _settings.LastUpdateTag = info?.Tag;
-            _settings.Save();
-            if (info == null)
-            {
-                UpdateStatus.Text = "Não foi possível ler a versão publicada.";
-                UpdResult.Text = UpdateStatus.Text;
-                return;
-            }
-            _lastUpdateUrl = info.Url;
-            bool newer = CoreLogic.IsNewerVersion(CurrentVersion, info.Tag);
-            if (newer)
-            {
-                string msg = $"Nova versão {info.Tag} disponível (você tem v{CurrentVersion}).";
-                UpdateStatus.Text = msg;
-                UpdResult.Text = msg + " Clique em ABRIR SITE para baixar.";
-                if (_settings.UpdateNotify && !manual)
-                    Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
-            }
-            else
-            {
-                UpdateStatus.Text = $"Você já tem a versão mais recente ({info.Tag}).";
-                UpdResult.Text = UpdateStatus.Text;
-            }
-            RefreshUpdatePage();
-        }
-        catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
-        {
-            const string msg = "Canal de atualização não encontrado (404). Confira o endereço em CANAL DE ATUALIZAÇÃO.";
-            UpdateStatus.Text = msg;
-            UpdResult.Text = msg;
-        }
-        catch (Exception ex)
-        {
-            UpdateStatus.Text = "Falha ao verificar: " + ex.Message;
-            UpdResult.Text = UpdateStatus.Text;
-        }
-        finally
-        {
-            BtnCheckUpdate.IsEnabled = true;
-            BtnUpdateCheck.IsEnabled = true;
-        }
-    }
-
-    private void RefreshUpdatePage()
-    {
-        if (_refreshingUpdateUi) return;
-        _refreshingUpdateUi = true;
-        try
-        {
-            UpdCurrent.Text = "v" + CurrentVersion;
-            UpdLatest.Text = string.IsNullOrWhiteSpace(_settings.LastUpdateTag) ? "—" : _settings.LastUpdateTag;
-            UpdLastCheck.Text = _settings.LastUpdateCheckUtc is DateTime t
-                ? t.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "nunca";
-            ChkAutoUpdate.IsChecked = _settings.AutoCheckUpdates;
-            ChkUpdateNotify.IsChecked = _settings.UpdateNotify;
-            ChkHardwareAlerts.IsChecked = _settings.HardwareAlerts;
-            TxtTempAlert.Text = _settings.TempAlertC.ToString();
-            for (int i = 0; i < CmbUpdateInterval.Items.Count; i++)
-                if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == _settings.UpdateCheckIntervalHours.ToString())
-                { CmbUpdateInterval.SelectedIndex = i; break; }
-            TxtUpdateFeed.Text = _settings.UpdateFeedUrl ?? "";
-            bool enabled = !string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl);
-            UpdFeed.Text = "Canal: " + (enabled ? _settings.UpdateFeedUrl : "(desativado)");
-            UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
-                : _settings.UpdateFeedConfigured ? "Canal escolhido por você nesta instalação."
-                : "Canal padrão deste build.";
-            Visibility dot = CoreLogic.IsNewerVersion(CurrentVersion, _settings.LastUpdateTag)
-                ? Visibility.Visible : Visibility.Collapsed;
-            UpdateDot.Visibility = dot;
-            UpdateNavDot.Visibility = dot;
-            RefreshChangeHistory();
-        }
-        finally { _refreshingUpdateUi = false; }
-    }
-
-    private void UpdatePref_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_refreshingUpdateUi) return;
-        _settings.AutoCheckUpdates = ChkAutoUpdate.IsChecked == true;
-        _settings.UpdateNotify = ChkUpdateNotify.IsChecked == true;
-        _settings.Save();
-    }
-
-    private void UpdateInterval_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (_refreshingUpdateUi || CmbUpdateInterval.SelectedItem is not ComboBoxItem item) return;
-        if (int.TryParse(item.Tag?.ToString(), out int hours))
-        {
-            _settings.UpdateCheckIntervalHours = hours;
-            _settings.Save();
-        }
-    }
-
-    private void BtnSaveFeed_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.UpdateFeedUrl = TxtUpdateFeed.Text.Trim();
-        _settings.UpdateFeedConfigured = true;
-        _settings.LastUpdateCheckUtc = null;
-        _settings.LastUpdateTag = null;
-        _settings.Save();
-        RefreshUpdatePage();
-        UpdResult.Text = string.IsNullOrWhiteSpace(_settings.UpdateFeedUrl)
-            ? "Verificação desativada." : "Canal salvo. Clique em VERIFICAR AGORA para testar.";
-    }
-
-    private void BtnOfficialFeed_Click(object sender, RoutedEventArgs e)
-    {
-        TxtUpdateFeed.Text = CoreLogic.DefaultUpdateFeedUrl;
-        BtnSaveFeed_Click(sender, e);
-    }
-
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (PageSystem == null) return; // disparado durante InitializeComponent
@@ -503,17 +389,17 @@ public partial class MainWindow : Window
             case "PageDisks": PageDisks.Reload(); break;
             case "PageEnergy": PageEnergy.Reload(); break;
             case "PageOc": UpdateOcGpuState(); UpdateRecentErrors(); break;
-            case "PageInteg": InitInteg(); break;
-            case "PageLauncher": InitLauncher(); break;
+            case "PageInteg": PageInteg.Init(); break;
+            case "PageLauncher": PageLauncher.Init(); break;
             case "PageDriver": PageDriver.Init(); break;
             case "PageStartup": PageStartup.Scan(); break;
             case "PageApps": PageApps.Init(); break;
-            case "PageMakerPorts": ScanUsb(); break;
-            case "PageMakerDrv": InitMakerDrivers(); break;
-            case "PageOptimize": InitOptimize(); break;
-            case "PageClean": InitClean(); break;
+            case "PageMakerPorts": PageMakerPorts.Reload(); break;
+            case "PageMakerDrv": PageMakerDrv.Init(); break;
+            case "PageOptimize": PageOptimize.Init(); break;
+            case "PageClean": PageClean.Init(); break;
             case "PageStress": UpdateStressHardware(); break;
-            case "PageUpdate": RefreshUpdatePage(); break;
+            case "PageUpdate": PageUpdate.Init(); break;
         }
         // Itens criados por DataTemplates (drivers seriais, limpeza) só entram na árvore quando a página abre.
         ApplyAdvancedMode(_settings.AdvancedMode, save: false);
@@ -619,8 +505,8 @@ public partial class MainWindow : Window
         var added = present.Values.Where(d => !_usbPresent.ContainsKey(d.InstanceId)).ToList();
         var removed = _usbPresent.Values.Where(d => !present.ContainsKey(d.InstanceId)).ToList();
         _usbPresent = present;
-        if (PageMakerPorts.IsVisible) ScanUsb();
-        if (PageMakerDrv.IsVisible) RefreshMakerDevices(); // placa plugada/removida: atualiza o diagnóstico
+        if (PageMakerPorts.IsVisible) PageMakerPorts.Reload();
+        if (PageMakerDrv.IsVisible) PageMakerDrv.RefreshDevices(); // placa plugada/removida: atualiza o diagnóstico
 
         // Pendrives já geram aviso de unidade: não repete com o nome genérico "armazenamento em massa".
         bool volumeJustNow = (DateTime.Now - _lastVolumeEvent).TotalSeconds < 4;
@@ -923,329 +809,6 @@ public partial class MainWindow : Window
         }).ToList();
     }
 
-    // ---------------- PURGEX OTIMIZA ----------------
-
-    /// <summary>Carrega a página PURGEX OTIMIZA quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
-    /// <summary>Restaura as opções de limpeza automática e inicia o timer. Chamado no arranque e ao abrir Limpeza.</summary>
-    private void RestoreAutoCleanSettings()
-    {
-        if (ChkAutoClean == null) return;
-        ChkAutoClean.IsChecked = _settings.AutoCleanMemory;
-        int[] mins = { 1, 3, 5, 10 };
-        int idx = Array.IndexOf(mins, _settings.AutoCleanMemoryMinutes);
-        if (idx < 0) idx = 2;
-        if (CmbAutoCleanInterval != null) CmbAutoCleanInterval.SelectedIndex = idx;
-        int[] thresholds = { 60, 70, 80, 90 };
-        int tidx = Array.IndexOf(thresholds, _settings.AutoCleanRamThresholdPercent);
-        if (tidx < 0) tidx = 1;
-        if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
-        if (_settings.AutoCleanMemory) AutoClean_Changed(null!, null!);
-    }
-
-    private void InitOptimize()
-    {
-        if (!_optInit)
-        {
-            _optInit = true;
-            foreach (var t in _tweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            OptTweaks.ItemsSource = _tweaks;
-        }
-        RefreshApps();
-        UpdateRamStatus();
-        if (OptSystemTweaks != null && OptSystemTweaks.ItemsSource == null)
-        {
-            foreach (var t in _systemTweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            OptSystemTweaks.ItemsSource = _systemTweaks;
-        }
-        RefreshActionHistory();
-    }
-
-    /// <summary>Guarda o estado anterior dos ajustes antes de uma ação, para permitir desfazer só ela.</summary>
-    private void RecordAction(string name, IEnumerable<Tweak> tweaks)
-    {
-        var list = tweaks.DistinctBy(t => t.Id).ToList();
-        if (list.Count == 0) return;
-        var states = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        foreach (var t in list)
-        {
-            try { states[t.Id] = t.Read() ?? false; }
-            catch { states[t.Id] = t.IsOn; }
-        }
-        _settings.ActionHistory.Add(new TweakActionRecord
-        {
-            When = DateTime.Now,
-            Name = name,
-            States = states,
-            Backup = new Dictionary<string, string?>(_settings.TweakBackup)
-        });
-        if (_settings.ActionHistory.Count > 20) _settings.ActionHistory.RemoveAt(0);
-        ChangeJournal.Record(_settings, "Tweak", name,
-            $"{list.Count} ajuste(s): " + string.Join(", ", list.Take(8).Select(t => t.Title)),
-            "TweakBackup", _settings.TweakBackup);
-        RefreshActionHistory();
-        RefreshChangeHistory();
-    }
-
-    private void RefreshActionHistory()
-    {
-        if (ActionHistoryList == null) return;
-        var items = _settings.ActionHistory.AsEnumerable().Reverse()
-            .Select(a => $"{a.When:dd/MM HH:mm} · {a.Name}").ToList();
-        ActionHistoryList.ItemsSource = items;
-        BtnUndoLastAction.IsEnabled = items.Count > 0;
-        BtnClearHistory.IsEnabled = items.Count > 0;
-        if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada.";
-    }
-
-    private void BtnClearHistory_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.ActionHistory.Clear();
-        _settings.Save();
-        RefreshActionHistory();
-        HistoryStatus.Text = "Histórico limpo. Os ajustes atuais não foram alterados.";
-    }
-
-    private void BtnUndoLastAction_Click(object sender, RoutedEventArgs e)
-    {
-        if (_settings.ActionHistory.Count == 0) { RefreshActionHistory(); return; }
-        var last = _settings.ActionHistory[^1];
-        string msg = CoreLogic.BuildUndoConfirmation(last.Name, last.When, last.States.Count);
-        if (MessageBox.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        try
-        {
-            var failed = new List<string>();
-            var all = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
-            foreach (var (id, wasOn) in last.States)
-            {
-                if (!all.TryGetValue(id, out var t)) continue;
-                try { t.Write(wasOn, _settings); t.Refresh(); }
-                catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
-            }
-            // O backup original volta a ser o que era antes da ação desfeita.
-            _settings.TweakBackup = new Dictionary<string, string?>(last.Backup);
-            _settings.ActionHistory.RemoveAt(_settings.ActionHistory.Count - 1);
-            _settings.Save();
-            OptTweaks.ItemsSource = null;
-            OptTweaks.ItemsSource = _tweaks;
-            if (OptSystemTweaks != null) { OptSystemTweaks.ItemsSource = null; OptSystemTweaks.ItemsSource = _systemTweaks; }
-            CleanTweaks.ItemsSource = null;
-            CleanTweaks.ItemsSource = _cleanTweaks;
-            RefreshActionHistory();
-            HistoryStatus.Text = failed.Count == 0
-                ? $"Ação \"{last.Name}\" desfeita."
-                : $"Ação \"{last.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
-            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer ação", last.Name);
-        }
-        catch (Exception ex)
-        {
-            HistoryStatus.Text = $"Falhou: {ex.Message}";
-            AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
-        }
-    }
-
-    private void InitClean()
-    {
-        if (CleanTweaks != null && CleanTweaks.ItemsSource == null)
-        {
-            foreach (var t in _cleanTweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            CleanTweaks.ItemsSource = _cleanTweaks;
-        }
-        if (CleanupList != null && CleanupList.ItemsSource == null)
-            CleanupList.ItemsSource = _cleanupItems;
-        RestoreAutoCleanSettings();
-    }
-
-    private void UpdateRamStatus()
-    {
-        var (total, avail) = Optimizer.MemoryStatus();
-        if (total == 0) return;
-        double used = total - avail;
-        OptRamText.Text = $"{used / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB · {used / total:P0}";
-        OptRamBar.ScaleX = used / total;
-    }
-
-    private void RefreshApps()
-    {
-        _apps = Optimizer.ListApps();
-        OptApps.ItemsSource = _apps;
-    }
-
-    // ---------------- Manutenção (sfc / DISM) ----------------
-    private bool _maintRunning;
-    private CancellationTokenSource? _maintCts;
-
-    private async void BtnSfc_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("SFC /scannow", "sfc /scannow", BtnSfc, "SFC /SCANNOW");
-
-    private async void BtnDism_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("DISM /RestoreHealth", "DISM /Online /Cleanup-Image /RestoreHealth", BtnDism, "DISM RESTOREHEALTH");
-
-    private void BtnMaintCancel_Click(object sender, RoutedEventArgs e)
-    {
-        if (_maintCts == null || _maintCts.IsCancellationRequested) return;
-        AppendMaint($"\n{DateTime.Now:HH:mm:ss} - cancelamento solicitado...\n");
-        MaintProgress.Text = "cancelando...";
-        BtnMaintCancel.IsEnabled = false;
-        _maintCts.Cancel();
-    }
-
-    /// <summary>Roda sfc/DISM com saída linha a linha: barra e log atualizam durante a execução.</summary>
-    private async Task RunMaintenanceAsync(string title, string cmd, Button button, string originalContent)
-    {
-        if (_maintRunning) { AppendMaint($"\n{DateTime.Now:HH:mm:ss} - Já existe uma manutenção em andamento.\n"); return; }
-        _maintRunning = true;
-        _maintCts = new CancellationTokenSource();
-        var ct = _maintCts.Token;
-        BtnSfc.IsEnabled = BtnDism.IsEnabled = false;
-        BtnMaintCancel.IsEnabled = true;
-        button.Content = "AGUARDE...";
-        MaintLog.Text = $"{DateTime.Now:HH:mm:ss} - {title}\n";
-        MaintProgress.Text = "0% · 00:00";
-        MaintBar.ScaleX = 0;
-        var sw = Stopwatch.StartNew();
-        int lastPercent = -1;
-        var progress = new Progress<string>(line =>
-        {
-            int? pct = CoreLogic.ParsePercent(line);
-            if (pct.HasValue && pct.Value >= lastPercent)
-            {
-                lastPercent = pct.Value;
-                MaintBar.ScaleX = pct.Value / 100.0;
-                MaintProgress.Text = $"{pct.Value}% · {CoreLogic.FormatElapsed(sw.Elapsed)}";
-            }
-            AppendMaint(line + "\n");
-        });
-        try
-        {
-            int code = await Task.Run(() => RunCmdStreaming(cmd, progress, ct), ct);
-            ct.ThrowIfCancellationRequested();
-            MaintBar.ScaleX = 1;
-            MaintProgress.Text = $"concluído ({code}) · {CoreLogic.FormatElapsed(sw.Elapsed)}";
-            AppendMaint($"\n{title} finalizado. Código de saída: {code}.\n");
-            if (code != 0) AppendMaint($"Atenção: o comando terminou com código {code}. Confira as linhas acima.\n");
-            AddEvent(code == 0 ? "?" : "!", "PURGEX", "Manutenção", $"{title}: {code}");
-        }
-        catch (OperationCanceledException)
-        {
-            AppendMaint("\nCancelado pelo usuário.\n");
-            MaintProgress.Text = "cancelado";
-            AddEvent("!", "PURGEX", "Manutenção", $"{title}: cancelado");
-        }
-        catch (Exception ex) { AppendMaint($"\nFalhou: {ex.Message}\n"); MaintProgress.Text = "falhou"; }
-        finally
-        {
-            _maintCts?.Dispose();
-            _maintCts = null;
-            _maintRunning = false;
-            BtnSfc.IsEnabled = BtnDism.IsEnabled = true;
-            BtnMaintCancel.IsEnabled = false;
-            button.Content = originalContent;
-        }
-    }
-
-    /// <summary>Log rolante: mantém as últimas linhas para não travar a UI com texto gigante.</summary>
-    private void AppendMaint(string text)
-    {
-        string all = MaintLog.Text + text;
-        var lines = all.Split('\n');
-        if (lines.Length > 300) all = string.Join("\n", lines.TakeLast(300));
-        MaintLog.Text = all;
-    }
-
-    private static int RunCmdStreaming(string cmd, IProgress<string> progress, CancellationToken ct)
-    {
-        var psi = new ProcessStartInfo("cmd.exe", "/c " + cmd)
-        {
-            RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true
-        };
-        using var p = new Process { StartInfo = psi };
-        p.OutputDataReceived += (_, e) => { if (e.Data != null) progress.Report(e.Data.TrimEnd()); };
-        p.ErrorDataReceived += (_, e) => { if (e.Data != null && e.Data.Trim().Length > 0) progress.Report(e.Data.TrimEnd()); };
-        if (!p.Start()) throw new InvalidOperationException("Não foi possível iniciar o processo.");
-        // Mata o cmd.exe e os filhos (sfc/dism) quando o usuário cancela.
-        using var reg = ct.Register(() =>
-        {
-            try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }
-        });
-        p.BeginOutputReadLine();
-        p.BeginErrorReadLine();
-        p.WaitForExit();
-        p.WaitForExit(200); // dá tempo aos eventos assíncronos esvaziarem o buffer
-        return p.ExitCode;
-    }
-
-    // ---------------- Memória automática ----------------
-    private void AutoClean_Changed(object sender, RoutedEventArgs e)
-    {
-        if (ChkAutoClean == null || CmbAutoCleanInterval == null) return;
-        bool on = ChkAutoClean.IsChecked == true;
-        _settings.AutoCleanMemory = on;
-        int[] mins = { 1, 3, 5, 10 };
-        int idx = CmbAutoCleanInterval.SelectedIndex;
-        if (idx < 0 || idx >= mins.Length) idx = 2;
-        _settings.AutoCleanMemoryMinutes = mins[idx];
-        int[] thresholds = { 60, 70, 80, 90 };
-        int tidx = CmbAutoCleanThreshold?.SelectedIndex ?? 1;
-        if (tidx < 0 || tidx >= thresholds.Length) tidx = 1;
-        _settings.AutoCleanRamThresholdPercent = thresholds[tidx];
-        _settings.Save();
-
-        if (on)
-        {
-            _autoCleanTimer ??= new DispatcherTimer();
-            _autoCleanTimer.Interval = TimeSpan.FromMinutes(_settings.AutoCleanMemoryMinutes);
-            _autoCleanTimer.Tick -= AutoClean_Tick;
-            _autoCleanTimer.Tick += AutoClean_Tick;
-            _autoCleanTimer.Start();
-            if (AutoCleanStatus != null) AutoCleanStatus.Text =
-                $"Limpeza automática ativa: a cada {_settings.AutoCleanMemoryMinutes} min, se RAM acima de {_settings.AutoCleanRamThresholdPercent}%.";
-        }
-        else
-        {
-            _autoCleanTimer?.Stop();
-            if (AutoCleanStatus != null) AutoCleanStatus.Text = "Limpeza automática desativada.";
-        }
-    }
-
-    private async void AutoClean_Tick(object? sender, EventArgs e)
-    {
-        if (_autoCleanBusy) return; // não acumula limpezas se a anterior ainda está rodando
-        if (IsPerformanceWorkloadRunning(out string reason))
-        {
-            AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpeza automática adiada: {reason}.";
-            return;
-        }
-
-        var (total, available) = Optimizer.MemoryStatus();
-        int used = CoreLogic.UsedPercent(total, available);
-        if (!CoreLogic.ShouldAutoClean(total, available, _settings.AutoCleanRamThresholdPercent))
-        {
-            AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - RAM em {used}% (limite {_settings.AutoCleanRamThresholdPercent}%): nada a fazer.";
-            return;
-        }
-
-        _autoCleanBusy = true;
-        AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpando memória (RAM em {used}%)...";
-        try
-        {
-            // CleanMemory varre todos os processos: rodar em segundo plano evita engasgo na interface.
-            var mem = await Task.Run(Optimizer.CleanMemory);
-            string hint = string.IsNullOrWhiteSpace(mem.StandbyError) ? "" : $" Aviso: {mem.StandbyError}";
-            AutoCleanStatus.Text = $"Última limpeza automática: {DateTime.Now:HH:mm:ss} - " +
-                                   $"{mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{hint}";
-        }
-        catch (Exception ex)
-        {
-            AutoCleanStatus.Text = $"Falha na limpeza automática às {DateTime.Now:HH:mm:ss}: {ex.Message}";
-            AddEvent("!", "PURGEX", "Limpeza automática", ex.Message);
-        }
-        finally { _autoCleanBusy = false; }
-    }
-
     /// <summary>Nunca mexe na memória enquanto algo intenso está rodando (jogo, benchmark ou stress test).</summary>
     private bool IsPerformanceWorkloadRunning(out string reason)
     {
@@ -1289,409 +852,12 @@ public partial class MainWindow : Window
         catch { return false; }
     }
 
-    // ---------------- Presets ----------------
-    /// <summary>Confirmação de impacto: mostra exatamente o que será mudado antes de aplicar.</summary>
-    private static bool ConfirmImpact(string presetName, IEnumerable<Tweak> tweaks, string note)
-    {
-        var items = tweaks.Select(t => t.Title + (t.NeedsRestart ? " (requer reiniciar)" : "")).ToList();
-        string msg = CoreLogic.BuildImpactMessage(presetName, items, note);
-        return MessageBox.Show(msg, "PURGEX - confirmação de impacto",
-                               MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
-    }
-
-    /// <summary>Aplica os ajustes e devolve as falhas, para não mostrar "aplicado" quando algo deu errado.</summary>
-    private IReadOnlyList<string> ApplyPreset(IEnumerable<Tweak> tweaks, string? actionName = null)
-    {
-        var list = tweaks.ToList();
-        if (actionName != null) RecordAction(actionName, list);
-        var failed = new List<string>();
-        foreach (var t in list)
-        {
-            try { t.Write(true, _settings); t.Refresh(); }
-            catch (Exception ex)
-            {
-                string msg = $"{t.Title}: {ex.Message}";
-                failed.Add(msg);
-                t.Status = "Falhou: " + ex.Message;
-            }
-        }
-        _settings.Save();
-        OptTweaks.ItemsSource = null;
-        OptTweaks.ItemsSource = _tweaks;
-        if (OptSystemTweaks != null) { OptSystemTweaks.ItemsSource = null; OptSystemTweaks.ItemsSource = _systemTweaks; }
-        CleanTweaks.ItemsSource = null;
-        CleanTweaks.ItemsSource = _cleanTweaks;
-        return failed;
-    }
-
-    private void ReportFailures(IReadOnlyList<string> failed, TextBlock status, string context)
-    {
-        if (failed.Count == 0) return;
-        string text = $"{failed.Count} ajuste(s) falharam em {context}: {string.Join(" | ", failed)}";
-        status.Text = string.IsNullOrWhiteSpace(status.Text) ? text : status.Text + " " + text;
-        AddEvent("!", "PURGEX", "Falha: " + context, string.Join(" | ", failed));
-    }
-
-    private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)
-    {
-        // "Máximo desempenho" é o único preset que mexe em hibernação e CompactOS.
-        var tweaks = _tweaks.ToList();
-        if (!ConfirmImpact("Máximo desempenho", tweaks,
-                           "Inclui desativar a hibernação (libera hiberfil.sys) e compactar o sistema (CompactOS).")) return;
-        try
-        {
-            var failed = ApplyPreset(tweaks, "Máximo desempenho");
-            PresetStatus.Text = failed.Count == 0 ? "Preset \"Máximo desempenho\" aplicado." : "";
-            ReportFailures(failed, PresetStatus, "\"Máximo desempenho\"");
-            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Máximo desempenho");
-        }
-        catch (Exception ex) { PresetStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    private void BtnBattery_Click(object sender, RoutedEventArgs e)
-    {
-        // visualfx está entre os ajustes de sistema; backgroundapps, entre os de jogos.
-        var tweaks = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
-        if (!ConfirmImpact("Economia de bateria", tweaks,
-                           "Não desativa hibernação, CompactOS nem recursos de segurança.")) return;
-        try
-        {
-            var failed = ApplyPreset(tweaks, "Economia de bateria");
-            PresetStatus.Text = failed.Count == 0 ? "Preset \"Economia de bateria\" aplicado." : "";
-            ReportFailures(failed, PresetStatus, "\"Economia de bateria\"");
-            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Economia de bateria");
-        }
-        catch (Exception ex) { PresetStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    // ---------------- Limpezas rápidas + preset Otimizar para jogos ----------------
-    private void BtnFlushDns_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            RunCmdQuiet("ipconfig /flushdns");
-            QuickCleanStatus.Text = "Cache de DNS limpo.";
-        }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    private void BtnClearClipboard_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            System.Windows.Clipboard.Clear();
-            QuickCleanStatus.Text = "Área de transferência limpa.";
-        }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    private void BtnRestartExplorer_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            foreach (var p in Process.GetProcessesByName("explorer")) try { p.Kill(); } catch { }
-            System.Threading.Thread.Sleep(500);
-            Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
-            QuickCleanStatus.Text = "Explorer reiniciado (cache de ícones recriado).";
-        }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    private void BtnEmptyRecycle_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            string? error = WindowsCleanup.EmptyRecycleBin();
-            QuickCleanStatus.Text = error == null ? "Lixeira esvaziada." : $"Falhou: {error}";
-            ChangeJournal.Record(_settings, "Cleanup", "Esvaziar lixeira",
-                error == null ? "Arquivos excluídos definitivamente" : "Falhou: " + error);
-            if (error != null) AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", error);
-        }
-        catch (Exception ex)
-        {
-            QuickCleanStatus.Text = $"Falhou: {ex.Message}";
-            AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", ex.Message);
-        }
-    }
-
-    private void BtnClearRestorePoints_Click(object sender, RoutedEventArgs e)
-    {
-        var r = MessageBox.Show("Remover todos os pontos de restauração (exceto o mais recente)?",
-                                "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (r != MessageBoxResult.Yes) return;
-        try
-        {
-            RunCmdQuiet("vssadmin delete shadows /all /quiet");
-            QuickCleanStatus.Text = "Pontos de restauração antigos removidos.";
-        }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
-    }
-
-    private static void RunCmdQuiet(string cmd)
-    {
-        var psi = new ProcessStartInfo("cmd.exe", "/c " + cmd) { UseShellExecute = false, CreateNoWindow = true };
-        using var p = Process.Start(psi)!;
-        p.WaitForExit(10000);
-    }
-
-    private async void BtnGameOpt_Click(object sender, RoutedEventArgs e)
-    {
-        // Mantém só os ajustes voltados a jogos: hibernação e CompactOS ficam no "Máximo desempenho".
-        var tweaks = _tweaks.Where(t => CoreLogic.IsGameSafeTweak(t.Id)).ToList();
-        if (!ConfirmImpact("Otimizar para jogos", tweaks,
-                           "Também limpa a memória e fecha os programas marcados. Não mexe em hibernação nem CompactOS.")) return;
-        BtnGameOpt.IsEnabled = false;
-        BtnGameOpt.Content = "OTIMIZANDO…";
-        GameOptStatus.Text = "";
-        try
-        {
-            var failed = ApplyPreset(tweaks, "Otimizar para jogos");
-            var toClose = _apps.Where(a => a.Selected).ToList();
-            var closed = await Task.Run(() => Optimizer.CloseApps(toClose));
-            var mem = await Task.Run(Optimizer.CleanMemory);
-            GameOptStatus.Text = $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB · " +
-                                 (mem.StandbyPurged ? "memória em espera limpa" : "memória em espera não limpa") + ".";
-            if (closed.Closed.Count > 0) GameOptStatus.Text += $" Fechados: {string.Join(", ", closed.Closed)}.";
-            if (closed.NotClosed.Count > 0) GameOptStatus.Text += $" Não fecharam: {string.Join(", ", closed.NotClosed)}.";
-            if (!string.IsNullOrWhiteSpace(mem.StandbyError)) GameOptStatus.Text += $" Aviso: {mem.StandbyError}.";
-            ReportFailures(failed, GameOptStatus, "\"Otimizar para jogos\"");
-            RefreshApps();
-            UpdateRamStatus();
-            bool allOk = failed.Count == 0 && closed.NotClosed.Count == 0 && string.IsNullOrWhiteSpace(mem.StandbyError);
-            AddEvent(allOk ? "?" : "!", "PURGEX", "Otimizar para jogos", GameOptStatus.Text);
-        }
-        catch (Exception ex) { GameOptStatus.Text = $"Falhou: {ex.Message}"; }
-        finally
-        {
-            BtnGameOpt.IsEnabled = true;
-            BtnGameOpt.Content = "OTIMIZAR PARA JOGOS";
-        }
-    }
-
-    // ---------------- Limpeza de arquivos do Windows ----------------
-    private async void BtnCalcCleanup_Click(object sender, RoutedEventArgs e)
-    {
-        BtnCalcCleanup.IsEnabled = false;
-        CleanupStatus.Text = "Calculando tamanhos…";
-        var progress = new Progress<string>(s => CleanupStatus.Text = s);
-        await WindowsCleanup.CalculateSizesAsync(_cleanupItems, progress);
-        BtnCalcCleanup.IsEnabled = true;
-        long total = _cleanupItems.Where(i => i.Selected).Sum(i => i.SizeBytes);
-        CleanupStatus.Text = $"Tamanho selecionado: {total / 1048576.0:N0} MB. Revise os itens perigosos antes de limpar.";
-    }
-
-    private async void BtnCleanCleanup_Click(object sender, RoutedEventArgs e)
-    {
-        var sel = _cleanupItems.Where(i => i.Selected).ToList();
-        if (sel.Count == 0) { CleanupStatus.Text = "Nenhum item selecionado."; return; }
-        if (sel.Any(i => i.Dangerous))
-        {
-            var r = MessageBox.Show("Os itens selecionados incluem ações irreversíveis (Lixeira, dumps, Windows.old). Continuar?",
-                                    "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
-        }
-        BtnCleanCleanup.IsEnabled = false;
-        BtnCleanCleanup.Content = "LIMPANDO…";
-        CleanupStatus.Text = "Limpando…";
-        var progress = new Progress<string>(s => CleanupStatus.Text = s);
-        var result = await WindowsCleanup.CleanAsync(sel, progress);
-        BtnCleanCleanup.IsEnabled = true;
-        BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
-        long freedMb = result.FreedBytes / 1048576;
-        CleanupStatus.Text = $"Liberados: {freedMb:N0} MB · {result.Errors} erro(s). " + string.Join(" ", result.Messages);
-        AddEvent(result.Errors == 0 ? "" : "!", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
-        ChangeJournal.Record(_settings, "Cleanup", "Limpeza de arquivos",
-            $"{sel.Count} item(ns) · {freedMb:N0} MB liberados · {result.Errors} erro(s)");
-    }
-
-    private void CleanupSelectAll_Click(object sender, RoutedEventArgs e)
-    {
-        foreach (var it in _cleanupItems) it.Selected = true;
-    }
-    private void CleanupSelectNone_Click(object sender, RoutedEventArgs e)
-    {
-        foreach (var it in _cleanupItems) it.Selected = false;
-    }
-
-    private void BtnRefreshApps_Click(object sender, RoutedEventArgs e) => RefreshApps();
-
-    private async void BtnOptimize_Click(object sender, RoutedEventArgs e)
-    {
-        var toClose = _apps.Where(a => a.Selected).ToList();
-        string list = toClose.Count == 0 ? "nenhum programa marcado"
-                                         : string.Join("\n", toClose.Select(a => $"  • {a.Title}"));
-        var r = MessageBox.Show("O PURGEX OTIMIZA vai:\n\n" +
-                                "1. Limpar a memória em espera e enxugar a RAM dos programas.\n" +
-                                $"2. Fechar os programas marcados:\n{list}\n\n" +
-                                "Salve o que estiver aberto nesses programas antes. Continuar?",
-                                "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-
-        BtnOptimize.IsEnabled = false;
-        BtnOptimize.Content = "OTIMIZANDO…";
-        OptResult.Text = "";
-        var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
-        var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memória liberada por eles também
-        BtnOptimize.IsEnabled = true;
-        BtnOptimize.Content = "PURGEX OTIMIZA";
-
-        var parts = new List<string> { $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB" };
-        parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera não limpa ({mem.StandbyError})");
-        if (closeResult.Closed.Count > 0) parts.Add($"fechados: {string.Join(", ", closeResult.Closed)}");
-        if (closeResult.NotClosed.Count > 0)
-            parts.Add($"não fecharam (podem ter algo não salvo ou pedir confirmação): {string.Join(", ", closeResult.NotClosed)}");
-        OptResult.Text = string.Join(" · ", parts) + ".";
-        RefreshApps();
-        UpdateRamStatus();
-    }
-
-    private void Tweak_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not CheckBox { Tag: Tweak t } box) return;
-        bool turnOn = box.IsChecked == true;
-        try
-        {
-            RecordAction($"Ajuste: {t.Title}", new[] { t });
-            t.Write(turnOn, _settings);
-            _settings.Save();
-            t.Refresh();
-            t.Status = t.IsOn == turnOn
-                ? (turnOn ? "Aplicado." : "Desligado.") + (t.NeedsRestart ? " Reinicie o PC para valer." : "")
-                : "O Windows não aceitou a mudança (pode exigir administrador).";
-        }
-        catch (Exception ex)
-        {
-            t.Refresh();
-            t.Status = $"Falhou: {ex.Message}";
-        }
-        box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
-    }
-
-    // ----- USB e portas COM -----
-
-    private List<UsbDevice> _usb = new();
-
-    private void ScanUsb() => _ = ScanUsbAsync();
-
-    private async Task ScanUsbAsync()
-    {
-        try
-        {
-            _usb = await Task.Run(UsbCleaner.List);
-        }
-        catch (Exception ex) { UsbResult.Text = $"Não foi possível listar os dispositivos: {ex.Message}"; return; }
-
-        static bool Relevant(UsbDevice d) => d.Port != null || d.Maker != null;
-        var connected = _usb.Where(d => d.Present && Relevant(d)).ToList();
-        UsbConnected.Text = connected.Count == 0 ? "Nenhuma placa ou porta serial conectada."
-                          : string.Join("\n", connected.Select(d => $"{d.Port ?? "—"} · {d.Name}"));
-
-        var shown = _usb.Where(d => !d.Present && (UsbShowAll.IsChecked == true || Relevant(d))).ToList();
-        UsbList.ItemsSource = shown;
-        int ghosts = _usb.Count(d => !d.Present);
-        UsbSummary.Text = shown.Count == 0
-            ? "Nenhum registro antigo encontrado."
-            : $"{shown.Count} registros antigos na lista ({ghosts} dispositivos ausentes no total).";
-
-        try
-        {
-            var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
-            string R(IEnumerable<int> l) => l.Any() ? string.Join(", ", l.Select(n => $"COM{n}")) : "nenhum";
-            UsbComDb.Text = $"{reserved.Count} reservados: {R(reserved)}\nEm uso agora: {R(inUse)}";
-        }
-        catch (Exception ex) { UsbComDb.Text = ex.Message; }
-        BtnComDbRestore.IsEnabled = _settings.ComDbBackup != null;
-    }
-
-    private void BtnUsbScan_Click(object sender, RoutedEventArgs e) => ScanUsb();
-    private void UsbShowAll_Changed(object sender, RoutedEventArgs e) { if (UsbList != null) ScanUsb(); }
-
     private bool RequireAdmin()
     {
         if (SensorMonitor.IsElevated) return true;
         MessageBox.Show("Esta ação precisa do PURGEX aberto como administrador.", "PURGEX",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
-    }
-
-    private async void BtnUsbRemove_Click(object sender, RoutedEventArgs e)
-    {
-        var sel = _usb.Where(d => d.Selected && !d.Present).ToList();
-        if (sel.Count == 0) { UsbResult.Text = "Nenhum registro selecionado."; return; }
-        if (!RequireAdmin()) return;
-        string names = string.Join("\n", sel.Take(12).Select(d => $"  • {d.Name}{(d.Port != null ? "" : $" ({d.Class})")}"))
-                       + (sel.Count > 12 ? $"\n  … e mais {sel.Count - 12}" : "");
-        var r = MessageBox.Show($"Remover {sel.Count} registros de dispositivos que não estão conectados?\n\n{names}\n\n" +
-                                "Se plugar algum deles de novo, o Windows reinstala automaticamente.",
-                                "PURGEX MAKER", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-
-        BtnUsbRemove.IsEnabled = false;
-        UsbResult.Text = "Removendo…";
-        var (removed, failed) = await Task.Run(() => UsbCleaner.Remove(sel.Select(d => d.InstanceId)));
-        BtnUsbRemove.IsEnabled = true;
-        UsbResult.Text = $"{removed} registros removidos." +
-                         (failed.Count > 0 ? $" Não removidos: {string.Join("; ", failed.Take(5))}" : "") +
-                         " Para liberar os números COM que eles prendiam, use \"Liberar números COM presos\".";
-        ChangeJournal.Record(_settings, "Usb", "Remover dispositivos fantasmas",
-            $"{removed} registro(s)" + (failed.Count > 0 ? $"; falhas: {failed.Count}" : ""));
-        ScanUsb();
-    }
-
-    private async void BtnComDb_Click(object sender, RoutedEventArgs e)
-    {
-        if (!RequireAdmin()) return;
-        var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
-        var freed = reserved.Except(inUse).ToList();
-        if (freed.Count == 0) { UsbResult.Text = "Nenhum número COM preso: todos os reservados estão em uso."; return; }
-        var r = MessageBox.Show($"Liberar {freed.Count} números COM presos por dispositivos que não estão conectados?\n\n" +
-                                $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}\n" +
-                                $"Mantidos (em uso): {(inUse.Count > 0 ? string.Join(", ", inUse.Select(n => $"COM{n}")) : "nenhum")}\n\n" +
-                                "A próxima placa plugada vai receber um número baixo (COM3, COM4…). " +
-                                "O valor atual fica guardado para \"Desfazer liberação\".",
-                                "PURGEX MAKER", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-        try
-        {
-            var old = await Task.Run(UsbCleaner.RebuildComDb);
-            _settings.ComDbBackup ??= old; // guarda o original da primeira vez
-            _settings.Save();
-            ChangeJournal.Record(_settings, "ComDb", "Liberar números COM presos",
-                string.Join(", ", freed.Select(n => $"COM{n}")), "ComDbBackup", binaryBackup: old);
-            UsbResult.Text = $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}. Plugue a placa de novo para ela pegar um número baixo.";
-        }
-        catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
-        ScanUsb();
-    }
-
-    private void BtnComDbRestore_Click(object sender, RoutedEventArgs e)
-    {
-        if (_settings.ComDbBackup == null || !RequireAdmin()) return;
-        try
-        {
-            UsbCleaner.RestoreComDb(_settings.ComDbBackup);
-            _settings.ComDbBackup = null;
-            _settings.Save();
-            ChangeJournal.Record(_settings, "ComDb", "Desfazer liberação de COM", "Reservas originais devolvidas");
-            UsbResult.Text = "Reservas de números COM restauradas para como estavam.";
-        }
-        catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
-        ScanUsb();
-    }
-
-    private void BtnRestoreTweaks_Click(object sender, RoutedEventArgs e)
-    {
-        if (_settings.TweakBackup.Count == 0)
-        {
-            MessageBox.Show("Nenhum ajuste foi alterado pelo PURGEX ainda.", "PURGEX OTIMIZA",
-                            MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
-                                "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
-        var all = _tweaks.Concat(_systemTweaks).Concat(_cleanTweaks).ToList();
-        RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true);
     }
 
     // ---------------- PURGEX BENCH: benchmarks de jogo ----------------

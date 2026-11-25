@@ -21,8 +21,13 @@ public sealed class LightDeviceVm
 /// Aba PURGEX INTEGRAÇÃO: controle de iluminação e efeitos. Pontes: Corsair iCUE (SDK), OpenRGB (MSI Mystic Light, Gigabyte RGB Fusion,
 /// ASUS Aura e outras marcas) e Razer Chroma. Todos os dispositivos aparecem numa lista só e recebem o mesmo efeito.
 /// </summary>
-public partial class MainWindow
+public partial class IntegPage : UserControl
 {
+    public IntegPage() => InitializeComponent();
+
+    /// <summary>Sensores compartilhados com a janela (usados pelos efeitos de temperatura e carga).</summary>
+    public SensorMonitor Monitor { get; set; } = null!;
+
     private CorsairSdk? _cue;
     private CorsairBackend? _corsair;
     private OpenRgbBackend? _orgb;
@@ -54,7 +59,7 @@ public partial class MainWindow
         ("Verde", 0, 255, 60), ("Ciano", 0, 220, 255), ("Azul", 0, 80, 255), ("Roxo", 150, 0, 255), ("Rosa", 255, 0, 160),
     };
 
-    private void InitInteg()
+    public void Init()
     {
         if (_lightInited) return;
         _lightInited = true;
@@ -272,7 +277,7 @@ public partial class MainWindow
     private async void BtnLightSdk_Click(object sender, RoutedEventArgs e)
     {
         if (_lightBusy) return;
-        var ok = MessageBox.Show(this,
+        var ok = MessageBox.Show(Window.GetWindow(this),
             "O PURGEX vai baixar o SDK oficial da Corsair (github.com/CorsairOfficial/cue-sdk), extrair somente o arquivo " +
             "iCUESDK.x64_2019.dll para a pasta\n" + CorsairSdkInstaller.TargetPath + "\ne conferir a assinatura digital dele.\n\nContinuar?",
             "PURGEX · SDK da Corsair", MessageBoxButton.YesNo, MessageBoxImage.Question);
@@ -346,7 +351,7 @@ public partial class MainWindow
         LightRunHint.Text = "Controle devolvido: o iCUE, o OpenRGB e o Synapse reassumem as luzes.";
     }
 
-    private void ShutdownInteg()
+    public void Shutdown()
     {
         try { StopLighting(true); } catch { }
         try { _cue?.Dispose(); } catch { }
@@ -388,7 +393,7 @@ public partial class MainWindow
 
     private float? GpuTemperature()
     {
-        var r = _monitor.Rows.Where(x => (x.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel)
+        var r = Monitor.Rows.Where(x => (x.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel)
                                          && x.Type == SensorType.Temperature && x.RawValue is > 0).ToList();
         return (r.FirstOrDefault(x => x.Name.Contains("Core")) ?? r.FirstOrDefault())?.RawValue;
     }
@@ -398,9 +403,9 @@ public partial class MainWindow
     {
         float? raw = _effect switch
         {
-            "cpu" => _monitor.CpuTemperature,
+            "cpu" => Monitor.CpuTemperature,
             "gpu" => GpuTemperature(),
-            "load" => _monitor.CpuLoad,
+            "load" => Monitor.CpuLoad,
             _ => null
         };
         if (raw == null) return null;
