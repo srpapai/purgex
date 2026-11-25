@@ -1,4 +1,4 @@
-# PURGEX — v0.39.0
+# PURGEX — v0.40.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,11 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.40.0
+
+- **Configuração recuperável**: `settings.json` corrompido é separado em `settings.json.invalid.*` (3 mais recentes), avisado na interface e registrado no relatório. Antes o app voltava ao padrão em silêncio, sem aviso e sem guardar o arquivo problemático.
+- **Testes**: build sem avisos, 59 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.39.0
 

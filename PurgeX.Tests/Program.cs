@@ -547,6 +547,22 @@ internal static class Program
             Assert.Equal(@"C:\temp\parado.exe", remove[0]);
         });
 
+        r.Test("Retenção: quarentenas guardam só as mais recentes", () =>
+        {
+            var files = new[]
+            {
+                @"settings.json.invalid.20261120-120000",
+                @"settings.json.invalid.20261121-120000",
+                @"settings.json.invalid.20261122-120000",
+                @"settings.json.invalid.20261123-120000",
+                @"settings.json.invalid.20261124-120000"
+            };
+            var remove = Retention.SelectQuarantinesToDelete(files, 3);
+            Assert.Equal(2, remove.Count);
+            Assert.False(remove.Contains(@"settings.json.invalid.20261124-120000"));
+            Assert.True(remove.Contains(@"settings.json.invalid.20261120-120000"));
+        });
+
         return r.Finish();
     }
 }

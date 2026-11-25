@@ -71,6 +71,10 @@ public static class Retention
         while (items.Count > max) items.RemoveAt(0);
     }
 
+    /// <summary>Mantém apenas as quarentenas mais recentes de um arquivo corrompido.</summary>
+    public static IReadOnlyList<string> SelectQuarantinesToDelete(IEnumerable<string> files, int keep)
+        => files.OrderByDescending(f => f, StringComparer.Ordinal).Skip(Math.Max(0, keep)).ToList();
+
     /// <summary>
     /// Instaladores em %TEMP%: mantém o mais recente de cada fabricante e descarta os com mais de
     /// <paramref name="maxAge"/>. Caminhos em uso são preservados mesmo se sejam antigos.

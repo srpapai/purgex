@@ -1,3 +1,8 @@
+## Novidades da v0.40.0
+
+- **settings.json protegido**: JSON inválido é movido para `settings.json.invalid.*`, limitado a 3 quarentenas, e o app avisa que recomeçou com valores padrão. O erro também entra no relatório local.
+- **Validação**: build sem avisos, 59 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.39.0
 
 - **Launcher sem repetição**: perfis de jogo são gravados uma vez, 400 ms após a última alteração; o fechamento do app libera qualquer gravação pendente.

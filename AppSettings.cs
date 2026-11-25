@@ -171,28 +171,66 @@ public sealed class AppSettings
         }
     }
 
+    private static bool _quarantineAttempted;
+
+    /// <summary>Aviso da primeira leitura: arquivo corrompido foi separado e o app usou valores padrão.</summary>
+    public static string LoadIssue { get; private set; } = "";
+
     public static AppSettings Load()
     {
         try
         {
             if (File.Exists(FilePath))
             {
-                var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
-                // Um settings.json antigo (ou editado à mão) pode trazer listas nulas.
-                s.BenchRuns ??= new();
-                s.BenchRecords ??= new();
-                s.TweakBackup ??= new();
-                s.ActionHistory ??= new();
-                s.StartupRemoved ??= new();
-                s.Changes ??= new();
-                s.AlertHistory ??= new();
-                s.GameProfiles ??= new();
-                s.CustomGames ??= new();
+                var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
+                if (s == null) throw new JsonException("settings.json vazio.");
+                Normalize(s);
                 return s;
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // Antes isto caía silenciosamente no "novo AppSettings": perfis, histórico e backups desapareciam sem aviso.
+            LoadIssue = "configuração corrompida";
+            QuarantineSettings();
+            ErrorLog.Append("AppSettings.Load", ex);
+        }
         return new AppSettings();
+    }
+
+    private static void Normalize(AppSettings s)
+    {
+        // Um settings.json antigo (ou editado à mão) pode trazer listas nulas.
+        s.BenchRuns ??= new();
+        s.BenchRecords ??= new();
+        s.TweakBackup ??= new();
+        s.ActionHistory ??= new();
+        s.StartupRemoved ??= new();
+        s.Changes ??= new();
+        s.AlertHistory ??= new();
+        s.GameProfiles ??= new();
+        s.CustomGames ??= new();
+    }
+
+    private static void QuarantineSettings()
+    {
+        if (_quarantineAttempted) return;
+        _quarantineAttempted = true;
+        try
+        {
+            string dest = FilePath + ".invalid." + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
+            File.Move(FilePath, dest);
+            string prefix = Path.GetFileName(FilePath) + ".invalid.";
+            foreach (string old in Retention.SelectQuarantinesToDelete(
+                         Directory.GetFiles(Folder, prefix + "*"), Retention.QuarantineKeep))
+            {
+                try { File.Delete(old); } catch { }
+            }
+        }
+        catch
+        {
+            try { File.Delete(FilePath); } catch { }
+        }
     }
 
     public void Save()

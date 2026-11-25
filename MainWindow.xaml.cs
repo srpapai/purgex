@@ -208,6 +208,10 @@ public partial class MainWindow : Window
         Loaded += async (_, _) =>
         {
             await LoadHardwareAsync();
+            if (AppSettings.LoadIssue.Length > 0)
+                Toast("Configuração recuperada",
+                      "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
+                      "O app começou com valores padrão; nada foi enviado para fora.", "");
             if (CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
                                                 DateTime.UtcNow))
