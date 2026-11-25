@@ -665,7 +665,7 @@ internal static class Program
         {
             var ids = CoreLogic.OptimizationAdditions.Select(t => t.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-            Assert.Equal(22, ids.Count);
+            Assert.Equal(24, ids.Count);
         });
 
         r.Test("Otimizacoes: todos os alvos passam pela barreira", () =>
@@ -737,6 +737,32 @@ internal static class Program
             Assert.Equal(@"Control Panel\Accessibility\StickyKeys", keys.Values[0].Path);
             Assert.Equal("506", (string)keys.Values[0].On);
             Assert.Equal("62", (string)keys.Values[0].Off!);
+        });
+
+        r.Test("Entrada: Teclas de Alternancia", () =>
+        {
+            var keys = CoreLogic.OptimizationAdditions.Single(t => t.Id == "toggle_keys_off");
+            Assert.Equal("Sistema", keys.Category);
+            Assert.Equal(1, keys.Values.Count);
+            var v = keys.Values[0];
+            Assert.Equal("HKCU", v.Hive);
+            Assert.Equal(@"Control Panel\Accessibility\ToggleKeys", v.Path);
+            Assert.Equal("Flags", v.Name);
+            Assert.Equal("58", (string)v.On);
+            Assert.Equal("62", (string)v.Off!);
+        });
+
+        r.Test("Privacidade: relatorio de erro do Windows", () =>
+        {
+            var wer = CoreLogic.OptimizationAdditions.Single(t => t.Id == "wer_off");
+            Assert.Equal("Sistema", wer.Category);
+            Assert.Equal(2, wer.Values.Count);
+            Assert.Equal(1, wer.Values.Count(v => v.Hive == "HKLM" &&
+                v.Path == @"SOFTWARE\Microsoft\Windows\Windows Error Reporting" &&
+                v.Name == "Disabled" && (int)v.On == 1 && (int)v.Off! == 0));
+            Assert.Equal(1, wer.Values.Count(v => v.Hive == "HKLM" &&
+                v.Path == @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting" &&
+                v.Name == "Disabled" && (int)v.On == 1 && (int)v.Off! == 0));
         });
 
         r.Test("Alvo: aceita HKCU e HKLM", () =>

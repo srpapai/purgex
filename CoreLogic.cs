@@ -294,6 +294,19 @@ public static class CoreLogic
         {
             S(Hkcu, @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "62"),
         }),
+        new TweakSpec("toggle_keys_off", "Sem aviso de Teclas de Alternância",
+            "Desliga as Teclas de Alternância e o aviso sonoro ao apertar Num Lock várias vezes.",
+            "Evita o aviso do Windows por cima do jogo; as teclas podem ser reativadas depois.", false, new[]
+        {
+            S(Hkcu, @"Control Panel\Accessibility\ToggleKeys", "Flags", "58", "62"),
+        }),
+        new TweakSpec("wer_off", "Sem relatório de erro do Windows",
+            "Desliga o Windows Error Reporting e a janela que oferece enviar relatórios de erro.",
+            "Menos processos e pop-ups em segundo plano; o Windows deixa de coletar e enviar relatórios automáticos.", false, new[]
+        {
+            D(Hklm, @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
+        }),
     };
 
     /// <summary>

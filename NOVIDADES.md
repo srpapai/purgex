@@ -1,3 +1,9 @@
+## Novidades da v0.52.0
+
+- **Dois ajustes novos vindos do `Papai.bat`** (somente leitura; conceitos adaptados, código não copiado): `toggle_keys_off` escreve `Flags=58` em `HKCU\Control Panel\Accessibility\ToggleKeys` e volta para `62`; `wer_off` escreve `Disabled=1` em `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting` e em `HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting`, voltando para `0`.
+- **Reversão e barreira**: os dois novos specs entram em `CoreLogic.OptimizationAdditions`, passam por `IsOptimizationPathAllowed` e usam `BuildTweak`, com leitura do estado atual, `TweakBackup` por valor e restauração ao desligar. O catálogo agora tem 24 ajustes únicos; os cinco de privacidade e o filtro rápido continuam como na v0.51.0.
+- **Validação**: build sem avisos, 93 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.51.0
 
 - **Busca em Otimização**: `TweakSearch` usa a regra pura `CoreLogic.TweakMatchesSearch` (sem acento e sem caixa) sobre título, descrição, efeito, badge, status e ID. A busca é só uma consulta sobre objetos já carregados; nenhum `Read()`, `Write()` ou `Restore()` é chamado.

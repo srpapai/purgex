@@ -1,4 +1,4 @@
-# PURGEX — v0.51.0
+# PURGEX — v0.52.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.52.0
+
+- **Dois ajustes novos em *Ajustes de sistema e segurança***: *Sem aviso de Teclas de Alternância* (desliga o aviso sonoro ao apertar Num Lock várias vezes, HKCU) e *Sem relatório de erro do Windows* (desliga o Windows Error Reporting pelas chaves de produto e de política em HKLM). Como sempre, cada um lê o estado atual, guarda o valor original e volta ao clicar de novo.
+- **Mesmo padrão seguro**: catálogo puro em `CoreLogic`, barreira contra Defender/UAC/Device Guard/BitLocker/boot/Windows Update e chaves de backup únicas. Nada é escrito em `Papai.bat` (somente leitura) e os cinco ajustes de privacidade seguem intactos.
+- **Validação**: build sem avisos, 93 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.51.0
 
