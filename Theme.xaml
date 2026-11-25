@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:PurgeX">
 
     <!-- ===== Paleta monocromática ===== -->
     <SolidColorBrush x:Key="Bg" Color="#000000"/>
@@ -24,6 +25,9 @@
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <!-- Modo compacto da Otimização: esconde os textos longos das listas de ajustes. -->
+    <local:CompactVisibilityConverter x:Key="HiddenWhenCompact"/>
 
     <!-- Canto entre as barras de rolagem e afins -->
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#000000"/>

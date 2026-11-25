@@ -82,6 +82,19 @@ public static class CoreLogic
     private static TweakValueSpec S(string hive, string path, string name, string on, string? off = null) =>
         new(hive, path, name, on, off);
 
+    /// <summary>
+    /// Número de colunas das listas de ajustes. Puro para poder ser testado sem WPF:
+    /// uma coluna em janelas estreitas, duas no notebook comum, três em ultrawide.
+    /// No modo compacto cada linha é mais baixa, então cabem mais colunas.
+    /// </summary>
+    public static int TweakColumnsForWidth(double width, bool compact)
+    {
+        if (double.IsNaN(width) || width <= 0) return 1;
+        if (compact)
+            return width < 900 ? 2 : width < 1300 ? 3 : 4;
+        return width < 1100 ? 1 : width < 1400 ? 2 : 3;
+    }
+
     private static readonly string[] ForbiddenTweakPathParts =
     {
         "Defender", "WinDefend", "DeviceGuard", "CredentialGuard", "BitLocker",

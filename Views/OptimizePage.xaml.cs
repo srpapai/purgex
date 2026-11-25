@@ -12,7 +12,22 @@ public partial class OptimizePage : UserControl
     private List<BackgroundApp> _apps = new();
     private bool _optInit;
 
-    public OptimizePage() => InitializeComponent();
+    /// <summary>Colunas das três listas de ajustes, recalculadas quando a página muda de largura.</summary>
+    public static readonly DependencyProperty TweakColumnsProperty = DependencyProperty.Register(
+        nameof(TweakColumns), typeof(int), typeof(OptimizePage), new PropertyMetadata(1));
+
+    public int TweakColumns
+    {
+        get => (int)GetValue(TweakColumnsProperty);
+        set => SetValue(TweakColumnsProperty, value);
+    }
+
+    public OptimizePage()
+    {
+        InitializeComponent();
+        SizeChanged += (_, _) => UpdateColumns();
+        Loaded += (_, _) => UpdateCompactUi();
+    }
 
     public AppSettings Settings { get; set; } = null!;
 
@@ -72,6 +87,26 @@ public partial class OptimizePage : UserControl
         RefreshActionHistory();
         App.Mark("opt: historico");
     }
+
+    /// <summary>Alterna só a densidade visual: nenhum ajuste é lido, escrito ou restaurado aqui.</summary>
+    private void BtnCompact_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.CompactTweaks = !Settings.CompactTweaks;
+        Settings.Save();
+        UpdateCompactUi();
+    }
+
+    private void UpdateCompactUi()
+    {
+        if (BtnCompact == null) return;
+        bool compact = Settings?.CompactTweaks == true;
+        BtnCompact.Content = compact ? "DETALHADO" : "COMPACTO";
+        BtnCompact.ToolTip = compact ? "Mostrar descrição, efeito e status" : "Ocultar descrições e colocar mais colunas";
+        UpdateColumns();
+    }
+
+    private void UpdateColumns()
+        => TweakColumns = CoreLogic.TweakColumnsForWidth(ActualWidth, Settings?.CompactTweaks == true);
 
     public void UpdateRamStatus()
     {

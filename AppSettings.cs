@@ -135,6 +135,10 @@ public sealed class AppSettings
 
     // Aparência
     public bool LightTheme { get; set; }
+    /// <summary>Conteúdo centralizado numa largura confortável em telas largas/maximizadas.</summary>
+    public bool FramedContent { get; set; } = true;
+    /// <summary>Listas de ajustes mostram só o título e o interruptor, sem descrição/efeito/status.</summary>
+    public bool CompactTweaks { get; set; }
     /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
     public bool SidebarCollapsed { get; set; }
     /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>

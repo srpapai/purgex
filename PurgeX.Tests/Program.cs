@@ -723,6 +723,22 @@ internal static class Program
             Assert.False(CoreLogic.IsOptimizationPathAllowed("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\EnableLUA"));
         });
 
+        r.Test("Layout: colunas das listas por largura", () =>
+        {
+            Assert.Equal(1, CoreLogic.TweakColumnsForWidth(0, false));
+            Assert.Equal(1, CoreLogic.TweakColumnsForWidth(double.NaN, false));
+            Assert.Equal(1, CoreLogic.TweakColumnsForWidth(900, false));
+            Assert.Equal(2, CoreLogic.TweakColumnsForWidth(1248, false));
+            Assert.Equal(3, CoreLogic.TweakColumnsForWidth(1528, false));
+        });
+
+        r.Test("Layout: modo compacto cabe mais colunas", () =>
+        {
+            Assert.Equal(2, CoreLogic.TweakColumnsForWidth(800, true));
+            Assert.Equal(3, CoreLogic.TweakColumnsForWidth(1248, true));
+            Assert.Equal(4, CoreLogic.TweakColumnsForWidth(1528, true));
+        });
+
         return r.Finish();
     }
 }

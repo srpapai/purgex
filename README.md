@@ -1,4 +1,4 @@
-# PURGEX — v0.47.0
+# PURGEX — v0.48.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.48.0
+
+- **Menos rolagem em Otimização**: as listas de ajustes (Jogos, Sistema e os 5 de Privacidade) agora usam colunas automáticas — 1 em janela estreita, 2 no notebook, 3 em ultrawide. O botão **COMPACTO** esconde descrição/efeito/status e sobe para até 4 colunas; a preferência fica em `settings.json`.
+- **Conteúdo enquadrado**: o botão **▣** na barra de título centraliza as páginas numa largura confortável em telas largas ou maximizadas (padrão: ligado). É só apresentação: nenhum ajuste, gate, ID ou backup é alterado.
+- **Validação**: build sem avisos, 86 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e em 3440×1440.
 
 ## Novidades da v0.47.0
 

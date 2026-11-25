@@ -93,6 +93,8 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                         WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button x:Name="BtnFrame" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
+                        Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo"/>
                 <Button x:Name="BtnTheme" Style="{StaticResource CaptionButton}" Content="&#xE706;" Click="Theme_Click" ToolTip="Modo claro"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
                 <Button x:Name="BtnMax" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click" ToolTip="Maximizar"/>
@@ -336,7 +338,7 @@
 
             <!-- ===== Conteúdo ===== -->
             <!-- Teto de leitura: em monitor ultrawide as linhas não se estendem sem fim. -->
-            <Grid Grid.Row="1" Grid.Column="1" MaxWidth="1600" HorizontalAlignment="Center">
+            <Grid x:Name="ContentFrame" Grid.Row="1" Grid.Column="1" MaxWidth="1600" HorizontalAlignment="Center">
 
                 <local:DashPage x:Name="PageDash"/>
 

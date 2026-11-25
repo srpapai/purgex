@@ -96,6 +96,7 @@ public partial class MainWindow : Window
         App.Mark("ctor: XAML + paginas");
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
+        ApplyContentFrame();
         ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
         App.Mark("ctor: navegacao + gates");
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
@@ -386,6 +387,27 @@ public partial class MainWindow : Window
     }
 
     // ---------------- Janela / navegação ----------------
+
+    /// <summary>
+    /// Enquadramento: em vez de esticar as linhas, o conteúdo fica centralizado numa largura
+    /// confortável. Preferência local; não mexe em gates, ajustes nem backup do Windows.
+    /// </summary>
+    private void ApplyContentFrame()
+    {
+        if (ContentFrame == null || BtnFrame == null) return;
+        bool framed = _settings.FramedContent;
+        ContentFrame.MaxWidth = framed ? 1480 : 1600;
+        BtnFrame.SetResourceReference(Control.ForegroundProperty, framed ? "Accent" : "Muted");
+        BtnFrame.Opacity = framed ? 1 : 0.6;
+        BtnFrame.ToolTip = framed ? "Conteúdo enquadrado: clicar para ampliar" : "Enquadrar conteúdo";
+    }
+
+    private void BtnFrame_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.FramedContent = !_settings.FramedContent;
+        _settings.Save();
+        ApplyContentFrame();
+    }
 
     private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Max_Click(object sender, RoutedEventArgs e)

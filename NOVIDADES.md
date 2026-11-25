@@ -1,3 +1,10 @@
+## Novidades da v0.48.0
+
+- **Listas mais curtas**: as três listas da aba Otimização passam a usar `UniformGrid` com colunas calculadas pela largura real da página (1 / 2 / 3, ou 2 / 3 / 4 no modo compacto). A regra mora em `CoreLogic.TweakColumnsForWidth` e tem testes próprios.
+- **Botão COMPACTO**: esconde descrição, efeito e status dos ajustes, deixando só título e interruptor. O estado é `AppSettings.CompactTweaks`, salvo em `settings.json`; os 5 ajustes de privacidade, IDs, `Tag`, `AutomationId` e gates seguem intactos.
+- **Botão ▣ (enquadrar)**: `AppSettings.FramedContent` limita o conteúdo a 1480 px em vez de 1600 px e mantém o acento vermelho no controle ativo. Padrão ligado, reversível com um clique.
+- **Validação**: build sem avisos, 86 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.47.0
 
 - **Otimização mais completa, layout idêntico**: 17 ajustes novos em *Ajustes de sistema e segurança* — teclado, transparência, animações, Copilot, Widgets, Chat, recomendações do Iniciar, extensões de arquivo, desligamento, busca local, Recall, Power Throttling, inicialização rápida, prioridade da janela, limite de rede e tela cheia exclusiva. Estado lido na abertura, backup por valor e restauração individual.
