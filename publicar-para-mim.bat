@@ -39,6 +39,14 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo Assinando PurgeX.exe com certificado local CN=Srpapai ...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0assinar-para-mim.ps1" -Exe "%OUT%\PurgeX.exe"
+if errorlevel 1 (
+    echo.
+    echo FALHOU na assinatura. Nenhum arquivo publicado.
+    exit /b 1
+)
+
 copy /y LEIA-ME.txt "%OUT%\LEIA-ME.txt" >nul
 copy /y LICENSE "%OUT%\LICENSE" >nul
 copy /y instalar.bat "%OUT%\instalar.bat" >nul

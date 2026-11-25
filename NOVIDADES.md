@@ -1,3 +1,11 @@
+## Novidades da v0.55.0
+
+- **`assinar-para-mim.ps1`**: novo script versionado, chamado por `publicar-para-mim.bat` logo após `dotnet publish`. Reaproveita um certificado `CN=Srpapai` com chave privada em `Cert:\CurrentUser\My`; se não houver, cria um com `New-SelfSignedCertificate -Type CodeSigningCert -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -NotAfter +5 anos`.
+- **Confiança local**: exporta `.cer`, registra a parte pública em `Root` e `TrustedPublisher` do usuário atual via `X509Store` (sem diálogo de confirmação), apaga o `.cer` temporário e assina com `Set-AuthenticodeSignature`. Não usa `-TimestampServer`, portanto não abre internet.
+- **Falha rápida**: se `Get-AuthenticodeSignature` não devolver `Valid`, a publicação aborta antes de copiar `LEIA-ME`, `LICENSE` ou escrever `SHA256.txt`.
+- **Hash correto**: a linha do SHA-256 continua depois da assinatura, então pacote e instalado têm o mesmo hash da versão assinada.
+- **Validação**: build sem avisos, 94 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.54.0
 
 - **`CoreLogic.FoldForSearch`**: a busca do filtro rápido passa a normalizar texto com `NormalizationForm.FormD`, remover `UnicodeCategory.NonSpacingMark` e aplicar `char.ToLowerInvariant` antes de comparar com `StringComparison.Ordinal`. Antes, `Contains(..., OrdinalIgnoreCase)` ignorava só a caixa — o README prometia “sem acento” e o código não cumpria.

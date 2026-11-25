@@ -1,4 +1,4 @@
-# PURGEX — v0.54.0
+# PURGEX — v0.55.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,13 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.55.0
+
+- **Executável assinado**: `publicar-para-mim.bat` agora chama `assinar-para-mim.ps1` e assina o `PurgeX.exe` com certificado local **CN=Srpapai** (RSA-2048/SHA-256). O certificado é criado uma vez no `Cert:\CurrentUser\My` e confiado só neste PC (`Root` + `TrustedPublisher`).
+- **Ainda 100% local**: não há internet, upload ou timestamp — a assinatura vale até o vencimento do certificado (5 anos). O `SHA256.txt` é gerado **depois** da assinatura, então o hash sempre confere com o arquivo instalado.
+- **Sem mudança funcional**: ajustes, filtro, gates, IDs, privacidade, licença e testes continuam iguais aos da v0.54.0.
+- **Validação**: build sem avisos, 94 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, auditoria com assinatura válida no pacote e no instalado.
 
 ## Novidades da v0.54.0
 
