@@ -269,6 +269,20 @@ public static class CoreLogic
             S(Hklm, Mm + @"\Tasks\Games", "Scheduling Category", "High", "Medium"),
             S(Hklm, Mm + @"\Tasks\Games", "SFIO Priority", "High", "Normal"),
         }),
+        new TweakSpec("mouse_no_accel", "Mouse sem aceleração",
+            "Desliga 'Aumentar precisão do ponteiro' para o movimento ser 1:1.",
+            "Mira mais previsível em jogos; o ponteiro deixa de acelerar quando você move rápido.", false, new[]
+        {
+            S(Hkcu, @"Control Panel\Mouse", "MouseSpeed", "0", "1"),
+            S(Hkcu, @"Control Panel\Mouse", "MouseThreshold1", "0", "6"),
+            S(Hkcu, @"Control Panel\Mouse", "MouseThreshold2", "0", "10"),
+        }),
+        new TweakSpec("sticky_keys_off", "Sem aviso de Teclas de Aderência",
+            "Desliga as Teclas de Aderência e o atalho que abre o aviso ao apertar Shift várias vezes.",
+            "Evita a janela do Windows aparecer por cima do jogo; as teclas podem ser reativadas depois.", false, new[]
+        {
+            S(Hkcu, @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "62"),
+        }),
     };
 
     /// <summary>

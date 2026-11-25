@@ -1,4 +1,4 @@
-# PURGEX — v0.49.0
+# PURGEX — v0.50.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,11 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.50.0
+
+- **Dois ajustes de entrada em *Ajustes de sistema e segurança***: *Mouse sem aceleração* (movimento 1:1, sem "Aumentar precisão do ponteiro") e *Sem aviso de Teclas de Aderência* (evita o popup do Shift várias vezes sobre o jogo). Ambos em HKCU, com leitura do estado atual, backup e reversão.
+- **Validação**: build sem avisos, 89 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.49.0
 

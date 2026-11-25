@@ -665,7 +665,7 @@ internal static class Program
         {
             var ids = CoreLogic.OptimizationAdditions.Select(t => t.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-            Assert.Equal(20, ids.Count);
+            Assert.Equal(22, ids.Count);
         });
 
         r.Test("Otimizacoes: todos os alvos passam pela barreira", () =>
@@ -723,6 +723,20 @@ internal static class Program
                 Assert.False(CoreLogic.IsBatterySaverTweak(t.Id), t.Id);
                 Assert.Equal("Sistema", t.Category);
             }
+        });
+
+        r.Test("Entrada: mouse 1:1 e Teclas de Aderência", () =>
+        {
+            var mouse = CoreLogic.OptimizationAdditions.Single(t => t.Id == "mouse_no_accel");
+            Assert.Equal("Sistema", mouse.Category);
+            Assert.Equal(3, mouse.Values.Count);
+            Assert.True(mouse.Values.All(v => v.Hive == "HKCU" && v.Path == @"Control Panel\Mouse"));
+            Assert.True(mouse.Values.All(v => (string)v.On == "0"));
+            var keys = CoreLogic.OptimizationAdditions.Single(t => t.Id == "sticky_keys_off");
+            Assert.Equal("Sistema", keys.Category);
+            Assert.Equal(@"Control Panel\Accessibility\StickyKeys", keys.Values[0].Path);
+            Assert.Equal("506", (string)keys.Values[0].On);
+            Assert.Equal("62", (string)keys.Values[0].Off!);
         });
 
         r.Test("Alvo: aceita HKCU e HKLM", () =>
