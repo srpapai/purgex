@@ -144,15 +144,13 @@ public partial class CleanPage : UserControl
 
     /// <summary>
     /// Log rolante: mantém as últimas linhas para não travar a UI. Acompanha o fim automaticamente
-    /// só enquanto o usuário não rola para cima ler; nesse caso a leitura não é interrompida.
+    /// só enquanto o usuário não rola para cima ler; nesse caso nada é removido e a leitura segue
+    /// exatamente onde estava. A saída de sfc/DISM é finita, então não há crescimento ilimitado.
     /// </summary>
     private void AppendMaint(string text)
     {
         bool atEnd = MaintLogScroll.VerticalOffset >= MaintLogScroll.ScrollableHeight - 1;
-        string all = MaintLog.Text + text;
-        var lines = all.Split('\n');
-        if (lines.Length > 300) all = string.Join("\n", lines.TakeLast(300));
-        MaintLog.Text = all;
+        MaintLog.Text = CoreLogic.AppendBoundedLog(MaintLog.Text, text, atEnd);
         if (atEnd) MaintLogScroll.ScrollToEnd();
     }
 

@@ -1,3 +1,9 @@
+## Novidades da v0.46.0
+
+- **Leitura do log preservada**: ao rolar o log de `sfc`/`DISM` para o meio, linhas novas não removem mais as antigas — o trecho sob os olhos continua no mesmo lugar. A truncagem a 300 linhas só acontece quando o leitor está no fim.
+- **Teste controlado**: quatro casos (fim, topo, meio e streaming com comando inofensivo) confirmaram o comportamento sem rodar reparos pesados.
+- **Validação**: build sem avisos, 75 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em ultrawide.
+
 ## Novidades da v0.45.0
 
 - **DISM paralelo**: recursos opcionais lidos de uma vez, em paralelo, com cache curto e invalidação após escrita. A aba OTIMIZA fica pronta em ~2,4 s em vez de ~4,7 s; o estado lido é o mesmo.

@@ -24,6 +24,33 @@ internal static class Program
         r.Test("DISM: resposta vazia não é habilitado", () =>
             Assert.False(CoreLogic.DismFeatureEnabled("")));
 
+        r.Test("Log: no fim, mantém só as últimas 300 linhas", () =>
+        {
+            string log = string.Join("\n", Enumerable.Range(1, 400).Select(i => "linha " + i));
+            string result = CoreLogic.AppendBoundedLog(log, "nova\n", atEnd: true);
+            Assert.Equal(300, result.Split('\n').Length);
+            Assert.True(result.Contains("nova\n"));
+            Assert.True(!result.Contains("linha 1\n"));
+        });
+
+        r.Test("Log: durante leitura, nenhuma linha é removida", () =>
+        {
+            string log = string.Join("\n", Enumerable.Range(1, 400).Select(i => "linha " + i));
+            string result = CoreLogic.AppendBoundedLog(log, "nova\n", atEnd: false);
+            Assert.Equal(log + "nova\n", result);
+            Assert.True(result.StartsWith("linha 1\n"));
+        });
+
+        r.Test("Log: abaixo do limite, texto é preservado", () =>
+            Assert.Equal("a\nb\n", CoreLogic.AppendBoundedLog("a\n", "b\n", atEnd: true)));
+
+        r.Test("Log: limite personalizado também respeita a leitura", () =>
+        {
+            string log = string.Join("\n", Enumerable.Range(1, 10).Select(i => "linha " + i));
+            Assert.Equal(log + "\nx", CoreLogic.AppendBoundedLog(log, "\nx", atEnd: false, maxLines: 2));
+            Assert.Equal("linha 10\nx", CoreLogic.AppendBoundedLog(log, "\nx", atEnd: true, maxLines: 2));
+        });
+
         r.Test("SFC: extrai percentual de linha em português", () =>
             Assert.Equal(42, CoreLogic.ParsePercent("Verificação 42% concluída.")));
 

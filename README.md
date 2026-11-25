@@ -1,4 +1,4 @@
-# PURGEX — v0.45.0
+# PURGEX — v0.46.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.46.0
+
+- **Log de sfc/DISM sem perder a leitura**: teste controlado mostrou que, ao rolar para o meio do log, a truncagem antiga deslocava o texto à vista (100 linhas novas mudavam o trecho exibido em 300 linhas). Agora linhas antigas só são descartadas quando o leitor está no fim; a saída é finita, então não há crescimento ilimitado.
+- **Validação do comportamento**: harness temporário com quatro casos (fim, topo, meio e streaming com comando inofensivo) passou; a regra foi para `CoreLogic` com 4 testes novos, sem tocar em IDs, gates ou privilégios.
+- **Validação**: build sem avisos, 75 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI também em 3440×1440.
 
 ## Novidades da v0.45.0
 

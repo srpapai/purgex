@@ -68,6 +68,18 @@ public static class CoreLogic
         (output.Contains("State : Enabled", StringComparison.OrdinalIgnoreCase) ||
          output.Contains("Estado : Habilitado", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Acrescenta uma linha ao log rolante de sfc/DISM. Só descarta as linhas mais antigas quando o
+    /// leitor está no fim: se ele rolou para ler, remover linhas de cima desloca o texto à vista.
+    /// </summary>
+    public static string AppendBoundedLog(string existing, string text, bool atEnd, int maxLines = 300)
+    {
+        string all = existing + text;
+        if (!atEnd || maxLines <= 0) return all;
+        var lines = all.Split('\n');
+        return lines.Length > maxLines ? string.Join("\n", lines.TakeLast(maxLines)) : all;
+    }
+
     /// <summary>Extrai o percentual de saídas como "Verificação 42% concluída" ou "[==== 75% ====]".</summary>
     public static int? ParsePercent(string? line)
     {
