@@ -1,4 +1,4 @@
-# PURGEX — v0.48.0
+# PURGEX — v0.49.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.49.0
+
+- **Três ajustes novos em *Ajustes de sistema e segurança***: desativa o Game DVR (gravação em segundo plano), impede o overlay do Game Bar no Win+G e prioriza jogos no agendador multimídia do Windows (CPU/GPU/disco). Como sempre, cada um lê o estado atual, guarda o valor original e volta ao clicar de novo.
+- **Conceitos adaptados, não copiados**: as ideias vêm do `Papai.bat` (somente leitura), mas o catálogo continua puro em `CoreLogic`, com a barreira contra Defender/UAC/Device Guard/BitLocker/boot/Windows Update e barreira extra contra alvos de registry repetidos.
+- **Validação**: build sem avisos, 88 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.48.0
 

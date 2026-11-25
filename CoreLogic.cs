@@ -242,6 +242,33 @@ public static class CoreLogic
             D(Hkcu, GameStore, "GameDVR_DXGIHonorFSEWindowsCompatible", 1),
             D(Hkcu, GameStore, "GameDVR_EFSEFeatureFlags", 0),
         }),
+        new TweakSpec("game_dvr_off", "Desativar Game DVR",
+            "Desliga a gravação em segundo plano do Xbox Game Bar e a captura de jogos.",
+            "Menos GPU e disco ocupados durante a partida; o atalho de gravação deixa de funcionar.", false, new[]
+        {
+            D(Hkcu, GameStore, "GameDVR_Enabled", 0, 1),
+            D(Hkcu, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, 1),
+            D(Hkcu, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled", 0, 1),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, 1),
+        }),
+        new TweakSpec("gamebar_overlay_off", "Impedir overlay do Game Bar",
+            "Evita que o painel do Game Bar abra por cima do jogo ao pressionar Win+G.",
+            "Menos interrupções durante a partida; o Game Bar continua instalado.", false, new[]
+        {
+            D(Hkcu, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, 1),
+            D(Hkcu, @"Software\Microsoft\GameBar", "ShowStartupPanel", 0, 1),
+            D(Hkcu, @"Software\Microsoft\GameBar", "GamePanelStartupTipIndex", 3, 0),
+        }),
+        new TweakSpec("mmcss_games_priority", "Prioridade multimídia para jogos",
+            "Dá mais CPU, GPU e disco ao agendador multimídia quando um jogo está em primeiro plano.",
+            "Latência mais estável em jogos sensíveis a microtravamentos; em outros apps o ganho é pequeno.", false, new[]
+        {
+            D(Hklm, Mm, "SystemResponsiveness", 10, 20),
+            D(Hklm, Mm + @"\Tasks\Games", "GPU Priority", 8, 2),
+            D(Hklm, Mm + @"\Tasks\Games", "Priority", 6, 2),
+            S(Hklm, Mm + @"\Tasks\Games", "Scheduling Category", "High", "Medium"),
+            S(Hklm, Mm + @"\Tasks\Games", "SFIO Priority", "High", "Normal"),
+        }),
     };
 
     /// <summary>

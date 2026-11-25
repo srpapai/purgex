@@ -1,3 +1,11 @@
+## Novidades da v0.49.0
+
+- **Game DVR desligado**: `game_dvr_off` escreve `GameDVR_Enabled`, `AppCaptureEnabled`, `HistoricalCaptureEnabled` e a política `AllowGameDVR`. Nada é desinstalado e a gravação pode ser reativada com um clique.
+- **Sem overlay do Game Bar**: `gamebar_overlay_off` evita que o painel do Win+G abra sobre o jogo (`UseNexusForGameBarEnabled`, `ShowStartupPanel`, `GamePanelStartupTipIndex`).
+- **Prioridade multimídia**: `mmcss_games_priority` ajusta `SystemResponsiveness` e `GPU Priority`/`Priority`/`Scheduling Category`/`SFIO Priority` em `Tasks\Games`. Tudo em HKLM, com backup por valor e dentro da barreira existente.
+- **Testes**: 88 verificações de lógica; novo teste proíbe que dois ajustes escrevam o mesmo `hive|chave|valor`.
+- **Validação**: build sem avisos, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.48.0
 
 - **Listas mais curtas**: as três listas da aba Otimização passam a usar `UniformGrid` com colunas calculadas pela largura real da página (1 / 2 / 3, ou 2 / 3 / 4 no modo compacto). A regra mora em `CoreLogic.TweakColumnsForWidth` e tem testes próprios.

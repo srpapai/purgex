@@ -665,7 +665,7 @@ internal static class Program
         {
             var ids = CoreLogic.OptimizationAdditions.Select(t => t.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-            Assert.Equal(17, ids.Count);
+            Assert.Equal(20, ids.Count);
         });
 
         r.Test("Otimizacoes: todos os alvos passam pela barreira", () =>
@@ -681,6 +681,28 @@ internal static class Program
                 .SelectMany(t => t.Values.Select((v, i) => t.Id + "." + i + "." + v.Name))
                 .ToList();
             Assert.Equal(keys.Count, keys.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        });
+
+        r.Test("Otimizacoes: nenhum alvo de registry repetido entre ajustes", () =>
+        {
+            var keys = CoreLogic.OptimizationAdditions
+                .SelectMany(t => t.Values.Select(v => v.Hive + "|" + v.Path + "|" + v.Name))
+                .ToList();
+            Assert.Equal(keys.Count, keys.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        });
+
+        r.Test("Otimizacoes: Game Bar e MMCSS entram como Sistema", () =>
+        {
+            foreach (string id in new[] { "game_dvr_off", "gamebar_overlay_off", "mmcss_games_priority" })
+            {
+                var tweak = CoreLogic.OptimizationAdditions.Single(t => t.Id == id);
+                Assert.Equal("Sistema", tweak.Category);
+                Assert.True(tweak.Values.Count >= 3, id);
+                Assert.False(CoreLogic.MaxPerfOnlyTweakIds.Contains(id), id);
+                Assert.False(CoreLogic.IsBatterySaverTweak(id), id);
+            }
+            var games = CoreLogic.OptimizationAdditions.Single(t => t.Id == "mmcss_games_priority");
+            Assert.True(games.Values.Any(v => v.Path.EndsWith(@"\Tasks\Games", StringComparison.OrdinalIgnoreCase)));
         });
 
         r.Test("Otimizacoes: valores ligados e desligados tem tipo conhecido", () =>
