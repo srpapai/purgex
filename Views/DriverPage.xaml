@@ -18,6 +18,14 @@
                 </Border>
             </Grid>
             <TextBlock x:Name="DrvStatus" Text="Clique em VERIFICAR TUDO." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Button x:Name="BtnDrvFixDevices" Style="{StaticResource OutlineButton}" Content="CORRIGIR DISPOSITIVOS" Padding="18,8"
+                        ToolTip="Abre Corrigir erros já filtrado em Dispositivos (USB, áudio, Bluetooth e impressora)."
+                        Click="BtnDrvFixDevices_Click"/>
+                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0">
+                    A correção continua na aba própria: nada é executado daqui.
+                </TextBlock>
+            </StackPanel>
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>

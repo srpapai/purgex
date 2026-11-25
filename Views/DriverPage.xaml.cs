@@ -15,6 +15,9 @@ public partial class DriverPage : UserControl
 
     public DriverPage() => InitializeComponent();
 
+    /// <summary>Atalho para a aba de reparos; a execução continua com confirmação em Corrigir erros.</summary>
+    public Action OpenRepairDevices { get; set; } = () => { };
+
     public void Init()
     {
         if (_init) return;
@@ -41,6 +44,8 @@ public partial class DriverPage : UserControl
     }
 
     private void BtnDrvScan_Click(object sender, RoutedEventArgs e) => _ = ScanAsync();
+
+    private void BtnDrvFixDevices_Click(object sender, RoutedEventArgs e) => OpenRepairDevices();
 
     private async Task ScanAsync()
     {

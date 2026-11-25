@@ -654,6 +654,75 @@ internal static class Program
             Assert.True(remove.Contains(@"settings.json.invalid.20261120-120000"));
         });
 
+        r.Test("Atalho Drivers: abre Corrigir erros em Dispositivos", () =>
+        {
+            Assert.Equal("Dispositivos", CoreLogic.RepairDevicesCategory);
+            Assert.Equal("NavRepair", CoreLogic.NavNameForPage("PageRepair"));
+            Assert.Equal("NavDriver", CoreLogic.NavNameForPage("PageDriver"));
+        });
+
+        r.Test("Otimizacoes: catalogo nao repete IDs", () =>
+        {
+            var ids = CoreLogic.OptimizationAdditions.Select(t => t.Id).ToList();
+            Assert.Equal(ids.Count, ids.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.Equal(17, ids.Count);
+        });
+
+        r.Test("Otimizacoes: todos os alvos passam pela barreira", () =>
+        {
+            foreach (var t in CoreLogic.OptimizationAdditions)
+                foreach (var v in t.Values)
+                    Assert.True(CoreLogic.IsOptimizationPathAllowed(v.Hive, v.Path), t.Id + " -> " + v.Path);
+        });
+
+        r.Test("Otimizacoes: valores nao repetem chave de backup", () =>
+        {
+            var keys = CoreLogic.OptimizationAdditions
+                .SelectMany(t => t.Values.Select((v, i) => t.Id + "." + i + "." + v.Name))
+                .ToList();
+            Assert.Equal(keys.Count, keys.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        });
+
+        r.Test("Otimizacoes: valores ligados e desligados tem tipo conhecido", () =>
+        {
+            foreach (var t in CoreLogic.OptimizationAdditions)
+                foreach (var v in t.Values)
+                {
+                    Assert.True(v.On is int or string, t.Id + " -> " + v.Name);
+                    Assert.True(v.Off is null or int or string, t.Id + " -> " + v.Name);
+                }
+        });
+
+        r.Test("Otimizacoes: nada muda os presets atuais", () =>
+        {
+            foreach (var t in CoreLogic.OptimizationAdditions)
+            {
+                Assert.False(CoreLogic.MaxPerfOnlyTweakIds.Contains(t.Id), t.Id);
+                Assert.False(CoreLogic.IsBatterySaverTweak(t.Id), t.Id);
+                Assert.Equal("Sistema", t.Category);
+            }
+        });
+
+        r.Test("Alvo: aceita HKCU e HKLM", () =>
+        {
+            Assert.True(CoreLogic.IsOptimizationPathAllowed("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"));
+            Assert.True(CoreLogic.IsOptimizationPathAllowed("hklm", @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI"));
+        });
+
+        r.Test("Alvo: recusa hive desconhecido ou caminho vazio", () =>
+        {
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKU", @"Software\Teste"));
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKCU", "  "));
+        });
+
+        r.Test("Alvo: recusa seguranca, boot e Windows Update", () =>
+        {
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKLM", @"SYSTEM\CurrentControlSet\Services\WinDefend"));
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU"));
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard"));
+            Assert.False(CoreLogic.IsOptimizationPathAllowed("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\EnableLUA"));
+        });
+
         return r.Finish();
     }
 }

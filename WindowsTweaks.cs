@@ -42,8 +42,10 @@ public static class WindowsTweaks
 {
     private const string HighPerformance = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
 
-    public static List<Tweak> All() => new()
+    public static List<Tweak> All()
     {
+        var list = new List<Tweak>
+        {
         new Tweak
         {
             Id = "power", Title = "Plano de energia: Alto desempenho",
@@ -225,13 +227,84 @@ public static class WindowsTweaks
             },
             Restore = s => RunProcess("compact.exe", s.TweakBackup.GetValueOrDefault("compactos")?.ToString() == "on" ? "/compactos:always" : "/compactos:never"),
         },
-    };
+        };
+
+        // Catálogo puro em CoreLogic: mesma lista da Otimização, validada pelos testes sem tocar registro.
+        foreach (var spec in CoreLogic.OptimizationAdditions)
+            list.Add(BuildTweak(spec));
+        return list;
+    }
 
     private static bool CompactOsQuery()
     {
         var o = RunProcess("compact.exe", "/compactos:query");
         return o.Contains("in the Compact state", StringComparison.OrdinalIgnoreCase) ||
                o.Contains("no estado compactado", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // ------------------------------------------------------------------ ajustes adicionais vindos do catálogo puro
+    private static RegistryKey HiveOf(string hive) => hive.Equals("HKLM", StringComparison.OrdinalIgnoreCase)
+        ? Registry.LocalMachine
+        : Registry.CurrentUser;
+
+    private static object? ReadValue(CoreLogic.TweakValueSpec v)
+    {
+        using var k = HiveOf(v.Hive).OpenSubKey(v.Path);
+        return k?.GetValue(v.Name);
+    }
+
+    private static string BackupValue(CoreLogic.TweakValueSpec v) => ReadValue(v) switch
+    {
+        int i => "D:" + i,
+        string s => "S:" + s,
+        _ => "<ausente>"
+    };
+
+    private static void WriteValue(CoreLogic.TweakValueSpec v, object value)
+    {
+        using var k = HiveOf(v.Hive).CreateSubKey(v.Path);
+        if (value is int i) k.SetValue(v.Name, i, RegistryValueKind.DWord);
+        else k.SetValue(v.Name, value.ToString() ?? "", RegistryValueKind.String);
+    }
+
+    private static void RestoreValue(AppSettings s, string key, CoreLogic.TweakValueSpec v)
+    {
+        if (s.TweakBackup.GetValueOrDefault(key) is not string prev) return;
+        using var k = HiveOf(v.Hive).CreateSubKey(v.Path);
+        if (prev == "<ausente>") k.DeleteValue(v.Name, false);
+        else if (prev.StartsWith("D:", StringComparison.Ordinal) && int.TryParse(prev[2..], out int d))
+            k.SetValue(v.Name, d, RegistryValueKind.DWord);
+        else if (prev.StartsWith("S:", StringComparison.Ordinal))
+            k.SetValue(v.Name, prev[2..], RegistryValueKind.String);
+    }
+
+    private static Tweak BuildTweak(CoreLogic.TweakSpec spec)
+    {
+        var values = spec.Values.Select((v, i) => (v, key: $"{spec.Id}.{i}")).ToArray();
+        return new Tweak
+        {
+            Id = spec.Id,
+            Title = spec.Title,
+            Description = spec.Description,
+            Effect = spec.Effect,
+            Category = spec.Category,
+            NeedsRestart = spec.NeedsRestart,
+            Read = () => values.All(x => Equals(ReadValue(x.v), x.v.On)),
+            Write = (on, s) =>
+            {
+                foreach (var x in values)
+                {
+                    if (!s.TweakBackup.ContainsKey(x.key)) s.TweakBackup[x.key] = BackupValue(x.v);
+                    if (on) WriteValue(x.v, x.v.On);
+                    else if (x.v.Off is object off) WriteValue(x.v, off);
+                    else RestoreValue(s, x.key, x.v);
+                }
+            },
+            Restore = s =>
+            {
+                foreach (var x in values) RestoreValue(s, x.key, x.v);
+            },
+        };
     }
 
     /// <summary>Desfaz tudo que foi alterado pelo app e devolve os ajustes que falharam.</summary>

@@ -59,6 +59,178 @@ public static class CoreLogic
         (id.Equals("backgroundapps", StringComparison.OrdinalIgnoreCase) ||
          id.Equals("visualfx", StringComparison.OrdinalIgnoreCase));
 
+    // ------------------------------------------------------------------ ajustes adicionais de Otimização
+    /// <summary>Um valor de registry de um ajuste: estado ligado, estado desligado e chave de backup.</summary>
+    public sealed record TweakValueSpec(string Hive, string Path, string Name, object On, object? Off);
+
+    /// <summary>Ajuste declarativo. Vive em CoreLogic para poder ser validado sem WPF/registro.</summary>
+    public sealed record TweakSpec(string Id, string Title, string Description, string Effect,
+                                   bool NeedsRestart, IReadOnlyList<TweakValueSpec> Values)
+    {
+        public string Category { get; init; } = "Sistema";
+    }
+
+    private const string Hkcu = "HKCU";
+    private const string Hklm = "HKLM";
+    private const string Adv = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+    private const string Desk = @"Control Panel\Desktop";
+    private const string Mm = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
+    private const string GameStore = @"System\GameConfigStore";
+
+    private static TweakValueSpec D(string hive, string path, string name, int on, int? off = null) =>
+        new(hive, path, name, on, off);
+    private static TweakValueSpec S(string hive, string path, string name, string on, string? off = null) =>
+        new(hive, path, name, on, off);
+
+    private static readonly string[] ForbiddenTweakPathParts =
+    {
+        "Defender", "WinDefend", "DeviceGuard", "CredentialGuard", "BitLocker",
+        "EnableLUA", "ConsentPromptBehavior", "Security Center", "WindowsUpdate", "bcdedit"
+    };
+
+    /// <summary>Barreira antes de qualquer escrita: nada de segurança, boot ou Windows Update.</summary>
+    public static bool IsOptimizationPathAllowed(string? hive, string? path)
+    {
+        if (hive is null ||
+            (!hive.Equals(Hkcu, StringComparison.OrdinalIgnoreCase) &&
+             !hive.Equals(Hklm, StringComparison.OrdinalIgnoreCase))) return false;
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        foreach (string part in ForbiddenTweakPathParts)
+            if (path.Contains(part, StringComparison.OrdinalIgnoreCase)) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Ajustes adaptados como opções individuais e reversíveis. Todos ficam em "Sistema" (Otimização),
+    /// fora dos presets atuais e fora do card de privacidade, que mantém os cinco IDs e textos originais.
+    /// </summary>
+    public static IReadOnlyList<TweakSpec> OptimizationAdditions { get; } = new[]
+    {
+        new TweakSpec("keyboard_fast", "Teclado com resposta rápida",
+            "Reduz o atraso para começar a repetir a tecla e deixa a repetição na velocidade máxima.",
+            "Atalhos e digitação respondem logo. O valor original volta ao desligar.", false, new[]
+        {
+            S(Hkcu, @"Control Panel\Keyboard", "KeyboardDelay", "0"),
+            S(Hkcu, @"Control Panel\Keyboard", "KeyboardSpeed", "31"),
+        }),
+        new TweakSpec("transparency_off", "Desativar transparência da interface",
+            "Desliga o efeito de vidro fosco de barras, menus e painéis.",
+            "Menos trabalho da GPU, principalmente em placa integrada. A interface fica opaca.", false, new[]
+        {
+            D(Hkcu, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1),
+        }),
+        new TweakSpec("aeropeek_off", "Desativar Aero Peek",
+            "Remove a prévia da área de trabalho ao passar o mouse no canto da barra de tarefas.",
+            "Um efeito a menos em segundo plano; você perde a prévia rápida da área de trabalho.", false, new[]
+        {
+            D(Hkcu, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 0, 1),
+            D(Hkcu, Adv, "DisablePreviewDesktop", 1, 0),
+        }),
+        new TweakSpec("animations_off", "Desativar animações do Windows",
+            "Desliga animações de janelas, menu, sombras e rolagem suave.",
+            "Interface mais seca e rápida em PCs modestos. Algumas mudanças exigem sair e entrar.", true, new[]
+        {
+            S(Hkcu, Desk, "DragFullWindows", "0", "1"),
+            S(Hkcu, Desk + @"\WindowMetrics", "MinAnimate", "0", "1"),
+            D(Hkcu, Adv, "ListviewAlphaSelect", 0, 1),
+            D(Hkcu, Adv, "ListviewShadow", 0, 1),
+            D(Hkcu, Adv, "TaskbarAnimations", 0, 1),
+        }),
+        new TweakSpec("copilot_off", "Desativar Copilot",
+            "Remove o botão do Copilot da barra e desliga o recurso por política.",
+            "Menos processos em segundo plano; o Copilot deixa de ficar disponível.", false, new[]
+        {
+            D(Hkcu, @"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, 0),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, 0),
+            D(Hkcu, Adv, "ShowCopilotButton", 0, 1),
+        }),
+        new TweakSpec("widgets_off", "Desativar Widgets e notícias",
+            "Desliga o painel de Widgets (Windows 11) e a faixa de notícias (Windows 10).",
+            "Menos carregamento de notícias em segundo plano; o painel não aparece mais.", false, new[]
+        {
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, 1),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, 1),
+        }),
+        new TweakSpec("chat_off", "Ocultar Chat/Teams na barra",
+            "Esconde o ícone de Chat da barra de tarefas do Windows 11.",
+            "Barra mais limpa; o Chat continua acessível pelos atalhos do sistema.", false, new[]
+        {
+            D(Hkcu, Adv, "TaskbarMn", 0, 1),
+        }),
+        new TweakSpec("start_recommendations_off", "Remover recomendações do Iniciar",
+            "Desliga sugestões de apps e dicas no menu Iniciar.",
+            "Menu Iniciar mais limpo; nada é desinstalado.", false, new[]
+        {
+            D(Hkcu, Adv, "Start_IrisRecommendations", 0, 1),
+        }),
+        new TweakSpec("show_extensions", "Mostrar extensões de arquivo",
+            "Exibe .exe, .bat e .pdf no Explorador em vez de escondê-los.",
+            "Mais segurança: fica mais difícil cair em arquivo com nome disfarçado.", false, new[]
+        {
+            D(Hkcu, Adv, "HideFileExt", 0, 1),
+        }),
+        new TweakSpec("fast_shutdown", "Desligamento mais rápido",
+            "Reduz o tempo de espera por programas travados ao desligar ou reiniciar.",
+            "Desliga mais rápido; um programa que não responde pode ser fechado antes.", false, new[]
+        {
+            S(Hklm, @"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", "5000"),
+            S(Hkcu, Desk, "WaitToKillAppTimeout", "2000", "20000"),
+            S(Hkcu, Desk, "HungAppTimeout", "1000", "5000"),
+            S(Hkcu, Desk, "AutoEndTasks", "1", "0"),
+        }),
+        new TweakSpec("websearch_off", "Buscar apenas neste PC",
+            "Desliga Bing, sugestões web, Cortana e busca conectada no menu Iniciar.",
+            "Busca local mais direta e menos tráfego; você perde resultados da web no Iniciar.", false, new[]
+        {
+            D(Hkcu, @"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0, 1),
+            D(Hkcu, @"Software\Microsoft\Windows\CurrentVersion\Search", "CortanaConsent", 0, 1),
+            D(Hkcu, @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, 0),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana", 0, 1),
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "ConnectedSearchUseWeb", 0, 1),
+        }),
+        new TweakSpec("recall_off", "Desativar Recall (Windows AI)",
+            "Impede a captura e a análise de tela pelo Recall em dispositivos compatíveis.",
+            "Mais privacidade; o recurso deixa de funcionar.", false, new[]
+        {
+            D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, 0),
+            D(Hkcu, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, 0),
+        }),
+        new TweakSpec("power_throttling_off", "Desativar Power Throttling",
+            "Evita que o Windows reduza o clock de processos em segundo plano.",
+            "Menos engasgos ao alternar entre apps; pode gastar mais bateria em notebooks.", true, new[]
+        {
+            D(Hklm, @"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff", 1, 0),
+        }),
+        new TweakSpec("hiberboot_off", "Desativar inicialização rápida",
+            "Desliga o Hiberboot, que usa hibernação para acelerar o arranque.",
+            "Arranque um pouco mais lento, porém mais previsível e sem mistura com hibernação.", false, new[]
+        {
+            D(Hklm, @"SYSTEM\CurrentControlSet\Control\Power", "HiberbootEnabled", 0, 1),
+        }),
+        new TweakSpec("win32_priority", "Prioridade da janela ativa",
+            "Usa fatias de tempo curtas e maior prioridade para o programa em primeiro plano.",
+            "Pode reduzir latência em jogos; em tarefas de fundo o ganho é pequeno.", false, new[]
+        {
+            D(Hklm, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 38, 24),
+        }),
+        new TweakSpec("network_throttle_off", "Remover limite de rede para mídia",
+            "Retira a limitação de pacotes que o Windows aplica quando toca áudio ou vídeo.",
+            "Latência de rede mais estável durante jogos; pode aumentar o uso de CPU.", false, new[]
+        {
+            D(Hklm, Mm, "NetworkThrottlingIndex", unchecked((int)0xFFFFFFFF), 10),
+        }),
+        new TweakSpec("fso", "Tela cheia exclusiva real",
+            "Faz jogos DirectX usarem tela cheia exclusiva de verdade quando suportam.",
+            "Pode reduzir input lag; em alguns jogos o ALT+TAB fica mais lento.", false, new[]
+        {
+            D(Hkcu, GameStore, "GameDVR_FSEBehaviorMode", 2),
+            D(Hkcu, GameStore, "GameDVR_FSEBehavior", 2),
+            D(Hkcu, GameStore, "GameDVR_HonorUserFSEBehaviorMode", 1),
+            D(Hkcu, GameStore, "GameDVR_DXGIHonorFSEWindowsCompatible", 1),
+            D(Hkcu, GameStore, "GameDVR_EFSEFeatureFlags", 0),
+        }),
+    };
+
     /// <summary>
     /// Interpreta a resposta do DISM sobre um recurso opcional. Mantém a regra antiga: "Enabled Pending"
     /// também conta como habilitado, porque contém "State : Enabled".
@@ -150,6 +322,9 @@ public static class CoreLogic
         int hours = Math.Clamp(intervalHours, 1, 24 * 30);
         return (nowUtc - last.ToUniversalTime()).TotalHours >= hours;
     }
+
+    /// <summary>Categoria usada pelo atalho da página Drivers para abrir Corrigir erros em Dispositivos.</summary>
+    public const string RepairDevicesCategory = "Dispositivos";
 
     /// <summary>Nome do botão da sidebar que abre uma página (ex.: PageOptimize → NavOptimize).</summary>
     public static string? NavNameForPage(string? page)

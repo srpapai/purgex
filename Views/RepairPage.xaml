@@ -32,7 +32,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="260"/>
                 </Grid.ColumnDefinitions>
-                <WrapPanel VerticalAlignment="Center">
+                <WrapPanel x:Name="RepairFilterChips" VerticalAlignment="Center">
                     <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Todas" Tag="Todas"
                                  IsChecked="True" Checked="Filter_Checked"/>
                     <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Conectividade" Tag="Conectividade" Checked="Filter_Checked"/>

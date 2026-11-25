@@ -1,3 +1,10 @@
+## Novidades da v0.47.0
+
+- **Otimização mais completa, layout idêntico**: 17 ajustes novos em *Ajustes de sistema e segurança* — teclado, transparência, animações, Copilot, Widgets, Chat, recomendações do Iniciar, extensões de arquivo, desligamento, busca local, Recall, Power Throttling, inicialização rápida, prioridade da janela, limite de rede e tela cheia exclusiva. Estado lido na abertura, backup por valor e restauração individual.
+- **Privacidade e presets intactos**: os cinco ajustes de telemetria continuam com os mesmos IDs, textos, registry e backup; nada foi para `GameTweaks`. O catálogo novo fica em `CoreLogic` com barreira contra alvos de segurança, boot e Windows Update, e é coberto por testes.
+- **Atalho em Drivers**: botão *CORRIGIR DISPOSITIVOS* leva a *Corrigir erros* com o filtro Dispositivos já marcado, sem duplicar ou executar ferramentas fora da aba de reparos.
+- **Validação**: build sem avisos, 84 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em ultrawide.
+
 ## Novidades da v0.46.0
 
 - **Leitura do log preservada**: ao rolar o log de `sfc`/`DISM` para o meio, linhas novas não removem mais as antigas — o trecho sob os olhos continua no mesmo lugar. A truncagem a 300 linhas só acontece quando o leitor está no fim.

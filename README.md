@@ -1,4 +1,4 @@
-# PURGEX — v0.46.0
+# PURGEX — v0.47.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,13 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.47.0
+
+- **Mais ajustes em Otimização, sem mudar o layout**: 17 opções novas entraram em *Ajustes de sistema e segurança* (teclado rápido, transparência, animações, Copilot/Widgets/Chat, busca só neste PC, desligamento, prioridade da janela ativa, limite de rede para mídia e tela cheia exclusiva). Cada uma lê o estado atual, guarda o valor original na primeira alteração e volta ao clicar de novo. Os cinco ajustes de privacidade, os presets e os controles da página continuam nos mesmos lugares.
+- **Catálogo testável e com barreira**: as definições ficam em `CoreLogic` e são validadas por testes (IDs únicos, tipos de valor, chaves de backup e alvos permitidos). Nenhum ajuste novo escreve em Defender, UAC, Device Guard, BitLocker, boot ou Windows Update.
+- **Atalho em Drivers**: *CORRIGIR DISPOSITIVOS* abre *Corrigir erros* já filtrado em Dispositivos. As 15 ferramentas, a confirmação por Enter e a reversão com `R` continuam na aba própria; nada é executado direto de Drivers.
+- **Validação**: build sem avisos, 84 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI também em 3440×1440.
 
 ## Novidades da v0.46.0
 

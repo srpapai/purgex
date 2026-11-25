@@ -165,6 +165,11 @@ public partial class MainWindow : Window
         PageClean.AddEvent = AddEvent;
         PageClean.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null;
         PageRepair.AddEvent = AddEvent;
+        PageDriver.OpenRepairDevices = () =>
+        {
+            PageRepair.SetCategoryFilter(CoreLogic.RepairDevicesCategory);
+            NavigateToPage("PageRepair");
+        };
         PageSystem.RefreshDrives = RefreshDrives;
         PageSystem.ReportButton.Click += BtnReport_Click;
         PageSystem.Status = "Lendo informações do sistema…";

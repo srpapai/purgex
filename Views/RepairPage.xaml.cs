@@ -86,6 +86,16 @@ public partial class RepairPage : UserControl
 
     // ---------------- Filtro e seleção ----------------
 
+    /// <summary>Usado pelo atalho da página Drivers: abre a aba já filtrada, sem executar nada.</summary>
+    public void SetCategoryFilter(string category)
+    {
+        _filter = category;
+        if (ToolSearch != null) ToolSearch.Text = "";
+        foreach (var chip in RepairFilterChips.Children.OfType<RadioButton>())
+            if (chip.Tag?.ToString() == category) chip.IsChecked = true;
+        ApplyFilter();
+    }
+
     private void Filter_Checked(object sender, RoutedEventArgs e)
     {
         _filter = (sender as RadioButton)?.Tag?.ToString() ?? "Todas";
