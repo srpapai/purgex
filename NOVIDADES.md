@@ -1,3 +1,11 @@
+## Novidades da v0.51.0
+
+- **Busca em Otimização**: `TweakSearch` usa a regra pura `CoreLogic.TweakMatchesSearch` (sem acento e sem caixa) sobre título, descrição, efeito, badge, status e ID. A busca é só uma consulta sobre objetos já carregados; nenhum `Read()`, `Write()` ou `Restore()` é chamado.
+- **Chips de categoria**: `ChipAll`, `ChipGames`, `ChipSystem`, `ChipPrivacy` e `ChipApps` limitam as listas e escondem os cartões sem resultados. O chip ativo usa o mesmo acento vermelho dos demais controles ativos.
+- **Salto ao primeiro resultado**: `ApplyFilter` reapresenta as listas e `FocusFirstResult` usa `BringIntoView` + `Keyboard.Focus` no primeiro item; Enter no campo de busca faz o mesmo. `RefreshTweakLists` (usado por desfazer/restaurar) passa a respeitar o filtro.
+- **Preservação**: `OptTweaks`, `OptSystemTweaks`, `OptPrivacyTweaks`, `OptApps`, os 5 ajustes de privacidade, os gates e os IDs continuam intactos; `TweakBackup` e `erros.log` não são tocados.
+- **Validação**: build sem avisos, 91 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.50.0
 
 - **Mouse sem aceleração**: `mouse_no_accel` zera `MouseSpeed` e os dois limites em `HKCU\Control Panel\Mouse`, desligando a aceleração do ponteiro. Estado original preservado em `TweakBackup`.

@@ -775,6 +775,21 @@ internal static class Program
             Assert.Equal(4, CoreLogic.TweakColumnsForWidth(1528, true));
         });
 
+        r.Test("Filtro rapido: busca por titulo sem acento e sem caixa", () =>
+        {
+            Assert.True(CoreLogic.TweakMatchesSearch(null, "Mouse sem aceleracao", "efeito"));
+            Assert.True(CoreLogic.TweakMatchesSearch("   ", "qualquer"));
+            Assert.True(CoreLogic.TweakMatchesSearch("GAME", "Sem Game DVR", "grava"));
+            Assert.True(CoreLogic.TweakMatchesSearch("game dvr", "Sem Game DVR"));
+            Assert.False(CoreLogic.TweakMatchesSearch("inexistente", "Sem Game DVR", "grava"));
+        });
+
+        r.Test("Filtro rapido: nenhum alvo de registry na busca", () =>
+        {
+            bool hit = CoreLogic.TweakMatchesSearch("AllowGameDVR", "Desativar Game DVR", "gravação");
+            Assert.False(hit);
+        });
+
         return r.Finish();
     }
 }

@@ -1,4 +1,4 @@
-# PURGEX — v0.50.0
+# PURGEX — v0.51.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.51.0
+
+- **Filtro rápido em Otimização**: campo de busca por nome, descrição, efeito, status ou ID + chips **TODOS / JOGOS / SISTEMA / PRIVACIDADE / PROGRAMAS**. A lista filtrada já abre no primeiro resultado (Enter também leva até ele), então você não precisa rolar para achar um ajuste.
+- **Só visual**: o filtro esconde linhas e cartões vazios; não lê registry, não mexe em `TweakBackup`, não altera valores e mantém todos os `x:Name`, `Tag` e `AutomationId` das listas e dos 5 ajustes de privacidade.
+- **Validação**: build sem avisos, 91 testes de lógica (incluindo a regra pura do filtro), 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.50.0
 

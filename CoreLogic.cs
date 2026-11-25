@@ -95,6 +95,17 @@ public static class CoreLogic
         return width < 1100 ? 1 : width < 1400 ? 2 : 3;
     }
 
+    /// <summary>
+    /// Regra do filtro rápido de Otimização. Pura e sem efeito colateral: apenas decide
+    /// se um ajuste aparece na lista, sem ler registry, backup ou mudar qualquer valor.
+    /// </summary>
+    public static bool TweakMatchesSearch(string? search, params string?[] fields)
+    {
+        if (string.IsNullOrWhiteSpace(search)) return true;
+        string query = search.Trim();
+        return fields.Any(f => f is not null && f.Contains(query, StringComparison.OrdinalIgnoreCase));
+    }
+
     private static readonly string[] ForbiddenTweakPathParts =
     {
         "Defender", "WinDefend", "DeviceGuard", "CredentialGuard", "BitLocker",

@@ -1,5 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace PurgeX;
 
@@ -11,6 +15,7 @@ public partial class OptimizePage : UserControl
 {
     private List<BackgroundApp> _apps = new();
     private bool _optInit;
+    private string _tweakCategory = "Todas";
 
     /// <summary>Colunas das três listas de ajustes, recalculadas quando a página muda de largura.</summary>
     public static readonly DependencyProperty TweakColumnsProperty = DependencyProperty.Register(
@@ -53,7 +58,6 @@ public partial class OptimizePage : UserControl
             _optInit = true;
             foreach (var t in GameTweaks)
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            OptTweaks.ItemsSource = GameTweaks;
         }
         App.Mark("opt: ajustes de jogos");
 
@@ -72,7 +76,6 @@ public partial class OptimizePage : UserControl
                 App.Mark("opt: tweak " + t.Id);
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
             }
-            OptSystemTweaks.ItemsSource = SystemTweaks;
         }
         App.Mark("opt: ajustes de sistema");
 
@@ -80,12 +83,19 @@ public partial class OptimizePage : UserControl
         {
             foreach (var t in PrivacyTweaks)
                 try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
-            OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
         }
         App.Mark("opt: privacidade");
 
         RefreshActionHistory();
         App.Mark("opt: historico");
+
+        // As listas são associadas uma única vez; o filtro atua na CollectionView, sem
+        // trocar ItemsSource (isso preserva os containers, o UIA e o foco dos ajustes).
+        OptTweaks.ItemsSource = GameTweaks;
+        if (OptSystemTweaks is not null) OptSystemTweaks.ItemsSource = SystemTweaks;
+        if (OptPrivacyTweaks is not null) OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
+        if (OptApps is not null) OptApps.ItemsSource = _apps;
+        ApplyFilter();
     }
 
     /// <summary>Alterna só a densidade visual: nenhum ajuste é lido, escrito ou restaurado aqui.</summary>
@@ -108,6 +118,142 @@ public partial class OptimizePage : UserControl
     private void UpdateColumns()
         => TweakColumns = CoreLogic.TweakColumnsForWidth(ActualWidth, Settings?.CompactTweaks == true);
 
+    // ---------------- Filtro rápido: apenas visual da lista ----------------
+
+    private void TweakSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private void TweakSearch_KeyUp(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        FocusFirstResult(FirstVisibleList(ViewCount(OptTweaks), ViewCount(OptSystemTweaks),
+                                         ViewCount(OptPrivacyTweaks), ViewCount(OptApps)));
+    }
+
+    private void BtnClearFilter_Click(object sender, RoutedEventArgs e)
+    {
+        TweakSearch.Text = "";
+        SetCategory("Todas");
+        ApplyFilter();
+    }
+
+    private void FilterChip_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button chip) return;
+        SetCategory(ChipCategory(chip));
+        ApplyFilter();
+    }
+
+    private static string ChipCategory(Button chip) => chip.Name switch
+    {
+        nameof(ChipGames) => "Jogos",
+        nameof(ChipSystem) => "Sistema",
+        nameof(ChipPrivacy) => "Privacidade",
+        nameof(ChipApps) => "Programas",
+        _ => "Todas"
+    };
+
+    private void SetCategory(string category)
+    {
+        _tweakCategory = category;
+        foreach (Button chip in new[] { ChipAll, ChipGames, ChipSystem, ChipPrivacy, ChipApps })
+            chip.Tag = ChipCategory(chip) == category ? "True" : "False";
+    }
+
+    private bool TweakVisible(Tweak t, string category, string query)
+    {
+        if (_tweakCategory != "Todas" && _tweakCategory != category) return false;
+        return CoreLogic.TweakMatchesSearch(query, t.Title, t.Description, t.Effect, t.Badge, t.Status, t.Id);
+    }
+
+    private static void SetViewFilter(ItemsControl list, Predicate<object> predicate)
+    {
+        if (list.ItemsSource is null) return;
+        var view = CollectionViewSource.GetDefaultView(list.ItemsSource);
+        view.Filter = predicate;
+        view.Refresh();
+    }
+
+    private static int ViewCount(ItemsControl list)
+        => list.ItemsSource is null ? 0 : CollectionViewSource.GetDefaultView(list.ItemsSource).Cast<object>().Count();
+
+    /// <summary>Filtra as quatro listas e esconde os cartões vazios. Nenhum valor é lido ou escrito aqui.</summary>
+    private void ApplyFilter()
+    {
+        if (TweakSearch == null || OptTweaks == null) return;
+        string query = TweakSearch.Text;
+        bool all = _tweakCategory == "Todas";
+
+        int games = GameTweaks.Count(t => TweakVisible(t, "Jogos", query));
+        int system = SystemTweaks.Count(t => TweakVisible(t, "Sistema", query));
+        int privacy = PrivacyTweaks.Count(t => TweakVisible(t, "Privacidade", query));
+        bool appsAllowed = all || _tweakCategory == "Programas";
+        int apps = appsAllowed
+            ? _apps.Count(a => CoreLogic.TweakMatchesSearch(query, a.Title, a.Detail, a.ProcessName))
+            : 0;
+
+        SetViewFilter(OptTweaks, o => o is Tweak t && TweakVisible(t, "Jogos", query));
+        SetViewFilter(OptSystemTweaks, o => o is Tweak t && TweakVisible(t, "Sistema", query));
+        SetViewFilter(OptPrivacyTweaks, o => o is Tweak t && TweakVisible(t, "Privacidade", query));
+        SetViewFilter(OptApps, o => appsAllowed && o is BackgroundApp a
+            && CoreLogic.TweakMatchesSearch(query, a.Title, a.Detail, a.ProcessName));
+
+        OptAppsCard.Visibility = apps > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OptGamesCard.Visibility = games > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OptSystemCard.Visibility = system > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OptPrivacyCard.Visibility = privacy > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        int total = games + system + privacy + apps;
+        TweakFilterStatus.Text = all && string.IsNullOrWhiteSpace(query)
+            ? $"{games + system + privacy} ajustes · {apps} programas"
+            : $"{total} resultado(s)" + (total == 0 ? " · limpe a busca" : "");
+
+        if (!string.IsNullOrWhiteSpace(query) || !all)
+            FocusFirstResult(FirstVisibleList(games, system, privacy, apps));
+    }
+
+    private ItemsControl? FirstVisibleList(int games, int system, int privacy, int apps)
+    {
+        if (_tweakCategory != "Todas")
+            return _tweakCategory switch
+            {
+                "Jogos" => games > 0 ? OptTweaks : null,
+                "Sistema" => system > 0 ? OptSystemTweaks : null,
+                "Privacidade" => privacy > 0 ? OptPrivacyTweaks : null,
+                "Programas" => apps > 0 ? OptApps : null,
+                _ => null
+            };
+        if (games > 0) return OptTweaks;
+        if (system > 0) return OptSystemTweaks;
+        if (privacy > 0) return OptPrivacyTweaks;
+        return apps > 0 ? OptApps : null;
+    }
+
+    private static IEnumerable<T> FindVisuals<T>(DependencyObject root) where T : DependencyObject
+    {
+        var queue = new Queue<DependencyObject>();
+        queue.Enqueue(root);
+        while (queue.Count > 0)
+        {
+            var node = queue.Dequeue();
+            if (node is T match) yield return match;
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                if (VisualTreeHelper.GetChild(node, i) is DependencyObject child) queue.Enqueue(child);
+        }
+    }
+
+    private void FocusFirstResult(ItemsControl? list)
+    {
+        if (list is null) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+        {
+            list.UpdateLayout();
+            var box = FindVisuals<CheckBox>(list).FirstOrDefault(b => b.IsVisible && b.ActualWidth > 0);
+            if (box is null) return;
+            box.BringIntoView();
+            Keyboard.Focus(box);
+        }));
+    }
+
     public void UpdateRamStatus()
     {
         var (total, avail) = Optimizer.MemoryStatus();
@@ -121,24 +267,11 @@ public partial class OptimizePage : UserControl
     {
         _apps = Optimizer.ListApps();
         OptApps.ItemsSource = _apps;
+        ApplyFilter();
     }
 
     /// <summary>Usado por RestoreAllTweaksCore e pelo undo: reapresenta as três listas na interface.</summary>
-    public void RefreshTweakLists()
-    {
-        OptTweaks.ItemsSource = null;
-        OptTweaks.ItemsSource = GameTweaks;
-        if (OptSystemTweaks != null)
-        {
-            OptSystemTweaks.ItemsSource = null;
-            OptSystemTweaks.ItemsSource = SystemTweaks;
-        }
-        if (OptPrivacyTweaks != null)
-        {
-            OptPrivacyTweaks.ItemsSource = null;
-            OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
-        }
-    }
+    public void RefreshTweakLists() => ApplyFilter();
 
     /// <summary>Guarda o estado anterior dos ajustes antes de uma ação, para permitir desfazer só ela.</summary>
     public void RecordAction(string name, IEnumerable<Tweak> tweaks)
