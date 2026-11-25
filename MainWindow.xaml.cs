@@ -18,7 +18,6 @@ public partial class MainWindow : Window
 {
     private readonly SensorMonitor _monitor;
     private readonly DispatcherTimer _timer;
-    private readonly ICollectionView _view;
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
@@ -26,12 +25,8 @@ public partial class MainWindow : Window
     // Diagnóstico de sensores consulta registry + identidade do usuário: no máximo a cada 10 s.
     private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
 
-    private string? _category;   // filtro por chip (null = todos)
-    private string _search = ""; // filtro por texto
-
     // Placa de vídeo
     private List<GpuInfo> _gpus = new();
-    private GpuInfo? _gpu;
 
     // Stress test
     private readonly StressTester _stress = new();
@@ -42,12 +37,8 @@ public partial class MainWindow : Window
     private double _tempLimit = 90;
     private float _stressMaxTemp;
 
-    // Jogos
+    // Jogos (a página mantém os dados de FPS; a janela reusa nome/índices do hardware)
     private readonly AppSettings _settings = AppSettings.Load();
-    private readonly HowManyFpsClient _fpsApi = new();
-    private List<GameRow> _gameRows = new();
-    private ListCollectionView? _gameView;
-    private CancellationTokenSource? _gameFetch;
     private string _cpuName = "", _gpuName = "";
     private double _cpuIdx = 80, _gpuIdx = 50;
 
@@ -118,11 +109,20 @@ public partial class MainWindow : Window
         UpdateThemeButton();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         _monitor = new SensorMonitor();
-        _view = CollectionViewSource.GetDefaultView(_monitor.Rows);
-        _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SensorRow.Hardware)));
-        SensorGrid.ItemsSource = _view;
-        SystemSub.Text = "Lendo informações do sistema…";
-        StatusText.Text = "Detectando o hardware…";
+        PageSensors.Monitor = _monitor;
+        PageSensors.Bind();
+        PageGpu.Monitor = _monitor;
+        PageDiag.Monitor = _monitor;
+        PageEnergy.Monitor = _monitor;
+        PageDisks.Monitor = _monitor;
+        PageNet.OtherTestRunning = () => AnyBenchRunning || TestRunning;
+        PageApps.Settings = _settings;
+        PageStartup.Settings = _settings;
+        PageStartup.RequireAdmin = RequireAdmin;
+        PageSystem.RefreshDrives = RefreshDrives;
+        PageSystem.ReportButton.Click += BtnReport_Click;
+        PageSystem.Status = "Lendo informações do sistema…";
+        PageSensors.Status = "Detectando o hardware…";
 
         string page = string.IsNullOrWhiteSpace(startPage) ? "PageDash" : startPage;
         if (page == "PageDash")
@@ -171,7 +171,7 @@ public partial class MainWindow : Window
             // por um instante e aparecia como engasgo no 1% low do benchmark.
             if (_gpuBenchActive) return;
             _monitor.Refresh();
-            if (_monitor.IsOpen) StatusText.Text = $"{_monitor.Rows.Count} sensores · atualizado {DateTime.Now:HH:mm:ss}";
+            PageSensors.UpdateStatus();
             UpdateStressPanel();
             UpdateGpuLive();
             UpdateCpuSensorWarning();
@@ -198,6 +198,8 @@ public partial class MainWindow : Window
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
             ShutdownInteg();
             _launchCts?.Cancel();
+            PageNet.Cancel();
+            PageGames.CancelFetch();
             _monitor.Dispose();
         };
     }
@@ -210,38 +212,27 @@ public partial class MainWindow : Window
             try
             {
                 var info = await Task.Run(SystemInfoCollector.Collect);
-                InfoCategories.ItemsSource = info;
-                InfoCategories.SelectedIndex = 0;
-                SystemSub.Text = $"{Environment.MachineName} · {info.Count} categorias";
+                PageSystem.SetCategories(info, 0);
+                PageSystem.Status = $"{Environment.MachineName} · {info.Count} categorias";
             }
-            catch (Exception ex) { SystemSub.Text = $"Não foi possível ler as informações do sistema: {ex.Message}"; }
+            catch (Exception ex) { PageSystem.Status = $"Não foi possível ler as informações do sistema: {ex.Message}"; }
         }
 
         async Task LoadSensors()
         {
             try { await _monitor.OpenAsync(); }
-            catch (Exception ex) { StatusText.Text = $"Sensores indisponíveis: {ex.Message}"; return; }
+            catch (Exception ex) { PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
             _monitor.Refresh();
             UpdateCpuSensorWarning();
-            AddChip("Todos", null, isChecked: true);
-            foreach (var c in _monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
-                AddChip(c, c);
+            PageSensors.AddCategoryChips();
             UpdateDashboard();
-            RefreshSensorSources();
         }
 
         async Task LoadGpu()
         {
             try { _gpus = await Task.Run(GpuInfoCollector.Collect); }
             catch { _gpus = new(); }
-            for (int i = 0; i < _gpus.Count && _gpus.Count > 1; i++)
-            {
-                var g = _gpus[i];
-                var chip = new RadioButton { Content = g.Name, GroupName = "Gpu", Style = (Style)FindResource("Chip"), IsChecked = i == 0 };
-                chip.Checked += (_, _) => ShowGpu(g);
-                GpuChips.Children.Add(chip);
-            }
-            if (_gpus.Count > 0) ShowGpu(_gpus[0]);
+            PageGpu.SetGpus(_gpus);
 
             // Dependem do nome da GPU/CPU
             InitGames();
@@ -252,7 +243,7 @@ public partial class MainWindow : Window
 
         await Task.WhenAll(LoadInfo(), LoadSensors(), LoadGpu());
         // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
-        if (_currentPage == "PageDiag") _ = LoadDiagnosticsAsync();
+        if (_currentPage == "PageDiag") PageDiag.Reload();
     }
 
     // ---------------- Sensores da CPU (PawnIO) ----------------
@@ -507,16 +498,16 @@ public partial class MainWindow : Window
         switch (page)
         {
             case "PageDash": UpdateDashboard(); break;
-            case "PageSensors": RefreshSensorSources(); break;
-            case "PageDiag": _ = LoadDiagnosticsAsync(); break;
-            case "PageDisks": RefreshDiskHealth(); break;
-            case "PageEnergy": RefreshEnergy(); break;
+            case "PageSensors": PageSensors.RefreshSources(); break;
+            case "PageDiag": PageDiag.Reload(); break;
+            case "PageDisks": PageDisks.Reload(); break;
+            case "PageEnergy": PageEnergy.Reload(); break;
             case "PageOc": UpdateOcGpuState(); UpdateRecentErrors(); break;
             case "PageInteg": InitInteg(); break;
             case "PageLauncher": InitLauncher(); break;
-            case "PageDriver": InitDriver(); break;
-            case "PageStartup": ScanStartup(); break;
-            case "PageApps": InitApps(); break;
+            case "PageDriver": PageDriver.Init(); break;
+            case "PageStartup": PageStartup.Scan(); break;
+            case "PageApps": PageApps.Init(); break;
             case "PageMakerPorts": ScanUsb(); break;
             case "PageMakerDrv": InitMakerDrivers(); break;
             case "PageOptimize": InitOptimize(); break;
@@ -538,18 +529,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // ---------------- Sistema ----------------
-
-    private void InfoCategories_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (InfoCategories.SelectedItem is not InfoNode node) return;
-        InfoTitle.Text = node.Header;
-        InfoDetails.ItemsSource = node.Children;
-        bool storage = node.Header == "Armazenamento";
-        DrivesPanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
-        if (storage) RefreshDrives();
-    }
-
     // ---------------- Unidades e dispositivos conectados ----------------
 
     private List<DriveCard> _drives = new();
@@ -561,9 +540,9 @@ public partial class MainWindow : Window
     private async void RefreshDrives()
     {
         _drives = await Task.Run(DriveMap.Read);
-        DriveCards.ItemsSource = _drives;
+        PageSystem.SetDrives(_drives);
         long total = _drives.Sum(d => d.Total), free = _drives.Sum(d => d.Free);
-        DrivesSummary.Text = $"{_drives.Count} unidades · {DriveCard.Fmt(free)} livres de {DriveCard.Fmt(total)}";
+        PageSystem.SetDrivesSummary($"{_drives.Count} unidades · {DriveCard.Fmt(free)} livres de {DriveCard.Fmt(total)}");
     }
 
     private void Toast(string title, string text, string icon)
@@ -627,12 +606,8 @@ public partial class MainWindow : Window
         _drives = now;
 
         // Discos físicos (lista abaixo dos cartões) também mudam com pendrive/HD externo.
-        if (InfoCategories.ItemsSource is IEnumerable<InfoNode> cats && cats.FirstOrDefault(c => c.Header == "Armazenamento") is { } storage)
-        {
-            await Task.Run(() => SystemInfoCollector.RefreshDisks(storage));
-            if (InfoCategories.SelectedItem == storage) { InfoDetails.ItemsSource = null; InfoDetails.ItemsSource = storage.Children; }
-        }
-        if (DrivesPanel.IsVisible) RefreshDrives();
+        await PageSystem.RefreshStorageNodeAsync();
+        if (PageSystem.StorageVisible) RefreshDrives();
     }
 
     private async void DiffUsb()
@@ -667,152 +642,29 @@ public partial class MainWindow : Window
 
     // ---------------- Placa de vídeo ----------------
 
-    private void ShowGpu(GpuInfo g)
-    {
-        _gpu = g;
-        GpuName.Text = g.Name;
-        GpuSubtitle.Text = g.Subtitle;
-        GpuVendor.Text = g.Vendor;
-        GpuSections.ItemsSource = g.Sections;
-
-        // Sensores do LibreHardwareMonitor deste hardware, em ordem fixa (clock, temperatura, carga...).
-        var live = new ListCollectionView(_monitor.Rows)
-        {
-            Filter = o => ((SensorRow)o).Hardware == g.Name
-        };
-        live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Order), ListSortDirection.Ascending));
-        live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Name), ListSortDirection.Ascending));
-        GpuLive.ItemsSource = live;
-        GpuExtras.ItemsSource = g.LiveExtras();
-    }
-
     private void UpdateGpuLive()
     {
         // Barra lateral: GPU principal (dedicada = primeira da lista).
         if (_gpus.Count > 0)
         {
             var load = _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Load
-                                                         && r.Name == "GPU Core");
+                                                          && r.Name == "GPU Core");
             SideGpuTemp.Text = MainGpuTemp() is float t ? $"{t:0.#} °C" : "—";
             SideGpuLoad.Text = load?.RawValue is float l ? $"{l:0} %" : "—";
         }
-        if (_gpu != null && PageGpu.IsVisible) GpuExtras.ItemsSource = _gpu.LiveExtras();
+        PageGpu.UpdateLive();
     }
 
     // ---------------- Jogos ----------------
 
     private void InitGames()
     {
-        try
-        {
-            using var s = new System.Management.ManagementObjectSearcher("SELECT Name FROM Win32_Processor");
-            foreach (System.Management.ManagementObject mo in s.Get()) { _cpuName = mo["Name"]?.ToString()?.Trim() ?? ""; break; }
-        }
-        catch { }
-        _gpuName = _gpus.Count > 0 ? _gpus[0].Name : "";
-        _gpuIdx = GameCatalog.GpuPerf(_gpuName) ?? 50;
-        _cpuIdx = GameCatalog.CpuPerf(_cpuName) ?? 80;
-        GamesSub.Text = $"FPS esperado no seu PC · {GameCatalog.ShortGpuName(_gpuName)} · {GameCatalog.ShortCpuName(_cpuName)}";
-
-        _fpsApi.ApiKey = _settings.HowManyFpsKey;
-        if (_fpsApi.Configured) ApiKeyBox.Password = _settings.HowManyFpsKey;
-
-        _gameRows = GameCatalog.Games.Select(g => new GameRow(g)).ToList();
-        _gameView = new ListCollectionView(_gameRows);
-        GameList.ItemsSource = _gameView;
-        RefreshGames();
+        PageGames.Init(_gpus, _settings);
+        _cpuName = PageGames.CpuName;
+        _gpuName = PageGames.GpuName;
+        _cpuIdx = PageGames.CpuIdx;
+        _gpuIdx = PageGames.GpuIdx;
     }
-
-    private void GameOption_Changed(object sender, RoutedEventArgs e)
-    {
-        if (_gameView != null) RefreshGames(); // também dispara durante InitializeComponent
-    }
-
-    private void GameSearch_Changed(object sender, TextChangedEventArgs e)
-    {
-        if (_gameView == null) return;
-        string q = GameSearch.Text.Trim();
-        _gameView.Filter = q.Length == 0 ? null : o => ((GameRow)o).Name.Contains(q, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private void ApiKeyBox_Changed(object sender, RoutedEventArgs e)
-        => ApiKeyHint.Visibility = ApiKeyBox.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-    private void BtnApiKey_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.HowManyFpsKey = ApiKeyBox.Password;
-        _settings.Save();
-        _fpsApi.ApiKey = _settings.HowManyFpsKey;
-        RefreshGames();
-    }
-
-    /// <summary>Recalcula a estimativa local de todos os jogos e, com chave configurada, busca os dados reais na API.</summary>
-    private void RefreshGames()
-    {
-        string res = CheckedTag(GameResPanel) ?? "1920x1080";
-        string preset = CheckedTag(GamePresetPanel) ?? "Alto";
-        string up = CheckedTag(GameUpscalePanel) ?? "Native";
-
-        foreach (var row in _gameRows)
-        {
-            var est = GameCatalog.Estimate(row.Game, _gpuIdx, _cpuIdx, res, preset, up);
-            string limiter = est.Limiter switch
-            {
-                Bottleneck.Cpu => "gargalo: CPU",
-                Bottleneck.Gpu => "gargalo: GPU",
-                Bottleneck.Engine => $"trava do jogo em {row.Game.EngineCap:0} FPS",
-                _ => ""
-            };
-            row.Set(est.Avg, 0, "ESTIMATIVA", limiter);
-        }
-
-        _gameFetch?.Cancel();
-        if (_fpsApi.Configured)
-        {
-            GameSourceTitle.Text = "Fonte: HowManyFPS (dados reais)";
-            GameSourceText.Text = "FPS médio e 1% low medidos em sessões reais de jogo. Respostas ficam em cache por 7 dias. " +
-                                  "A API usa as configurações gráficas dela; \"Gráficos\" vale só para a estimativa.";
-            BtnApiKey.Content = "ATUALIZAR CHAVE";
-            _gameFetch = new CancellationTokenSource();
-            _ = FetchGamesAsync(res, up, _gameFetch.Token);
-        }
-        else
-        {
-            GameSourceTitle.Text = "Fonte: estimativa local (aproximada)";
-            GameSourceText.Text = "Calculada a partir do desempenho relativo da sua GPU e CPU. Para FPS medido em jogo, " +
-                                  "peça uma chave da API em info@howmanyfps.com e cole ao lado.";
-            BtnApiKey.Content = "SALVAR CHAVE";
-        }
-    }
-
-    private async Task FetchGamesAsync(string res, string up, CancellationToken ct)
-    {
-        string cpu = GameCatalog.ShortCpuName(_cpuName), gpu = GameCatalog.ShortGpuName(_gpuName);
-        int ok = 0;
-        foreach (var row in _gameRows)
-        {
-            if (ct.IsCancellationRequested) return;
-            try
-            {
-                var r = await _fpsApi.GetAsync(cpu, gpu, row.Name, res, up, ct);
-                row.Set(r.AvgFps, r.Min1Fps, "HOWMANYFPS", "");
-                ok++;
-            }
-            catch (OperationCanceledException) { return; }
-            catch (Exception ex)
-            {
-                row.Set(row.Fps, 0, "ESTIMATIVA", $"API: {ex.Message}");
-                if (ex.Message.Contains("chave") || ex.Message.Contains("cota"))
-                {
-                    GameSourceText.Text = $"A API recusou a consulta ({ex.Message}). Mostrando a estimativa local.";
-                    return; // não adianta insistir nos outros jogos
-                }
-            }
-        }
-        if (!ct.IsCancellationRequested)
-            GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
-    }
-
     // ---------------- Gargalo ----------------
 
     private void InitBottleneckAndOverlay()
@@ -2209,39 +2061,6 @@ public partial class MainWindow : Window
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     // ---------------- Sensores ----------------
-
-    private void AddChip(string label, string? category, bool isChecked = false)
-    {
-        var chip = new RadioButton
-        {
-            Content = label,
-            GroupName = "Category",
-            Style = (Style)FindResource("Chip"),
-            IsChecked = isChecked
-        };
-        chip.Checked += (_, _) => { _category = category; ApplySensorFilter(); };
-        CategoryChips.Children.Add(chip);
-    }
-
-    private void SensorSearch_Changed(object sender, TextChangedEventArgs e)
-    {
-        _search = SensorSearch.Text.Trim();
-        ApplySensorFilter();
-    }
-
-    private void ApplySensorFilter()
-    {
-        if (_view == null) return;
-        if (_category == null && _search.Length == 0) { _view.Filter = null; return; }
-        _view.Filter = o =>
-        {
-            var r = (SensorRow)o;
-            return (_category == null || r.Category == _category)
-                && (_search.Length == 0
-                    || r.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
-                    || r.Hardware.Contains(_search, StringComparison.OrdinalIgnoreCase));
-        };
-    }
 
     // ---------------- Stress test ----------------
 

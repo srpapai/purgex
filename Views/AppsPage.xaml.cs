@@ -1,15 +1,23 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PurgeX;
 
 /// <summary>Aba PURGEX FERRAMENTAS · Instalar apps: essenciais pós-formatação pelo winget.</summary>
-public partial class MainWindow
+public partial class AppsPage : UserControl
 {
     private List<InstallableApp>? _installApps;
     private bool _appsBusy, _appsStop;
 
-    private void InitApps() => _ = InitAppsAsync();
+    public AppsPage() => InitializeComponent();
+
+    /// <summary>Configurações usadas apenas para registrar a instalação no diário de alterações.</summary>
+    public AppSettings Settings { get; set; } = null!;
+
+    public void Init() => _ = InitAppsAsync();
+
+    public bool IsBusy => _appsBusy;
 
     private async Task InitAppsAsync()
     {
@@ -54,7 +62,9 @@ public partial class MainWindow
         catch (Exception ex) { AppsStatus.Text = $"Não foi possível abrir a Microsoft Store: {ex.Message}"; }
     }
 
-    private async void BtnAppsInstall_Click(object sender, RoutedEventArgs e)
+    private void BtnAppsInstall_Click(object sender, RoutedEventArgs e) => _ = InstallAppsAsync();
+
+    private async Task InstallAppsAsync()
     {
         if (_installApps == null) return;
         if (_appsBusy) { _appsStop = true; BtnAppsInstall.IsEnabled = false; AppsStatus.Text = "Parando depois do app atual…"; return; }
@@ -99,7 +109,7 @@ public partial class MainWindow
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
                           (failed.Count > 0 ? $" Falharam: {string.Join(", ", failed)} (veja o motivo na lista)." : "") +
                           (_appsStop ? " Instalação interrompida." : "");
-        ChangeJournal.Record(_settings, "App", "Instalar aplicativos",
+        ChangeJournal.Record(Settings, "App", "Instalar aplicativos",
             $"{string.Join(", ", sel.Select(a => a.Name))} · {ok}/{sel.Count} instalados");
     }
 }

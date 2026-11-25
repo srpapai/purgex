@@ -2,7 +2,7 @@ param(
     [string]$Exe = "C:\Program Files\PurgeX\PurgeX.exe",
     [string[]]$Pages = @(
         "PageDash", "PageSystem", "PageSensors", "PageGpu", "PageOptimize", "PageClean",
-        "PageInteg", "PageDisks", "PageEnergy", "PageOc", "PageApps", "PageMakerPorts",
+        "PageInteg", "PageDisks", "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts",
         "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag"
     ),
     [int]$TimeoutSeconds = 25
@@ -149,7 +149,7 @@ function Select-Element($el) {
 $expected = @{
     PageDash = " geral"; PageSystem = "Sistema"; PageSensors = "Sensores"; PageGpu = "Placa";
     PageOptimize = "Otimiza"; PageClean = "Limpeza"; PageInteg = "Integra"; PageDisks = "Discos";
-    PageEnergy = "Energia"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
+    PageEnergy = "Energia"; PageNet = "Rede"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
     PageDriver = "Drivers"; PageStartup = "Inicializa"; PageLauncher = "Biblioteca";
     PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"
 }

@@ -70,7 +70,7 @@ public partial class MainWindow
                     catch (Exception ex) { failedStartup.Add($"{b.Name}: {ex.Message}"); }
                 }
                 lines.Add("Inicialização: " + (failedStartup.Count == 0 ? $"{removed.Count} devolvido(s)." : "falhas: " + string.Join(" | ", failedStartup)));
-                ScanStartup();
+                PageStartup.Scan();
             }
 
             if (_settings.ComDbBackup != null && RequireAdmin())

@@ -829,4 +829,15 @@
         </Border>
     </DataTemplate>
 
+    <!-- Estilos de célula da grade de sensores (usados também por UserControls) -->
+    <Style x:Key="MonoCell" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+    </Style>
+    <Style x:Key="MutedCell" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+    <Style x:Key="MutedMonoCell" TargetType="TextBlock" BasedOn="{StaticResource MonoCell}">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+
 </ResourceDictionary>

@@ -1,27 +1,46 @@
 using System.IO;
 using System.Net.Sockets;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace PurgeX;
 
 /// <summary>Uma linha do diagnóstico: o que existe, o valor lido e o motivo de não existir.</summary>
 public sealed record DiagnosticItem(string Group, string Name, string Value, string Detail);
 
-public partial class MainWindow
+/// <summary>
+/// Página isolada de diagnóstico. Toda a leitura depende apenas do <see cref="SensorMonitor"/> injetado,
+/// então a página pode ser instanciada e testada sem referenciar a janela principal.
+/// </summary>
+public partial class DiagPage : UserControl
 {
-    private bool _diagLoading;
+    private bool _loading;
 
-    private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadDiagnosticsAsync();
+    public DiagPage() => InitializeComponent();
 
-    private async Task LoadDiagnosticsAsync()
+    /// <summary>Sensor compartilhado com a aba Sensores; atribuído pela janela ao abrir.</summary>
+    public SensorMonitor? Monitor { get; set; }
+
+    /// <summary>Força uma nova leitura. Usado pelo botão da página e pela navegação.</summary>
+    public void Reload() => _ = LoadAsync();
+
+    private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => Reload();
+
+    private async Task LoadAsync()
     {
-        if (_diagLoading) return;
-        _diagLoading = true;
+        if (_loading) return;
+        if (Monitor is null)
+        {
+            DiagSub.Text = "Aguardando os sensores…";
+            return;
+        }
+
+        _loading = true;
         BtnDiagRefresh.IsEnabled = false;
         DiagSub.Text = "Verificando…";
         try
         {
-            var items = await Task.Run(() => CollectDiagnostics(_monitor));
+            var items = await Task.Run(() => CollectDiagnostics(Monitor));
             DiagList.ItemsSource = items;
             DiagSub.Text = $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
         }
@@ -33,7 +52,7 @@ public partial class MainWindow
         finally
         {
             BtnDiagRefresh.IsEnabled = true;
-            _diagLoading = false;
+            _loading = false;
         }
     }
 
@@ -89,7 +108,7 @@ public partial class MainWindow
         }
 
         // Integrações
-        bool ryzen = RyzenMasterInstalled();
+        bool ryzen = RyzenMasterDetector.Installed();
         list.Add(new("Integrações", "Ryzen Master", ryzen ? "instalado" : "não instalado",
             ryzen ? "Opção citada nos passos de Curve Optimizer; a BIOS continua sendo o caminho permanente."
                   : "Sem ele, os ajustes de CPU/RAM são feitos direto na BIOS."));

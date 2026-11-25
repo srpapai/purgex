@@ -672,7 +672,7 @@ public partial class MainWindow
             CpuLoadPct = _monitor.CpuLoad,
             CpuPowerW = _monitor.CpuPower,
             CpuSensorsOk = _monitor.CpuTemperature != null,
-            RyzenMasterInstalled = RyzenMasterInstalled(),
+            RyzenMasterInstalled = RyzenMasterDetector.Installed(),
             RamConfiguredMhz = configured,
             RamRatedMhz = rated,
             RamLabelMhz = label,
@@ -690,33 +690,6 @@ public partial class MainWindow
             WheaErrors = errors.Whea,
             GpuResets = errors.GpuResets
         };
-    }
-
-    /// <summary>Detecta o Ryzen Master pelo registro, sem precisar abrir ou instalar nada.</summary>
-    private static bool RyzenMasterInstalled()
-    {
-        try
-        {
-            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            foreach (string root in new[]
-                     {
-                         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-                         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
-                     })
-            {
-                using var key = hklm.OpenSubKey(root);
-                if (key == null) continue;
-                foreach (string sub in key.GetSubKeyNames())
-                {
-                    using var entry = key.OpenSubKey(sub);
-                    string? name = entry?.GetValue("DisplayName")?.ToString();
-                    if (!string.IsNullOrWhiteSpace(name) && name.Contains("Ryzen Master", StringComparison.OrdinalIgnoreCase))
-                        return true;
-                }
-            }
-        }
-        catch { }
-        return false;
     }
 
     private static string? OcChannelOf(string locator)

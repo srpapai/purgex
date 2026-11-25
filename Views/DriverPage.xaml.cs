@@ -1,0 +1,169 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace PurgeX;
+
+/// <summary>Aba PURGEX DRIVER: inventário, NVIDIA/AMD, placa-mãe, Windows Update e backup.</summary>
+public partial class DriverPage : UserControl
+{
+    private bool _init, _busy;
+    private List<GpuDriverStatus> _gpus = new();
+    private BoardInfo _board = new();
+    private List<WuDriver> _wu = new();
+    private CancellationTokenSource? _cts;
+
+    public DriverPage() => InitializeComponent();
+
+    public void Init()
+    {
+        if (_init) return;
+        _init = true;
+        _ = ScanAsync();
+    }
+
+    private Window? Owner => Window.GetWindow(this);
+
+    private void SetStatus(string text, double? frac = null)
+    {
+        DrvStatus.Text = text;
+        if (frac.HasValue) DrvProgress.ScaleX = Math.Clamp(frac.Value, 0, 1);
+    }
+
+    private void Busy(bool busy)
+    {
+        _busy = busy;
+        BtnDrvScan.IsEnabled = !busy;
+        BtnDrvBackup.IsEnabled = !busy;
+        BtnDrvWuSearch.IsEnabled = !busy;
+        BtnDrvInstall.IsEnabled = !busy && _gpus.Any(g => g.CanAutoInstall);
+        BtnDrvWuInstall.IsEnabled = !busy && _wu.Count > 0;
+    }
+
+    private void BtnDrvScan_Click(object sender, RoutedEventArgs e) => _ = ScanAsync();
+
+    private async Task ScanAsync()
+    {
+        if (_busy) return;
+        Busy(true);
+        _cts = new CancellationTokenSource();
+        try
+        {
+            SetStatus("Lendo drivers instalados…", 0.1);
+            DrvList.ItemsSource = await Task.Run(DriverManager.Inventory);
+
+            SetStatus("Lendo placa de vídeo e placa-mãe…", 0.3);
+            _gpus = await Task.Run(DriverManager.ReadGpus);
+            _board = await Task.Run(DriverManager.ReadBoard);
+            ShowBoard();
+
+            bool studio = DrvStudio.IsChecked == true;
+            int i = 0;
+            foreach (var g in _gpus)
+            {
+                SetStatus($"Consultando {g.Vendor.ToUpperInvariant()} para {g.GpuName}…", 0.4 + 0.5 * i / Math.Max(1, _gpus.Count));
+                if (g.Vendor == "NVIDIA") await DriverManager.CheckNvidiaAsync(g, studio, _cts.Token);
+                else if (g.Vendor == "AMD") await DriverManager.CheckAmdAsync(g, _cts.Token);
+                else if (g.Vendor == "Intel") g.Message = $"{g.Vendor}: use a página oficial para ver a versão mais recente (instalado: {g.Installed}).";
+                else g.Message = "Fabricante não reconhecido.";
+                i++;
+            }
+            DrvGpus.ItemsSource = null;
+            DrvGpus.ItemsSource = _gpus;
+            SetStatus($"Pronto às {DateTime.Now:HH:mm:ss}.", 1);
+        }
+        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        finally { Busy(false); }
+    }
+
+    private void ShowBoard()
+    {
+        var b = _board;
+        DrvBoard.Text = $"{b.Maker} {b.Model}\nBIOS: {(b.Bios.Length > 0 ? b.Bios : "—")}" +
+                        (b.Brand.Length > 0 ? $"\nFabricante reconhecido: {b.Brand}" : "\nFabricante não reconhecido");
+        BtnDrvBoardPage.IsEnabled = b.SupportUrl.Length > 0;
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+    }
+
+    private void BtnDrvGpuPage_Click(object sender, RoutedEventArgs e)
+    {
+        var g = _gpus.FirstOrDefault(x => x.OfficialPage.Length > 0 && x.Vendor != "Intel") ?? _gpus.FirstOrDefault(x => x.OfficialPage.Length > 0);
+        OpenUrl(g?.OfficialPage ?? "https://www.nvidia.com/Download/index.aspx");
+    }
+
+    private void BtnDrvBoardPage_Click(object sender, RoutedEventArgs e) => OpenUrl(_board.SupportUrl);
+
+    private async void BtnDrvInstall_Click(object sender, RoutedEventArgs e)
+    {
+        var g = _gpus.FirstOrDefault(x => x.CanAutoInstall);
+        if (g == null || _busy) return;
+        string msg = g.Vendor == "AMD"
+            ? $"Baixar e abrir o instalador AMD Software {g.Latest}?\nO arquivo vem do servidor oficial da AMD."
+            : g.UpdateAvailable
+            ? $"Instalar o driver NVIDIA {g.Latest} ({g.SizeText})?\nO instalador oficial será baixado e aberto."
+            : $"Você já está com a versão {g.Installed}. Baixar e abrir o instalador {g.Latest} mesmo assim (reinstalação)?";
+        if (MessageBox.Show(Owner, msg, "PURGEX DRIVER", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        Busy(true);
+        _cts = new CancellationTokenSource();
+        try
+        {
+            string r = await DriverManager.DownloadAndLaunchAsync(g, (t, f) => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, f))), _cts.Token);
+            SetStatus(r, 1);
+        }
+        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        finally { Busy(false); }
+    }
+
+    private async void BtnDrvWuSearch_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        Busy(true);
+        SetStatus("Procurando drivers no Windows Update (pode levar 1 minuto)…", 0.3);
+        try
+        {
+            _wu = await DriverManager.SearchWindowsUpdateAsync();
+            DrvWuList.Text = _wu.Count == 0
+                ? "Nenhum driver novo no Windows Update."
+                : string.Join("\n", _wu.Select(w => "• " + w.Title + (w.SizeBytes > 0 ? $" ({w.SizeBytes / 1048576.0:F0} MB)" : "")));
+            SetStatus($"{_wu.Count} driver(s) encontrados.", 1);
+        }
+        catch (Exception ex) { DrvWuList.Text = "Falhou: " + ex.Message; SetStatus("Falhou: " + ex.Message, 0); }
+        finally { Busy(false); }
+    }
+
+    private async void BtnDrvWuInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _wu.Count == 0) return;
+        if (MessageBox.Show(Owner, $"Instalar {_wu.Count} driver(s) do Windows Update? Pode ser preciso reiniciar.", "PURGEX DRIVER",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        Busy(true);
+        try
+        {
+            string r = await DriverManager.InstallWindowsUpdateAsync(_wu, t => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, 0.5))));
+            SetStatus(r, 1);
+            _wu = new();
+            DrvWuList.Text = r;
+        }
+        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        finally { Busy(false); }
+    }
+
+    private async void BtnDrvBackup_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        Busy(true);
+        _cts = new CancellationTokenSource();
+        try
+        {
+            string r = await DriverManager.BackupAsync(t => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, 0.5))), _cts.Token);
+            SetStatus(r, 1);
+        }
+        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        finally { Busy(false); }
+    }
+}

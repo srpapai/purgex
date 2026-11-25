@@ -3,7 +3,7 @@ param(
     [string]$OutDir = "ui-tests",
     [string[]]$Pages = @(
         "PageDash", "PageOptimize", "PageClean", "PageInteg", "PageDisks",
-        "PageEnergy", "PageOc", "PageApps", "PageMakerPorts", "PageDriver",
+        "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts", "PageDriver",
         "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag"
     ),
     [int]$TimeoutSeconds = 20

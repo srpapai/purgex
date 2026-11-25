@@ -1,0 +1,158 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+
+namespace PurgeX;
+
+/// <summary>
+/// Página isolada de sensores. A view agrupada é criada aqui a partir do monitor injetado;
+/// a janela só avisa quando as leituras mudam ou quando o monitor abre.
+/// </summary>
+public partial class SensorsPage : UserControl
+{
+    private ICollectionView? _view;
+    private string? _category;
+    private string _search = "";
+
+    public SensorsPage() => InitializeComponent();
+
+    /// <summary>Monitor compartilhado com o resto do app. Deve ser definido antes de <see cref="Bind"/>.</summary>
+    public SensorMonitor? Monitor { get; set; }
+
+    public string Status
+    {
+        get => StatusText.Text;
+        set => StatusText.Text = value;
+    }
+
+    /// <summary>Liga a grade ao monitor depois da injeção de dependência.</summary>
+    public void Bind()
+    {
+        if (Monitor is null) return;
+        _view = CollectionViewSource.GetDefaultView(Monitor.Rows);
+        _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SensorRow.Hardware)));
+        SensorGrid.ItemsSource = _view;
+    }
+
+    /// <summary>Texto de status escrito pelo timer da janela.</summary>
+    public void UpdateStatus()
+    {
+        if (Monitor is { IsOpen: true }) StatusText.Text = $"{Monitor.Rows.Count} sensores · atualizado {DateTime.Now:HH:mm:ss}";
+    }
+
+    /// <summary>Chips de categoria, criados depois que o monitor termina de abrir.</summary>
+    public void AddCategoryChips()
+    {
+        CategoryChips.Children.Clear();
+        _category = null;
+        _search = "";
+        SensorSearch.Text = "";
+        AddChip("Todos", null, isChecked: true);
+        if (Monitor is null) return;
+        foreach (var c in Monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
+            AddChip(c, c);
+        RefreshSources();
+    }
+
+    public void RefreshSources()
+    {
+        if (SensorSources == null) return;
+        SensorSources.Children.Clear();
+
+        string lhm = Monitor is { IsOpen: true } ? $"ativo · {Monitor.Rows.Count} leituras" : "iniciando…";
+        AddSourceChip("LibreHardwareMonitor", lhm, "CPU, placa-mãe, memória, discos e rede");
+
+        string pawn = SensorMonitor.IsPawnIOInstalled ? "instalado" : "não instalado";
+        AddSourceChip("PawnIO", pawn, "temperatura/consumo da CPU");
+
+        string nvml = Nvml.Available ? "disponível" : "sem driver NVIDIA";
+        AddSourceChip("NVML", nvml, "somente GPU NVIDIA");
+
+        string admin = SensorMonitor.IsElevated ? "sim" : "não";
+        AddSourceChip("Administrador", admin, "acesso aos registradores e ao registro");
+
+        float? temp = Monitor?.CpuTemperature;
+        string value = temp is float t ? $"{t:0} °C" : "sem leitura";
+        string note = temp is not null ? "temperatura do pacote" : Monitor?.DiagnoseCpuSensors() switch
+        {
+            SensorMonitor.CpuSensorProblem.NotElevated => "abra como administrador",
+            SensorMonitor.CpuSensorProblem.PawnIOMissing => "instale o PawnIO",
+            SensorMonitor.CpuSensorProblem.ReadFailed => "driver presente, leitura falhou",
+            _ => ""
+        };
+        AddSourceChip("CPU", value, note);
+    }
+
+    private void AddChip(string label, string? category, bool isChecked = false)
+    {
+        var chip = new RadioButton
+        {
+            Content = label,
+            GroupName = "Category",
+            Style = (Style)FindResource("Chip"),
+            IsChecked = isChecked
+        };
+        chip.Checked += (_, _) => { _category = category; ApplySensorFilter(); };
+        CategoryChips.Children.Add(chip);
+    }
+
+    private void SensorSearch_Changed(object sender, TextChangedEventArgs e)
+    {
+        _search = SensorSearch.Text.Trim();
+        ApplySensorFilter();
+    }
+
+    private void ApplySensorFilter()
+    {
+        if (_view is null) return;
+        if (_category == null && _search.Length == 0) { _view.Filter = null; return; }
+        _view.Filter = o =>
+        {
+            var r = (SensorRow)o;
+            return (_category == null || r.Category == _category)
+                && (_search.Length == 0
+                    || r.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                    || r.Hardware.Contains(_search, StringComparison.OrdinalIgnoreCase));
+        };
+    }
+
+    private void AddSourceChip(string label, string value, string note)
+    {
+        var border = new Border
+        {
+            Background = (Brush)FindResource("Card"),
+            BorderBrush = (Brush)FindResource("Line"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(10, 7, 10, 7),
+            Margin = new Thickness(0, 0, 8, 8)
+        };
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock
+        {
+            Text = label,
+            FontSize = 10,
+            FontWeight = FontWeights.Bold,
+            Foreground = (Brush)FindResource("Faint")
+        });
+        stack.Children.Add(new TextBlock
+        {
+            Text = value,
+            FontSize = 13,
+            Foreground = (Brush)FindResource("Fg"),
+            Margin = new Thickness(0, 2, 0, 0)
+        });
+        if (!string.IsNullOrWhiteSpace(note))
+            stack.Children.Add(new TextBlock
+            {
+                Text = note,
+                FontSize = 10,
+                Foreground = (Brush)FindResource("Muted"),
+                Margin = new Thickness(0, 2, 0, 0)
+            });
+        border.Child = stack;
+        SensorSources.Children.Add(border);
+    }
+}

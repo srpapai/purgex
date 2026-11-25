@@ -23,9 +23,17 @@ internal static class ErrorLog
             {
                 string dir = System.IO.Path.GetDirectoryName(LogPath) ?? "";
                 Directory.CreateDirectory(dir);
-                File.AppendAllText(LogPath,
-                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{origin}] {ex.GetType().Name}: {ex.Message}{Environment.NewLine}" +
-                    $"{ex.StackTrace}{Environment.NewLine}{Environment.NewLine}");
+                var text = new StringBuilder();
+                text.AppendLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{origin}] {ex.GetType().Name}: {ex.Message}");
+                for (Exception? current = ex; current != null; current = current.InnerException)
+                {
+                    if (!ReferenceEquals(current, ex))
+                        text.AppendLine($"  --- inner {current.GetType().Name}: {current.Message}");
+                    if (!string.IsNullOrWhiteSpace(current.StackTrace))
+                        text.AppendLine(current.StackTrace);
+                }
+                text.AppendLine();
+                File.AppendAllText(LogPath, text.ToString());
             }
         }
         catch { } // nunca deixar o registro de erro causar outro erro

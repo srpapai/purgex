@@ -4,11 +4,19 @@ using System.Windows.Controls;
 namespace PurgeX;
 
 /// <summary>Aba PURGEX FERRAMENTAS · Inicialização: programas que abrem junto com o Windows.</summary>
-public partial class MainWindow
+public partial class StartupPage : UserControl
 {
-    private void ScanStartup() => _ = ScanStartupAsync();
+    public StartupPage() => InitializeComponent();
 
-    private async Task ScanStartupAsync()
+    /// <summary>Configurações com a lista de entradas removidas (para desfazer).</summary>
+    public AppSettings Settings { get; set; } = null!;
+
+    /// <summary>Permissão de administrador, fornecida pela janela; evita referência de volta ao MainWindow.</summary>
+    public Func<bool> RequireAdmin { get; set; } = () => false;
+
+    public void Scan() => _ = ScanAsync();
+
+    private async Task ScanAsync()
     {
         List<StartupEntry> list;
         try { list = await Task.Run(StartupManager.List); }
@@ -18,15 +26,15 @@ public partial class MainWindow
         int on = list.Count(e => e.Enabled);
         StartupSummary.Text = list.Count == 0 ? "NENHUM PROGRAMA NA INICIALIZAÇÃO"
                             : $"{list.Count} PROGRAMAS · {on} ATIVADOS · {list.Count - on} DESATIVADOS";
-        BtnStartupRestore.IsEnabled = _settings.StartupRemoved.Count > 0;
-        BtnStartupRestore.Content = _settings.StartupRemoved.Count > 0
-            ? $"RESTAURAR REMOVIDOS ({_settings.StartupRemoved.Count})" : "RESTAURAR REMOVIDOS";
+        BtnStartupRestore.IsEnabled = Settings.StartupRemoved.Count > 0;
+        BtnStartupRestore.Content = Settings.StartupRemoved.Count > 0
+            ? $"RESTAURAR REMOVIDOS ({Settings.StartupRemoved.Count})" : "RESTAURAR REMOVIDOS";
     }
 
     private void BtnStartupScan_Click(object sender, RoutedEventArgs e)
     {
         StartupResult.Text = "";
-        ScanStartup();
+        Scan();
     }
 
     private void StartupToggle_Click(object sender, RoutedEventArgs e)
@@ -40,7 +48,7 @@ public partial class MainWindow
             StartupResult.Text = $"{item.Name}: {(turnOn ? "ativado" : "desativado")}. Vale na próxima inicialização do Windows.";
         }
         catch (Exception ex) { StartupResult.Text = $"{item.Name}: falhou ({ex.Message})."; }
-        ScanStartup();
+        Scan();
     }
 
     private void StartupRemove_Click(object sender, RoutedEventArgs e)
@@ -55,18 +63,18 @@ public partial class MainWindow
         if (r != MessageBoxResult.Yes) return;
         try
         {
-            _settings.StartupRemoved.Add(StartupManager.Remove(item));
-            _settings.Save();
-            ChangeJournal.Record(_settings, "Startup", item.Name, item.Command, "StartupRemoved");
+            Settings.StartupRemoved.Add(StartupManager.Remove(item));
+            Settings.Save();
+            ChangeJournal.Record(Settings, "Startup", item.Name, item.Command, "StartupRemoved");
             StartupResult.Text = $"{item.Name} removido da inicialização.";
         }
         catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover ({ex.Message})."; }
-        ScanStartup();
+        Scan();
     }
 
     private void BtnStartupRestore_Click(object sender, RoutedEventArgs e)
     {
-        var removed = _settings.StartupRemoved;
+        var removed = Settings.StartupRemoved;
         if (removed.Count == 0) return;
         if (removed.Any(b => b.Machine) && !RequireAdmin()) return;
         string names = string.Join("\n", removed.Take(12).Select(b => $"  • {b.Name}"))
@@ -81,10 +89,10 @@ public partial class MainWindow
             try { StartupManager.Restore(b); removed.Remove(b); }
             catch (Exception ex) { failed.Add($"{b.Name} ({ex.Message})"); }
         }
-        _settings.Save();
-        ChangeJournal.Record(_settings, "Startup", "Restaurar removidos",
+        Settings.Save();
+        ChangeJournal.Record(Settings, "Startup", "Restaurar removidos",
             $"{removed.Count - failed.Count} devolvido(s)" + (failed.Count > 0 ? $"; falhas: {string.Join("; ", failed)}" : ""));
         StartupResult.Text = failed.Count == 0 ? "Programas restaurados." : $"Não restaurados: {string.Join("; ", failed)}";
-        ScanStartup();
+        Scan();
     }
 }

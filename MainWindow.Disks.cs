@@ -8,41 +8,9 @@ using System.Windows.Threading;
 
 namespace PurgeX;
 
-/// <summary>Saúde dos discos, benchmark de disco (PURGEX BENCH) e exportação de relatório.</summary>
+/// <summary>Benchmark de disco (PURGEX BENCH) e exportação de relatório. Saúde dos discos está em Views/DisksPage.xaml.</summary>
 public partial class MainWindow
 {
-    // ================= Saúde dos discos =================
-
-    private bool _diskHealthBusy;
-
-    private async void RefreshDiskHealth()
-    {
-        if (_diskHealthBusy) return;
-        _diskHealthBusy = true;
-        BtnDiskRefresh.IsEnabled = false;
-        DiskHealthStatus.Text = "Lendo os discos…";
-        try
-        {
-            var sensors = _monitor.Rows.ToList();
-            var cards = await Task.Run(() => DiskHealth.Read(sensors));
-            DiskCards.ItemsSource = cards;
-            int bad = cards.Count(c => c.Verdict is DiskVerdict.Warning or DiskVerdict.Critical);
-            DiskHealthStatus.Text = cards.Count == 0
-                ? "Nenhum disco encontrado."
-                : bad == 0
-                    ? $"{cards.Count} disco(s) · nenhum problema encontrado · lido às {DateTime.Now:HH:mm:ss}"
-                    : $"{cards.Count} disco(s) · {bad} precisa(m) de atenção · lido às {DateTime.Now:HH:mm:ss}";
-        }
-        catch (Exception ex) { DiskHealthStatus.Text = "Falhou: " + ex.Message; }
-        finally
-        {
-            _diskHealthBusy = false;
-            BtnDiskRefresh.IsEnabled = true;
-        }
-    }
-
-    private void BtnDiskRefresh_Click(object sender, RoutedEventArgs e) => RefreshDiskHealth();
-
     // ================= Benchmark de disco =================
 
     private void InitDiskBench()
@@ -143,8 +111,8 @@ public partial class MainWindow
         string path = dlg.FileName;
         bool json = string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase);
 
-        BtnReport.IsEnabled = false;
-        BtnReport.Content = "GERANDO…";
+        PageSystem.ReportButton.IsEnabled = false;
+        PageSystem.ReportButton.Content = "GERANDO…";
         try
         {
             // Dados que vivem na interface são copiados aqui (thread da tela); a leitura dos discos roda em segundo plano.
@@ -155,7 +123,7 @@ public partial class MainWindow
                 Machine = Environment.MachineName,
                 AppVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "",
                 LogoBase64 = LoadLogoBase64(),
-                System = (InfoCategories.ItemsSource as IEnumerable<InfoNode> ?? Enumerable.Empty<InfoNode>())
+                System = (PageSystem.Categories ?? Enumerable.Empty<InfoNode>())
                          .Select(ReportBuilder.ToNode).Where(n => n != null).Cast<ReportNode>().ToList(),
                 Gpus = _gpus.Select(g => new ReportGpu(g.Name, g.Subtitle,
                          g.Sections.Select(ReportBuilder.ToNode).Where(n => n != null).Cast<ReportNode>().ToList())).ToList(),
@@ -171,13 +139,13 @@ public partial class MainWindow
             data.Disks.AddRange(disks.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));
             var power = await Task.Run(() => BatteryInfo.Read(sensorsSnapshot));
             data.Power.AddRange(power.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));
-            if (_lastNet != null)
-                data.Network.AddRange(_lastNet.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));
+            if (PageNet.LastNet != null)
+                data.Network.AddRange(PageNet.LastNet.Select(d => new ReportDisk(d.Title, d.Meta, d.VerdictText, d.Reasons, d.Metrics)));
 
             string text = json ? ReportBuilder.Json(data) : ReportBuilder.Html(data);
             await File.WriteAllTextAsync(path, text, new UTF8Encoding(true));
 
-            SystemSub.Text = $"Relatório salvo em {path}";
+            PageSystem.Status = $"Relatório salvo em {path}";
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { }
         }
         catch (Exception ex)
@@ -186,8 +154,8 @@ public partial class MainWindow
         }
         finally
         {
-            BtnReport.Content = "EXPORTAR RELATÓRIO";
-            BtnReport.IsEnabled = true;
+            PageSystem.ReportButton.Content = "EXPORTAR RELATÓRIO";
+            PageSystem.ReportButton.IsEnabled = true;
         }
     }
 
