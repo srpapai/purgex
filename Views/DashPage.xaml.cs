@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -27,6 +28,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private readonly List<DashEvent> _events = new();
     private List<DashCheck> _health = new();
     private DateTime _healthAt = DateTime.MinValue;
+
+    // Textos do cartão inicial sobrevivem às trocas de página (ApplyAdvancedMode chama RefreshBeginnerMode).
+    private string _beginnerStatus = "Nenhuma alteração feita ainda.";
+    private string _beginnerRecommendation = "coletando informações do PC…";
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
 
@@ -104,23 +109,96 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         Runtime.NavigateTo(page);
     }
 
+    // ---------------- modo iniciante ----------------
+
+    /// <summary>
+    /// Sincroniza o cartão com o modo atual. Não lê registry, não escreve settings.json e
+    /// não mexe nos controles marcados com AdvancedGate.IsGated.
+    /// </summary>
+    public void RefreshBeginnerMode(bool beginner, bool fresh = false)
+    {
+        BeginnerTitle.Text = beginner ? "MODO INICIANTE" : "MODO AVANÇADO";
+        BeginnerBadge.Text = beginner ? (fresh ? "primeira vez" : "1 clique") : "acesso liberado";
+        BeginnerIntro.Text = beginner
+            ? "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia."
+            : "Ações avançadas liberadas. O cadeado na barra e este botão voltam ao modo iniciante.";
+        BeginnerStatus.Text = beginner ? _beginnerStatus : "";
+        BeginnerNext.Text = beginner ? _beginnerRecommendation : "Use as páginas abaixo para ajustes, drivers e testes de carga.";
+        BeginnerQuick.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
+        BtnBeginnerApply.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
+        BtnBeginnerAdvanced.Content = beginner ? "MODO AVANÇADO" : "VOLTAR AO MODO INICIANTE";
+    }
+
+    private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
+    {
+        string result = Runtime.ApplyBeginnerPreset();
+        if (result is "Cancelado." or "") return;
+        _beginnerStatus = result;
+        BeginnerStatus.Text = result;
+        // Só uma ação do usuário marca o onboarding como visto; nunca a abertura da página.
+        if (!result.StartsWith("Preset indisponível", StringComparison.Ordinal) &&
+            !result.StartsWith("Nenhum ajuste", StringComparison.Ordinal))
+            Runtime.Settings.MarkOnboardingSeen();
+        UpdateBeginnerRecommendation();
+    }
+
+    private void BtnBeginnerAdvanced_Click(object sender, RoutedEventArgs e) => Runtime.SetAdvancedMode();
+
+    private void UpdateBeginnerIndicators((long Total, long Available) mem)
+    {
+        BeginnerMem.Text = mem.Total > 0 ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
+        BeginnerMemSub.Text = mem.Total > 0 ? $"de {mem.Total / 1073741824.0:0} GB instalados" : "sem leitura";
+
+        var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
+        BeginnerDisks.Text = drives.Count > 0 ? $"{drives.Count}" : "—";
+        BeginnerDisksSub.Text = drives.Count > 0
+            ? $"{DriveCard.Fmt(drives.Min(d => d.Free))} livres no menor"
+            : "detectando unidades…";
+
+        string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+        string? tag = Runtime.Settings.LastUpdateTag;
+        string state = CoreLogic.IsNewerVersion(current, tag) ? $"v{tag} disponível"
+                     : tag != null ? "em dia"
+                     : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
+        BeginnerUpdate.Text = $"v{current}";
+        BeginnerUpdateSub.Text = state;
+    }
+
+    private void UpdateBeginnerRecommendation()
+    {
+        int pending = _health.Count(h => !h.Ok);
+        _beginnerRecommendation = pending > 0
+            ? $"{pending} item(ns) para revisar em Saúde do PC. Clique em OTIMIZAR AGORA para ajustes seguros."
+            : Runtime.Settings.BenchRuns.Count == 0
+                ? "Rode o benchmark para saber a nota do seu PC. Os ajustes seguros já estão a um clique."
+                : "Tudo em ordem. Ajustes seguros aplicados e sem pendências de hardware.";
+        BeginnerNext.Text = _beginnerRecommendation;
+    }
+
     public void Update(bool full = true)
     {
+        var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
         DrawDashChart();
-        UpdateDashComponents();
-        UpdateDashRings();
+        UpdateDashComponents(mem);
+        UpdateDashRings(mem);
+        UpdateBeginnerIndicators(mem);
+        UpdateBeginnerRecommendation();
         if (full)
         {
             UpdateDashScores();
             ShowEvents();
         }
         // Event Log, registry e SetupDi só quando a Visão geral está na tela.
-        if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60)) UpdateDashHealth();
+        if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60))
+        {
+            UpdateDashHealth();
+            UpdateBeginnerRecommendation();
+        }
     }
 
     private static string F(float? v, string fmt, string unit) => v is float x ? x.ToString(fmt) + unit : "—";
 
-    private void UpdateDashComponents()
+    private void UpdateDashComponents((long Total, long Available) mem)
     {
         var rows = new List<DashComponent>
         {
@@ -135,7 +213,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                          F(MainGpuTemp(), "0", " °C"), F(MainGpuLoad(), "0", " %"), clk is uint c ? $"{c} MHz" : "—",
                          F(MainGpuPower(), "0", " W"), "PageGpu"));
         }
-        var (total, avail) = Optimizer.MemoryStatus();
+        var (total, avail) = mem;
         if (total > 0)
         {
             double used = total - avail;
@@ -282,9 +360,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     // ---------------- anéis concêntricos ----------------
 
-    private void UpdateDashRings()
+    private void UpdateDashRings((long Total, long Available) mem)
     {
-        var (total, avail) = Optimizer.MemoryStatus();
+        var (total, avail) = mem;
         double ram = total > 0 ? (double)(total - avail) / total : 0;
         double? vram = null;
         if (Runtime.Gpus.Count > 0 && Runtime.Gpus[0].NvmlHandle != IntPtr.Zero && Nvml.MemoryInfo(Runtime.Gpus[0].NvmlHandle) is Nvml.Memory m && m.Total > 0)

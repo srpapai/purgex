@@ -102,6 +102,46 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
+                                <TextBlock Text="PACOTE LOCAL (SEM INTERNET)" Style="{StaticResource Label}"/>
+                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                                    Procura pacotes PurgeX-v* na pasta local, sem consultar a internet. A instalação
+                                    só começa depois da sua confirmação e fecha o PURGEX.
+                                </TextBlock>
+                                <CheckBox x:Name="ChkLocalUpdates" Content="Ativar pacote local"
+                                          Checked="LocalPref_Changed" Unchecked="LocalPref_Changed" Margin="0,0,0,10"
+                                          AutomationProperties.AutomationId="ChkLocalUpdates"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtLocalRoot" Grid.Column="0" VerticalAlignment="Center"
+                                             Margin="0,0,8,0" AutomationProperties.AutomationId="TxtLocalRoot"/>
+                                    <Button x:Name="BtnLocalRootSave" Grid.Column="1" Style="{StaticResource OutlineButton}"
+                                            Content="SALVAR PASTA" Padding="16,9" Click="BtnLocalRootSave_Click"
+                                            AutomationProperties.AutomationId="BtnLocalRootSave"/>
+                                </Grid>
+                                <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
+                                           Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
+                                           MinHeight="32" Margin="0,0,0,10"
+                                           AutomationProperties.AutomationId="UpdLocalStatus"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnLocalScan" Style="{StaticResource OutlineButton}"
+                                            Content="PROCURAR PACOTE LOCAL" Padding="16,9" Click="BtnLocalScan_Click"
+                                            AutomationProperties.AutomationId="BtnLocalScan"/>
+                                    <Button x:Name="BtnLocalOpenFolder" Style="{StaticResource OutlineButton}"
+                                            Content="ABRIR PASTA" Padding="16,9" Margin="8,0,0,0" Click="BtnLocalOpenFolder_Click"
+                                            AutomationProperties.AutomationId="BtnLocalOpenFolder"/>
+                                    <Button x:Name="BtnLocalInstall" Style="{StaticResource PrimaryButton}"
+                                            Content="INSTALAR PACOTE LOCAL" Padding="16,9" Margin="8,0,0,0"
+                                            IsEnabled="False" Click="BtnLocalInstall_Click"
+                                            AutomationProperties.AutomationId="BtnLocalInstall"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
                                 <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
                                 <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros WHEA e temperatura alta da CPU"
                                           Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10"/>

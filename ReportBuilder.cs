@@ -11,6 +11,8 @@ public sealed record ReportChange(DateTime Date, string Kind, string Name, strin
 public sealed record ReportAlert(DateTime Date, string Kind, string Message, string Value);
 public sealed record ReportDisk(string Name, string Details, string Verdict, string Reasons, List<KeyValuePair<string, string>> Metrics);
 public sealed record ReportGpu(string Name, string Subtitle, List<ReportNode> Sections);
+public sealed record ReportTweak(string Categoria, string Titulo, string Id, string ValorAtual,
+    string? Situacao, string? Backup);
 
 /// <summary>Tudo que entra no relatório exportado.</summary>
 public sealed class ReportData
@@ -27,6 +29,7 @@ public sealed class ReportData
     public List<ReportSensor> Sensors { get; init; } = new();
     public List<ReportBench> Benchmarks { get; init; } = new();
     public List<ReportChange> Changes { get; init; } = new();
+    public List<ReportTweak> Tweaks { get; init; } = new();
     public List<ReportAlert> Alerts { get; init; } = new();
     public List<string> Errors { get; init; } = new();
     public List<string> OcAdvice { get; init; } = new();
@@ -42,6 +45,16 @@ public static class ReportBuilder
         if (h.Contains("série", StringComparison.OrdinalIgnoreCase) || h.Contains("serial", StringComparison.OrdinalIgnoreCase)) return null;
         var kids = n.Children.Select(ToNode).Where(k => k != null).Cast<ReportNode>().ToList();
         return new ReportNode(h, string.IsNullOrEmpty(n.Value) ? null : n.Value, kids.Count > 0 ? kids : null);
+    }
+
+    /// <summary>Projeta um ajuste sem ler registry nem mudar o backup: usa só dados já carregados na interface.</summary>
+    public static ReportTweak FromTweak(Tweak t, IReadOnlyDictionary<string, string?> backup)
+    {
+        string? b = string.Join(" · ", CoreLogic.TweakBackupKeysFor(t.Id, backup.Keys)
+            .Select(k => $"{k} = {CoreLogic.FormatBackupValue(backup[k])}"));
+        return new ReportTweak(t.Category ?? "", t.Title, t.Id, t.IsOn ? "Ligado" : "Desligado",
+            string.IsNullOrWhiteSpace(t.Status) ? null : t.Status,
+            string.IsNullOrEmpty(b) ? null : b);
     }
 
     public static string Json(ReportData d) => JsonSerializer.Serialize(new
@@ -61,6 +74,8 @@ public static class ReportBuilder
         sensores = d.Sensors,
         benchmarks = d.Benchmarks,
         historico_de_alteracoes = d.Changes.Select(c => new { data = c.Date.ToString("s"), tipo = c.Kind, nome = c.Name, detalhe = c.Detail, desfazer = c.CanUndo }),
+        ajustes = d.Tweaks.Select(t => new { categoria = t.Categoria, titulo = t.Titulo, id = t.Id,
+            valor_atual = t.ValorAtual, situacao = t.Situacao, backup = t.Backup }),
         alertas = d.Alerts.Select(a => new { data = a.Date.ToString("s"), tipo = a.Kind, mensagem = a.Message, valor = a.Value }),
         erros_recentes = d.Errors,
         analise_de_overclock = d.OcAdvice,
@@ -174,6 +189,29 @@ public static class ReportBuilder
         }
 
         sb.Append("<footer>Gerado pelo PURGEX. Dados lidos do Windows, do driver da placa de vídeo e dos sensores da placa-mãe; podem variar conforme o hardware.</footer>");
+        sb.Append("</div></body></html>");
+        return sb.ToString();
+    }
+
+    /// <summary>Relatório exclusivo dos ajustes: somente leitura, sem registry, backup ou hardware.</summary>
+    public static string HtmlTweaks(ReportData d)
+    {
+        var sb = new StringBuilder(32 * 1024);
+        sb.Append("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
+        sb.Append($"<title>PURGEX · Ajustes · {E(d.Machine)}</title><style>{Css}</style></head><body><div class=\"wrap\">");
+        sb.Append("<header><div><h1>PURGEX</h1>");
+        sb.Append($"<p class=\"sub\">Relatório de ajustes · {E(d.Machine)} · {d.Date:dd/MM/yyyy HH:mm}");
+        if (d.AppVersion.Length > 0) sb.Append($" · v{E(d.AppVersion)}");
+        sb.Append("</p></div></header>");
+        sb.Append("<section><h2>Ajustes do Windows (somente leitura)</h2><div class=\"card\"><table>");
+        sb.Append("<tr><th>Categoria</th><th>Ajuste</th><th>ID</th><th>Valor atual</th><th>Status</th><th>Backup original</th></tr>");
+        foreach (var t in d.Tweaks)
+            sb.Append($"<tr><td class=\"muted\">{E(t.Categoria)}</td><td>{E(t.Titulo)}</td>" +
+                      $"<td class=\"muted\">{E(t.Id)}</td><td>{E(t.ValorAtual)}</td>" +
+                      $"<td>{E(t.Situacao)}</td><td>{E(t.Backup ?? "—")}</td></tr>");
+        sb.Append("</table><p class=\"muted\">Estado lido da interface e valores lidos de AppSettings.TweakBackup. " +
+                  "Este relatório não altera o Windows, o registry nem o backup.</p></div></section>");
+        sb.Append("<footer>Gerado pelo PURGEX. Nenhum ajuste foi aplicado ao gerar este arquivo.</footer>");
         sb.Append("</div></body></html>");
         return sb.ToString();
     }

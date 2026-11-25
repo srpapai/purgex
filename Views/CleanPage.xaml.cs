@@ -13,6 +13,7 @@ public partial class CleanPage : UserControl
 {
     private readonly List<CleanupItem> _cleanupItems = WindowsCleanup.ListItems();
     private bool _autoCleanBusy;
+    private bool _restoringAutoClean;
     private DispatcherTimer? _autoCleanTimer;
     private bool _maintRunning;
     private CancellationTokenSource? _maintCts;
@@ -48,17 +49,24 @@ public partial class CleanPage : UserControl
     public void RestoreAutoCleanSettings()
     {
         if (ChkAutoClean == null) return;
-        ChkAutoClean.IsChecked = Settings.AutoCleanMemory;
-        int[] mins = { 1, 3, 5, 10 };
-        int idx = Array.IndexOf(mins, Settings.AutoCleanMemoryMinutes);
-        if (idx < 0) idx = 2;
-        if (CmbAutoCleanInterval != null) CmbAutoCleanInterval.SelectedIndex = idx;
-        int[] thresholds = { 60, 70, 80, 90 };
-        int tidx = Array.IndexOf(thresholds, Settings.AutoCleanRamThresholdPercent);
-        if (tidx < 0) tidx = 1;
-        if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
-        // Restaurar o que já está no settings.json não deve regravar o arquivo no arranque.
-        if (Settings.AutoCleanMemory) ApplyAutoCleanSettings(save: false);
+        // Atribuir IsChecked/SelectedIndex dispara eventos: sem a bandeira eles regravam settings.json
+        // só de abrir o app, mesmo quando os valores já eram os mesmos.
+        _restoringAutoClean = true;
+        try
+        {
+            ChkAutoClean.IsChecked = Settings.AutoCleanMemory;
+            int[] mins = { 1, 3, 5, 10 };
+            int idx = Array.IndexOf(mins, Settings.AutoCleanMemoryMinutes);
+            if (idx < 0) idx = 2;
+            if (CmbAutoCleanInterval != null) CmbAutoCleanInterval.SelectedIndex = idx;
+            int[] thresholds = { 60, 70, 80, 90 };
+            int tidx = Array.IndexOf(thresholds, Settings.AutoCleanRamThresholdPercent);
+            if (tidx < 0) tidx = 1;
+            if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
+            // Restaurar o que já está no settings.json não deve regravar o arquivo no arranque.
+            if (Settings.AutoCleanMemory) ApplyAutoCleanSettings(save: false);
+        }
+        finally { _restoringAutoClean = false; }
     }
 
     /// <summary>A aba Limpeza não mostra mais ajustes; o método permanece para o "Restaurar tudo" da janela.</summary>
@@ -196,7 +204,7 @@ public partial class CleanPage : UserControl
         int tidx = CmbAutoCleanThreshold?.SelectedIndex ?? 1;
         if (tidx < 0 || tidx >= thresholds.Length) tidx = 1;
         Settings.AutoCleanRamThresholdPercent = thresholds[tidx];
-        if (save) Settings.Save();
+        if (save && !_restoringAutoClean) Settings.Save();
 
         if (on)
         {

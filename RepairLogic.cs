@@ -176,4 +176,44 @@ public static class RepairLogic
         foreach (var item in renames) byRef.Add(item);
         snapshot.Renames?.RemoveAll(r => byRef.Contains(r));
     }
+
+    private static string StartLabel(string value) => value switch
+    {
+        "BOOT_START" => "boot",
+        "SYSTEM_START" => "system",
+        "AUTO_START" or "Automatic" or "AutomaticDelayedStart" => "automática",
+        "DEMAND_START" or "Manual" => "manual",
+        "DISABLED" or "Disabled" => "desativada",
+        _ => value
+    };
+
+    private static string StatusLabel(string value) => value switch
+    {
+        "RUNNING" => "em execução",
+        "STOPPED" => "parado",
+        _ => value
+    };
+
+    /// <summary>
+    /// Linhas da prévia do que a reversão vai tocar. Somente leitura: usa os dados já validados
+    /// pela snapshot e os mesmos gates de RevertDetailedAsync; não lê registry, WMI nem arquivos.
+    /// </summary>
+    public static IReadOnlyList<string> RevertPreviewLines(RepairSnapshot snapshot)
+    {
+        var lines = new List<string>();
+        foreach (var s in snapshot.Services ?? new())
+            lines.Add(IsSafeServiceName(s.Name) && IsKnownStartType(s.StartType)
+                ? $"Serviço {s.Name}: {StartLabel(s.StartType)} · {StatusLabel(s.Status)} → " +
+                  $"sc config start={StartTypeToSc(s.StartType)}, {(s.Status == "RUNNING" ? "iniciar" : "manter parado")}"
+                : $"Serviço {s.Name}: inválido no registro — será ignorado e removido");
+        foreach (var a in snapshot.Adapters ?? new())
+            lines.Add(IsSafeDeviceId(a.DeviceId)
+                ? $"Adaptador {a.Name} [{a.DeviceId}]: → {(a.Enabled ? "ativar" : "desativar")}"
+                : $"Adaptador {a.Name}: identificador inválido — será ignorado e removido");
+        foreach (var r in snapshot.Renames ?? new())
+            lines.Add(IsOwnBackupPath(r.From, r.To)
+                ? $"Pasta {Path.GetFileName(r.From)}: {r.To} → {r.From}"
+                : $"Pasta {r.From}: caminho fora do padrão — será ignorado e removido");
+        return lines;
+    }
 }

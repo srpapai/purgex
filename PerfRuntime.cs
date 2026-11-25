@@ -51,6 +51,10 @@ public sealed class PerfRuntime
     public Action<string> SetSidebarLoad { get; set; } = _ => { };
     public Action<bool> SetOverlayEnabled { get; set; } = _ => { };
     public Action<string> NavigateTo { get; set; } = _ => { };
+    /// <summary>Preset do iniciante: a confirmação vive em Otimização; o dashboard só mostra o resultado.</summary>
+    public Func<string> ApplyBeginnerPreset { get; set; } = () => "";
+    /// <summary>Abre a mesma confirmação do cadeado da barra de título (ativa ou desativa o modo avançado).</summary>
+    public Action SetAdvancedMode { get; set; } = () => { };
 
     /// <summary>Temperatura do núcleo da GPU principal (dedicada).</summary>
     public float? MainGpuTemp()

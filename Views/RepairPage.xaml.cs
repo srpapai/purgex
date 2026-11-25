@@ -292,10 +292,14 @@ public partial class RepairPage : UserControl
         }
         string what =
             $"Serviços: {snapshot.Services.Count} · adaptadores: {snapshot.Adapters.Count} · pastas: {snapshot.Renames.Count}";
+        var preview = RepairLogic.RevertPreviewLines(snapshot);
+        string previewText = string.Join("\n", preview.Select(l => "• " + l));
         string warning = currentProblem.Length > 0 ? "\n\nAtenção: " + currentProblem : "";
-        if (MessageBox.Show($"Reverter estados de serviços/adaptadores da última correção?\n\n{what}{warning}",
-                            "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
+        string question = $"Reverter estados de serviços/adaptadores da última correção?\n\n{what}\n\n" +
+            $"O QUE SERÁ DESFEITO ({snapshot.At:dd/MM HH:mm}):\n{previewText}{warning}";
+        if (MessageBox.Show(question, "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        foreach (string line in preview) AppendLog("         PREVIA  " + line);
 
         _busy = true;
         _cts = new CancellationTokenSource();

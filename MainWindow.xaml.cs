@@ -143,6 +143,8 @@ public partial class MainWindow : Window
             SetSidebarTemp = text => SideTemp.Text = text,
             SetSidebarLoad = text => SideLoad.Text = text,
             SetOverlayEnabled = on => PageOverlay.SetEnabled(on),
+            ApplyBeginnerPreset = () => PageOptimize.ApplyBeginnerPreset(),
+            SetAdvancedMode = () => RequestAdvancedMode(),
         };
         App.Mark("ctor: servicos");
         PageSensors.Monitor = _monitor;
@@ -540,11 +542,18 @@ public partial class MainWindow : Window
         RecordPageVisit(page);
     }
 
-    // ---------------- Atalho global: Ctrl+F abre o filtro de Otimização ----------------
+    // ---------------- Atalhos globais: Ctrl+F abre o filtro; Alt+setas navega o histórico ----------------
 
-    /// <summary>Ctrl+F funciona em qualquer página; abre Otimização se ainda não estiver lá.</summary>
+    /// <summary>Ctrl+F abre Otimização no filtro; Alt+←/Alt+→ repetem os botões de histórico.</summary>
     private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Alt+setas chegam como Key.System: a tecla real está em SystemKey.
+        Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            if (key == Key.Left && BtnBack.IsEnabled) { GoBack(); e.Handled = true; return; }
+            if (key == Key.Right && BtnForward.IsEnabled) { GoForward(); e.Handled = true; return; }
+        }
         if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control) return;
         e.Handled = true;
         if (_currentPage != "PageOptimize") NavigateToPage("PageOptimize");

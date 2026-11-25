@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,6 +13,7 @@ namespace PurgeX;
 public partial class UpdatePage : UserControl
 {
     private string? _lastUpdateUrl;
+    private CoreLogic.LocalUpdatePackage? _localPackage;
     private bool _refreshingUpdateUi;
     private DateTime _lastAlertCheck = DateTime.MinValue;
     // Cadência dos alertas fica em memória: gravar settings.json a cada 10 s não era necessário.
@@ -138,6 +140,9 @@ public partial class UpdatePage : UserControl
                 if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == Settings.UpdateCheckIntervalHours.ToString())
                 { CmbUpdateInterval.SelectedIndex = i; break; }
             TxtUpdateFeed.Text = Settings.UpdateFeedUrl ?? "";
+            ChkLocalUpdates.IsChecked = Settings.EnableLocalUpdates;
+            TxtLocalRoot.Text = Settings.LocalPackagesRoot ?? "";
+            BtnLocalInstall.IsEnabled = false;
             bool enabled = !string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl);
             UpdFeed.Text = "Canal: " + (enabled ? Settings.UpdateFeedUrl : "(desativado)");
             UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
@@ -187,6 +192,90 @@ public partial class UpdatePage : UserControl
         BtnSaveFeed_Click(sender, e);
     }
 
+    // ---------------- pacote local (sem internet) ----------------
+
+    private void LocalPref_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        Settings.EnableLocalUpdates = ChkLocalUpdates.IsChecked == true;
+        Settings.Save();
+        _localPackage = null;
+        BtnLocalInstall.IsEnabled = false;
+        UpdLocalStatus.Text = Settings.EnableLocalUpdates
+            ? "Opção ativada. Clique em PROCURAR PACOTE LOCAL."
+            : "Opção desativada.";
+    }
+
+    private void BtnLocalRootSave_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.LocalPackagesRoot = TxtLocalRoot.Text.Trim();
+        Settings.Save();
+        _localPackage = null;
+        BtnLocalInstall.IsEnabled = false;
+        UpdLocalStatus.Text = "Pasta salva. Clique em PROCURAR PACOTE LOCAL.";
+    }
+
+    private void BtnLocalScan_Click(object sender, RoutedEventArgs e) => _ = ScanLocalAsync();
+
+    private async Task ScanLocalAsync()
+    {
+        if (!Settings.EnableLocalUpdates)
+        {
+            UpdLocalStatus.Text = "Ative a opção 'Ativar pacote local' antes de procurar.";
+            return;
+        }
+        BtnLocalScan.IsEnabled = false;
+        BtnLocalScan.Content = "PROCURANDO…";
+        try
+        {
+            var result = await Task.Run(() =>
+                LocalUpdateService.Scan(Settings.LocalPackagesRoot, CurrentVersion));
+            _localPackage = result.HashVerified ? result.Package : null;
+            UpdLocalStatus.Text = result.Message;
+            BtnLocalInstall.IsEnabled = _localPackage is not null;
+        }
+        catch (Exception ex)
+        {
+            _localPackage = null;
+            BtnLocalInstall.IsEnabled = false;
+            UpdLocalStatus.Text = "Falha ao procurar pacote local: " + ex.Message;
+        }
+        finally
+        {
+            BtnLocalScan.IsEnabled = true;
+            BtnLocalScan.Content = "PROCURAR PACOTE LOCAL";
+        }
+    }
+
+    private void BtnLocalOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        string root = string.IsNullOrWhiteSpace(Settings.LocalPackagesRoot)
+            ? LocalUpdateService.DefaultRootHint : Path.GetFullPath(Settings.LocalPackagesRoot);
+        if (!Directory.Exists(root))
+        {
+            UpdLocalStatus.Text = "Pasta não encontrada: " + root;
+            return;
+        }
+        try { LocalUpdateService.OpenInExplorer(root); }
+        catch (Exception ex) { UpdLocalStatus.Text = "Não foi possível abrir a pasta: " + ex.Message; }
+    }
+
+    private void BtnLocalInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_localPackage is null) return;
+        string question = $"Instalar o pacote local v{_localPackage.Tag}?\n\n" +
+            "O instalador vai pedir administrador e fechar o PURGEX.\n" +
+            "O SHA-256 do executável já foi conferido.";
+        if (MessageBox.Show(Window.GetWindow(this), question, "PURGEX · Pacote local", MessageBoxButton.YesNo,
+                            MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try { LocalUpdateService.StartInstaller(_localPackage); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Window.GetWindow(this), "Não foi possível iniciar o instalador:\n" + ex.Message,
+                "PURGEX · Pacote local", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     // ---------------- histórico ----------------
 
     public void RefreshChangeHistory()
@@ -219,7 +308,8 @@ public partial class UpdatePage : UserControl
 
     private void AlertPref_Changed(object sender, RoutedEventArgs e)
     {
-        if (Settings is null) return;
+        // RefreshUpdatePage() também muda IsChecked: não pode regravar settings.json só por abrir a página.
+        if (Settings is null || _refreshingUpdateUi) return;
         Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
         Settings.Save();
         ChangeStatus.Text = Settings.HardwareAlerts

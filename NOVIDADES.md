@@ -1,3 +1,15 @@
+## Novidades da v0.57.0
+
+- **Modo iniciante no dashboard**: primeira instalação abre com o cartão “MODO INICIANTE” (selo “primeira vez”) trazendo memória livre, discos, versão/estado de atualização e uma recomendação contextual. O botão **OTIMIZAR AGORA** aplica um preset curado de 16 ajustes HKCU, reversíveis, depois da mesma confirmação de impacto dos presets — sem BIOS, driver, energia (HAGS/`powercfg`), rede ou segurança. O botão **MODO AVANÇADO** usa a confirmação do cadeado da barra; o retorno fica no próprio cartão. Os 48 gates, `x:Name`/`Tag`/`AutomationId` existentes e as 33 verificações oficiais não mudaram.
+- **`Alt+←` e `Alt+→`**: `Root_PreviewKeyDown` lê `e.SystemKey` (as setas com `Alt` chegam como `Key.System`) e usa o mesmo histórico dos botões ‹ › e dos botões laterais do mouse. Abrir uma página nova descarta só o futuro.
+- **Atualização por pacote local, sem internet**: o card “PACOTE LOCAL (SEM INTERNET)” em *Atualizações* procura pastas `PurgeX-v<versão>` a partir da raiz configurada (ou detectada), confere `SHA-256.txt` depois de encontrar o `.exe` e só habilita **INSTALAR** quando o hash confere e a versão é mais nova. A instalação usa o `instalar.ps1` do pacote, elevado, sem tocar no feed do GitHub.
+- **Relatório de ajustes em HTML/JSON**: botão em *Otimização* exporta título, ID, estado e as chaves de backup de cada ajuste, com aviso de somente leitura. O handler não chama `Settings.Save()`, não grava registry nem mexe em `TweakBackup`.
+- **Prévia da reversão com `R`**: o diálogo de “Corrigir erros” mostra o que será desfeito (serviços, adaptadores e pastas renomeadas), incluindo entradas inváladas que serão ignoradas, antes de confirmar com `Enter`. A prévia usa o mesmo snapshot do resumo e não altera a confirmação.
+- **Guia e histórico separados**: `README.md` virou guia de uso e `CHANGELOG.md` guarda o histórico longo; `NOVIDADES.md` continua com as notas por versão.
+- **Backup do certificado**: `backup-certificado.ps1` exporta o `.pfx` do certificado local `CN=Srpapai` com a senha protegida por DPAPI; `importar-certificado.ps1` restaura em outro PC/usuário. Continua sendo certificado autoassinado local, sem timestamp e sem internet.
+- **Abertura sem gravação**: dois eventos antigos gravavam `settings.json` só de abrir o app (alertas em *Atualizações* e auto-clean em *Limpeza*). Agora o preenchimento da interface é protegido por bandeira de restauração; abrir ou trocar de página não cria nem reescreve o arquivo.
+- **Validação**: build sem avisos, 105 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sondas específicas das novidades e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.56.0
 
 - **`AutomationProperties` nas listas de ajustes**: `Views/OptimizePage.xaml` declara `xmlns:auto` (`System.Windows.Automation`, `PresentationCore`) e os `CheckBox` de Jogos, Sistema e Privacidade passam a ter `auto:AutomationProperties.Name="{Binding Title}"` e `auto:AutomationProperties.AutomationId="{Binding Id}"`. O checkbox de seleção de programas recebe só o nome. `Tag`, `Click`, `x:Name` e o gate permanecem intactos.

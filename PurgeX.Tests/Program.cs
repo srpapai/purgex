@@ -832,6 +832,142 @@ internal static class Program
             Assert.False(hit);
         });
 
+        r.Test("Relatorio: chaves de backup por ajuste e valores legiveis", () =>
+        {
+            var backup = new Dictionary<string, string?>
+            {
+                ["gamedvr.a"] = "D:0",
+                ["gamedvr.b"] = "S:1",
+                ["wer_off"] = "<ausente>",
+                ["outro"] = "42",
+                ["POWER"] = null
+            };
+            string keys = string.Join(",", CoreLogic.TweakBackupKeysFor("gamedvr", backup.Keys));
+            Assert.Equal("gamedvr.a,gamedvr.b", keys);
+            Assert.Equal("1", CoreLogic.TweakBackupKeysFor("wer_off", backup.Keys).Count().ToString());
+            Assert.Equal("0", CoreLogic.FormatBackupValue("D:0"));
+            Assert.Equal("1", CoreLogic.FormatBackupValue("S:1"));
+            Assert.Equal("não existia", CoreLogic.FormatBackupValue("<ausente>"));
+            Assert.Equal("(vazio)", CoreLogic.FormatBackupValue(null));
+        });
+
+        r.Test("Pacote local: nome de pasta rigoroso", () =>
+        {
+            Assert.True(CoreLogic.TryVersionFromPackageFolder("PurgeX-v0.56.0", out string tag));
+            Assert.Equal("0.56.0", tag);
+            Assert.True(CoreLogic.TryVersionFromPackageFolder("purgex-v0.23.1", out tag));
+            Assert.Equal("0.23.1", tag);
+            Assert.False(CoreLogic.TryVersionFromPackageFolder("PurgeX-v0.56.0-old", out _));
+            Assert.False(CoreLogic.TryVersionFromPackageFolder("PurgeX-0.56.0", out _));
+        });
+
+        r.Test("Pacote local: escolhe o mais novo que tem executavel", () =>
+        {
+            string root = Path.Combine(Path.GetTempPath(), "purgex-pkg-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                foreach (string name in new[] { "PurgeX-v0.55.0", "PurgeX-v0.57.0", "PurgeX-v0.58.0-sem-exe" })
+                {
+                    string dir = Path.Combine(root, name);
+                    Directory.CreateDirectory(dir);
+                    if (!name.Contains("sem-exe")) File.WriteAllText(Path.Combine(dir, "PurgeX.exe"), "x");
+                }
+                var found = CoreLogic.BestLocalPackage(root, "0.56.0");
+                Assert.True(found is not null);
+                Assert.Equal("0.57.0", found!.Tag);
+                Assert.False(CoreLogic.BestLocalPackage(root, "0.58.0") is not null);
+            }
+            finally { try { Directory.Delete(root, true); } catch { } }
+        });
+
+        r.Test("Pacote local: descobre a raiz subindo diretorios", () =>
+        {
+            string root = Path.Combine(Path.GetTempPath(), "purgex-root-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string pkg = Path.Combine(root, "PurgeX-para-mim", "PurgeX-v0.99.0");
+                Directory.CreateDirectory(pkg);
+                File.WriteAllText(Path.Combine(pkg, "PurgeX.exe"), "x");
+                string start = Path.Combine(root, "bin", "Release", "net8.0-windows");
+                string? found = CoreLogic.FindPackagesRoot(start);
+                Assert.True(found is not null);
+                Assert.Equal(Path.Combine(root, "PurgeX-para-mim"), found!);
+            }
+            finally { try { Directory.Delete(root, true); } catch { } }
+        });
+
+        r.Test("Pacote local: SHA-256 confere e rejeita divergencia", () =>
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "purgex-hash-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string exe = Path.Combine(dir, "PurgeX.exe");
+                string hashFile = Path.Combine(dir, "SHA256.txt");
+                File.WriteAllText(exe, "conteudo de teste");
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(exe)));
+                File.WriteAllText(hashFile, hash.ToLowerInvariant() + "  PurgeX.exe");
+                Assert.True(LocalUpdateService.VerifySha256(exe, hashFile));
+                File.WriteAllText(hashFile, new string('0', 64) + "  PurgeX.exe");
+                Assert.False(LocalUpdateService.VerifySha256(exe, hashFile));
+            }
+            finally { try { Directory.Delete(dir, true); } catch { } }
+        });
+
+        r.Test("Reparo: previa descreve servico, adaptador e pasta", () =>
+        {
+            string from = @"C:\Windows\SoftwareDistribution";
+            var snapshot = new RepairSnapshot
+            {
+                Services = { new RepairServiceState("Spooler", "AUTO_START", "RUNNING") },
+                Adapters = { new RepairAdapterState("Wi-Fi", @"PCI\VEN_1111", true) },
+                Renames = { new RepairRename(from, from + ".purgex-1") }
+            };
+            string text = string.Join("\n", RepairLogic.RevertPreviewLines(snapshot));
+            Assert.True(text.Contains("Spooler") && text.Contains("automática") && text.Contains("iniciar"));
+            Assert.True(text.Contains("Wi-Fi") && text.Contains("ativar"));
+            Assert.True(text.Contains("SoftwareDistribution") && text.Contains("→"));
+            Assert.Equal(1, snapshot.Services.Count);
+            Assert.Equal(1, snapshot.Adapters.Count);
+            Assert.Equal(1, snapshot.Renames.Count);
+        });
+
+        r.Test("Reparo: previa marca entradas invalidas sem alterar a snapshot", () =>
+        {
+            var snapshot = new RepairSnapshot
+            {
+                Services = { new RepairServiceState("bad name", "???", "RUNNING") },
+                Adapters = { new RepairAdapterState("Wi-Fi", "??", false) },
+                Renames = { new RepairRename("relativa", "outra") }
+            };
+            string text = string.Join("\n", RepairLogic.RevertPreviewLines(snapshot));
+            Assert.True(text.Contains("inválido") && text.Contains("será ignorado e removido"));
+            Assert.Equal(3, RepairLogic.RevertPreviewLines(snapshot).Count);
+            Assert.Equal(1, snapshot.Services.Count);
+        });
+
+        r.Test("Iniciante: preset curado sem duplicatas nem ajustes inseguros", () =>
+        {
+            Assert.Equal(0, CoreLogic.BeginnerPresetProblems(CoreLogic.OptimizationAdditions).Count);
+            Assert.Equal(CoreLogic.BeginnerPresetIds.Length,
+                         CoreLogic.BeginnerPresetIds.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        });
+
+        r.Test("Iniciante: preset nao inclui energia, BIOS, rede ou seguranca", () =>
+        {
+            foreach (string id in new[] { "hags", "power", "power_throttling_off", "hiberboot_off",
+                                          "network_throttle_off", "wer_off", "telemetry",
+                                          "compactos", "hibernation", "mmcss_games_priority" })
+                Assert.False(CoreLogic.BeginnerPresetIds.Contains(id, StringComparer.OrdinalIgnoreCase), id);
+        });
+
+        r.Test("Iniciante: ajustes declarativos do preset sao somente HKCU", () =>
+        {
+            foreach (var spec in CoreLogic.OptimizationAdditions
+                         .Where(t => CoreLogic.BeginnerPresetIds.Contains(t.Id, StringComparer.OrdinalIgnoreCase)))
+                Assert.True(CoreLogic.IsBeginnerSafeSpec(spec), spec.Id);
+        });
+
         return r.Finish();
     }
 }

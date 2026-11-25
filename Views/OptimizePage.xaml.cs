@@ -1,3 +1,6 @@
+using System.IO;
+using System.Reflection;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -96,6 +99,46 @@ public partial class OptimizePage : UserControl
         if (OptPrivacyTweaks is not null) OptPrivacyTweaks.ItemsSource = PrivacyTweaks;
         if (OptApps is not null) OptApps.ItemsSource = _apps;
         ApplyFilter();
+    }
+
+    /// <summary>Exporta título, ID, estado e backup dos ajustes. Somente leitura: não toca registry nem backup.</summary>
+    private async void BtnExportTweakReport_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Exportar relatório de ajustes (somente leitura)",
+            Filter = "Relatório HTML (*.html)|*.html|Dados JSON (*.json)|*.json",
+            DefaultExt = ".html",
+            FileName = $"PURGEX-ajustes-{DateTime.Now:yyyyMMdd-HHmm}"
+        };
+        if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
+        bool json = string.Equals(Path.GetExtension(dlg.FileName), ".json", StringComparison.OrdinalIgnoreCase);
+
+        BtnExportTweakReport.IsEnabled = false;
+        BtnExportTweakReport.Content = "GERANDO…";
+        try
+        {
+            var backup = new Dictionary<string, string?>(Settings.TweakBackup, StringComparer.OrdinalIgnoreCase);
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).DistinctBy(t => t.Id);
+            var data = new ReportData
+            {
+                AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "",
+                Tweaks = all.Select(t => ReportBuilder.FromTweak(t, backup)).ToList()
+            };
+            string text = json ? ReportBuilder.Json(data) : ReportBuilder.HtmlTweaks(data);
+            await File.WriteAllTextAsync(dlg.FileName, text, new UTF8Encoding(true));
+            AddEvent("?", "PURGEX", "Relatório de ajustes", $"Salvo em {dlg.FileName}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(Window.GetWindow(this), "Não foi possível gerar o relatório:\n" + ex.Message,
+                "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            BtnExportTweakReport.Content = "EXPORTAR RELATÓRIO DE AJUSTES";
+            BtnExportTweakReport.IsEnabled = true;
+        }
     }
 
     /// <summary>Alterna só a densidade visual: nenhum ajuste é lido, escrito ou restaurado aqui.</summary>
@@ -413,6 +456,37 @@ public partial class OptimizePage : UserControl
         string text = $"{failed.Count} ajuste(s) falharam em {context}: {string.Join(" | ", failed)}";
         status.Text = string.IsNullOrWhiteSpace(status.Text) ? text : status.Text + " " + text;
         AddEvent("!", "PURGEX", "Falha: " + context, string.Join(" | ", failed));
+    }
+
+    /// <summary>
+    /// Preset do modo iniciante: uma confirmação mostra todos os ajustes antes da escrita.
+    /// Só entram IDs curados e reversíveis — nunca HAGS, energia, BIOS, rede ou segurança.
+    /// Devolve o texto de status para o dashboard exibir; nada é escrito se o usuário cancelar.
+    /// </summary>
+    public string ApplyBeginnerPreset()
+    {
+        var problems = CoreLogic.BeginnerPresetProblems(CoreLogic.OptimizationAdditions);
+        if (problems.Count > 0) return "Preset indisponível: " + string.Join(" | ", problems);
+
+        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
+            .GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var tweaks = CoreLogic.BeginnerPresetIds
+            .Where(all.ContainsKey).Select(id => all[id]).ToList();
+        if (tweaks.Count == 0) return "Nenhum ajuste seguro disponível.";
+
+        if (!ConfirmImpact("Iniciante", tweaks,
+                "Somente ajustes do usuário, reversíveis. Nada de BIOS, drivers, energia (HAGS/powercfg), rede ou segurança."))
+            return "Cancelado.";
+
+        var failed = ApplyPreset(tweaks, "Preset iniciante");
+        string status = failed.Count == 0
+            ? $"{tweaks.Count} ajustes seguros aplicados."
+            : $"{tweaks.Count - failed.Count} ajustes aplicados; {failed.Count} falharam: {string.Join(" | ", failed)}";
+        PresetStatus.Text = status;
+        AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset iniciante", status);
+        RefreshChangeHistory();
+        return status;
     }
 
     private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)

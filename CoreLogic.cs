@@ -452,6 +452,126 @@ public static class CoreLogic
         return remote > cur;
     }
 
+    /// <summary>Pacote local encontrado na pasta irmã PurgeX-para-mim (nunca baixado da internet).</summary>
+    public sealed record LocalUpdatePackage(string Folder, string Tag, string ExePath, string? HashPath);
+
+    private static readonly Regex PackageFolderPattern = new(
+        @"^PurgeX-v(\d+\.\d+(?:\.\d+)?(?:\.\d+)?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>Aceita só pastas PurgeX-v&lt;versão&gt;; sufixos como "-old" não são pacotes.</summary>
+    public static bool TryVersionFromPackageFolder(string folderName, out string tag)
+    {
+        tag = "";
+        var m = PackageFolderPattern.Match(folderName ?? "");
+        if (!m.Success || !Version.TryParse(m.Groups[1].Value, out var version)) return false;
+        tag = version.ToString();
+        return true;
+    }
+
+    /// <summary>Melhor pacote local mais novo que a versão atual. Sem rede e sem executar nada.</summary>
+    public static LocalUpdatePackage? BestLocalPackage(string? packagesRoot, string currentVersion)
+    {
+        if (string.IsNullOrWhiteSpace(packagesRoot) || !Directory.Exists(packagesRoot)) return null;
+        LocalUpdatePackage? best = null;
+        Version? bestVersion = null;
+        try
+        {
+            foreach (string dir in Directory.EnumerateDirectories(packagesRoot, "PurgeX-v*", SearchOption.TopDirectoryOnly))
+            {
+                string name = Path.GetFileName(dir);
+                if (!TryVersionFromPackageFolder(name, out string tag)) continue;
+                if (!Version.TryParse(tag, out var version)) continue;
+                string exe = Path.Combine(dir, "PurgeX.exe");
+                if (!File.Exists(exe)) continue;
+                if (!IsNewerVersion(currentVersion, tag)) continue;
+                if (bestVersion is not null && version <= bestVersion) continue;
+                string hash = Path.Combine(dir, "SHA256.txt");
+                best = new LocalUpdatePackage(Path.GetFullPath(dir), tag, Path.GetFullPath(exe),
+                    File.Exists(hash) ? Path.GetFullPath(hash) : null);
+                bestVersion = version;
+            }
+        }
+        catch (IOException) { return best; }
+        catch (UnauthorizedAccessException) { return best; }
+        return best;
+    }
+
+    /// <summary>Sobe da pasta do executável até encontrar a pasta de pacotes locais.</summary>
+    public static string? FindPackagesRoot(string? startDir, int maxLevels = 5)
+    {
+        if (string.IsNullOrWhiteSpace(startDir)) return null;
+        string dir;
+        try { dir = Path.GetFullPath(startDir); } catch { return null; }
+        for (int i = 0; i <= Math.Max(0, maxLevels); i++)
+        {
+            try
+            {
+                string candidate = Path.Combine(dir, "PurgeX-para-mim");
+                if (Directory.Exists(candidate) &&
+                    Directory.EnumerateDirectories(candidate, "PurgeX-v*", SearchOption.TopDirectoryOnly).Any())
+                    return candidate;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            string? parent = Directory.GetParent(dir)?.FullName;
+            if (string.IsNullOrEmpty(parent) || parent == dir) break;
+            dir = parent;
+        }
+        return null;
+    }
+
+    /// <summary>Chaves de backup pertencentes a um ajuste: a exata ou as que começam com "id.".</summary>
+    public static IEnumerable<string> TweakBackupKeysFor(string id, IEnumerable<string> keys)
+    {
+        string prefix = (id ?? "") + ".";
+        return keys.Where(k => k.Equals(id, StringComparison.OrdinalIgnoreCase)
+                            || k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                   .OrderBy(k => k, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Texto legível de um valor de backup (prefixos D:/S: e o marcador de ausência).</summary>
+    public static string FormatBackupValue(string? value) => value switch
+    {
+        null => "(vazio)",
+        "<ausente>" => "não existia",
+        _ when value.StartsWith("D:", StringComparison.Ordinal) => value[2..],
+        _ when value.StartsWith("S:", StringComparison.Ordinal) => value[2..],
+        _ => value
+    };
+
+    /// <summary>
+    /// Preset do modo iniciante: só ajustes HKCU, reversíveis, sem reinício, sem BIOS/driver/energia
+    /// (HAGS, powercfg, NIC, BCD, IRQ e MPO ficam de fora).
+    /// </summary>
+    public static readonly string[] BeginnerPresetIds =
+    {
+        "gamemode", "gamedvr", "windowed", "visualfx", "backgroundapps", "advertising", "tips",
+        "keyboard_fast", "transparency_off", "aeropeek_off", "chat_off",
+        "start_recommendations_off", "show_extensions", "fso", "gamebar_overlay_off", "mouse_no_accel"
+    };
+
+    /// <summary>Uma especificação declarativa é segura para o iniciante quando é só HKCU e passa na barreira.</summary>
+    public static bool IsBeginnerSafeSpec(TweakSpec spec)
+        => spec.Values.Count > 0 && spec.Values.All(v =>
+            v.Hive.Equals("HKCU", StringComparison.OrdinalIgnoreCase) &&
+            IsOptimizationPathAllowed(v.Hive, v.Path));
+
+    /// <summary>Problemas do preset com o catálogo declarativo (vazio = preset íntegro).</summary>
+    public static IReadOnlyList<string> BeginnerPresetProblems(IEnumerable<TweakSpec> additions)
+    {
+        var problems = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var byId = additions.ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (string id in BeginnerPresetIds)
+        {
+            if (!seen.Add(id)) problems.Add($"duplicado: {id}");
+            if (!byId.TryGetValue(id, out var spec)) continue; // ajuste legado de WindowsTweaks
+            if (!IsBeginnerSafeSpec(spec)) problems.Add($"inseguro: {id}");
+            if (spec.NeedsRestart) problems.Add("requer reinício: " + id);
+        }
+        return problems;
+    }
+
     /// <summary>Verifica se uma janela ocupa o monitor onde está (jogo em tela cheia/sem bordas).</summary>
     public static bool IsFullscreen(int width, int height, int monitorWidth, int monitorHeight, int tolerance = 8)
     {

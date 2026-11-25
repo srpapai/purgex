@@ -5,6 +5,75 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="20,6,24,20">
 
+                        <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
+                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,0,0,16">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock x:Name="BeginnerTitle" Text="MODO INICIANTE" Style="{StaticResource Label}"
+                                               FontSize="13" Foreground="{DynamicResource Accent}" Margin="0"/>
+                                    <TextBlock x:Name="BeginnerBadge" Text="1 clique" Style="{StaticResource Label}"
+                                               HorizontalAlignment="Right" Margin="0"/>
+                                </Grid>
+                                <TextBlock x:Name="BeginnerIntro" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Muted}"
+                                           Text="Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia."/>
+                                <TextBlock x:Name="BeginnerStatus" Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Faint}" Text="Nenhuma alteração feita ainda."/>
+
+                                <!-- Indicadores rápidos: memória, discos e versão — sem abrir outras páginas. -->
+                                <UniformGrid x:Name="BeginnerQuick" Columns="3" Margin="0,14,0,0">
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="MEMÓRIA LIVRE" Style="{StaticResource Label}" Margin="0"/>
+                                            <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
+                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
+                                                       Foreground="{DynamicResource Faint}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="6,0">
+                                        <StackPanel>
+                                            <TextBlock Text="DISCOS" Style="{StaticResource Label}" Margin="0"/>
+                                            <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
+                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
+                                                       Foreground="{DynamicResource Faint}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="6,0,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0"/>
+                                            <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
+                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                            <TextBlock x:Name="BeginnerUpdateSub" Text="sem consulta à internet" FontSize="10"
+                                                       Foreground="{DynamicResource Faint}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+                                        BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="PRÓXIMO PASSO" Style="{StaticResource Label}" Margin="0"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
+                                                   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
+                                            Content="OTIMIZAR AGORA" Padding="20,11" Click="BtnBeginnerApply_Click"/>
+                                    <Button x:Name="BtnBeginnerAdvanced" Style="{StaticResource OutlineButton}"
+                                            Content="MODO AVANÇADO" Padding="18,11" Margin="10,0,0,0"
+                                            Click="BtnBeginnerAdvanced_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Linha 1: gráfico grande + desempenho -->
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>

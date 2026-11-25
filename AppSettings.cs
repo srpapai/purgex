@@ -131,6 +131,10 @@ public sealed class AppSettings
     public bool UpdateNotify { get; set; } = true;
     public DateTime? LastUpdateCheckUtc { get; set; }
     public string? LastUpdateTag { get; set; }
+    /// <summary>Pasta com pacotes PurgeX-v*; vazio = detectar automaticamente.</summary>
+    public string LocalPackagesRoot { get; set; } = "";
+    /// <summary>A opção de pacote local é manual: só aparece habilitada quando o usuário ativa.</summary>
+    public bool EnableLocalUpdates { get; set; }
     public DateTime? FirstRunUtc { get; set; }
 
     // Aparência
@@ -180,8 +184,15 @@ public sealed class AppSettings
     /// <summary>Aviso da primeira leitura: arquivo corrompido foi separado e o app usou valores padrão.</summary>
     public static string LoadIssue { get; private set; } = "";
 
+    /// <summary>
+    /// Instalação nova: não havia settings.json antes desta leitura. Fica só em memória —
+    /// abrir páginas não grava nada; a marcação de "onboarding visto" acontece só por ação do usuário.
+    /// </summary>
+    public static bool FreshInstall { get; private set; }
+
     public static AppSettings Load()
     {
+        FreshInstall = !File.Exists(FilePath);
         try
         {
             if (File.Exists(FilePath))
@@ -241,5 +252,12 @@ public sealed class AppSettings
     {
         // Escreve num arquivo temporário e troca de uma vez: se o app fechar no meio, o settings.json anterior continua íntegro.
         CoreLogic.AtomicWriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>Marca o cartão inicial como visto. Chamado só depois de uma ação do usuário.</summary>
+    public void MarkOnboardingSeen()
+    {
+        FirstRunUtc ??= DateTime.UtcNow;
+        Save();
     }
 }

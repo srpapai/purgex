@@ -19,7 +19,13 @@ public partial class MainWindow
     private readonly Dictionary<FrameworkElement, object?> _advancedOriginalTooltips = new();
     private bool _advancedRecheckScheduled;
 
-    private void BtnAdvanced_Click(object sender, RoutedEventArgs e)
+    private void BtnAdvanced_Click(object sender, RoutedEventArgs e) => RequestAdvancedMode();
+
+    /// <summary>
+    /// Único caminho de troca de modo: o cadeado da barra e o botão do cartão inicial chamam aqui,
+    /// então a confirmação e os 48 gates continuam exatamente os mesmos.
+    /// </summary>
+    private void RequestAdvancedMode()
     {
         if (!_settings.AdvancedMode)
         {
@@ -72,6 +78,9 @@ public partial class MainWindow
             _settings.AdvancedMode = enabled;
             _settings.Save();
         }
+
+        // Cartão do dashboard acompanha o modo sem gravar nada por conta própria.
+        PageDash.RefreshBeginnerMode(!enabled, AppSettings.FreshInstall);
 
         // Listas preenchidas de forma assíncrona podem criar botões depois desta passada.
         // allowRecheck:false na segunda passada evita um reagendamento infinito.
