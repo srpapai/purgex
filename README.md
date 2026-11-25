@@ -1,4 +1,4 @@
-# PURGEX — v0.43.0
+# PURGEX — v0.44.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.44.0
+
+- **Ultrawide provado em 3440×1440**: o conteúdo renderiza centralizado na área útil e respeita o teto de 1600 px, com sidebar recolhida (76 px) ou aberta (256 px). Na janela padrão de 1320 px nada mudou.
+- **Teste de layout reproduzível**: `--window=3440x1440` (somente com `--screenshot=`) e `-Window 3440x1440` em `testar-ui.ps1`; as 19 páginas agora são renderizadas e conferidas no tamanho pedido.
+- **Validação**: build sem avisos, 66 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI também em ultrawide.
 
 ## Novidades da v0.43.0
 

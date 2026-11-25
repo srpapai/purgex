@@ -1,3 +1,9 @@
+## Novidades da v0.44.0
+
+- **Ultrawide verificado de verdade**: render em 3440×1440 com as 19 páginas; conteúdo centralizado e dentro dos 1600 px tanto com menu recolhido quanto aberto.
+- **Regressão de tamanho**: `testar-ui.ps1 -Window 3440x1440` e o hook `--window=` tornam o teste reproduzível sem monitor ultrawide.
+- **Validação**: build sem avisos, 66 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em ultrawide.
+
 ## Novidades da v0.43.0
 
 - **Ultrawide legível**: conteúdo limitado a 1600 px e centralizado; a janela de 1320 px continua igual.

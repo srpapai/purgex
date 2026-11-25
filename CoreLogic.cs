@@ -29,6 +29,21 @@ public static class CoreLogic
                 workTop + Math.Max(0, (workHeight - height) / 2));
     }
 
+    /// <summary>
+    /// Lê o tamanho pedido em "--window=3440x1440" para os testes de layout. Fora desses limites o
+    /// argumento é ignorado, para que um valor absurdo não derrube a janela real.
+    /// </summary>
+    public static (double Width, double Height)? ParseWindowSize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        string[] parts = value.Split(new[] { 'x', 'X' }, 2);
+        if (parts.Length != 2) return null;
+        if (!double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double width) ||
+            !double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double height)) return null;
+        if (width < 320 || width > 7680 || height < 240 || height > 4320) return null;
+        return (width, height);
+    }
+
     /// <summary>Ajustes que não entram no preset "Otimizar para jogos" (só em "Máximo desempenho").</summary>
     public static readonly HashSet<string> MaxPerfOnlyTweakIds = new(StringComparer.OrdinalIgnoreCase)
     {

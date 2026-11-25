@@ -6,7 +6,8 @@ param(
         "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts", "PageDriver",
         "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair", "PageOverlay"
     ),
-    [int]$TimeoutSeconds = 20
+    [int]$TimeoutSeconds = 20,
+    [string]$Window = ""
 )
 
 # Teste de regressao de UI: abre cada pagina com --page, deixa o proprio WPF renderizar o PNG
@@ -19,6 +20,16 @@ if (-not [IO.Path]::IsPathRooted($Exe)) { $Exe = Join-Path $root $Exe }
 if (-not [IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path $root $OutDir }
 if (-not (Test-Path $Exe)) { throw "Executavel nao encontrado: $Exe" }
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+
+# Tamanho opcional da janela, para regressao de layout em ultrawide (ex.: -Window 3440x1440).
+[double]$wantW = 0
+[double]$wantH = 0
+if ($Window) {
+    $parts = $Window -split 'x', 2
+    if ($parts.Count -ne 2 -or -not [double]::TryParse($parts[0], [ref]$wantW) -or -not [double]::TryParse($parts[1], [ref]$wantH)) {
+        throw "Window invalido: $Window (use LARGURAxALTURA, ex.: 3440x1440)"
+    }
+}
 
 # O app agora exige aceite dos termos. O teste de renderizacao nao clica; registra o aceite local
 # somente para liberar a janela (o teste de integracao testar-uia.ps1 valida a tela de termos de verdade).
@@ -49,6 +60,7 @@ try {
         Stop-PurgeX
 
         $args = @("--page=$page", "--screenshot=`"$png`"")
+        if ($Window) { $args += "--window=$Window" }
         $proc = Start-Process -FilePath $Exe -ArgumentList $args -Verb RunAs -PassThru
         $sw = [Diagnostics.Stopwatch]::StartNew()
         $lastSize = -1
@@ -80,7 +92,8 @@ try {
         }
         try {
             $colors = @{}
-            $step = [Math]::Max(1, [int]($bmp.Width / 120))
+            # Passo fixo: com 3440 px o passo proporcional antigo (28 px) perdia cores de paginas esparsas.
+            $step = 6
             for ($y = 0; $y -lt $bmp.Height; $y += $step) {
                 for ($x = 0; $x -lt $bmp.Width; $x += $step) {
                     $c = $bmp.GetPixel($x, $y)
@@ -90,7 +103,8 @@ try {
             }
             $top = ($colors.Values | Measure-Object -Maximum).Maximum
             $total = ($colors.Values | Measure-Object -Sum).Sum
-            if ($bmp.Width -lt 800 -or $bmp.Height -lt 600 -or $colors.Count -lt 12 -or ($top / $total) -gt 0.98) {
+            $tamanhoErrado = $Window -and ($bmp.Width -ne $wantW -or $bmp.Height -ne $wantH)
+            if ($tamanhoErrado -or $bmp.Width -lt 800 -or $bmp.Height -lt 600 -or $colors.Count -lt 12 -or ($top / $total) -gt 0.98) {
                 Write-Host "FALHA $page : imagem suspeita ($($bmp.Width)x$($bmp.Height), $($colors.Count) cores)"
                 $failures++
             } else {

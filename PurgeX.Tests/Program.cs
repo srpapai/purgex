@@ -42,6 +42,26 @@ internal static class Program
         r.Test("Dimensões inválidas não são tela cheia", () =>
             Assert.False(CoreLogic.IsFullscreen(0, 0, 1920, 1080)));
 
+        r.Test("Tamanho de janela para teste ultrawide", () =>
+        {
+            var size = CoreLogic.ParseWindowSize("3440x1440");
+            Assert.True(size.HasValue);
+            Assert.Equal(3440d, size!.Value.Width);
+            Assert.Equal(1440d, size.Value.Height);
+        });
+
+        r.Test("Tamanho de janela aceita X maiúsculo", () =>
+            Assert.Equal(2560d, CoreLogic.ParseWindowSize("2560X1080")!.Value.Width));
+
+        r.Test("Tamanho de janela sem separador é ignorado", () =>
+            Assert.True(CoreLogic.ParseWindowSize("3440-1440") is null));
+
+        r.Test("Tamanho absurdo de janela é ignorado", () =>
+        {
+            Assert.True(CoreLogic.ParseWindowSize("99999x1440") is null);
+            Assert.True(CoreLogic.ParseWindowSize("3440x10") is null);
+        });
+
         r.Test("Uso de RAM calculado a partir de bytes livres", () =>
             Assert.Equal(80, CoreLogic.UsedPercent(1000, 200)));
 
