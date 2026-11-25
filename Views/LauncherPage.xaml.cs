@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace PurgeX;
@@ -13,8 +14,16 @@ public partial class LauncherPage : UserControl
     /// <summary>Configurações compartilhadas com a janela (perfis por jogo e jogos adicionados à mão).</summary>
     public AppSettings Settings { get; set; } = null!;
 
-    /// <summary>Cancela o acompanhamento do jogo ao fechar a janela.</summary>
-    public void Shutdown() => _launchCts?.Cancel();
+    /// <summary>Grava o perfil pendente e cancela o acompanhamento do jogo ao fechar a janela.</summary>
+    public void Shutdown()
+    {
+        FlushProfileSave();
+        _launchCts?.Cancel();
+    }
+
+    private const int ProfileSaveDelayMs = 400;
+    private DispatcherTimer? _profileSaveTimer;
+    private bool _profileSavePending;
 
     private List<LibGame> _libGames = new();
     private LibGame? _lg;
@@ -181,8 +190,26 @@ public partial class LauncherPage : UserControl
         _lp.Hz = int.TryParse(CheckedTag(LHzPanel), out int hz) ? hz : 0;
         _lp.Style = CheckedTag(LStylePanel) ?? "source";
         _lp.Extra = LExtra.Text.Trim();
-        try { Settings.Save(); } catch { }
+        QueueProfileSave(); // digitar argumentos não pode regravar settings.json a cada tecla
         UpdateLauncherPreview();
+    }
+
+    /// <summary>Agrupa alterações do perfil numa única gravação, 400 ms após a última tecla.</summary>
+    private void QueueProfileSave()
+    {
+        _profileSavePending = true;
+        _profileSaveTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(ProfileSaveDelayMs),
+            DispatcherPriority.Background, (_, _) => FlushProfileSave(), Dispatcher);
+        _profileSaveTimer.Stop();
+        _profileSaveTimer.Start();
+    }
+
+    private void FlushProfileSave()
+    {
+        _profileSaveTimer?.Stop();
+        if (!_profileSavePending) return;
+        _profileSavePending = false;
+        try { Settings.Save(); } catch { }
     }
 
     private void LProfile_Changed(object sender, RoutedEventArgs e) => SaveProfileFromControls();

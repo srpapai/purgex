@@ -49,6 +49,7 @@ public partial class DriverPage : UserControl
         _cts = new CancellationTokenSource();
         try
         {
+            await Task.Run(DriverManager.PruneDownloads);
             SetStatus("Lendo drivers instalados…", 0.1);
             DrvList.ItemsSource = await Task.Run(DriverManager.Inventory);
 

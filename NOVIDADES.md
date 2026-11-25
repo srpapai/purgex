@@ -1,3 +1,9 @@
+## Novidades da v0.39.0
+
+- **Launcher sem repetição**: perfis de jogo são gravados uma vez, 400 ms após a última alteração; o fechamento do app libera qualquer gravação pendente.
+- **Drivers sem acúmulo**: instaladores baixados mantêm o mais recente por fabricante e os com até 30 dias. Processos em execução são preservados. Limpeza ao abrir a aba e antes de baixar.
+- **Validação**: build sem avisos, 58 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.38.0
 
 - **Limites de retenção**: benchmarks e histórico de OC guardam 10 registros por teste; log do Stress para em 200 linhas; quarentenas `repair-undo.json.invalid.*` ficam nas 3 mais recentes.

@@ -17,6 +17,8 @@ public static class Retention
     public const int ErrorLogMaxBytes = 1_048_576;
     public const int ErrorLogBackups = 3;
     public const int QuarantineKeep = 3;
+    public const int DriverPerVendor = 1;
+    public static readonly TimeSpan DriverMaxAge = TimeSpan.FromDays(30);
 
     /// <summary>Mantém os N mais recentes de cada teste e devolve em ordem cronológica decrescente.</summary>
     public static List<T> CapBenchRecords<T>(IEnumerable<T> items, Func<T, string> test, Func<T, DateTime> date,
@@ -67,6 +69,31 @@ public static class Retention
     public static void Trim(IList items, int max)
     {
         while (items.Count > max) items.RemoveAt(0);
+    }
+
+    /// <summary>
+    /// Instaladores em %TEMP%: mantém o mais recente de cada fabricante e descarta os com mais de
+    /// <paramref name="maxAge"/>. Caminhos em uso são preservados mesmo se sejam antigos.
+    /// </summary>
+    public static IReadOnlyList<string> SelectDriverInstallersToDelete(
+        IEnumerable<(string Path, string Vendor, DateTime LastWriteUtc, long Length)> files,
+        DateTime nowUtc, TimeSpan maxAge, int keepPerVendor, ISet<string>? activePaths = null)
+    {
+        var active = activePaths ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<string>();
+        foreach (var group in files.GroupBy(f => f.Vendor, StringComparer.OrdinalIgnoreCase))
+        {
+            var ordered = group.Where(f => !active.Contains(f.Path))
+                               .OrderByDescending(f => f.LastWriteUtc)
+                               .ThenByDescending(f => f.Path, StringComparer.Ordinal)
+                               .ToList();
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                if (i >= keepPerVendor || nowUtc - ordered[i].LastWriteUtc >= maxAge)
+                    result.Add(ordered[i].Path);
+            }
+        }
+        return result;
     }
 
     /// <summary>

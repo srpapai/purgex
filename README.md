@@ -1,4 +1,4 @@
-# PURGEX — v0.38.0
+# PURGEX — v0.39.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.39.0
+
+- **Launcher sem churn**: alterar o perfil — inclusive digitar argumentos — passa a gravar `settings.json` uma única vez, 400 ms após a última mudança. Fechar o app ainda grava o que ficou pendente.
+- **Instaladores de driver sob controle**: a pasta `PurgeX\drivers` mantém o instalador mais recente de cada fabricante e remove os com mais de 30 dias. Um instalador em execução nunca é apagado; a limpeza roda ao abrir PURGEX DRIVER e antes de baixar.
+- **Testes**: build sem avisos, 58 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.38.0
 

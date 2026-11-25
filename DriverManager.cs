@@ -79,6 +79,59 @@ public static class DriverManager
 
     public static string DownloadFolder => Path.Combine(Path.GetTempPath(), "PurgeX", "drivers");
 
+    /// <summary>
+    /// Instaladores baixados ficam em %TEMP%. Mantém o mais recente de cada fabricante e apaga os
+    /// antigos; um instalador em execução nunca é tocado. Chamado ao abrir a aba e antes de baixar.
+    /// </summary>
+    public static int PruneDownloads()
+    {
+        try
+        {
+            if (!Directory.Exists(DownloadFolder)) return 0;
+            var active = ActiveInstallerPaths();
+            var files = Directory.EnumerateFiles(DownloadFolder)
+                                 .Where(p => Path.GetExtension(p) is ".exe" or ".msi")
+                                 .Select(p => new FileInfo(p))
+                                 .Select(f => (Path: f.FullName, Vendor: VendorOf(f.Name),
+                                               LastWriteUtc: f.LastWriteTimeUtc, Length: f.Length))
+                                 .ToList();
+            var remove = Retention.SelectDriverInstallersToDelete(
+                files, DateTime.UtcNow, Retention.DriverMaxAge, Retention.DriverPerVendor, active);
+            int deleted = 0;
+            foreach (string file in remove)
+            {
+                try { File.Delete(file); deleted++; } catch { }
+            }
+            return deleted;
+        }
+        catch { return 0; }
+    }
+
+    private static HashSet<string> ActiveInstallerPaths()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var s = new ManagementObjectSearcher("SELECT ExecutablePath FROM Win32_Process");
+            foreach (ManagementObject o in s.Get())
+            {
+                if (o["ExecutablePath"] is string p && !string.IsNullOrWhiteSpace(p)) set.Add(Path.GetFullPath(p));
+                o.Dispose();
+            }
+        }
+        catch { }
+        return set;
+    }
+
+    private static string VendorOf(string fileName)
+    {
+        if (fileName.Contains("amd", StringComparison.OrdinalIgnoreCase)) return "AMD";
+        if (fileName.Contains("nvidia", StringComparison.OrdinalIgnoreCase) ||
+            Regex.IsMatch(fileName, @"^\d+\.\d+")) return "NVIDIA";
+        if (fileName.Contains("intel", StringComparison.OrdinalIgnoreCase)) return "Intel";
+        return "outros";
+    }
+
     // ------------------------------------------------------------------ WMI
 
     private static string? Str(ManagementBaseObject o, string p) => o[p]?.ToString()?.Trim();
@@ -290,6 +343,7 @@ public static class DriverManager
     public static async Task<string> DownloadAndLaunchAsync(GpuDriverStatus g, Action<string, double> progress, CancellationToken ct)
     {
         Directory.CreateDirectory(DownloadFolder);
+        PruneDownloads(); // sessões longas não deixam dezenas de instaladores antigos
         string file = Path.Combine(DownloadFolder, Path.GetFileName(new Uri(g.DownloadUrl).AbsolutePath));
         progress("Baixando o driver…", 0);
         using var dreq = new HttpRequestMessage(HttpMethod.Get, g.DownloadUrl);

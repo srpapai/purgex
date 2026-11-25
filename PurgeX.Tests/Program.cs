@@ -513,6 +513,40 @@ internal static class Program
             Assert.Equal(("erros.log", "erros.log.1"), steps[2]);
         });
 
+        r.Test("Retenção: instaladores mantêm o mais recente de cada fabricante", () =>
+        {
+            var now = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
+            var files = new[]
+            {
+                (@"C:\temp\nvidia-novo.exe", "NVIDIA", now.AddDays(-1), 100L),
+                (@"C:\temp\nvidia-antigo.exe", "NVIDIA", now.AddDays(-40), 100L),
+                (@"C:\temp\amd-novo.exe", "AMD", now.AddDays(-2), 100L),
+                (@"C:\temp\amd-antigo.exe", "AMD", now.AddDays(-40), 100L),
+                (@"C:\temp\outro-antigo.exe", "outros", now.AddDays(-60), 100L)
+            };
+            var remove = Retention.SelectDriverInstallersToDelete(files, now, TimeSpan.FromDays(30), 1);
+            Assert.Equal(3, remove.Count);
+            Assert.False(remove.Contains(@"C:\temp\nvidia-novo.exe"));
+            Assert.False(remove.Contains(@"C:\temp\amd-novo.exe"));
+            Assert.True(remove.Contains(@"C:\temp\nvidia-antigo.exe"));
+            Assert.True(remove.Contains(@"C:\temp\amd-antigo.exe"));
+            Assert.True(remove.Contains(@"C:\temp\outro-antigo.exe"));
+        });
+
+        r.Test("Retenção: instalador em execução nunca é apagado", () =>
+        {
+            var now = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
+            var files = new[]
+            {
+                (@"C:\temp\em-uso.exe", "NVIDIA", now.AddDays(-90), 100L),
+                (@"C:\temp\parado.exe", "NVIDIA", now.AddDays(-90), 100L)
+            };
+            var active = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { @"C:\temp\em-uso.exe" };
+            var remove = Retention.SelectDriverInstallersToDelete(files, now, TimeSpan.FromDays(30), 1, active);
+            Assert.Equal(1, remove.Count);
+            Assert.Equal(@"C:\temp\parado.exe", remove[0]);
+        });
+
         return r.Finish();
     }
 }
