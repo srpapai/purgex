@@ -1,3 +1,10 @@
+## Novidades da v0.35.0
+
+- **Corrigir erros em mestre/detalhe**: filtros por categoria, busca com contador e estado vazio; seleção mostra descrição, impacto, alvo e o estado atual lido somente para leitura antes do Enter. Log em `Expander` para não roubar altura da lista.
+- **Overlay mais útil**: prévia local com posição, escala, opacidade e métricas escolhidas; controles de opacidade e intervalo de atualização (250/500/1000 ms) aplicados na hora e salvos em `settings.json`. Presets rápidos e layout em duas colunas.
+- **Acabamento visual**: padrão de cabeçalho com dica curta nas páginas afetadas, Limpeza reorganizada em duas colunas, privacidade com destaque em Otimização, tooltips na sidebar recolhida e barra ativa mais espessa.
+- **Validação**: build sem avisos, 42 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.34.0
 
 - **Página Corrigir erros**: 15 ferramentas de conectividade, dispositivos e reparos do Windows, com confirmação individual por Enter e log de saída.

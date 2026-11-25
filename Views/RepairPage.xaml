@@ -4,91 +4,169 @@
              xmlns:local="clr-namespace:PurgeX"
              Focusable="True"
              PreviewKeyDown="Page_PreviewKeyDown">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="36,30,36,30">
-            <StackPanel Margin="0,0,0,20">
+    <Grid Margin="28,24,28,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho: título, atalhos e estado do desfazer sempre visíveis -->
+        <Grid>
+            <StackPanel>
                 <TextBlock Text="CORRIGIR ERROS" Style="{StaticResource H1}"/>
-                <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows." Style="{StaticResource Sub}"/>
-                <TextBlock Text="R para reverter estados de serviços/adaptadores da última correção; Enter confirma cada ação."
-                           Foreground="{DynamicResource Faint}" FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
+                <TextBlock Text="Enter confirma a ferramenta selecionada · R desfaz a última correção · Esc cancela."
+                           Style="{StaticResource Hint}"/>
             </StackPanel>
+            <TextBlock x:Name="UndoSummary" Text="Nada para desfazer." Foreground="{DynamicResource Muted}"
+                       FontSize="11" FontFamily="{StaticResource Mono}" TextWrapping="Wrap" TextAlignment="Right"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="420,0,0,0" MaxWidth="420"/>
+        </Grid>
 
-            <Border Style="{StaticResource CardBorder}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Margin="0,0,0,10">
-                        <TextBlock Text="FERRAMENTAS" Style="{StaticResource Label}" Margin="0"/>
-                        <TextBlock x:Name="SelectedToolText" Text="Selecione uma ferramenta e pressione Enter."
-                                   Foreground="{DynamicResource Muted}" FontSize="11.5"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                   Margin="160,0,0,0"/>
-                    </Grid>
+        <!-- Filtros: o usuário encontra a ferramenta sem percorrer a lista inteira -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,14,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
+                </Grid.ColumnDefinitions>
+                <WrapPanel VerticalAlignment="Center">
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Todas" Tag="Todas"
+                                 IsChecked="True" Checked="Filter_Checked"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Conectividade" Tag="Conectividade" Checked="Filter_Checked"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Dispositivos" Tag="Dispositivos" Checked="Filter_Checked"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Windows" Tag="Windows" Checked="Filter_Checked"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Reversíveis" Tag="Reversíveis" Checked="Filter_Checked"/>
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="FilterCount" Text="15 de 15" Foreground="{DynamicResource Faint}"
+                               FontSize="11" FontFamily="{StaticResource Mono}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBox x:Name="ToolSearch" Width="206" Tag="Buscar ferramenta..."
+                             TextChanged="ToolSearch_TextChanged" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-                    <ListBox x:Name="ToolList" Grid.Row="1" Height="388" SelectionChanged="ToolList_SelectionChanged"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="10,9">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="112"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="200"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Category}" Style="{StaticResource Label}"
-                                                   Foreground="{DynamicResource Accent}" Margin="0,2,0,0"/>
-                                        <StackPanel Grid.Column="1" Margin="8,0,14,0">
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}"
-                                                       FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                            <TextBlock Text="{Binding Impact}" Foreground="{DynamicResource Faint}"
-                                                       FontSize="10.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                            <TextBlock Text="{Binding TargetText}" Foreground="{DynamicResource Faint}"
-                                                       FontFamily="{StaticResource Mono}" FontSize="10"
-                                                       TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                            <TextBlock Text="{Binding LastStatus}" Foreground="{DynamicResource Accent}"
-                                                       FontSize="11" TextWrapping="Wrap" TextAlignment="Right"/>
-                                            <TextBlock Text="REVERSÍVEL COM R" FontSize="9" FontWeight="Bold"
-                                                       Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"
-                                                       Margin="0,5,0,0" Visibility="{Binding Reversible, Converter={StaticResource BoolVis}}"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Grid>
-            </Border>
+        <!-- Mestre/detalhe: lista elástica à esquerda, prévia do estado à direita -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="18,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="330"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                <StackPanel>
-                    <Grid Margin="0,0,0,10">
-                        <TextBlock Text="EXECUÇÃO" Style="{StaticResource Label}" Margin="0"/>
-                        <WrapPanel HorizontalAlignment="Right">
+                <TextBlock Text="FERRAMENTAS" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Column="1" Text="DETALHES DA CORREÇÃO" Style="{StaticResource Label}" Margin="16,0,0,8"/>
+
+                <ListBox x:Name="ToolList" Grid.Row="1" SelectionChanged="ToolList_SelectionChanged"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingStackPanel.IsVirtualizing="True"
+                         VirtualizingStackPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="8,9" Margin="0,0,10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,96,0"/>
+                                            <TextBlock Text="{Binding Category}" Foreground="{DynamicResource Accent}" FontSize="9.5"
+                                                       FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="11"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding LastStatus}" Foreground="{DynamicResource Accent}" FontSize="10.5"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="R" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Muted}"
+                                               VerticalAlignment="Center" ToolTip="Reversível com R"
+                                               Visibility="{Binding Reversible, Converter={StaticResource BoolVis}}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="NoTools" Grid.Row="1" Text="Nenhuma ferramenta corresponde ao filtro."
+                           Foreground="{DynamicResource Faint}" FontSize="12" TextAlignment="Center"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+
+                <Border Grid.Row="1" Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0"
+                        Padding="16,0,0,0" Margin="0,0,0,2">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="DetailTitle" Text="Selecione uma ferramenta" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="DetailCategory" Grid.Row="1" Text="Nenhuma seleção" Style="{StaticResource Label}" Margin="0,4,0,8"/>
+                        <TextBlock x:Name="DetailDescription" Grid.Row="2" Text="A descrição e o impacto aparecem aqui antes de confirmar."
+                                   Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="DetailImpact" Grid.Row="3" Text="Impacto: —" Foreground="{DynamicResource Faint}"
+                                   FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <Grid Grid.Row="4" Margin="0,0,0,8">
+                            <TextBlock Text="ALVO" Style="{StaticResource Label}" Margin="0"/>
+                            <TextBlock x:Name="DetailTarget" Text="—" Foreground="{DynamicResource Muted}" FontFamily="{StaticResource Mono}"
+                                       FontSize="10.5" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="40,0,0,0"/>
+                        </Grid>
+                        <Grid Grid.Row="5">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="ESTADO ATUAL (SOMENTE LEITURA)" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <TextBlock x:Name="DetailPreview" Text="Selecione uma ferramenta para ler o que ela vai tocar."
+                                           Foreground="{DynamicResource Muted}" FontSize="11.5" FontFamily="{StaticResource Mono}"
+                                           TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </Grid>
+                        <WrapPanel Grid.Row="6" Margin="0,10,0,0">
+                            <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)"
+                                    Padding="14,7" Margin="0,0,6,0" Click="BtnRepairRun_Click"
+                                    ToolTip="Executa somente a ferramenta selecionada."/>
                             <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="REVERTER (R)"
-                                    Padding="12,7" Margin="0,0,8,0" Click="BtnRepairRevert_Click"
+                                    Padding="12,7" Margin="0,0,6,0" Click="BtnRepairRevert_Click"
                                     ToolTip="Volta serviços e adaptadores ao estado da última correção."/>
                             <Button x:Name="BtnRepairCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR"
-                                    Padding="12,7" Margin="0,0,8,0" Click="BtnRepairCancel_Click" IsEnabled="False"/>
-                            <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)"
-                                    Padding="16,7" Click="BtnRepairRun_Click"
-                                    ToolTip="Executa somente a ferramenta selecionada."/>
+                                    Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False"/>
                         </WrapPanel>
                     </Grid>
-                    <TextBlock x:Name="RepairStatus" Text="Nenhuma ferramenta executada." TextWrapping="Wrap"
-                               Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10"/>
-                    <TextBox x:Name="RepairLog" IsReadOnly="True" AcceptsReturn="True" Height="196"
-                             FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="NoWrap"
-                             HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                             Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
-                             BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="10"/>
-                </StackPanel>
-            </Border>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Status + log recolhível: o log não rouba altura da lista -->
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock x:Name="RepairStatus" Text="Nenhuma ferramenta executada." TextWrapping="Wrap"
+                       Foreground="{DynamicResource Muted}" FontSize="12"/>
+            <Expander Header="LOG DE EXECUÇÃO" Style="{StaticResource SectionExpander}" IsExpanded="True" Margin="0,10,0,0">
+                <TextBox x:Name="RepairLog" IsReadOnly="True" AcceptsReturn="True" Height="124"
+                         FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="NoWrap"
+                         HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                         Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
+                         BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="10"/>
+            </Expander>
         </StackPanel>
-    </ScrollViewer>
+    </Grid>
 </UserControl>

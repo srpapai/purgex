@@ -46,6 +46,16 @@ public partial class OverlayWindow : Window
 
     public void SetScale(double s) { Scale.ScaleX = Scale.ScaleY = s; }
 
+    /// <summary>Ajusta a opacidade do fundo e do contorno sem deixar o OSD ilegível.</summary>
+    public void SetOpacity(double opacity)
+    {
+        double a = Math.Clamp(opacity, 0.30, 0.95);
+        byte bg = (byte)Math.Round(a * 255);
+        byte edge = (byte)Math.Min(255, Math.Round(a * 255) + 40);
+        Box.Background = new SolidColorBrush(Color.FromArgb(bg, 0, 0, 0));
+        Box.BorderBrush = new SolidColorBrush(Color.FromArgb(edge, 255, 255, 255));
+    }
+
     public void Reposition() => KeepOnTop();
 
     /// <summary>

@@ -7,127 +7,138 @@
             <StackPanel Margin="0,0,0,20">
                 <TextBlock Text="LIMPEZA" Style="{StaticResource H1}"/>
                 <TextBlock Text="Limpeza de arquivos, memória e manutenção do Windows" Style="{StaticResource Sub}"/>
+                <TextBlock Text="Arquivos e memória à esquerda; ações rápidas e manutenção à direita." Style="{StaticResource Hint}"/>
             </StackPanel>
 
-            <!-- Memória automática (antes ficava em Otimização) -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
-                <StackPanel>
-                    <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
-                    <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                        Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
-                        passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
-                    </TextBlock>
-                    <StackPanel Orientation="Horizontal">
-                        <CheckBox x:Name="ChkAutoClean" Content="Ativar limpeza automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
-                        <TextBlock Text="a cada" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                        <ComboBox x:Name="CmbAutoCleanInterval" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
-                            <ComboBoxItem Content="1 min"/>
-                            <ComboBoxItem Content="3 min"/>
-                            <ComboBoxItem Content="5 min"/>
-                            <ComboBoxItem Content="10 min"/>
-                        </ComboBox>
-                        <TextBlock Text="se RAM acima de" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                        <ComboBox x:Name="CmbAutoCleanThreshold" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
-                            <ComboBoxItem Content="60%"/>
-                            <ComboBoxItem Content="70%"/>
-                            <ComboBoxItem Content="80%"/>
-                            <ComboBoxItem Content="90%"/>
-                        </ComboBox>
-                    </StackPanel>
-                    <TextBlock x:Name="AutoCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- Limpeza de arquivos do Windows -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                <!-- Coluna esquerda: memória automática e arquivos -->
                 <StackPanel>
-                    <Grid Margin="0,0,0,6">
-                        <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource Label}"/>
-                        <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-                            <Button x:Name="BtnCalcCleanup" Style="{StaticResource OutlineButton}" Content="CALCULAR TAMANHO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnCalcCleanup_Click"/>
-                            <Button Style="{StaticResource OutlineButton}" Content="MARCAR TODOS" Padding="10,4" FontSize="11" Margin="0,0,8,0" local:AdvancedGate.IsGated="True" Click="CleanupSelectAll_Click"/>
-                            <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="CleanupSelectNone_Click"/>
-                        </WrapPanel>
-                    </Grid>
-                    <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                        Remove arquivos temporários, caches e (opcional) lixeira, dumps e Windows.old. Itens marcados como perigosos são irreversíveis.
-                        Rode como administrador para limpar itens do sistema.
-                    </TextBlock>
-                    <ItemsControl x:Name="CleanupList">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                            <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontFamily="{StaticResource Mono}"
-                                                   Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                                    </Grid>
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
+                                passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox x:Name="ChkAutoClean" Content="Ativar limpeza automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
+                                <TextBlock Text="a cada" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                                <ComboBox x:Name="CmbAutoCleanInterval" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                    <ComboBoxItem Content="1 min"/>
+                                    <ComboBoxItem Content="3 min"/>
+                                    <ComboBoxItem Content="5 min"/>
+                                    <ComboBoxItem Content="10 min"/>
+                                </ComboBox>
+                                <TextBlock Text="se RAM acima de" VerticalAlignment="Center" Margin="16,0,6,0"/>
+                                <ComboBox x:Name="CmbAutoCleanThreshold" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                    <ComboBoxItem Content="60%"/>
+                                    <ComboBoxItem Content="70%"/>
+                                    <ComboBoxItem Content="80%"/>
+                                    <ComboBoxItem Content="90%"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <TextBlock x:Name="AutoCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource Label}"/>
+                                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <Button x:Name="BtnCalcCleanup" Style="{StaticResource OutlineButton}" Content="CALCULAR TAMANHO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnCalcCleanup_Click"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="MARCAR TODOS" Padding="10,4" FontSize="11" Margin="0,0,8,0" local:AdvancedGate.IsGated="True" Click="CleanupSelectAll_Click"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="CleanupSelectNone_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Remove arquivos temporários, caches e (opcional) lixeira, dumps e Windows.old. Itens marcados como perigosos são irreversíveis.
+                                Rode como administrador para limpar itens do sistema.
+                            </TextBlock>
+                            <ItemsControl x:Name="CleanupList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontFamily="{StaticResource Mono}"
+                                                           Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button x:Name="BtnCleanCleanup" Style="{StaticResource PrimaryButton}" Content="LIMPAR SELECIONADOS" Padding="20,9"
+                                    Margin="0,12,0,0" HorizontalAlignment="Left" local:AdvancedGate.IsGated="True" Click="BtnCleanCleanup_Click"/>
+                            <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Coluna direita: limpezas rápidas e manutenção -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="LIMPEZAS RÁPIDAS" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Ações de um clique para liberar recursos e resolver problemas comuns. Sem confirmação; seguras de rodar a qualquer hora.
+                            </TextBlock>
+                            <WrapPanel>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR DNS" Padding="12,7" Margin="0,0,8,8" Click="BtnFlushDns_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR ÁREA DE TRANSFERÊNCIA" Padding="12,7" Margin="0,0,8,8" Click="BtnClearClipboard_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="REINICIAR EXPLORER" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnRestartExplorer_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="ESVAZIAR LIXEIRA" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnEmptyRecycle_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR PONTOS DE RESTAURAÇÃO" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnClearRestorePoints_Click"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="QuickCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="MANUTENÇÃO DO SISTEMA" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="MaintProgress" FontFamily="{StaticResource Mono}" FontSize="11"
+                                           Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Verifica e repara arquivos do sistema (sfc) e a imagem do Windows (DISM). O progresso aparece em tempo real e pode demorar vários minutos.
+                            </TextBlock>
+                            <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform x:Name="MaintBar" ScaleX="0"/>
+                                    </Border.RenderTransform>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Button x:Name="BtnCleanCleanup" Style="{StaticResource PrimaryButton}" Content="LIMPAR SELECIONADOS" Padding="20,9"
-                            Margin="0,12,0,0" HorizontalAlignment="Left" local:AdvancedGate.IsGated="True" Click="BtnCleanCleanup_Click"/>
-                    <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </Grid>
+                            <WrapPanel>
+                                <Button x:Name="BtnSfc" Style="{StaticResource OutlineButton}" Content="SFC /SCANNOW" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnSfc_Click"/>
+                                <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="DISM RESTOREHEALTH" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnDism_Click"/>
+                                <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click"/>
+                            </WrapPanel>
+                            <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                                <TextBlock x:Name="MaintLog" FontFamily="{StaticResource Mono}" FontSize="10.5" TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
-
-            <!-- Limpezas rápidas (centralizadas aqui, fora da Otimização) -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                <StackPanel>
-                    <TextBlock Text="LIMPEZAS RÁPIDAS" Style="{StaticResource Label}" Margin="0,0,0,10"/>
-                    <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                        Ações de um clique para liberar recursos e resolver problemas comuns. Sem confirmação; seguras de rodar a qualquer hora.
-                    </TextBlock>
-                    <WrapPanel>
-                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR DNS" Padding="12,7" Margin="0,0,8,8" Click="BtnFlushDns_Click"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR ÁREA DE TRANSFERÊNCIA" Padding="12,7" Margin="0,0,8,8" Click="BtnClearClipboard_Click"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="REINICIAR EXPLORER" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnRestartExplorer_Click"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="ESVAZIAR LIXEIRA" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnEmptyRecycle_Click"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR PONTOS DE RESTAURAÇÃO" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnClearRestorePoints_Click"/>
-                    </WrapPanel>
-                    <TextBlock x:Name="QuickCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Manutenção do sistema: saída em tempo real com progresso -->
-            <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                <StackPanel>
-                    <Grid Margin="0,0,0,6">
-                        <TextBlock Text="MANUTENÇÃO DO SISTEMA" Style="{StaticResource Label}"/>
-                        <TextBlock x:Name="MaintProgress" FontFamily="{StaticResource Mono}" FontSize="11"
-                                   Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
-                    </Grid>
-                    <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                        Verifica e repara arquivos do sistema (sfc) e a imagem do Windows (DISM). O progresso aparece em tempo real e pode demorar vários minutos.
-                    </TextBlock>
-                    <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
-                        <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
-                            <Border.RenderTransform>
-                                <ScaleTransform x:Name="MaintBar" ScaleX="0"/>
-                            </Border.RenderTransform>
-                        </Border>
-                    </Grid>
-                    <WrapPanel>
-                        <Button x:Name="BtnSfc" Style="{StaticResource OutlineButton}" Content="SFC /SCANNOW" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnSfc_Click"/>
-                        <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="DISM RESTOREHEALTH" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnDism_Click"/>
-                        <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click"/>
-                    </WrapPanel>
-                    <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                        <TextBlock x:Name="MaintLog" FontFamily="{StaticResource Mono}" FontSize="10.5" TextWrapping="Wrap"/>
-                    </ScrollViewer>
-                </StackPanel>
-            </Border>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

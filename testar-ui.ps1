@@ -4,7 +4,7 @@ param(
     [string[]]$Pages = @(
         "PageDash", "PageOptimize", "PageClean", "PageInteg", "PageDisks",
         "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts", "PageDriver",
-        "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair"
+        "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair", "PageOverlay"
     ),
     [int]$TimeoutSeconds = 20
 )

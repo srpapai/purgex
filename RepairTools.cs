@@ -231,6 +231,123 @@ public static class RepairTools
             : new RepairResult(false, "Reversão parcial: " + string.Join("; ", problems));
     }
 
+    // ---------------- Prévia (somente leitura) ----------------
+
+    /// <summary>
+    /// Lê o estado atual que a ferramenta vai tocar. Usado pela aba antes da confirmação;
+    /// nunca grava nada e nunca altera serviços, adaptadores ou pastas.
+    /// </summary>
+    public static async Task<string> DescribeStateAsync(RepairTool tool, CancellationToken ct)
+    {
+        try
+        {
+            switch (tool.Kind)
+            {
+                case RepairKind.Service:
+                case RepairKind.Services:
+                {
+                    var lines = new List<string>();
+                    foreach (string name in tool.Targets)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var info = await ReadServiceAsync(name, ct).ConfigureAwait(false);
+                        lines.Add(info is null
+                            ? $"{name}: não encontrado"
+                            : $"{name}: {StatusPt(info.Status)} · {StartPt(info.StartType)}");
+                    }
+                    return string.Join("\n", lines);
+                }
+                case RepairKind.NetworkAdapters:
+                    return await Task.Run(() => DescribeAdapters(), ct).ConfigureAwait(false);
+                case RepairKind.WindowsUpdate:
+                    return await DescribeWindowsUpdateAsync(ct).ConfigureAwait(false);
+                case RepairKind.ProblemDevices:
+                {
+                    const string query = "SELECT DeviceID FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0";
+                    return await Task.Run(() => $"{CountWmi(query)} dispositivo(s) com erro.", ct).ConfigureAwait(false);
+                }
+                case RepairKind.UsbControllers:
+                {
+                    const string query = "SELECT DeviceID FROM Win32_USBController";
+                    return await Task.Run(() => $"{CountWmi(query)} controladora(s) USB.", ct).ConfigureAwait(false);
+                }
+                default:
+                    return "Somente leitura: nenhum estado do Windows é alterado por esta ferramenta.";
+            }
+        }
+        catch (OperationCanceledException) { return "Leitura cancelada."; }
+        catch (Exception ex) { return "Não foi possível ler o estado atual: " + ex.Message; }
+    }
+
+    private static string DescribeAdapters()
+    {
+        var lines = new List<string>();
+        foreach (var adapter in Query("SELECT NetConnectionID, Name, NetEnabled FROM Win32_NetworkAdapter WHERE NetConnectionID IS NOT NULL"))
+        {
+            using (adapter)
+            {
+                string name = adapter["NetConnectionID"]?.ToString() ?? adapter["Name"]?.ToString() ?? "Adaptador";
+                bool enabled = adapter["NetEnabled"] is bool b && b;
+                lines.Add($"{name}: {(enabled ? "ativado" : "desativado")}");
+            }
+        }
+        return lines.Count == 0 ? "Nenhum adaptador com conexão nomeada." : string.Join("\n", lines);
+    }
+
+    private static async Task<string> DescribeWindowsUpdateAsync(CancellationToken ct)
+    {
+        string[] services = { "wuauserv", "bits", "cryptsvc", "msiserver" };
+        var lines = new List<string>();
+        foreach (string name in services)
+        {
+            ct.ThrowIfCancellationRequested();
+            var info = await ReadServiceAsync(name, ct).ConfigureAwait(false);
+            lines.Add(info is null
+                ? $"{name}: não encontrado"
+                : $"{name}: {StatusPt(info.Status)} · {StartPt(info.StartType)}");
+        }
+        string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        string sd = Path.Combine(windows, "SoftwareDistribution");
+        string cr = Path.Combine(windows, "System32", "catroot2");
+        int backups = 0;
+        try
+        {
+            backups += Directory.GetDirectories(windows, "SoftwareDistribution.purgex-*").Length;
+            backups += Directory.GetDirectories(Path.Combine(windows, "System32"), "catroot2.purgex-*").Length;
+        }
+        catch { }
+        lines.Add("SoftwareDistribution: " + (Directory.Exists(sd) ? "presente" : "ausente"));
+        lines.Add("catroot2: " + (Directory.Exists(cr) ? "presente" : "ausente"));
+        lines.Add($"cópias .purgex guardadas: {backups}");
+        return string.Join("\n", lines);
+    }
+
+    private static int CountWmi(string query)
+    {
+        int count = 0;
+        foreach (var obj in Query(query)) { using (obj) count++; }
+        return count;
+    }
+
+    private static string StatusPt(string value) => value switch
+    {
+        "RUNNING" => "em execução",
+        "STOPPED" => "parado",
+        "START_PENDING" => "iniciando",
+        "STOP_PENDING" => "parando",
+        _ => value.ToLowerInvariant()
+    };
+
+    private static string StartPt(string value) => value switch
+    {
+        "AUTO_START" => "automático",
+        "DEMAND_START" => "manual",
+        "DISABLED" => "desativado",
+        "SYSTEM_START" => "sistema",
+        "BOOT_START" => "boot",
+        _ => value.ToLowerInvariant()
+    };
+
     // ---------------- Comandos ----------------
 
     private static async Task<RepairResult> RunCommandAsync(string command, IProgress<string>? progress, CancellationToken ct)

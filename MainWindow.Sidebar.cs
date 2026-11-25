@@ -49,6 +49,9 @@ public partial class MainWindow
                                                  && !string.IsNullOrWhiteSpace(t.Text) && t.Text.Length > 1)?.Text ?? page;
             }
 
+            // O tooltip também vale no menu aberto: útil quando o usuário ainda não decorou os ícones.
+            nav.ToolTip = label;
+
             string group = (nav.Parent as FrameworkElement)?.Name ?? "";
             if (_railByPage.Count > 0 && group != lastGroup)
                 NavRailItems.Children.Add(new Border

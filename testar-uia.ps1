@@ -3,7 +3,8 @@ param(
     [string[]]$Pages = @(
         "PageDash", "PageSystem", "PageSensors", "PageGpu", "PageOptimize", "PageClean",
         "PageInteg", "PageDisks", "PageEnergy", "PageNet", "PageOc", "PageApps", "PageMakerPorts",
-        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair"
+        "PageDriver", "PageStartup", "PageLauncher", "PageStress", "PageBench", "PageUpdate", "PageDiag", "PageRepair",
+        "PageOverlay"
     ),
     [int]$TimeoutSeconds = 25
 )
@@ -151,7 +152,7 @@ $expected = @{
     PageOptimize = "Otimiza"; PageClean = "Limpeza"; PageInteg = "Integra"; PageDisks = "Discos";
     PageEnergy = "Energia"; PageNet = "Rede"; PageOc = "Overclock"; PageApps = "Instalar apps"; PageMakerPorts = "Portas COM";
     PageDriver = "Drivers"; PageStartup = "Inicializa"; PageLauncher = "Biblioteca";
-    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"; PageRepair = "Corrigir"
+    PageStress = "Stress test"; PageBench = "Benchmark"; PageUpdate = "Atualiza"; PageDiag = "Diag"; PageRepair = "Corrigir"; PageOverlay = "Overlay"
 }
 
 $failures = 0
@@ -262,13 +263,24 @@ try {
             }
         }
         if ($page -eq "PageRepair") {
-            foreach ($id in @("ToolList", "BtnRepairRun", "BtnRepairRevert", "RepairStatus", "RepairLog")) {
+            foreach ($id in @("ToolList", "ToolSearch", "FilterCount", "DetailPreview", "UndoSummary",
+                              "BtnRepairRun", "BtnRepairRevert", "RepairStatus", "RepairLog")) {
                 if (-not (Find-ById $win $id)) {
                     Write-Host "FALHA PageRepair : controle $id nao encontrado"
                     $failures++
                 }
             }
-            $extra = " · 15 ferramentas"
+            $extra = " · 15 ferramentas com filtro e previa"
+        }
+        if ($page -eq "PageOverlay") {
+            foreach ($id in @("ChkOverlay", "OvCornerTL", "OvOpacityLow", "OvRefreshFast", "OvPresetAll",
+                              "OvPreviewFps", "OvPreviewRows", "OvStatus")) {
+                if (-not (Find-ById $win $id)) {
+                    Write-Host "FALHA PageOverlay : controle $id nao encontrado"
+                    $failures++
+                }
+            }
+            $extra = " · previa e opacidade OK"
         }
         if ($page -eq "PageOptimize") {
             if (-not (Find-ById $win "OptPrivacyTweaks") -or -not (Find-ByName $win "PRIVACIDADE E TELEMETRIA")) {

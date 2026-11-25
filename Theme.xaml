@@ -41,6 +41,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
     </Style>
+    <!-- Dica curta abaixo do subtítulo: mesma leitura em todas as páginas -->
+    <Style x:Key="Hint" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,6,0,0"/>
+    </Style>
     <Style x:Key="Label" TargetType="TextBlock">
         <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -205,8 +212,8 @@
                     <!-- Item selecionado: fundo vermelho discreto + barra lateral vermelha -->
                     <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
                         <Grid>
-                            <Rectangle x:Name="bar" Width="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Accent}"
-                                       HorizontalAlignment="Left" Margin="4,7,0,7" Visibility="Collapsed"/>
+                            <Rectangle x:Name="bar" Width="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource Accent}"
+                                       HorizontalAlignment="Left" Margin="3,7,0,7" Visibility="Collapsed"/>
                             <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
@@ -287,8 +294,8 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
                         <Grid>
-                            <Rectangle x:Name="bar" Width="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Accent}"
-                                       HorizontalAlignment="Left" Margin="3,8,0,8" Visibility="Collapsed"/>
+                            <Rectangle x:Name="bar" Width="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource Accent}"
+                                       HorizontalAlignment="Left" Margin="2,8,0,8" Visibility="Collapsed"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>

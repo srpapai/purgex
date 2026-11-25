@@ -14,12 +14,16 @@ public partial class RepairPage : UserControl
     private readonly StringBuilder _log = new();
     private RepairSnapshot _snapshot = RepairTools.LoadSnapshot() ?? new();
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _previewCts;
     private bool _busy;
+    private string _filter = "Todas";
+    private string _previewText = "";
 
     public RepairPage()
     {
         InitializeComponent();
-        ToolList.ItemsSource = RepairTools.Catalog;
+        ApplyFilter();
+        UpdateUndoSummary();
         UpdateRevertButton();
         if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
     }
@@ -33,23 +37,114 @@ public partial class RepairPage : UserControl
     public void Init()
     {
         _snapshot = RepairTools.LoadSnapshot() ?? new();
+        UpdateUndoSummary();
         UpdateRevertButton();
         Focus();
     }
 
-    /// <summary>Fechamento da janela: interrompe qualquer reparo em andamento.</summary>
-    public void Shutdown() => _cts?.Cancel();
+    /// <summary>Fechamento da janela: interrompe reparo e leitura de estado em andamento.</summary>
+    public void Shutdown()
+    {
+        _cts?.Cancel();
+        _previewCts?.Cancel();
+        _previewCts?.Dispose();
+        _previewCts = null;
+    }
+
+    // ---------------- Filtro e seleção ----------------
+
+    private void Filter_Checked(object sender, RoutedEventArgs e)
+    {
+        _filter = (sender as RadioButton)?.Tag?.ToString() ?? "Todas";
+        ApplyFilter();
+    }
+
+    private void ToolSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private IEnumerable<RepairTool> FilteredTools()
+    {
+        string q = ToolSearch?.Text?.Trim() ?? "";
+        return RepairTools.Catalog.Where(t =>
+        {
+            bool byGroup = _filter switch
+            {
+                "Reversíveis" => t.Reversible,
+                "Todas" => true,
+                _ => t.Category == _filter
+            };
+            if (!byGroup) return false;
+            return q.Length == 0
+                || t.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || t.Description.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || t.TargetText.Contains(q, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    private void ApplyFilter()
+    {
+        // O primeiro chip dispara Checked ainda durante InitializeComponent, antes dos campos x:Name existirem.
+        if (ToolList is null || FilterCount is null || NoTools is null) return;
+
+        var list = FilteredTools().ToList();
+        ToolList.ItemsSource = list;
+        FilterCount.Text = $"{list.Count} de {RepairTools.Catalog.Count}";
+        NoTools.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void ToolList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (Selected is RepairTool t)
-            SelectedToolText.Text = $"{t.Category} · {t.Title}";
-        else
-            SelectedToolText.Text = "Selecione uma ferramenta e pressione Enter.";
+        var tool = Selected;
+        UpdateDetail(tool);
+
+        _previewCts?.Cancel();
+        _previewCts?.Dispose();
+        _previewCts = null;
+        _previewText = "";
+
+        if (tool is null)
+        {
+            DetailPreview.Text = "Selecione uma ferramenta para ler o que ela vai tocar.";
+            return;
+        }
+
+        _previewCts = new CancellationTokenSource();
+        _ = LoadPreviewAsync(tool, _previewCts.Token);
+    }
+
+    private void UpdateDetail(RepairTool? tool)
+    {
+        if (tool is null)
+        {
+            DetailTitle.Text = "Selecione uma ferramenta";
+            DetailCategory.Text = "Nenhuma seleção";
+            DetailDescription.Text = "A descrição e o impacto aparecem aqui antes de confirmar.";
+            DetailImpact.Text = "Impacto: —";
+            DetailTarget.Text = "—";
+            DetailPreview.Text = "Selecione uma ferramenta para ler o que ela vai tocar.";
+            return;
+        }
+
+        DetailTitle.Text = tool.Title;
+        DetailCategory.Text = tool.Category;
+        DetailDescription.Text = tool.Description;
+        DetailImpact.Text = "Impacto: " + tool.Impact;
+        DetailTarget.Text = tool.TargetText;
+        DetailPreview.Text = "Lendo estado atual ...";
+    }
+
+    private async Task LoadPreviewAsync(RepairTool tool, CancellationToken ct)
+    {
+        string text = await RepairTools.DescribeStateAsync(tool, ct).ConfigureAwait(true);
+        if (ct.IsCancellationRequested || !ReferenceEquals(Selected, tool)) return;
+        _previewText = text;
+        DetailPreview.Text = text;
     }
 
     private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Não sequestra as letras digitadas na caixa de busca.
+        if (e.OriginalSource is TextBox && e.Key != Key.Escape) return;
+
         if (_busy)
         {
             if (e.Key == Key.Escape) { _cts?.Cancel(); e.Handled = true; }
@@ -67,6 +162,8 @@ public partial class RepairPage : UserControl
         }
     }
 
+    // ---------------- Execução ----------------
+
     private async void BtnRepairRun_Click(object sender, RoutedEventArgs e) => await RunSelectedAsync();
 
     private async void BtnRepairRevert_Click(object sender, RoutedEventArgs e) => await RevertAsync();
@@ -83,8 +180,8 @@ public partial class RepairPage : UserControl
             return;
         }
 
-        string detail = tool.TargetText;
-        string question = $"Executar \"{tool.Title}\"?\n\n{tool.Description}\n\n{tool.Impact}\n\n{tool.TargetText}";
+        string preview = string.IsNullOrWhiteSpace(_previewText) ? "" : $"\nEstado atual:\n{_previewText}\n";
+        string question = $"Executar \"{tool.Title}\"?\n\n{tool.Description}\n\nImpacto: {tool.Impact}{preview}\nAlvo: {tool.TargetText}";
         if (MessageBox.Show(question, "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
@@ -92,7 +189,7 @@ public partial class RepairPage : UserControl
         _cts = new CancellationTokenSource();
         SetButtons();
         SetStatus($"Executando {tool.Title} ...");
-        AppendLog($"{DateTime.Now:HH:mm:ss}  INICIO  {tool.Title} · {detail}");
+        AppendLog($"{DateTime.Now:HH:mm:ss}  INICIO  {tool.Title} · {tool.TargetText}");
         var progress = new Progress<string>(line => AppendLog("         " + line));
         try
         {
@@ -119,6 +216,7 @@ public partial class RepairPage : UserControl
             _cts = null;
             _busy = false;
             SetButtons();
+            UpdateUndoSummary();
             UpdateRevertButton();
             ToolList.Items.Refresh();
         }
@@ -165,9 +263,12 @@ public partial class RepairPage : UserControl
             _cts = null;
             _busy = false;
             SetButtons();
+            UpdateUndoSummary();
             UpdateRevertButton();
         }
     }
+
+    // ---------------- Estado visual ----------------
 
     private void SetButtons()
     {
@@ -175,6 +276,14 @@ public partial class RepairPage : UserControl
         BtnRepairRevert.IsEnabled = !_busy;
         BtnRepairCancel.IsEnabled = _busy;
         BtnRepairRun.Content = _busy ? "EXECUTANDO…" : "CONFIRMAR (ENTER)";
+    }
+
+    private void UpdateUndoSummary()
+    {
+        var s = RepairTools.LoadSnapshot() ?? _snapshot;
+        UndoSummary.Text = s.IsEmpty
+            ? "Nada para desfazer."
+            : $"Última correção: {s.At:dd/MM HH:mm} · {s.Services.Count} serviços · {s.Adapters.Count} adaptadores · {s.Renames.Count} pastas";
     }
 
     private void UpdateRevertButton()

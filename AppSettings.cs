@@ -143,6 +143,10 @@ public sealed class AppSettings
     // Overlay
     public string OverlayCorner { get; set; } = "TL";
     public double OverlayScale { get; set; } = 1.0;
+    /// <summary>Opacidade do fundo do OSD (0,45 a 0,95). Quanto menor, mais discreto sobre o jogo.</summary>
+    public double OverlayOpacity { get; set; } = 0.78;
+    /// <summary>Intervalo de atualização do OSD em milissegundos.</summary>
+    public int OverlayRefreshMs { get; set; } = 500;
     /// <summary>Itens escolhidos para o overlay (chaves de OverlayMetrics); null = padrão.</summary>
     public List<string>? OverlayItems { get; set; }
 

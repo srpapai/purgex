@@ -11,7 +11,7 @@
         <StackPanel TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="12" TextElement.Foreground="#F5F5F5">
             <!-- FPS em destaque (cada parte aparece só se escolhida na aba Overlay) -->
             <StackPanel x:Name="OFpsRow" Orientation="Horizontal">
-                <TextBlock x:Name="OFps" Text="—" FontSize="24" FontWeight="Bold"/>
+                <TextBlock x:Name="OFps" Text="—" FontSize="24" FontWeight="Bold" Foreground="#FF5544"/>
                 <TextBlock x:Name="OFpsUnit" Text=" FPS" Foreground="#8C8C8C" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
                 <TextBlock x:Name="OFrameTime" Text="" Foreground="#8C8C8C" VerticalAlignment="Bottom" Margin="12,0,0,4"/>
             </StackPanel>

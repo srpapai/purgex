@@ -1,4 +1,4 @@
-# PURGEX — v0.34.0
+# PURGEX — v0.35.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,13 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.35.0
+
+- **Corrigir erros em mestre/detalhe**: filtros por categoria, busca, contador e painel com descrição, impacto, alvo e estado atual lido antes da confirmação. O log virou Expander e a lista ocupa a altura livre.
+- **Overlay melhorado**: prévia dentro da página, posição/escala/opacidade/taxa de atualização aplicadas na hora, presets *Só FPS/Padrão/Tudo* e layout em duas colunas. O timer para quando o OSD é desligado.
+- **Layout mais consistente**: cabeçalhos com dica curta, Limpeza em duas colunas, privacidade destacada em Otimização, tooltips/indexador ativos na sidebar e estado vazio quando um filtro não encontra ferramentas.
+- **Testes**: build sem avisos, 42 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.34.0
 
@@ -80,7 +87,7 @@
 - **Estabilidade**: exceções não tratadas em handlers `async void` agora caem num log local (`erros.log`) em vez de
   desaparecer; `Restaurar originais` não apaga mais backups de itens que falharam.
 - **Testes reais de interface**: `testar-uia.ps1` abre o app como administrador, aceita os termos, localiza controles por
-  `AutomationId`, clica em *Analisar meu PC*, confere título e geometria das 18 páginas. `testar-ui.ps1` continua como
+  `AutomationId`, clica em *Analisar meu PC*, confere título e geometria das 22 páginas. `testar-ui.ps1` continua como
   smoke test de renderização.
 
 ## Novidades da v0.27.0
@@ -365,14 +372,14 @@ sem caminhos do seu usuário) + `LEIA-ME.txt`. No outro PC só é preciso instal
 ```
 dotnet run --project PurgeX.Tests\PurgeX.Tests.csproj
 ```
-São 31 verificações rápidas, sem NuGet extra: extração de percentual do SFC/DISM, cálculo de RAM, detecção de tela cheia,
+São 42 verificações rápidas, sem NuGet extra: extração de percentual do SFC/DISM, cálculo de RAM, detecção de tela cheia,
 escrita atômica do `settings.json`, regras dos presets, textos de confirmação/undo, mapeamento página→sidebar, conversão
 da URL de releases, escolha do canal, intervalo de verificação e comparação de versões. O GitHub Actions executa os testes
 antes de publicar.
 
 Para inspecionar a interface sem depender da captura de tela do Windows, o app aceita
 `PurgeX.exe --page=PageOptimize --screenshot=C:\caminho\preview.png`: abre a página indicada, renderiza a janela em PNG e fecha.
-O `testar-ui.bat` usa isso para varrer 15 páginas (incluindo Atualizações) e gerar os PNGs em `ui-tests\` (ele se eleva a administrador).
+O `testar-ui.bat` usa isso para varrer 19 páginas (incluindo Atualizações, Corrigir erros e Overlay) e gerar os PNGs em `ui-tests\` (ele se eleva a administrador).
 
 ### Assinatura do aplicativo
 O `assinar.bat` assina o executável com um certificado de assinatura de código e confirma com `signtool verify /pa`.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using LibreHardwareMonitor.Hardware;
 namespace PurgeX;
@@ -14,7 +15,8 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private OverlayWindow? _overlay;
     private DispatcherTimer? _overlayTimer;
     private bool _overlayReady;
-private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
+
+    private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
         Runtime.OverlayVisible = ChkOverlay.IsChecked == true;
         if (ChkOverlay.IsChecked == true)
@@ -22,8 +24,9 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
             _overlay ??= new OverlayWindow();
             ApplyOverlayOptions();
             _overlay.Show();
-            _overlayTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Normal,
-                                                  (_, _) => UpdateOverlay(), Dispatcher);
+            _overlayTimer ??= new DispatcherTimer(
+                TimeSpan.FromMilliseconds(Math.Max(100, Runtime.Settings.OverlayRefreshMs)),
+                DispatcherPriority.Normal, (_, _) => UpdateOverlay(), Dispatcher);
             _overlayTimer.Start();
             UpdateOverlay();
         }
@@ -38,17 +41,61 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
         if (!_overlayReady) return;
         Runtime.Settings.OverlayCorner = CheckedTag(OvCornerPanel) ?? "TL";
-        Runtime.Settings.OverlayScale = double.Parse(CheckedTag(OvScalePanel) ?? "1", CultureInfo.InvariantCulture);
+        Runtime.Settings.OverlayScale = CheckedDouble(OvScalePanel, 1.0);
+        Runtime.Settings.OverlayOpacity = CheckedDouble(OvOpacityPanel, 0.78);
+        Runtime.Settings.OverlayRefreshMs = CheckedInt(OvRefreshPanel, 500);
         Runtime.Settings.Save();
+        if (_overlayTimer != null)
+            _overlayTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(100, Runtime.Settings.OverlayRefreshMs));
         ApplyOverlayOptions();
     }
 
     private void ApplyOverlayOptions()
     {
-        if (_overlay == null) return;
-        _overlay.Corner = Runtime.Settings.OverlayCorner;
-        _overlay.SetScale(Runtime.Settings.OverlayScale);
-        _overlay.Reposition();
+        if (_overlay != null)
+        {
+            _overlay.Corner = Runtime.Settings.OverlayCorner;
+            _overlay.SetScale(Runtime.Settings.OverlayScale);
+            _overlay.SetOpacity(Runtime.Settings.OverlayOpacity);
+            _overlay.Reposition();
+        }
+        UpdatePreview();
+    }
+
+    /// <summary>Prévia local: mostra posição, escala, opacidade e métricas escolhidas sem abrir o OSD.</summary>
+    private void UpdatePreview()
+    {
+        string corner = Runtime.Settings.OverlayCorner;
+        OvPreviewCard.HorizontalAlignment = corner.EndsWith("R") ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        OvPreviewCard.VerticalAlignment = corner.StartsWith("B") ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+
+        double scale = Math.Clamp(Runtime.Settings.OverlayScale, 0.75, 1.5);
+        OvPreviewScale.ScaleX = OvPreviewScale.ScaleY = scale;
+
+        double a = Math.Clamp(Runtime.Settings.OverlayOpacity, 0.30, 0.95);
+        byte bg = (byte)Math.Round(a * 255);
+        byte edge = (byte)Math.Min(255, bg + 40);
+        OvPreviewCard.Background = new SolidColorBrush(Color.FromArgb(bg, 0, 0, 0));
+        OvPreviewCard.BorderBrush = new SolidColorBrush(Color.FromArgb(edge, 255, 255, 255));
+
+        bool fps = OvShow.Contains("fps");
+        bool frame = OvShow.Contains("frametime");
+        OvPreviewFps.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
+        OvPreviewFpsSuffix.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
+        OvPreviewFrame.Visibility = frame ? Visibility.Visible : Visibility.Collapsed;
+        OvPreviewFrame.Margin = new Thickness(fps || frame ? 12 : 0, 0, 0, 3);
+
+        var rows = new List<string>();
+        if (OvShow.Overlaps(new[] { "gpu_load", "gpu_temp", "gpu_hotspot", "gpu_clock", "gpu_memclock", "gpu_power", "gpu_volt", "gpu_fan", "gpu_perfcap" }))
+            rows.Add("GPU  98%  62 °C");
+        if (OvShow.Overlaps(new[] { "vram_used", "vram_pct", "vram_temp" }))
+            rows.Add("VRAM  7,8 GB");
+        if (OvShow.Overlaps(new[] { "cpu_load", "cpu_maxcore", "cpu_temp", "cpu_clock", "cpu_clockmax", "cpu_power" }))
+            rows.Add("CPU  54%  68 °C");
+        if (OvShow.Overlaps(new[] { "ram_used", "ram_pct" }))
+            rows.Add("RAM  12,4 GB");
+        if (rows.Count == 0) rows.Add("Marque as métricas ao lado");
+        OvPreviewRows.Text = string.Join("\n", rows);
     }
 
     private void UpdateOverlay()
@@ -62,14 +109,12 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
         UpdateOverlayStatus(f);
     }
 
-
     private void UpdateOverlayStatus(FrameStats? f)
     {
         if (Runtime.Frames.Error != null) OvStatus.Text = $"Detecção de FPS indisponível: {Runtime.Frames.Error}";
         else if (f != null) OvStatus.Text = $"Ativa · {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) · 1% low {f.Low1Fps:0}";
         else OvStatus.Text = "Ativa · aguardando um jogo em primeiro plano";
     }
-
 
     private HashSet<string>? _ovShow;
     private HashSet<string> OvShow => _ovShow ??= Runtime.Settings.OverlayItems is { } l ? l.ToHashSet() : OverlayMetrics.Defaults();
@@ -103,6 +148,7 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
         Runtime.Settings.OverlayItems = OverlayMetrics.All.Select(m => m.Key).Where(OvShow.Contains).ToList();
         Runtime.Settings.Save();
+        UpdatePreview();
         UpdateOverlay();
     }
 
@@ -123,7 +169,7 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
 
     private SensorRow? GpuRow(SensorType type, string name, bool startsWith = false) =>
         Runtime.Gpus.Count == 0 ? null : Runtime.Monitor.Rows.FirstOrDefault(r => r.Hardware == Runtime.Gpus[0].Name && r.Type == type &&
-                                                                   (startsWith ? r.Name.StartsWith(name) : r.Name == name) && r.RawValue != null);
+                                                                    (startsWith ? r.Name.StartsWith(name) : r.Name == name) && r.RawValue != null);
 
     private uint? MainGpuClock(int nvmlType, string lhmName)
     {
@@ -197,9 +243,15 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
         foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
             rb.IsChecked = (string)rb.Tag == Runtime.Settings.OverlayCorner;
         foreach (var rb in OvScalePanel.Children.OfType<RadioButton>())
-            rb.IsChecked = Math.Abs(double.Parse((string)rb.Tag, CultureInfo.InvariantCulture) - Runtime.Settings.OverlayScale) < 0.01;
+            rb.IsChecked = Math.Abs(CheckedDoubleOf(rb, 1.0) - Runtime.Settings.OverlayScale) < 0.01;
+        foreach (var rb in OvOpacityPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = Math.Abs(CheckedDoubleOf(rb, 0.78) - Runtime.Settings.OverlayOpacity) < 0.01;
+        foreach (var rb in OvRefreshPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = CheckedIntOf(rb, 500) == Runtime.Settings.OverlayRefreshMs;
+
         BuildOverlayPicker();
         _overlayReady = true;
+        ApplyOverlayOptions();
         UpdateOverlayStatus(null);
     }
 
@@ -213,6 +265,18 @@ private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
 
     private static string? CheckedTag(Panel panel)
         => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
+
+    private static double CheckedDouble(Panel panel, double fallback)
+        => double.TryParse(CheckedTag(panel), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : fallback;
+
+    private static int CheckedInt(Panel panel, int fallback)
+        => int.TryParse(CheckedTag(panel), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : fallback;
+
+    private static double CheckedDoubleOf(FrameworkElement el, double fallback)
+        => double.TryParse(el.Tag as string, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : fallback;
+
+    private static int CheckedIntOf(FrameworkElement el, int fallback)
+        => int.TryParse(el.Tag as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : fallback;
 
     public void Shutdown()
     {

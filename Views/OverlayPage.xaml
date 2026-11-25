@@ -2,77 +2,138 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PurgeX">
-<ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="36,30,36,30">
-                        <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="Overlay" Style="{StaticResource H1}"/>
-                            <TextBlock Text="FPS, frametime e sensores por cima do jogo" Style="{StaticResource Sub}"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="36,30,36,30">
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="OVERLAY" Style="{StaticResource H1}"/>
+                <TextBlock Text="FPS, frametime e sensores por cima do jogo" Style="{StaticResource Sub}"/>
+                <TextBlock Text="As escolhas são aplicadas na hora e valem também para a prévia abaixo." Style="{StaticResource Hint}"/>
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Coluna esquerda: ligar e aparência -->
+                <StackPanel>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkOverlay" Content="Mostrar overlay" FontSize="15" Checked="ChkOverlay_Changed" Unchecked="ChkOverlay_Changed"/>
+                            <TextBlock Foreground="{DynamicResource Muted}" Margin="46,6,0,0" TextWrapping="Wrap">
+                                Atalho global: <Run Text="Ctrl + Shift + O" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Fg}"/> liga e desliga, inclusive dentro do jogo.
+                            </TextBlock>
                         </StackPanel>
+                    </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <Grid>
-                                <StackPanel>
-                                    <CheckBox x:Name="ChkOverlay" Content="Mostrar overlay" FontSize="15" Checked="ChkOverlay_Changed" Unchecked="ChkOverlay_Changed"/>
-                                    <TextBlock Foreground="{DynamicResource Muted}" Margin="46,6,0,0" TextWrapping="Wrap">
-                                        Atalho global: <Run Text="Ctrl + Shift + O" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Fg}"/> liga e desliga, inclusive dentro do jogo.
-                                    </TextBlock>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <WrapPanel>
-                                <StackPanel Margin="0,0,36,0">
-                                    <TextBlock Text="POSIÇÃO" Style="{StaticResource Label}"/>
-                                    <StackPanel x:Name="OvCornerPanel" Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Superior esquerdo" Tag="TL" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Superior direito" Tag="TR" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inferior esquerdo" Tag="BL" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inferior direito" Tag="BR" Margin="0" Checked="OvOption_Changed"/>
-                                    </StackPanel>
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="TAMANHO" Style="{StaticResource Label}"/>
-                                    <StackPanel x:Name="OvScalePanel" Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Pequeno" Tag="0.85" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Médio" Tag="1" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                        <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Grande" Tag="1.3" Margin="0" Checked="OvOption_Changed"/>
-                                    </StackPanel>
-                                </StackPanel>
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="APARÊNCIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Text="POSIÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <WrapPanel x:Name="OvCornerPanel" Margin="0,0,0,14">
+                                <RadioButton x:Name="OvCornerTL" Style="{StaticResource Chip}" GroupName="OvCorner" Content="Sup. esq." Tag="TL" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Sup. dir." Tag="TR" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inf. esq." Tag="BL" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inf. dir." Tag="BR" Checked="OvOption_Changed"/>
                             </WrapPanel>
-                        </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
+                            <TextBlock Text="TAMANHO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <WrapPanel x:Name="OvScalePanel" Margin="0,0,0,14">
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Pequeno" Tag="0.85" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Médio" Tag="1" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Grande" Tag="1.3" Checked="OvOption_Changed"/>
+                            </WrapPanel>
+
+                            <TextBlock Text="OPACIDADE DO FUNDO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <WrapPanel x:Name="OvOpacityPanel" Margin="0,0,0,14">
+                                <RadioButton x:Name="OvOpacityLow" Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Baixa" Tag="0.55" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Média" Tag="0.78" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Alta" Tag="0.92" Checked="OvOption_Changed"/>
+                            </WrapPanel>
+
+                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <WrapPanel x:Name="OvRefreshPanel">
+                                <RadioButton x:Name="OvRefreshFast" Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Rápida · 250 ms" Tag="250" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Padrão · 500 ms" Tag="500" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Economia · 1 s" Tag="1000" Checked="OvOption_Changed"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Coluna direita: prévia, métricas e diagnóstico -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="PRÉVIA" Style="{StaticResource Label}" Margin="0"/>
+                                <TextBlock Text="sem abrir o jogo" Foreground="{DynamicResource Faint}" FontSize="10.5"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                            </Grid>
+                            <Border x:Name="OvPreviewArea" Height="152" Background="{DynamicResource Bg}"
+                                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12"
+                                    ClipToBounds="True" Padding="8">
                                 <Grid>
-                                    <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource Label}"/>
-                                    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-                                        <Button Style="{StaticResource OutlineButton}" Content="SÓ FPS" Tag="min" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="PADRÃO" Tag="default" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Click="OvPreset_Click"/>
-                                    </WrapPanel>
+                                    <Border x:Name="OvPreviewCard" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                            Background="#C8000000" BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="4"
+                                            Padding="10,7">
+                                        <Border.LayoutTransform>
+                                            <ScaleTransform x:Name="OvPreviewScale" ScaleX="1" ScaleY="1"/>
+                                        </Border.LayoutTransform>
+                                        <StackPanel TextElement.FontFamily="Cascadia Mono, Consolas">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock x:Name="OvPreviewFps" Text="60" FontSize="20" FontWeight="Bold"
+                                                           Foreground="{DynamicResource Accent}"/>
+                                                <TextBlock x:Name="OvPreviewFpsSuffix" Text=" FPS" Foreground="{DynamicResource Faint}" FontSize="11"
+                                                           VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                                                <TextBlock x:Name="OvPreviewFrame" Text="16,7 ms" Foreground="{DynamicResource Faint}"
+                                                           FontSize="11" VerticalAlignment="Bottom" Margin="12,0,0,3"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="OvPreviewRows"
+                                                       Text="GPU  98%  62 °C&#x0a;CPU  54%  68 °C&#x0a;RAM  12,4 GB"
+                                                       FontFamily="{StaticResource Mono}" FontSize="10.5" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
                                 </Grid>
-                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
-                                    Marque o que quer ver por cima do jogo; a mudança vale na hora e fica salva. Cada componente vira uma linha
-                                    (GPU, VRAM, CPU, RAM) só com os itens escolhidos. Clock da memória, hotspot e ventoinha dependem da placa;
-                                    o limitador (PerfCap) é só NVIDIA. Clock e temperatura da CPU precisam do app como administrador.
-                                </TextBlock>
-                                <StackPanel x:Name="OvItemsPanel"/>
-                            </StackPanel>
-                        </Border>
+                            </Border>
+                        </StackPanel>
+                    </Border>
 
-                        <Border Style="{StaticResource CardBorder}">
-                            <StackPanel>
-                                <TextBlock Text="DETECÇÃO DE FPS" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="OvStatus" FontSize="15"/>
-                                <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0">
-                                    O FPS é medido pelo rastreamento de eventos do Windows (ETW), a mesma técnica do PresentMon:
-                                    nada é injetado no jogo, então é seguro com anti-cheat. Funciona com DirectX 9 a 12; jogos em
-                                    Vulkan/OpenGL só aparecem se o driver apresentar via DXGI. O overlay aparece em tela cheia
-                                    "sem bordas" e na maioria dos jogos DX11/12 em tela cheia, mas não em tela cheia exclusiva antiga.
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource Label}" Margin="0"/>
+                                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <Button Style="{StaticResource OutlineButton}" Content="SÓ FPS" Tag="min" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="PADRÃO" Tag="default" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
+                                    <Button x:Name="OvPresetAll" Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Click="OvPreset_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
+                                Marque o que quer ver por cima do jogo; a mudança vale na hora e fica salva. Cada componente vira uma linha
+                                (GPU, VRAM, CPU, RAM) só com os itens escolhidos. Clock da memória, hotspot e ventoinha dependem da placa;
+                                o limitador (PerfCap) é só NVIDIA. Clock e temperatura da CPU precisam do app como administrador.
+                            </TextBlock>
+                            <StackPanel x:Name="OvItemsPanel" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="DETECÇÃO DE FPS" Style="{StaticResource Label}"/>
+                            <TextBlock x:Name="OvStatus" FontSize="15"/>
+                            <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0">
+                                O FPS é medido pelo rastreamento de eventos do Windows (ETW), a mesma técnica do PresentMon:
+                                nada é injetado no jogo, então é seguro com anti-cheat. Funciona com DirectX 9 a 12; jogos em
+                                Vulkan/OpenGL só aparecem se o driver apresentar via DXGI. O overlay aparece em tela cheia
+                                "sem bordas" e na maioria dos jogos DX11/12 em tela cheia, mas não em tela cheia exclusiva antiga.
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
