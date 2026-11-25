@@ -30,7 +30,9 @@ taskkill /f /im PurgeX.exe >nul 2>&1
 if exist "%OUT%" rmdir /s /q "%OUT%" >nul 2>&1
 
 echo Gerando PurgeX.exe (%RID%, .NET embutido) ...
-dotnet publish PurgeX.csproj -c Release -r %RID% --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o "%OUT%" -nologo
+rem Sem compressao: o bundle fica maior em disco, mas nao descomprime assemblies na abertura.
+rem Medido neste PC: ~232 MB de working set e ~1,06 s ate a janela (com compressao: ~333 MB e ~1,34 s).
+dotnet publish PurgeX.csproj -c Release -r %RID% --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -p:DebugType=None -o "%OUT%" -nologo
 if errorlevel 1 (
     echo.
     echo FALHOU. Nenhum arquivo publicado.

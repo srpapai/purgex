@@ -1,6 +1,10 @@
+## Novidades da v0.36.1
+
+- **Bundle sem compressão**: `publicar-para-mim.bat` não comprime mais os assemblies dentro do exe. O arquivo passa de ~87 MB para ~188 MB, mas a memória cai de ~333 MB para ~232 MB e a abertura aquecida de ~1,34 s para ~1,06 s. Continua sendo apenas um pacote local.
+
 ## Novidades da v0.36.0
 
-- **Inicialização sob demanda**: bitmap do Bench, sessão ETW do Gargalo e consultas NVML do OC só quando a página abre. Pedidos feitos antes do hardware ficar pronto ficam pendentes e são atendidos ao fim da coleta. Janela pronta em ~0,97 s (antes ~1,37 s).
+- **Inicialização sob demanda**: bitmap do Bench, sessão ETW do Gargalo e consultas NVML do OC só quando a página abre. Pedidos feitos antes do hardware ficar pronto ficam pendentes e são atendidos ao fim da coleta. Construtor de ~717 ms para ~680 ms.
 - **Menos custo recorrente**: health do dashboard com Event Log/registry/SetupDi só com a aba visível; painel de Stress e leitura do Gargalo condicionados à aba ou a uma sessão ativa; leitura lateral da CPU separada do painel completo.
 - **Sem escrita redundante**: restaurar a limpeza automática no arranque e alertas sem novidade não chamam mais `Settings.Save()`. O último check WHEA em memória evita regravar `settings.json` a cada 10 s.
 - **Perfil completo**: `--profile` passa a medir licença, EULA e cada coleta de hardware; as três chamadas a `WindowsTweaks.All()` viraram uma.
