@@ -829,6 +829,37 @@
         </Border>
     </DataTemplate>
 
+    <!-- Linha "rótulo ........ valor" e medidor: usados pela janela e por UserControls -->
+    <DataTemplate x:Key="KeyValueRow">
+        <Grid Margin="0,3">
+            <TextBlock Text="{Binding Key}" Foreground="{DynamicResource Muted}"/>
+            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Meter">
+        <Grid Margin="0,0,0,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"
+                       TextTrimming="CharacterEllipsis"/>
+            <Grid Grid.Row="1" Grid.ColumnSpan="2" Height="4" Margin="0,6,0,0" Background="{DynamicResource Line}">
+                <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                    <Border.RenderTransform>
+                        <ScaleTransform ScaleX="{Binding Fraction}"/>
+                    </Border.RenderTransform>
+                </Border>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+
     <!-- Estilos de célula da grade de sensores (usados também por UserControls) -->
     <Style x:Key="MonoCell" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Mono}"/>

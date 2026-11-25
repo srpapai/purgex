@@ -1,19 +1,24 @@
 using System.Diagnostics;
-using Microsoft.Win32;
 using System.Management;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-
 namespace PurgeX;
 
-/// <summary>Aba PURGEX OC: ajustes da GPU (NVML), verificador de estabilidade e guia de overclock na BIOS.</summary>
-public partial class MainWindow
+public partial class OcPage : System.Windows.Controls.UserControl
 {
-    public sealed record GuideStep(string Number, string Title, string Where, string Text);
+    public OcPage() => InitializeComponent();
 
-    private uint? _ocClockCap;
+    public PerfRuntime Runtime { get; set; } = null!;
+
+    private static string? CheckedTag(Panel panel)
+        => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
+
+    private Brush Fg => (Brush)FindResource("Fg");
+    private Brush Ink => (Brush)FindResource("Ink");
+    private Brush Card => (Brush)FindResource("Card");
+private uint? _ocClockCap;
     private uint? _ocPendingCap;
     private CancellationTokenSource? _ocCts;
     private bool _ocRunning;
@@ -27,18 +32,18 @@ public partial class MainWindow
     {
         get
         {
-            if (_gpus.Count <= 0)
+            if (Runtime.Gpus.Count <= 0)
             {
                 return IntPtr.Zero;
             }
-            return _gpus[0].NvmlHandle;
+            return Runtime.Gpus[0].NvmlHandle;
         }
     }
 
-    private void InitOc()
+    public void Init()
     {
         nint ocGpu = OcGpu;
-        OcGpuTitle.Text = ((_gpus.Count > 0) ? ("GPU · " + GameCatalog.ShortGpuName(_gpus[0].Name).ToUpperInvariant()) : "GPU");
+        OcGpuTitle.Text = ((Runtime.Gpus.Count > 0) ? ("GPU · " + GameCatalog.ShortGpuName(Runtime.Gpus[0].Name).ToUpperInvariant()) : "GPU");
         if (ocGpu == IntPtr.Zero)
         {
             OcGpuState.Text = "Ajustes disponíveis só para placas NVIDIA (via driver oficial).";
@@ -156,7 +161,7 @@ public partial class MainWindow
     private void BtnOcApply_Click(object sender, RoutedEventArgs e)
     {
         nint ocGpu = OcGpu;
-        if (ocGpu == IntPtr.Zero || !RequireAdmin())
+        if (ocGpu == IntPtr.Zero || !Runtime.RequireAdmin())
         {
             return;
         }
@@ -199,7 +204,7 @@ public partial class MainWindow
             list.Add((string)item);
         }
         OcGpuResult.Text = string.Join(" ", list) + " Rode o verificador para confirmar a estabilidade.";
-        ChangeJournal.Record(_settings, "Oc", "Ajuste de GPU (NVML)",
+        ChangeJournal.Record(Runtime.Settings, "Oc", "Ajuste de GPU (NVML)",
             $"energia {previousMw / 1000.0:0} → {OcPower.Value:0} W · clock {previousClock?.ToString() ?? "sem teto"} → {_ocClockCap?.ToString() ?? "sem teto"}",
             "RebootOrOcReset");
         UpdateOcGpuState();
@@ -208,7 +213,7 @@ public partial class MainWindow
     private void BtnOcReset_Click(object sender, RoutedEventArgs e)
     {
         nint ocGpu = OcGpu;
-        if (ocGpu == IntPtr.Zero || !RequireAdmin())
+        if (ocGpu == IntPtr.Zero || !Runtime.RequireAdmin())
         {
             return;
         }
@@ -242,7 +247,7 @@ public partial class MainWindow
         TextBlock ocGpuResult = OcGpuResult;
         string? text = Nvml.Explain(code) ?? Nvml.Explain(num3);
         ocGpuResult.Text = ((text != null) ? ("Restauração parcial: " + text + ".") : "GPU de volta ao padrão de fábrica.");
-        ChangeJournal.Record(_settings, "Oc", "Restaurar GPU ao padrão",
+        ChangeJournal.Record(Runtime.Settings, "Oc", "Restaurar GPU ao padrão",
             text != null ? "Restauração parcial: " + text : "Energia e clocks de volta ao padrão");
         UpdateOcGpuState();
     }
@@ -255,7 +260,7 @@ public partial class MainWindow
 
     private void UpdateOcHistory()
     {
-        List<BenchRecord> source = _settings.BenchRecords.Where((BenchRecord r) => r.Test == "oc").ToList();
+        List<BenchRecord> source = Runtime.Settings.BenchRecords.Where((BenchRecord r) => r.Test == "oc").ToList();
         OcHistory.ItemsSource = source.Select((BenchRecord r) => new MeterItem($"{r.Date:dd/MM HH:mm}", r.Summary, r.Score)).ToList();
     }
 
@@ -266,7 +271,7 @@ public partial class MainWindow
             _ocCts?.Cancel();
             return;
         }
-        if (TestRunning || AnyBenchRunning)
+        if (Runtime.TestRunning || Runtime.AnyBenchRunning)
         {
             OcStatus.Text = "Termine o outro teste antes.";
             return;
@@ -304,7 +309,7 @@ public partial class MainWindow
             if (cpu)
             {
                 OcStatus.Text = "Medindo a nota da CPU (render multi-core)…";
-                BenchResult benchResult = await Task.Run(() => _bench.Run(Environment.ProcessorCount, TimeSpan.Zero, ct), ct);
+                BenchResult benchResult = await Task.Run(() => Runtime.Bench.Run(Environment.ProcessorCount, TimeSpan.Zero, ct), ct);
                 if (!ct.IsCancellationRequested)
                 {
                     cpuScore = benchResult.Score;
@@ -316,9 +321,9 @@ public partial class MainWindow
                 GpuGameBench gb = new GpuGameBench
                 {
                     Duration = TimeSpan.FromSeconds(30.0),
-                    AdapterName = ((_gpus.Count > 0) ? _gpus[0].Name : "")
+                    AdapterName = ((Runtime.Gpus.Count > 0) ? Runtime.Gpus[0].Name : "")
                 };
-                _gpuBenchActive = true;
+                Runtime.GpuBenchActive = true;
                 using (ct.Register(gb.Cancel))
                 {
                     GpuGameResult? gpuGameResult = await Task.Factory.StartNew(() => gb.Run(), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
@@ -331,7 +336,7 @@ public partial class MainWindow
                         fail = "a cena de GPU falhou (" + gb.Error + ")";
                     }
                 }
-                _gpuBenchActive = false;
+                Runtime.GpuBenchActive = false;
             }
             if (fail == null && !ct.IsCancellationRequested)
             {
@@ -348,7 +353,7 @@ public partial class MainWindow
                         Msaa = 4,
                         Shells = 128,
                         Iterations = 48,
-                        AdapterName = ((_gpus.Count > 0) ? _gpus[0].Name : "")
+                        AdapterName = ((Runtime.Gpus.Count > 0) ? Runtime.Gpus[0].Name : "")
                     });
                 }
                 Stopwatch sw = Stopwatch.StartNew();
@@ -357,8 +362,8 @@ public partial class MainWindow
                 while (sw.Elapsed < duration && !ct.IsCancellationRequested)
                 {
                     await Task.Delay(1000);
-                    float? cpuTemperature = _monitor.CpuTemperature;
-                    float? num = MainGpuTemp();
+                    float? cpuTemperature = Runtime.Monitor.CpuTemperature;
+                    float? num = Runtime.MainGpuTemp();
                     if (cpuTemperature.HasValue)
                     {
                         float valueOrDefault = cpuTemperature.GetValueOrDefault();
@@ -369,7 +374,7 @@ public partial class MainWindow
                         float valueOrDefault2 = num.GetValueOrDefault();
                         maxGpu = Math.Max(maxGpu, valueOrDefault2);
                     }
-                    float? cpuPower = _monitor.CpuPower;
+                    float? cpuPower = Runtime.Monitor.CpuPower;
                     int num2;
                     if (cpuPower.HasValue)
                     {
@@ -385,7 +390,7 @@ public partial class MainWindow
                         sumCpuW += (double)cw;
                         nCpuW++;
                     }
-                    cpuPower = MainGpuPower();
+                    cpuPower = Runtime.MainGpuPower();
                     int num3;
                     if (cpuPower.HasValue)
                     {
@@ -442,7 +447,7 @@ public partial class MainWindow
         {
             stress.Stop();
             burn.Stop();
-            _gpuBenchActive = false;
+            Runtime.GpuBenchActive = false;
         }
         _ocRunning = false;
         BtnOcCheck.Content = "INICIAR VERIFICAÇÃO";
@@ -534,8 +539,8 @@ public partial class MainWindow
         }
         obj[4] = (string)obj3;
         string summary = string.Concat(obj);
-        _settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, "oc", flag4 ? 1.0 : 0.15, summary));
-        _settings.Save();
+        Runtime.Settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, "oc", flag4 ? 1.0 : 0.15, summary));
+        Runtime.Settings.Save();
         UpdateOcHistory();
         UpdateRecentErrors();
     }
@@ -546,7 +551,7 @@ public partial class MainWindow
         OcAnalyzeStatus.Text = "Lendo hardware...";
         try
         {
-            _monitor.Refresh();
+            Runtime.Monitor.Refresh();
             _ocAdvice = OcAdvisor.Analyze(CollectOcAdviceInput());
             OcAdvice.ItemsSource = _ocAdvice;
             BtnOcCopyAdvice.IsEnabled = _ocAdvice.Count > 0;
@@ -653,7 +658,7 @@ public partial class MainWindow
         }
 
         HardwareErrors errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7), force: true);
-        GpuInfo? gpu = _gpus.FirstOrDefault();
+        GpuInfo? gpu = Runtime.Gpus.FirstOrDefault();
         bool nvidia = gpu != null &&
                       (gpu.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ||
                        gpu.Vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase));
@@ -664,14 +669,14 @@ public partial class MainWindow
 
         return new OcAdviceInput
         {
-            CpuName = _cpuName,
+            CpuName = Runtime.CpuName,
             BoardMaker = board.Maker,
             BoardModel = board.Model,
             CpuBaseMhz = cpuMhz,
-            CpuTempC = _monitor.CpuTemperature,
-            CpuLoadPct = _monitor.CpuLoad,
-            CpuPowerW = _monitor.CpuPower,
-            CpuSensorsOk = _monitor.CpuTemperature != null,
+            CpuTempC = Runtime.Monitor.CpuTemperature,
+            CpuLoadPct = Runtime.Monitor.CpuLoad,
+            CpuPowerW = Runtime.Monitor.CpuPower,
+            CpuSensorsOk = Runtime.Monitor.CpuTemperature != null,
             RyzenMasterInstalled = RyzenMasterDetector.Installed(),
             RamConfiguredMhz = configured,
             RamRatedMhz = rated,
@@ -682,11 +687,11 @@ public partial class MainWindow
             GpuName = gpu?.Name ?? "",
             GpuIsNvidia = nvidia,
             GpuNvmlAvailable = handle != IntPtr.Zero,
-            GpuTempC = MainGpuTemp(),
-            GpuPowerW = usageMw is uint u ? u / 1000f : MainGpuPower(),
+            GpuTempC = Runtime.MainGpuTemp(),
+            GpuPowerW = usageMw is uint u ? u / 1000f : Runtime.MainGpuPower(),
             GpuPowerLimitW = limitMw is uint l ? l / 1000f : null,
             GpuPowerDefaultW = defaultMw is uint d ? d / 1000f : null,
-            GpuPerfCap = MainGpuPerfCap(),
+            GpuPerfCap = Runtime.MainGpuPerfCap(),
             WheaErrors = errors.Whea,
             GpuResets = errors.GpuResets
         };
@@ -708,8 +713,8 @@ public partial class MainWindow
         bool flag = item.Contains("Gigabyte", StringComparison.OrdinalIgnoreCase);
         bool flag2 = item.Contains("ASUS", StringComparison.OrdinalIgnoreCase);
         bool flag3 = item.Contains("Micro-Star", StringComparison.OrdinalIgnoreCase) || item.Contains("MSI", StringComparison.OrdinalIgnoreCase);
-        string text = GameCatalog.ShortCpuName(_cpuName);
-        bool num = _cpuName.Contains("Ryzen", StringComparison.OrdinalIgnoreCase);
+        string text = GameCatalog.ShortCpuName(Runtime.CpuName);
+        bool num = Runtime.CpuName.Contains("Ryzen", StringComparison.OrdinalIgnoreCase);
         string text2 = ((flag ? "Gigabyte" : (item.Split(' ').FirstOrDefault() ?? "")) + " " + item2).Trim();
         OcGuideTitle.Text = "GUIA: OVERCLOCK NA BIOS · " + text2.ToUpperInvariant() + " · " + text.ToUpperInvariant();
         OcGuideIntro.Text = "Faça uma mudança por vez e rode o verificador depois de cada uma. Os menus podem mudar um pouco com a versão da BIOS. Valores são pontos de partida seguros, não garantia: cada chip é diferente.";
@@ -733,4 +738,16 @@ public partial class MainWindow
         }
         OcGuide.ItemsSource = list;
     }
+
+    /// <summary>Recomendações analisadas, usadas também pelo relatório exportável.</summary>
+    public IReadOnlyList<OcAdvice> Advice => _ocAdvice;
+
+    /// <summary>Atualiza leituras rápidas ao abrir a aba (registry fica só no botão analisar).</summary>
+    public void Refresh()
+    {
+        UpdateOcGpuState();
+        UpdateRecentErrors();
+    }
+
+    public void Shutdown() => _ocCts?.Cancel();
 }

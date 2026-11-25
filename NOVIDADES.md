@@ -1,3 +1,10 @@
+## Novidades da v0.33.0
+
+- **Interface modular**: todas as 24 páginas — incluindo gargalo, overlay, benchmarks, stress test, overclock e Visão geral — agora são UserControls em `Views/`. O `MainWindow.xaml` ficou só com a moldura, a sidebar e a navegação.
+- **Estado compartilhado**: `PerfRuntime` concentra sensores, leitura de quadros, benchmarks e as travas de "um teste por vez", injetados nas páginas pela janela.
+- **Janela enxuta**: atalhos, elevação, eventos, sidebar e troca de página continuam no host; a lógica de cada aba fica no seu próprio code-behind.
+- **Validação**: build sem avisos, 42 testes de lógica, 26 verificações UIAutomation e 17 de regressão de UI.
+
 ## Novidades da v0.32.0
 
 - **Página Diagnóstico**: 12 verificações num só lugar — acesso, sensores, vídeo, confiabilidade, integrações e ferramentas.

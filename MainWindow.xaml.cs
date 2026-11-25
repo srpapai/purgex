@@ -17,6 +17,8 @@ namespace PurgeX;
 public partial class MainWindow : Window
 {
     private readonly SensorMonitor _monitor;
+    private readonly PerfRuntime _perf;
+    private readonly StressTester _stress;
     private readonly DispatcherTimer _timer;
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
@@ -26,40 +28,23 @@ public partial class MainWindow : Window
     private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
 
     // Placa de vídeo
-    private List<GpuInfo> _gpus = new();
+    private List<GpuInfo> _gpus { get => _perf.Gpus; set => _perf.Gpus = value; }
 
-    // Stress test
-    private readonly StressTester _stress = new();
-    private readonly List<double> _tempHistory = new();
-    private const int HistoryLength = 300; // 5 min a 1 amostra/s
-    private DateTime _stressStart;
-    private TimeSpan _stressDuration;
-    private double _tempLimit = 90;
-    private float _stressMaxTemp;
 
     // Jogos (a página mantém os dados de FPS; a janela reusa nome/índices do hardware)
     private readonly AppSettings _settings = AppSettings.Load();
-    private string _cpuName = "", _gpuName = "";
-    private double _cpuIdx = 80, _gpuIdx = 50;
+    private string _cpuName { get => _perf.CpuName; set => _perf.CpuName = value; }
+    private string _gpuName { get => _perf.GpuName; set => _perf.GpuName = value; }
+    private double _cpuIdx { get => _perf.CpuIdx; set => _perf.CpuIdx = value; }
+    private double _gpuIdx { get => _perf.GpuIdx; set => _perf.GpuIdx = value; }
 
     // Gargalo + overlay
-    public sealed record MeterItem(string Label, string Value, double Fraction);
-    private readonly FrameMonitor _frames = new();
-    private BottleneckSession? _bnSession;
-    private double _balanceRatio = 1;
-    private OverlayWindow? _overlay;
-    private DispatcherTimer? _overlayTimer;
-    private bool _overlayReady;
+    private readonly FrameMonitor _frames;
     private const int HotkeyId = 0x5245; // "RE"
 
     // PURGEX BENCH
-    private readonly BenchRenderer _bench = new();
-    private System.Windows.Media.Imaging.WriteableBitmap? _benchBitmap;
-    private CancellationTokenSource? _benchCts;
-    private DispatcherTimer? _benchTimer;
-    private DateTime _benchStart;
-    private string _benchPhase = "";
-    private DateTime _benchPhaseStart;
+    private readonly BenchRenderer _bench;
+    private CancellationTokenSource? _benchCts { get => _perf.BenchCts; set => _perf.BenchCts = value; }
 
     // PURGEX OTIMIZA / LIMPEZA
     // As listas ficam na janela: dashboard e "Restaurar tudo" também as usam. Os controles recebem as mesmas instâncias.
@@ -69,11 +54,16 @@ public partial class MainWindow : Window
     private readonly List<Tweak> _systemTweaks = WindowsTweaks.All().Where(t => t.Category == "Sistema").ToList();
 
     // Stress de GPU (estilo FurMark)
-    private readonly GpuBurn _burn = new();
-    private bool _gpuBurnOn;
-    private double _gpuTempLimit = 85;
-    private float _gpuMaxTemp;
-    private readonly List<double> _gpuTempHistory = new();
+    private readonly GpuBurn _burn;
+
+    // Bandeiras compartilhadas: um teste intenso por vez.
+    private bool _gpuBurnOn { get => _perf.GpuBurnOn; set => _perf.GpuBurnOn = value; }
+    private bool _gameBenchRunning { get => _perf.GameBenchRunning; set => _perf.GameBenchRunning = value; }
+    private bool _gpuBenchActive { get => _perf.GpuBenchActive; set => _perf.GpuBenchActive = value; }
+    private CancellationTokenSource? _gameBenchCts { get => _perf.GameBenchCts; set => _perf.GameBenchCts = value; }
+    private bool BenchRunning => _perf.BenchRunning;
+    private bool AnyBenchRunning => _perf.AnyBenchRunning;
+    private bool TestRunning => _perf.TestRunning;
 
     private Brush Fg => (Brush)FindResource("Fg");
     private Brush Ink => (Brush)FindResource("Ink");
@@ -104,6 +94,27 @@ public partial class MainWindow : Window
         UpdateThemeButton();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         _monitor = new SensorMonitor();
+        _frames = new FrameMonitor();
+        _bench = new BenchRenderer();
+        _stress = new StressTester();
+        _burn = new GpuBurn();
+        _perf = new PerfRuntime
+        {
+            Settings = _settings,
+            Monitor = _monitor,
+            Frames = _frames,
+            Bench = _bench,
+            Stress = _stress,
+            Burn = _burn,
+            Tweaks = _tweaks,
+            NavigateTo = NavigateToPage,
+            AddEvent = AddEvent,
+            RequireAdmin = RequireAdmin,
+            SetSidebarStress = text => SideStress.Text = text,
+            SetSidebarTemp = text => SideTemp.Text = text,
+            SetSidebarLoad = text => SideLoad.Text = text,
+            SetOverlayEnabled = on => PageOverlay.SetEnabled(on),
+        };
         PageSensors.Monitor = _monitor;
         PageSensors.Bind();
         PageGpu.Monitor = _monitor;
@@ -140,6 +151,13 @@ public partial class MainWindow : Window
         PageSystem.Status = "Lendo informações do sistema…";
         PageInteg.Monitor = _monitor;
 
+        PageDash.Runtime = _perf;
+        PageBottleneck.Runtime = _perf;
+        PageOverlay.Runtime = _perf;
+        PageBench.Runtime = _perf;
+        PageStress.Runtime = _perf;
+        PageOc.Runtime = _perf;
+
         PageLauncher.Settings = _settings;
 
         PageUpdate.Settings = _settings;
@@ -174,7 +192,7 @@ public partial class MainWindow : Window
             SyncRailSelection(page);
         }
 
-        InitBench();
+        PageBench.Init();
         SnapshotUsb();
         RefreshDrives();
         if (page == "PageDash") TitlePage.Text = "Visão geral";
@@ -202,12 +220,12 @@ public partial class MainWindow : Window
             if (_gpuBenchActive) return;
             _monitor.Refresh();
             PageSensors.UpdateStatus();
-            UpdateStressPanel();
+            PageStress.UpdatePanel();
             UpdateGpuLive();
             UpdateCpuSensorWarning();
             CollectDashSample();
-            UpdateBottleneck();
-            if (PageBench.IsVisible) UpdateBenchLive();
+            PageBottleneck.Update();
+            if (PageBench.IsVisible) PageBench.UpdateLive();
             if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
         };
         _timer.Start();
@@ -220,9 +238,9 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
-            _timer.Stop(); _overlayTimer?.Stop(); PageClean.Shutdown();
-            _stress.Stop(); _burn.Stop(); _benchCts?.Cancel();
-            _overlay?.Close();
+            _timer.Stop(); PageClean.Shutdown();
+            PageOverlay.Shutdown(); PageStress.Shutdown();
+            PageBench.Shutdown(); PageOc.Shutdown();
             _toast?.Close();
             _frames.Dispose();
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
@@ -266,8 +284,8 @@ public partial class MainWindow : Window
 
             // Dependem do nome da GPU/CPU
             InitGames();
-            InitBottleneckAndOverlay();
-            InitOc();
+            PageBottleneck.Init(); PageOverlay.Init();
+            PageOc.Init();
             UpdateDashboard();
         }
 
@@ -388,7 +406,7 @@ public partial class MainWindow : Window
             case "PageDiag": PageDiag.Reload(); break;
             case "PageDisks": PageDisks.Reload(); break;
             case "PageEnergy": PageEnergy.Reload(); break;
-            case "PageOc": UpdateOcGpuState(); UpdateRecentErrors(); break;
+            case "PageOc": PageOc.Refresh(); break;
             case "PageInteg": PageInteg.Init(); break;
             case "PageLauncher": PageLauncher.Init(); break;
             case "PageDriver": PageDriver.Init(); break;
@@ -398,7 +416,7 @@ public partial class MainWindow : Window
             case "PageMakerDrv": PageMakerDrv.Init(); break;
             case "PageOptimize": PageOptimize.Init(); break;
             case "PageClean": PageClean.Init(); break;
-            case "PageStress": UpdateStressHardware(); break;
+            case "PageStress": PageStress.RefreshHardware(); break;
             case "PageUpdate": PageUpdate.Init(); break;
         }
         // Itens criados por DataTemplates (drivers seriais, limpeza) só entram na árvore quando a página abre.
@@ -415,9 +433,23 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Navegação usada pela Visão geral: marca o item da sidebar ou abre direto quando não há item.</summary>
+    private void NavigateToPage(string page)
+    {
+        if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
+        {
+            nav.IsChecked = true;
+            return;
+        }
+        ShowPage(page);
+        LoadPageData(page);
+        _currentPage = page;
+        SyncRailSelection(page);
+    }
+
     // ---------------- Unidades e dispositivos conectados ----------------
 
-    private List<DriveCard> _drives = new();
+    private List<DriveCard> _drives { get => _perf.Drives; set => _perf.Drives = value; }
     private Dictionary<string, UsbDevice> _usbPresent = new(StringComparer.OrdinalIgnoreCase);
     private DateTime _lastVolumeEvent = DateTime.MinValue;
     private DispatcherTimer? _usbDebounce;
@@ -551,263 +583,7 @@ public partial class MainWindow : Window
         _cpuIdx = PageGames.CpuIdx;
         _gpuIdx = PageGames.GpuIdx;
     }
-    // ---------------- Gargalo ----------------
-
-    private void InitBottleneckAndOverlay()
-    {
-        _frames.Start();
-
-        var (ratio, text) = BottleneckAnalyzer.Balance(_gpuIdx, _cpuIdx);
-        _balanceRatio = ratio;
-        BnCpuName.Text = $"CPU · {GameCatalog.ShortCpuName(_cpuName)}";
-        BnGpuName.Text = $"GPU · {GameCatalog.ShortGpuName(_gpuName)}";
-        BnBalanceText.Text = text;
-
-        // Preferências do overlay
-        foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
-            rb.IsChecked = (string)rb.Tag == _settings.OverlayCorner;
-        foreach (var rb in OvScalePanel.Children.OfType<RadioButton>())
-            rb.IsChecked = Math.Abs(double.Parse((string)rb.Tag, CultureInfo.InvariantCulture) - _settings.OverlayScale) < 0.01;
-        BuildOverlayPicker();
-        _overlayReady = true;
-        UpdateOverlayStatus(null);
-    }
-
-    /// <summary>Posição do marcador: escala logarítmica da razão GPU/CPU (0,4× … 2,5×), centro = equilibrado.</summary>
-    private void BnBalanceCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        double w = BnBalanceCanvas.ActualWidth;
-        double t = Math.Clamp((Math.Log(_balanceRatio) - Math.Log(0.4)) / (Math.Log(2.5) - Math.Log(0.4)), 0, 1);
-        Canvas.SetLeft(BnBalanceDot, t * (w - BnBalanceDot.Width));
-    }
-
-    private static MeterItem Meter(string label, double? pct, string? suffix = null)
-        => new(label, pct == null ? "—" : $"{pct:0} %{suffix}", Math.Clamp((pct ?? 0) / 100, 0, 1));
-
-    private void UpdateBottleneck()
-    {
-        var frames = _frames.GetForegroundStats();
-        var s = BottleneckAnalyzer.Sample(_monitor, _gpus.FirstOrDefault(), frames);
-        var lim = s.Classify();
-
-        if (PageBottleneck.IsVisible || _bnSession != null)
-        {
-            BnLiveTitle.Text = BottleneckAnalyzer.Title(lim);
-            BnLiveAdvice.Text = BottleneckAnalyzer.Advice(lim);
-            BnLiveGame.Text = frames != null
-                ? $"{frames.ProcessName} · {frames.Fps:0} FPS · 1% low {frames.Low1Fps:0}"
-                : "Nenhum jogo em primeiro plano (o FPS aparece quando o jogo estiver na tela)";
-            bool alert = lim is Limiter.Cpu or Limiter.Vram or Limiter.Ram or Limiter.Thermal;
-            BnLiveCard.Background = alert ? Fg : Card;
-            BnLiveTitle.Foreground = alert ? Ink : Fg;
-            BnLiveLabel.Foreground = BnLiveGame.Foreground = BnLiveAdvice.Foreground = alert ? Ink : Muted;
-
-            BnMeters.ItemsSource = new[]
-            {
-                Meter("Carga da GPU", s.GpuLoad),
-                Meter("Carga total da CPU", s.CpuTotal),
-                Meter(s.BusiestCore != null ? $"Núcleo mais ocupado ({s.BusiestCore})" : "Núcleo mais ocupado", s.CpuMaxCore),
-                Meter("VRAM em uso", s.VramPct),
-                Meter("RAM em uso", s.RamPct),
-                new MeterItem("Temperaturas (GPU / CPU)",
-                              $"{(s.GpuTemp is float g ? $"{g:0} °C" : "—")} / {(s.CpuTemp is float c ? $"{c:0} °C" : "—")}",
-                              Math.Clamp(Math.Max(s.GpuTemp ?? 0, s.CpuTemp ?? 0) / 100.0, 0, 1)),
-            };
-        }
-
-        if (_bnSession != null)
-        {
-            _bnSession.Add(s);
-            var el = DateTime.Now - _bnSession.Start;
-            BnSessionStatus.Text = $"Coletando… {el:m\\:ss} de {_bnSession.Duration:m\\:ss} · {_bnSession.Count} amostras · " +
-                                   (frames != null ? $"jogo detectado: {frames.ProcessName}" : "abra o jogo agora");
-            if (_bnSession.Done) FinishBottleneckSession();
-        }
-    }
-
-    private void BtnBnSession_Click(object sender, RoutedEventArgs e)
-    {
-        if (_bnSession != null)
-        {
-            _bnSession = null;
-            BtnBnSession.Content = "INICIAR ANÁLISE";
-            BtnBnSession.Style = (Style)FindResource("PrimaryButton");
-            BnSessionStatus.Text = "Análise cancelada.";
-            return;
-        }
-        int minutes = int.Parse(CheckedTag(BnDurationPanel) ?? "1");
-        _bnSession = new BottleneckSession { Duration = TimeSpan.FromMinutes(minutes) };
-        BnResult.Visibility = Visibility.Collapsed;
-        BtnBnSession.Content = "CANCELAR";
-        BtnBnSession.Style = (Style)FindResource("OutlineButton");
-        BnSessionStatus.Text = "Coletando… abra o jogo agora.";
-    }
-
-    private void FinishBottleneckSession()
-    {
-        var sess = _bnSession!;
-        _bnSession = null;
-        BtnBnSession.Content = "INICIAR ANÁLISE";
-        BtnBnSession.Style = (Style)FindResource("PrimaryButton");
-        BnSessionStatus.Text = $"Análise concluída às {DateTime.Now:HH:mm} ({sess.Count} amostras).";
-
-        var main = sess.Main ?? Limiter.Capped;
-        BnResultTitle.Text = $"Resultado: {BottleneckAnalyzer.Title(main)}";
-        var parts = new List<string>();
-        if (sess.AvgFps is double fps) parts.Add($"FPS médio {fps:0}");
-        if (sess.Avg(x => x.GpuLoad) is double g) parts.Add($"GPU média {g:0} %");
-        if (sess.Avg(x => x.CpuTotal) is double c) parts.Add($"CPU média {c:0} %");
-        if (sess.Avg(x => x.CpuMaxCore) is double k) parts.Add($"núcleo mais ocupado {k:0} %");
-        if (sess.Max(x => x.VramPct) is double v) parts.Add($"VRAM máx. {v:0} %");
-        if (sess.Max(x => x.GpuTemp) is double gt) parts.Add($"GPU máx. {gt:0} °C");
-        BnResultSummary.Text = string.Join(" · ", parts);
-        BnDistribution.ItemsSource = sess.Distribution()
-            .Select(d => new MeterItem($"{BottleneckAnalyzer.Title(d.Limiter)} — % do tempo", $"{d.Pct:0} %", d.Pct / 100)).ToList();
-        BnResultAdvice.Text = BottleneckAnalyzer.Advice(main);
-        BnResult.Visibility = Visibility.Visible;
-    }
-
     // ---------------- PURGEX BENCH ----------------
-
-    private void InitBench()
-    {
-        _benchBitmap = new System.Windows.Media.Imaging.WriteableBitmap(BenchRenderer.Width, BenchRenderer.Height, 96, 96,
-                                                                       PixelFormats.Bgra32, null);
-        BenchImage.Source = _benchBitmap;
-        UpdateBenchHistory();
-        UpdateBenchLive();
-    }
-
-    private bool BenchRunning => _benchCts != null;
-
-    private async void BtnBench_Click(object sender, RoutedEventArgs e)
-    {
-        if (BenchRunning) { _benchCts!.Cancel(); return; }
-        if (TestRunning || _gameBenchRunning) { BenchHint.Text = "Pare o outro teste antes de rodar o benchmark."; return; }
-
-        string mode = CheckedTag(BenchModePanel) ?? "both";
-        bool sustained = CheckedTag(BenchDurationPanel) == "10";
-        var minDuration = sustained ? TimeSpan.FromMinutes(10) : TimeSpan.Zero;
-        int threads = Environment.ProcessorCount;
-
-        _benchCts = new CancellationTokenSource();
-        var ct = _benchCts.Token;
-        BtnBench.Content = "PARAR";
-        BtnBench.Style = (Style)FindResource("OutlineButton");
-        BenchModePanel.IsEnabled = BenchDurationPanel.IsEnabled = BenchTestPanel.IsEnabled = false;
-        BenchHint.Text = "";
-        BenchIdle.Visibility = Visibility.Collapsed;
-        BenchMt.Text = BenchSt.Text = "—";
-        BenchRatio.Text = "";
-        _benchStart = DateTime.Now;
-        _benchTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Render, (_, _) => UpdateBenchView(), Dispatcher);
-        _benchTimer.Start();
-
-        double? mt = null, st = null;
-        try
-        {
-            if (mode is "mt" or "both")
-            {
-                _benchPhase = $"Multi-core · {threads} threads";
-                _benchPhaseStart = DateTime.Now;
-                var r = await Task.Run(() => _bench.Run(threads, minDuration, ct), ct);
-                if (!ct.IsCancellationRequested) { mt = r.Score; BenchMt.Text = $"{r.Score:N0}"; }
-            }
-            if (!ct.IsCancellationRequested && mode is "st" or "both")
-            {
-                _benchPhase = "Single-core · 1 thread";
-                _benchPhaseStart = DateTime.Now;
-                var r = await Task.Run(() => _bench.Run(1, minDuration, ct), ct);
-                if (!ct.IsCancellationRequested) { st = r.Score; BenchSt.Text = $"{r.Score:N0}"; }
-            }
-        }
-        catch (OperationCanceledException) { }
-
-        _benchTimer.Stop();
-        UpdateBenchView();
-        bool cancelled = ct.IsCancellationRequested;
-        _benchCts = null;
-        BtnBench.Content = "INICIAR";
-        BtnBench.Style = (Style)FindResource("PrimaryButton");
-        BenchModePanel.IsEnabled = BenchDurationPanel.IsEnabled = BenchTestPanel.IsEnabled = true;
-        BenchBuckets.Children.Clear();
-
-        var total = DateTime.Now - _benchStart;
-        if (cancelled)
-        {
-            BenchStatus.Text = "Cancelado";
-            return;
-        }
-        BenchStatus.Text = $"Concluído em {total:m\\:ss}";
-        if (mt is double m && st is double s)
-            BenchRatio.Text = $"Multi ÷ single: {m / s:0.0}x com {threads} threads " +
-                              $"({Environment.ProcessorCount / 2} núcleos com SMT costumam render 8–12x).";
-
-        _settings.BenchRuns.Insert(0, new BenchRun(DateTime.Now, mt, st, sustained, GameCatalog.ShortCpuName(_cpuName)));
-        AddEvent("", "PURGEX BENCH", "Render de CPU", mt is double mte ? $"{mte:N0} pts" : st is double ste ? $"{ste:N0} pts" : "");
-        if (_settings.BenchRuns.Count > 10) _settings.BenchRuns.RemoveRange(10, _settings.BenchRuns.Count - 10);
-        _settings.Save();
-        UpdateBenchHistory();
-    }
-
-    /// <summary>Copia a imagem parcial e desenha o contorno dos blocos que cada thread está renderizando.</summary>
-    private void UpdateBenchView()
-    {
-        _benchBitmap!.WritePixels(new Int32Rect(0, 0, BenchRenderer.Width, BenchRenderer.Height),
-                                  _bench.Pixels, BenchRenderer.Width * 4, 0);
-
-        BenchBuckets.Children.Clear();
-        var active = _bench.Active;
-        foreach (int b in active)
-        {
-            if (b < 0) continue;
-            var (x, y, w, h) = _bench.Buckets[b];
-            var rect = new Rectangle { Width = w, Height = h, Stroke = Brushes.White, StrokeThickness = 1.5 };
-            Canvas.SetLeft(rect, x); Canvas.SetTop(rect, y);
-            BenchBuckets.Children.Add(rect);
-        }
-
-        if (BenchRunning)
-        {
-            double frac = _bench.BucketsTotal > 0 ? (double)_bench.BucketsDone / _bench.BucketsTotal : 0;
-            BenchProgress.ScaleX = frac;
-            // Tempo restante da passada atual, pela velocidade até agora (só depois de 3% para não oscilar).
-            var phaseElapsed = DateTime.Now - _benchPhaseStart;
-            string eta = frac >= 0.03 ? $" · faltam ~{TimeSpan.FromSeconds(phaseElapsed.TotalSeconds * (1 - frac) / frac):m\\:ss}" : "";
-            BenchStatus.Text = $"{_benchPhase} · {frac:P0}{eta}";
-            BenchElapsed.Text = (DateTime.Now - _benchStart).ToString(@"mm\:ss");
-        }
-        else BenchProgress.ScaleX = 0;
-    }
-
-    /// <summary>Temperatura, clock médio dos núcleos e consumo da CPU (atualizado junto com os sensores).</summary>
-    private void UpdateBenchLive()
-    {
-        float? clockActive = CpuClockStats().Active;
-        BenchLive.ItemsSource = new[]
-        {
-            new KeyValuePair<string, string>("CPU", GameCatalog.ShortCpuName(_cpuName)),
-            new KeyValuePair<string, string>("Threads", $"{Environment.ProcessorCount}"),
-            new KeyValuePair<string, string>("Temperatura", _monitor.CpuTemperature is float t ? $"{t:0.#} °C" : "—"),
-            new KeyValuePair<string, string>("Clock (núcleos ativos)", clockActive is float ca ? $"{ca:0} MHz" : "—"),
-            new KeyValuePair<string, string>("Consumo", _monitor.CpuPower is float p ? $"{p:0.#} W" : "—"),
-            new KeyValuePair<string, string>("Carga", _monitor.CpuLoad is float l ? $"{l:0} %" : "—"),
-        };
-    }
-
-    private void UpdateBenchHistory()
-    {
-        var runs = _settings.BenchRuns;
-        BenchHistoryEmpty.Visibility = runs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        double bestMt = runs.Max(r => r.Multi) ?? 1, bestSt = runs.Max(r => r.Single) ?? 1;
-        BenchHistory.ItemsSource = runs.Select(r =>
-        {
-            string label = $"{r.Date:dd/MM HH:mm}{(r.Sustained ? " · 10 min" : "")}";
-            string value = $"{(r.Multi is double m ? $"{m:N0}" : "—")} / {(r.Single is double s ? $"{s:N0}" : "—")}";
-            double frac = r.Multi is double mm ? mm / bestMt : r.Single is double ss ? ss / bestSt : 0;
-            return new MeterItem(label, value, frac);
-        }).ToList();
-    }
 
     /// <summary>Nunca mexe na memória enquanto algo intenso está rodando (jogo, benchmark ou stress test).</summary>
     private bool IsPerformanceWorkloadRunning(out string reason)
@@ -815,7 +591,7 @@ public partial class MainWindow : Window
         if (_stress.Running) { reason = "teste de estresse de CPU em andamento"; return true; }
         if (_burn.Running || _gpuBenchActive) { reason = "benchmark de GPU em andamento"; return true; }
         if (BenchRunning) { reason = "PURGEX BENCH em andamento"; return true; }
-        if (_bnSession != null || (_overlay != null && _overlay.IsVisible)) { reason = "jogo com overlay em andamento"; return true; }
+        if (_perf.BnSessionActive || _perf.OverlayVisible) { reason = "jogo com overlay em andamento"; return true; }
         if (FullscreenWindowIsActive()) { reason = "aplicativo em tela cheia (jogo)"; return true; }
         reason = "";
         return false;
@@ -858,252 +634,6 @@ public partial class MainWindow : Window
         MessageBox.Show("Esta ação precisa do PURGEX aberto como administrador.", "PURGEX",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
-    }
-
-    // ---------------- PURGEX BENCH: benchmarks de jogo ----------------
-
-    public sealed record MemRow(string Label, string Value, string Hint);
-    private bool _gameBenchRunning;
-    private GpuGameBench? _gpuBench;
-    private bool _gpuBenchActive;
-    private CancellationTokenSource? _gameBenchCts;
-    private System.Windows.Media.Imaging.WriteableBitmap? _simBitmap;
-    private int[] _simPixels = Array.Empty<int>();
-    private const int SimView = 440;
-
-    private bool AnyBenchRunning => BenchRunning || _gameBenchRunning;
-
-    private void BenchTest_Checked(object sender, RoutedEventArgs e)
-    {
-        if (BenchPanelRender == null) return; // durante InitializeComponent
-        string test = (string)((FrameworkElement)sender).Tag;
-        BenchPanelRender.Visibility = test == "render" ? Visibility.Visible : Visibility.Collapsed;
-        BenchPanelGpu.Visibility = test == "gpu" ? Visibility.Visible : Visibility.Collapsed;
-        BenchPanelRt.Visibility = test == "rt" ? Visibility.Visible : Visibility.Collapsed;
-        BenchPanelSim.Visibility = test == "sim" ? Visibility.Visible : Visibility.Collapsed;
-        BenchPanelMem.Visibility = test == "mem" ? Visibility.Visible : Visibility.Collapsed;
-        BenchPanelDisk.Visibility = test == "disk" ? Visibility.Visible : Visibility.Collapsed;
-        if (test == "disk") InitDiskBench();
-        BenchSub.Text = test switch
-        {
-            "gpu" => "Cena de jogo em Direct3D 11 para medir a placa de vídeo, no estilo 3DMark / Unigine",
-            "rt" => "Ray tracing por hardware (DXR 1.1, Direct3D 12): usa os núcleos de RT da placa, com 3 passadas e nota pela mediana",
-            "sim" => "Quanto FPS a CPU aguenta numa simulação de jogo com milhares de unidades",
-            "mem" => "Latência e banda da RAM e velocidade de carregamento do disco",
-            "disk" => "Velocidade de leitura e escrita do disco: sequencial e acessos aleatórios de 4 KB, no estilo CrystalDiskMark",
-            _ => "Benchmark de CPU por renderização 3D (path tracing), no mesmo princípio do Cinebench",
-        };
-        UpdateGameBenchHistory();
-    }
-
-    private void SaveBenchRecord(string test, double score, string summary)
-    {
-        AddEvent("", "Benchmark concluído", summary, "");
-        _settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, test, score, summary));
-        // Mantém os 10 mais recentes de cada teste.
-        _settings.BenchRecords = _settings.BenchRecords.GroupBy(r => r.Test).SelectMany(g => g.Take(10))
-                                          .OrderByDescending(r => r.Date).ToList();
-        _settings.Save();
-        UpdateGameBenchHistory();
-    }
-
-    private void UpdateGameBenchHistory()
-    {
-        List<MeterItem> For(string test)
-        {
-            var list = _settings.BenchRecords.Where(r => r.Test == test).ToList();
-            double best = list.Count > 0 ? list.Max(r => r.Score) : 1;
-            return list.Select(r => new MeterItem($"{r.Date:dd/MM HH:mm}", r.Summary, best > 0 ? r.Score / best : 0)).ToList();
-        }
-        GbHistory.ItemsSource = For("gpu");
-        RtHistory.ItemsSource = RtHistoryItems();
-        SimHistory.ItemsSource = For("sim");
-        MemHistory.ItemsSource = For("mem");
-        DiskHistory.ItemsSource = For("disk");
-    }
-
-    private void SetGameBenchRunning(Button btn, bool running)
-    {
-        _gameBenchRunning = running;
-        btn.Content = running ? "CANCELAR" : "INICIAR";
-        btn.Style = (Style)FindResource(running ? "OutlineButton" : "PrimaryButton");
-        BenchTestPanel.IsEnabled = !running;
-    }
-
-    // ----- Cena de jogo (GPU) -----
-
-    private async void BtnGpuBench_Click(object sender, RoutedEventArgs e)
-    {
-        if (_gameBenchRunning) { _gpuBench?.Cancel(); return; }
-        if (AnyBenchRunning || TestRunning) { GbStatus.Text = "Termine o outro teste antes."; return; }
-
-        var size = (CheckedTag(GbResPanel) ?? "1920x1080").Split('x').Select(int.Parse).ToArray();
-        int secs = int.Parse(CheckedTag(GbDurPanel) ?? "60");
-        _gpuBench = new GpuGameBench
-        {
-            Width = size[0], Height = size[1], Duration = TimeSpan.FromSeconds(secs),
-            AdapterName = _gpus.Count > 0 ? _gpus[0].Name : ""
-        };
-        SetGameBenchRunning(BtnGpuBench, true);
-        GbResult.ItemsSource = null;
-        var bench = _gpuBench;
-        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
-        {
-            GbFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
-            GbProgress.ScaleX = bench.Progress;
-            GbStatus.Text = $"Rodando · {size[0]}x{size[1]} · {bench.Progress:P0}";
-        }, Dispatcher);
-        timer.Start();
-        _gpuBenchActive = true;
-        GbGpuNow.Text = "sensores pausados";
-        bool overlayWasOn = ChkOverlay.IsChecked == true;
-        if (overlayWasOn) ChkOverlay.IsChecked = false; // o overlay também consulta a GPU
-
-        // Thread dedicada: a cena roda num loop próprio com prioridade alta.
-        var r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        timer.Stop();
-        _gpuBenchActive = false;
-        if (overlayWasOn) ChkOverlay.IsChecked = true;
-        GbGpuNow.Text = "—";
-        SetGameBenchRunning(BtnGpuBench, false);
-        GbProgress.ScaleX = 0;
-        GbFpsNow.Text = "—";
-
-        if (r == null)
-        {
-            GbStatus.Text = bench.Cancelled ? "Cancelado" : $"Falhou: {bench.Error}";
-            return;
-        }
-        GbStatus.Text = $"Concluído · {r.Adapter}";
-        GbResult.ItemsSource = new[]
-        {
-            new KeyValuePair<string, string>("Nota", $"{r.Score:N0} pts"),
-            new KeyValuePair<string, string>("FPS médio", $"{r.AvgFps:0.0}"),
-            new KeyValuePair<string, string>("1% low", $"{r.Low1Fps:0.0}"),
-            new KeyValuePair<string, string>("Resolução", $"{r.Width}x{r.Height}"),
-            new KeyValuePair<string, string>("Frames", $"{r.Frames:N0}"),
-        };
-        SaveBenchRecord("gpu", r.Score, $"{r.Score:N0} pts · {r.AvgFps:0} FPS · {r.Height}p");
-    }
-
-    // ----- Simulação de jogo (CPU) -----
-
-    private async void BtnSimBench_Click(object sender, RoutedEventArgs e)
-    {
-        if (_gameBenchRunning) { _gameBenchCts?.Cancel(); return; }
-        if (AnyBenchRunning || TestRunning) { SimStatus.Text = "Termine o outro teste antes."; return; }
-
-        int secs = int.Parse(CheckedTag(SimDurPanel) ?? "20");
-        _simBitmap ??= new System.Windows.Media.Imaging.WriteableBitmap(SimView, SimView, 96, 96, PixelFormats.Bgra32, null);
-        if (_simPixels.Length == 0) _simPixels = new int[SimView * SimView];
-        SimImage.Source = _simBitmap;
-        SimIdle.Visibility = Visibility.Collapsed;
-
-        var sim = new GameSimBench();
-        _gameBenchCts = new CancellationTokenSource();
-        var ct = _gameBenchCts.Token;
-        SetGameBenchRunning(BtnSimBench, true);
-        SimResult.ItemsSource = null;
-        SimStatus.Text = "Aquecendo (2 s)…";
-        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Render, (_, _) =>
-        {
-            DrawSim(sim);
-            SimProgress.ScaleX = sim.Progress;
-            if (sim.FramesDone > 0) SimStatus.Text = $"Simulando · {sim.Progress:P0}";
-            SimFpsNow.Text = sim.CurrentFps > 0 ? $"{sim.CurrentFps:0} FPS" : "";
-        }, Dispatcher);
-        timer.Start();
-
-        var r = await Task.Run(() => sim.Run(TimeSpan.FromSeconds(secs), ct));
-        timer.Stop();
-        bool cancelled = ct.IsCancellationRequested;
-        SetGameBenchRunning(BtnSimBench, false);
-        SimProgress.ScaleX = 0;
-        SimFpsNow.Text = "";
-        if (cancelled) { SimStatus.Text = "Cancelado"; return; }
-
-        SimStatus.Text = $"Concluído · {r.Frames:N0} frames em {r.Seconds:0} s";
-        SimResult.ItemsSource = new[]
-        {
-            new KeyValuePair<string, string>("FPS médio (nota)", $"{r.AvgFps:0}"),
-            new KeyValuePair<string, string>("1% low", $"{r.Low1Fps:0}"),
-            new KeyValuePair<string, string>("Thread principal", $"{r.MainThreadMs:0.00} ms/frame"),
-            new KeyValuePair<string, string>("Física + IA (paralelo)", $"{r.ParallelMs:0.00} ms/frame"),
-            new KeyValuePair<string, string>("Unidades", $"{GameSimBench.Entities:N0}"),
-        };
-        SaveBenchRecord("sim", r.Score, $"{r.AvgFps:0} FPS · 1% low {r.Low1Fps:0}");
-    }
-
-    /// <summary>Vista de cima da batalha: time A em branco, time B em cinza.</summary>
-    private void DrawSim(GameSimBench sim)
-    {
-        Array.Fill(_simPixels, unchecked((int)0xFF050505));
-        float[] xs = sim.ViewX, ys = sim.ViewY; byte[] team = sim.ViewTeam;
-        float k = SimView / GameSimBench.World;
-        for (int i = 0; i < GameSimBench.Entities; i++)
-        {
-            int px = (int)(xs[i] * k), py = (int)(ys[i] * k);
-            if ((uint)px < SimView && (uint)py < SimView)
-                _simPixels[py * SimView + px] = team[i] == 0 ? unchecked((int)0xFFF5F5F5) : unchecked((int)0xFF5A5A5A);
-        }
-        _simBitmap!.WritePixels(new Int32Rect(0, 0, SimView, SimView), _simPixels, SimView * 4, 0);
-    }
-
-    // ----- Memória e carregamento -----
-
-    private async void BtnMemBench_Click(object sender, RoutedEventArgs e)
-    {
-        if (_gameBenchRunning) { _gameBenchCts?.Cancel(); return; }
-        if (AnyBenchRunning || TestRunning) { MemStatus.Text = "Termine o outro teste antes."; return; }
-
-        _gameBenchCts = new CancellationTokenSource();
-        var ct = _gameBenchCts.Token;
-        SetGameBenchRunning(BtnMemBench, true);
-        var rows = new List<MemRow>();
-        void Show() => MemResult.ItemsSource = rows.ToList();
-        (string Phase, double Frac) progress = ("", 0);
-        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(150), DispatcherPriority.Normal, (_, _) =>
-        {
-            MemStatus.Text = progress.Phase;
-            MemProgress.ScaleX = progress.Frac;
-        }, Dispatcher);
-        timer.Start();
-
-        try
-        {
-            progress = ("Medindo latência da RAM…", 0.05);
-            double lat = await Task.Run(() => MemoryBench.MeasureLatencyNs(ct));
-            ct.ThrowIfCancellationRequested();
-            rows.Add(new MemRow("Latência da RAM", $"{lat:0.0} ns", "Acesso aleatório. Menor é melhor; pesa muito em jogos competitivos."));
-            Show();
-
-            progress = ("Medindo banda da RAM…", 0.2);
-            var bw = await Task.Run(() => MemoryBench.MeasureBandwidth(ct));
-            ct.ThrowIfCancellationRequested();
-            rows.Add(new MemRow("Banda de leitura da RAM", $"{bw.Read:0.0} GB/s", "Todas as threads lendo em sequência."));
-            rows.Add(new MemRow("Banda de cópia da RAM", $"{bw.Copy:0.0} GB/s", "Leitura + escrita."));
-            Show();
-
-            var load = await Task.Run(() => MemoryBench.MeasureLoading((phase, f) => progress = (phase, 0.35 + f * 0.6), ct));
-            rows.Add(new MemRow($"SSD {load.Drive} · leitura sequencial", $"{load.SeqReadMBs:N0} MB/s", "Pacote de 512 MB, sem cache do Windows."));
-            rows.Add(new MemRow("Assets pequenos", $"{load.FilesPerSec:N0} arq/s",
-                                $"Mil arquivos de 64 KB com 8 threads ({load.SmallFilesMBs:N0} MB/s), como engines modernas."));
-            rows.Add(new MemRow("Carregamento do mapa", $"{load.MapLoadSeconds:0.00} s", "Pacote + assets: quanto menor, mais rápido o jogo carrega."));
-            Show();
-
-            MemStatus.Text = "Concluído · arquivos de teste apagados";
-            // Nota para a barra do histórico: mais rápido = maior (inverso da latência × velocidade de carga).
-            SaveBenchRecord("mem", 1000 / lat + 10 / load.MapLoadSeconds,
-                            $"{lat:0} ns · {bw.Read:0} GB/s · mapa {load.MapLoadSeconds:0.00} s");
-        }
-        catch (OperationCanceledException) { MemStatus.Text = "Cancelado (arquivos de teste apagados)"; }
-        catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
-        finally
-        {
-            timer.Stop();
-            MemProgress.ScaleX = 0;
-            SetGameBenchRunning(BtnMemBench, false);
-        }
     }
 
     // ---------------- Overlay ----------------
@@ -1158,67 +688,12 @@ public partial class MainWindow : Window
     {
         if (msg == 0x0312 && wParam.ToInt32() == HotkeyId) // WM_HOTKEY
         {
-            ChkOverlay.IsChecked = ChkOverlay.IsChecked != true;
+            PageOverlay.Toggle();
             handled = true;
         }
         else if (msg == 0x0219) // WM_DEVICECHANGE
             OnDeviceChange(wParam.ToInt32(), lParam);
         return IntPtr.Zero;
-    }
-
-    private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
-    {
-        if (ChkOverlay.IsChecked == true)
-        {
-            _overlay ??= new OverlayWindow();
-            ApplyOverlayOptions();
-            _overlay.Show();
-            _overlayTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Normal,
-                                                  (_, _) => UpdateOverlay(), Dispatcher);
-            _overlayTimer.Start();
-            UpdateOverlay();
-        }
-        else
-        {
-            _overlayTimer?.Stop();
-            _overlay?.Hide();
-        }
-    }
-
-    private void OvOption_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!_overlayReady) return;
-        _settings.OverlayCorner = CheckedTag(OvCornerPanel) ?? "TL";
-        _settings.OverlayScale = double.Parse(CheckedTag(OvScalePanel) ?? "1", CultureInfo.InvariantCulture);
-        _settings.Save();
-        ApplyOverlayOptions();
-    }
-
-    private void ApplyOverlayOptions()
-    {
-        if (_overlay == null) return;
-        _overlay.Corner = _settings.OverlayCorner;
-        _overlay.SetScale(_settings.OverlayScale);
-        _overlay.Reposition();
-    }
-
-    private void UpdateOverlay()
-    {
-        var f = _frames.GetForegroundStats();
-        if (_overlay != null && _overlay.IsVisible)
-        {
-            _overlay.Update(f, BuildOverlayLines(f), OvShow, OvShow.Contains("clock") ? DateTime.Now.ToString("HH:mm") : null);
-            _overlay.KeepOnTop(); // o jogo pode ter passado na frente (janela sem borda "sempre no topo")
-        }
-        UpdateOverlayStatus(f);
-    }
-
-
-    private void UpdateOverlayStatus(FrameStats? f)
-    {
-        if (_frames.Error != null) OvStatus.Text = $"Detecção de FPS indisponível: {_frames.Error}";
-        else if (f != null) OvStatus.Text = $"Ativa · {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) · 1% low {f.Low1Fps:0}";
-        else OvStatus.Text = "Ativa · aguardando um jogo em primeiro plano";
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -1227,307 +702,6 @@ public partial class MainWindow : Window
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     // ---------------- Sensores ----------------
-
-    // ---------------- Stress test ----------------
-
-    private bool TestRunning => _stress.Running || _gpuBurnOn;
-
-    private void BtnStress_Click(object sender, RoutedEventArgs e)
-    {
-        if (TestRunning) StopStress("Parado pelo usuário");
-        else StartStress();
-    }
-
-    private void ChkRam_Click(object sender, RoutedEventArgs e)
-    {
-        if (RamFractionPanel != null) RamFractionPanel.IsEnabled = ChkRam.IsChecked == true;
-    }
-
-    private void ChkGpu_Click(object sender, RoutedEventArgs e)
-    {
-        if (GpuOptions != null) GpuOptions.IsEnabled = GpuTempLimit.IsEnabled = ChkGpu.IsChecked == true;
-        if (PageStress != null) DrawChart(); // mostra/oculta a linha de limite da GPU
-    }
-
-    private static string? CheckedTag(Panel panel)
-        => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
-
-    private void StartStress()
-    {
-        StressHint.Text = "";
-        bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
-        if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
-
-        if (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
-            || _tempLimit < 40 || _tempLimit > 110)
-        {
-            StressHint.Text = "Limite da CPU deve estar entre 40 e 110 °C.";
-            return;
-        }
-        if (gpu && (!double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _gpuTempLimit)
-                    || _gpuTempLimit < 40 || _gpuTempLimit > 100))
-        {
-            StressHint.Text = "Limite da GPU deve estar entre 40 e 100 °C.";
-            return;
-        }
-        if (!double.TryParse(TxtDuration.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double minutes) || minutes < 0)
-        {
-            StressHint.Text = "Duração inválida.";
-            return;
-        }
-        if ((cpu || ram) && _monitor.CpuTemperature == null)
-        {
-            string why = SensorMonitor.IsPawnIOInstalled
-                ? ""
-                : "\n\nCausa provável: o driver PawnIO não está instalado. Instale com:\n" +
-                  "winget install namazso.PawnIO\ne reabra o PURGEX.";
-            var r = MessageBox.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
-                                    "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
-                                    "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
-        }
-        if (gpu && MainGpuTemp() == null)
-        {
-            var r = MessageBox.Show("Nenhum sensor de temperatura da GPU foi encontrado, então o corte automático " +
-                                    "por temperatura da GPU NÃO funcionará. Continuar mesmo assim?",
-                                    "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
-        }
-
-        double fraction = double.Parse(CheckedTag(RamFractionPanel) ?? "0.6", CultureInfo.InvariantCulture);
-
-        _stressDuration = TimeSpan.FromMinutes(minutes);
-        _stressStart = DateTime.Now;
-        _stressMaxTemp = 0;
-        _gpuMaxTemp = 0;
-        _tempHistory.Clear();
-        _gpuTempHistory.Clear();
-
-        if (cpu || ram) _stress.Start(cpu, ram, fraction);
-
-        string gpuDesc = "não";
-        if (gpu)
-        {
-            string res = CheckedTag(GpuResPanel) ?? "1920x1080";
-            int msaa = int.Parse(CheckedTag(GpuMsaaPanel) ?? "4");
-            var intensity = (CheckedTag(GpuIntensityPanel) ?? "128,48").Split(',').Select(int.Parse).ToArray();
-            bool full = res == "full";
-            var size = full ? new[] { 0, 0 } : res.Split('x').Select(int.Parse).ToArray();
-            _burn.Start(new GpuBurnSettings
-            {
-                Fullscreen = full, Width = size[0], Height = size[1], Msaa = msaa,
-                Shells = intensity[0], Iterations = intensity[1],
-                AdapterName = _gpus.Count > 0 ? _gpus[0].Name : ""
-            });
-            _gpuBurnOn = true;
-            gpuDesc = $"sim ({(full ? "tela cheia" : res)}, {(msaa > 1 ? $"MSAA {msaa}x" : "sem MSAA")}, " +
-                      $"{GpuIntensityPanel.Children.OfType<RadioButton>().First(r => r.IsChecked == true).Content}, limite {_gpuTempLimit:0} °C)";
-        }
-
-        SetStressControls(running: true);
-        SetStatus("Rodando", alert: false);
-        UpdateStressHardware();
-        Log($"Iniciado · CPU {(cpu ? $"sim (limite {_tempLimit:0} °C)" : "não")} · RAM {(ram ? $"sim ({fraction:P0} da livre)" : "não")} · " +
-            $"GPU {gpuDesc} · {(minutes > 0 ? $"{minutes:0.##} min" : "sem limite de tempo")}");
-    }
-
-    private void StopStress(string reason)
-    {
-        if (TestRunning) AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
-        if (!TestRunning) return;
-        var errors = _stress.MemoryErrors;
-        var passes = _stress.MemoryPasses;
-        bool hadRam = _stress.MemoryAllocatedBytes > 0;
-        bool hadCpu = _stress.Running;
-        _stress.Stop();
-
-        string gpuSummary = "";
-        if (_gpuBurnOn)
-        {
-            _burn.Stop();
-            _gpuBurnOn = false;
-            // "Pontuação" no estilo FurMark: frames renderizados e FPS médio.
-            gpuSummary = $" · GPU: {_burn.Frames:N0} frames, média {_burn.AverageFps:0} FPS, temp. máx. {_gpuMaxTemp:0.#} °C";
-        }
-        SetStressControls(running: false);
-
-        bool aborted = reason.StartsWith("ABORTADO");
-        SetStatus(aborted ? "Abortado" : "Parado", alert: aborted);
-        Log($"{reason} · duração {DateTime.Now - _stressStart:hh\\:mm\\:ss}" +
-            (hadCpu ? $" · CPU temp. máx. {_stressMaxTemp:0.#} °C" : "") +
-            (hadRam ? $" · RAM {passes} passes, {errors} erros" : "") + gpuSummary);
-    }
-
-    private void SetStressControls(bool running)
-    {
-        BtnStress.Content = running ? "PARAR" : "INICIAR";
-        BtnStress.Style = (Style)FindResource(running ? "OutlineButton" : "PrimaryButton");
-        ChkCpu.IsEnabled = ChkRam.IsEnabled = ChkGpu.IsEnabled = !running;
-        RamFractionPanel.IsEnabled = !running && ChkRam.IsChecked == true;
-        GpuOptions.IsEnabled = GpuTempLimit.IsEnabled = !running && ChkGpu.IsChecked == true;
-        TempLimit.IsEnabled = TxtDuration.IsEnabled = !running;
-        SideStress.Text = running ? "rodando" : "parado";
-    }
-
-    /// <summary>Alerta = cartão invertido (branco com texto preto).</summary>
-    private void SetStatus(string text, bool alert)
-    {
-        StStatus.Text = text;
-        StatusCard.Background = alert ? Fg : Card;
-        StStatus.Foreground = alert ? Ink : Fg;
-        StStatusLabel.Foreground = alert ? Ink : Muted;
-    }
-
-    /// <summary>Temperatura do núcleo da GPU principal (dedicada).</summary>
-    private float? MainGpuTemp()
-    {
-        if (_gpus.Count == 0) return null;
-        var temps = _monitor.Rows.Where(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Temperature).ToList();
-        return (temps.FirstOrDefault(r => r.Name == "GPU Core") ?? temps.FirstOrDefault())?.RawValue;
-    }
-
-    /// <summary>Consumo da GPU principal: NVML quando disponível, senão LibreHardwareMonitor.</summary>
-    private float? MainGpuPower()
-    {
-        if (_gpus.Count == 0) return null;
-        var g = _gpus[0];
-        if (g.NvmlHandle != IntPtr.Zero && g.LivePowerW() is float w) return w;
-        return _monitor.Rows.FirstOrDefault(r => r.Hardware == g.Name && r.Type == SensorType.Power)?.RawValue;
-    }
-
-    private string MainGpuPerfCap()
-    {
-        if (_gpus.Count == 0) return "";
-        return _gpus[0].LiveExtras().FirstOrDefault(kv => kv.Key.StartsWith("PerfCap")).Value ?? "";
-    }
-
-    private void UpdateStressPanel()
-    {
-        float? temp = _monitor.CpuTemperature;
-        float? load = _monitor.CpuLoad;
-        float? power = _monitor.CpuPower;
-        float? gTemp = MainGpuTemp();
-        float? gPower = MainGpuPower();
-
-        if (temp is float t)
-        {
-            _tempHistory.Add(t);
-            if (_tempHistory.Count > HistoryLength) _tempHistory.RemoveAt(0);
-            if (_stress.Running && t > _stressMaxTemp) _stressMaxTemp = t;
-        }
-        if (gTemp is float gt)
-        {
-            _gpuTempHistory.Add(gt);
-            if (_gpuTempHistory.Count > HistoryLength) _gpuTempHistory.RemoveAt(0);
-            if (_gpuBurnOn && gt > _gpuMaxTemp) _gpuMaxTemp = gt;
-        }
-
-        StTemp.Text = SideTemp.Text = temp == null ? "—" : $"{temp:0.#} °C";
-        StTempMax.Text = _stressMaxTemp > 0 ? $"máx. {_stressMaxTemp:0.#} °C" : "máx. —";
-        SideLoad.Text = load == null ? "—" : $"{load:0} %";
-        StLoad.Text = load == null ? "carga —" : $"carga {load:0} %";
-        StPower.Text = power == null ? "—" : $"{power:0.#} W";
-
-        StGpuTemp.Text = gTemp == null ? "—" : $"{gTemp:0.#} °C";
-        StGpuTempMax.Text = _gpuMaxTemp > 0 ? $"máx. {_gpuMaxTemp:0.#} °C" : "máx. —";
-        StGpuPower.Text = gPower == null ? "—" : $"{gPower:0.#} W";
-        string cap = MainGpuPerfCap();
-        StGpuCap.Text = cap.Length > 0 ? $"limitador: {cap}" : "—";
-        StFps.Text = _gpuBurnOn && _burn.Fps > 0 ? $"{_burn.Fps:0}" : "—";
-        StFpsAvg.Text = _gpuBurnOn && _burn.AverageFps > 0 ? $"média {_burn.AverageFps:0}" : "média —";
-
-        if (TestRunning)
-        {
-            var elapsed = DateTime.Now - _stressStart;
-            StElapsed.Text = elapsed.ToString(@"hh\:mm\:ss");
-            StRam.Text = _stress.MemoryAllocatedBytes > 0
-                ? $"{_stress.MemoryPasses} / {_stress.MemoryErrors}"
-                : "—";
-
-            if (_stress.Running && temp >= _tempLimit)
-                StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
-            else if (_gpuBurnOn && gTemp >= _gpuTempLimit)
-                StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");
-            else if (_stress.MemoryErrors > 0)
-                StopStress($"ABORTADO: {_stress.MemoryErrors} erros de memória detectados");
-            else if (_gpuBurnOn && !_burn.Running)
-                StopStress(_burn.Error != null ? $"ABORTADO: falha na GPU ({_burn.Error})"
-                                               : "Janela da GPU fechada pelo usuário");
-            else if (_stressDuration > TimeSpan.Zero && elapsed >= _stressDuration)
-                StopStress("Concluído (tempo esgotado)");
-        }
-
-        if (PageStress.IsVisible) DrawChart();
-    }
-
-    /// <summary>Linha com CPU, GPU e RAM da máquina no topo do registro, para constar em capturas de tela.</summary>
-    private void UpdateStressHardware()
-    {
-        var (total, _) = Optimizer.MemoryStatus();
-        string gpus = _gpus.Count > 0 ? string.Join(" + ", _gpus.Select(g => g.Name)) : "—";
-        string ram = total > 0 ? $"{total / 1073741824.0:0.#} GB" : "—";
-        StressHw.Text = $"CPU: {(_cpuName.Length > 0 ? _cpuName : "—")}  ·  GPU: {gpus}  ·  RAM: {ram}";
-    }
-
-    private void Log(string msg)
-    {
-        StressLog.Items.Add($"{DateTime.Now:HH:mm:ss}  {msg}");
-        StressLog.ScrollIntoView(StressLog.Items[^1]);
-    }
-
-    private void TempChart_SizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
-
-    /// <summary>Desenha o histórico de temperatura da CPU (branco) e da GPU (cinza) com as linhas de limite.</summary>
-    private void DrawChart()
-    {
-        TempChart.Children.Clear();
-        double w = TempChart.ActualWidth, h = TempChart.ActualHeight;
-        if (w < 50 || h < 40) return;
-
-        const double left = 36, top = 6, bottom = 6;
-        double plotW = w - left, plotH = h - top - bottom;
-        double yMin = 20, yMax = Math.Max(110, Math.Max(_tempLimit, _gpuTempLimit) + 10);
-        double Y(double v) => top + plotH * (1 - (Math.Clamp(v, yMin, yMax) - yMin) / (yMax - yMin));
-
-        var gridBrush = (Brush)FindResource("Line");
-        for (double v = yMin; v <= yMax; v += 20)
-        {
-            TempChart.Children.Add(new Line { X1 = left, X2 = w, Y1 = Y(v), Y2 = Y(v), Stroke = gridBrush });
-            var lbl = new TextBlock { Text = $"{v:0}°", FontSize = 10, Foreground = (Brush)FindResource("Faint"),
-                                      FontFamily = (FontFamily)FindResource("Mono") };
-            Canvas.SetLeft(lbl, 0); Canvas.SetTop(lbl, Y(v) - 7);
-            TempChart.Children.Add(lbl);
-        }
-
-        void LimitLine(double v, Brush b) => TempChart.Children.Add(new Line
-        {
-            X1 = left, X2 = w, Y1 = Y(v), Y2 = Y(v),
-            Stroke = b, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 3 }
-        });
-        LimitLine(_tempLimit, Muted);
-        if (ChkGpu.IsChecked == true) LimitLine(_gpuTempLimit, (Brush)FindResource("Faint"));
-
-        double step = plotW / (HistoryLength - 1);
-        void Series(List<double> data, Brush stroke, bool fill)
-        {
-            if (data.Count < 2) return;
-            int offset = HistoryLength - data.Count; // alinha à direita
-            var line = new Polyline { Stroke = stroke, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round };
-            for (int i = 0; i < data.Count; i++)
-                line.Points.Add(new Point(left + (offset + i) * step, Y(data[i])));
-            if (fill)
-            {
-                var area = new Polygon { Fill = new SolidColorBrush(Color.FromArgb(0x16, ((SolidColorBrush)FindResource("Fg")).Color.R, ((SolidColorBrush)FindResource("Fg")).Color.G, ((SolidColorBrush)FindResource("Fg")).Color.B)) };
-                foreach (var p in line.Points) area.Points.Add(p);
-                area.Points.Add(new Point(line.Points[^1].X, top + plotH));
-                area.Points.Add(new Point(line.Points[0].X, top + plotH));
-                TempChart.Children.Add(area);
-            }
-            TempChart.Children.Add(line);
-        }
-        Series(_gpuTempHistory, Muted, fill: false);
-        Series(_tempHistory, Fg, fill: true);
-    }
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
