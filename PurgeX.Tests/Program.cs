@@ -547,6 +547,35 @@ internal static class Program
             Assert.Equal(@"C:\temp\parado.exe", remove[0]);
         });
 
+        r.Test("Layout: janela cabe na area util de notebook 1366x768", () =>
+        {
+            // Area util ~1366x728 depois da barra de tarefas; 1320x840 nao caberia.
+            var (w, h, left, top) = CoreLogic.FitWindowToWorkArea(1320, 840, 1120, 660, 0, 0, 1366, 728);
+            Assert.Equal(1320, w);
+            Assert.Equal(728, h);
+            Assert.Equal(23, left);
+            Assert.Equal(0, top);
+        });
+
+        r.Test("Layout: minimos tambem respeitam a area util", () =>
+        {
+            // Tela 1024x600 a 125% de DPI deixa ~819x460 DIPs: os minimos do XAML nao podem vencer.
+            var (w, h, left, top) = CoreLogic.FitWindowToWorkArea(1320, 840, 1120, 660, 0, 0, 819, 460);
+            Assert.Equal(819, w);
+            Assert.Equal(460, h);
+            Assert.Equal(0, left);
+            Assert.Equal(0, top);
+        });
+
+        r.Test("Layout: tela grande mantem o tamanho original", () =>
+        {
+            var (w, h, left, top) = CoreLogic.FitWindowToWorkArea(1320, 840, 1120, 660, 0, 0, 2560, 1400);
+            Assert.Equal(1320, w);
+            Assert.Equal(840, h);
+            Assert.Equal(620, left);
+            Assert.Equal(280, top);
+        });
+
         r.Test("Retenção: quarentenas guardam só as mais recentes", () =>
         {
             var files = new[]

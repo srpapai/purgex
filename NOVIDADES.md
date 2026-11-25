@@ -1,3 +1,8 @@
+## Novidades da v0.42.0
+
+- **Janela adaptada à tela**: o tamanho inicial respeita a área útil do monitor e é centralizado nela. Notebook 1366×768 abre sem cortar a barra; monitor grande mantém 1320×840.
+- **Validação**: build sem avisos, 62 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.41.0
 
 - **Sem CI, sem release automática**: removido `.github/workflows/publicar.yml`, que publicava no GitHub a cada push. Nada é enviado para fora; o build continua sendo apenas o `publicar-para-mim.bat` local.

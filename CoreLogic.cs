@@ -11,6 +11,24 @@ namespace PurgeX;
 /// </summary>
 public static class CoreLogic
 {
+    /// <summary>
+    /// Tamanho/posição iniciais da janela dentro da área útil do monitor. Nunca devolve valores
+    /// maiores que a área útil, mesmo que os mínimos do XAML sejam maiores que ela.
+    /// </summary>
+    public static (double Width, double Height, double Left, double Top) FitWindowToWorkArea(
+        double width, double height, double minWidth, double minHeight,
+        double workLeft, double workTop, double workWidth, double workHeight)
+    {
+        if (workWidth <= 0 || workHeight <= 0) return (width, height, double.NaN, double.NaN);
+        minWidth = Math.Min(minWidth, workWidth);
+        minHeight = Math.Min(minHeight, workHeight);
+        width = Math.Clamp(Math.Min(width, workWidth), minWidth, workWidth);
+        height = Math.Clamp(Math.Min(height, workHeight), minHeight, workHeight);
+        return (width, height,
+                workLeft + Math.Max(0, (workWidth - width) / 2),
+                workTop + Math.Max(0, (workHeight - height) / 2));
+    }
+
     /// <summary>Ajustes que não entram no preset "Otimizar para jogos" (só em "Máximo desempenho").</summary>
     public static readonly HashSet<string> MaxPerfOnlyTweakIds = new(StringComparer.OrdinalIgnoreCase)
     {

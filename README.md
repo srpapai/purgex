@@ -1,4 +1,4 @@
-# PURGEX — v0.41.0
+# PURGEX — v0.42.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,11 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.42.0
+
+- **Layout que cabe na tela**: a janela inicial de 1320×840 passa a ser limitada à área útil do monitor e centralizada nela. Em notebooks 1366×768 a barra de título e a base da página não ficam mais cortadas; em telas grandes o tamanho original é mantido.
+- **Testes**: build sem avisos, 62 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.41.0
 

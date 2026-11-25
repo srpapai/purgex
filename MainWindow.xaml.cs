@@ -75,9 +75,24 @@ public partial class MainWindow : Window
     private Brush Muted => (Brush)FindResource("Muted");
     private Brush Card => (Brush)FindResource("Card");
 
+    /// <summary>Ajusta o tamanho inicial à área útil do monitor e centraliza nela.</summary>
+    private void FitToWorkArea()
+    {
+        var work = SystemParameters.WorkArea;
+        var (w, h, left, top) = CoreLogic.FitWindowToWorkArea(
+            Width, Height, MinWidth, MinHeight, work.Left, work.Top, work.Width, work.Height);
+        MinWidth = Math.Min(MinWidth, work.Width);
+        MinHeight = Math.Min(MinHeight, work.Height);
+        Width = w;
+        Height = h;
+        if (!double.IsNaN(left)) Left = left;
+        if (!double.IsNaN(top)) Top = top;
+    }
+
     public MainWindow(string? startPage = null)
     {
         InitializeComponent();
+        FitToWorkArea(); // 1320x840 não cabe em notebook 1366x768: sem isto a barra ficava cortada
         App.Mark("ctor: XAML + paginas");
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
