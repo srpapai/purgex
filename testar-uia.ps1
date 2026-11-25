@@ -338,14 +338,14 @@ try {
                 } else { Write-Host "OK    Filtro rapido: ToggleKeys encontrado pelo ID" }
 
                 $search = Find-ById $optWin "TweakSearch"
-                if ($search) { Set-Value $search "wer_off" }
+                if ($search) { Set-Value $search "sem relatorio de erro" }
                 Start-Sleep -Milliseconds 900
                 $optWin = Wait-AppWindow $proc.Id 5
                 $wers = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
                 if ($wers -ne 1) {
-                    Write-Host "FALHA PageOptimize : relatorio de erro nao apareceu sozinho no filtro ($wers)"
+                    Write-Host "FALHA PageOptimize : 'sem relatorio' sem acento nao encontrou o ajuste ($wers)"
                     $failures++
-                } else { Write-Host "OK    Filtro rapido: relatorio de erro encontrado pelo ID" }
+                } else { Write-Host "OK    Filtro rapido: 'sem relatorio' sem acento encontrou o ajuste" }
 
                 $clear = Find-ById $optWin "BtnClearFilter"
                 if ($clear) { Invoke-Element $clear }
@@ -457,8 +457,9 @@ try {
         }
     }
     # 4) Com o modo avançado ativado, a ação antes travada volta a ficar disponível.
-    Set-AdvancedMode $true
+    # Para o app antes de escrever settings.json: ao sair, ele poderia sobrescrever o modo.
     Stop-PurgeX
+    Set-AdvancedMode $true
     $advProc = Start-Process -FilePath $Exe -ArgumentList "--page=PageOc" -Verb RunAs -PassThru
     $advWin = Wait-AppWindow $advProc.Id $TimeoutSeconds
     $unlocked = $null
@@ -476,6 +477,7 @@ try {
     } else {
         Write-Host "OK    Modo avancado liberou a acao de OC"
     }
+    Stop-PurgeX
     Set-AdvancedMode $false
 } finally {
     Stop-PurgeX

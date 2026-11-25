@@ -102,8 +102,19 @@ public static class CoreLogic
     public static bool TweakMatchesSearch(string? search, params string?[] fields)
     {
         if (string.IsNullOrWhiteSpace(search)) return true;
-        string query = search.Trim();
-        return fields.Any(f => f is not null && f.Contains(query, StringComparison.OrdinalIgnoreCase));
+        string query = FoldForSearch(search.Trim());
+        return fields.Any(f => f is not null && FoldForSearch(f).Contains(query, StringComparison.Ordinal));
+    }
+
+    /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
+    private static string FoldForSearch(string value)
+    {
+        string normalized = value.Normalize(NormalizationForm.FormD);
+        var folded = new StringBuilder(normalized.Length);
+        foreach (char c in normalized)
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                folded.Append(char.ToLowerInvariant(c));
+        return folded.ToString();
     }
 
     private static readonly string[] ForbiddenTweakPathParts =

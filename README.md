@@ -1,4 +1,4 @@
-# PURGEX — v0.53.0
+# PURGEX — v0.54.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,12 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.54.0
+
+- **Busca realmente sem acento**: `TweakMatchesSearch` agora normaliza as duas pontas (NFD, sem marcas diacríticas e sem caixa). Procurar `Alternancia` encontra *Sem aviso de Teclas de Alternância*; procurar `GRAVACAO` encontra `gravação`. Vale para nome, descrição, efeito, status e ID — e continua sem ler registry ou `TweakBackup`.
+- **Regra pura e testada**: a dobra está em `CoreLogic`, com testes nos dois sentidos (com e sem acento) e contra falso positivo. Nenhum `x:Name`, `Tag`, `AutomationId`, gate ou ajuste de privacidade foi alterado.
+- **Validação**: build sem avisos, 94 testes de lógica, 33 verificações UIAutomation no build e no instalado (uma delas busca `sem relatorio` sem acento), 19 de regressão de UI em 1320×840 e 3440×1440.
 
 ## Novidades da v0.53.0
 

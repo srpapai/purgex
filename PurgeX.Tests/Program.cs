@@ -810,6 +810,14 @@ internal static class Program
             Assert.False(CoreLogic.TweakMatchesSearch("inexistente", "Sem Game DVR", "grava"));
         });
 
+        r.Test("Filtro rapido: acentos sao ignorados nos dois sentidos", () =>
+        {
+            Assert.True(CoreLogic.TweakMatchesSearch("Alternancia", "Sem aviso de Teclas de Alternância"));
+            Assert.True(CoreLogic.TweakMatchesSearch("Alternância", "Sem aviso de Teclas de Alternancia"));
+            Assert.True(CoreLogic.TweakMatchesSearch("GRAVACAO", "gravação em segundo plano"));
+            Assert.False(CoreLogic.TweakMatchesSearch("Alternância", "Teclas de Aderência"));
+        });
+
         r.Test("Filtro rapido: nenhum alvo de registry na busca", () =>
         {
             bool hit = CoreLogic.TweakMatchesSearch("AllowGameDVR", "Desativar Game DVR", "gravação");

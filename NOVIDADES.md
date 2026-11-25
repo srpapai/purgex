@@ -1,3 +1,12 @@
+## Novidades da v0.54.0
+
+- **`CoreLogic.FoldForSearch`**: a busca do filtro rápido passa a normalizar texto com `NormalizationForm.FormD`, remover `UnicodeCategory.NonSpacingMark` e aplicar `char.ToLowerInvariant` antes de comparar com `StringComparison.Ordinal`. Antes, `Contains(..., OrdinalIgnoreCase)` ignorava só a caixa — o README prometia “sem acento” e o código não cumpria.
+- **Simetria**: tanto `Alternancia` → `Alternância` quanto `Alternância` → `Alternancia` funcionam; `GRAVACAO` encontra `gravação`. O teste falso positivo (`Alternância` contra `Aderência`) continua negativo.
+- **Nada além da regra**: a mudança é pura, sem WPF, registry, backup ou efeito nos containers das listas. O filtro continua na `CollectionView`, preservando foco, IDs e os 5 ajustes de privacidade.
+- **UIA end-to-end**: a checagem que antes buscava `wer_off` agora busca `sem relatorio de erro` (sem acento), provando a correção na interface e não só na regra pura. O total segue em 33 verificações.
+- **Corrida no modo avançado**: a suíte agora fecha o app antes de escrever `AdvancedMode` em `settings.json`; antes, o processo que saía podia sobrescrever o valor recém-gravado e causar falha intermitente na checagem final.
+- **Validação**: build sem avisos, 94 testes de lógica, 33 verificações UIAutomation no build e no instalado, 19 de regressão de UI em 1320×840 e 3440×1440.
+
 ## Novidades da v0.53.0
 
 - **`testar-uia.ps1` com 33 verificações**: mantém as 22 páginas e as 6 checagens anteriores e acrescenta 5 no `PageOptimize`: presença de `TweakSearch`/`BtnClearFilter`/`ChipAll`, `ToggleKeys` encontrado pelo ID, relatório de erro encontrado pelo ID e `LIMPAR` restaurando a lista completa.
