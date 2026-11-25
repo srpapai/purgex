@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace PurgeX;
@@ -16,6 +17,7 @@ public partial class MainWindow
 
     private readonly Dictionary<string, RadioButton> _railByPage = new(StringComparer.OrdinalIgnoreCase);
     private bool _syncingRail;
+    private bool _sidebarHoverExpanded;
     private string? _currentPage;
 
     private static IEnumerable<T> FindVisualChildren<T>(DependencyObject root) where T : DependencyObject
@@ -82,8 +84,29 @@ public partial class MainWindow
         }
     }
 
-    private void BtnSidebarToggle_Click(object sender, RoutedEventArgs e) =>
+    private void BtnSidebarToggle_Click(object sender, RoutedEventArgs e)
+    {
+        // Clique fixa o estado escolhido; o hover não mexe na preferência salva.
+        CancelSidebarHover();
         ApplySidebarCollapsed(!_settings.SidebarCollapsed);
+    }
+
+    /// <summary>Expansão temporária ao passar o mouse, sem gravar settings.json.</summary>
+    private void Sidebar_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (!_settings.SidebarCollapsed || _sidebarHoverExpanded) return;
+        _sidebarHoverExpanded = true;
+        ApplySidebarCollapsed(false, save: false);
+    }
+
+    private void Sidebar_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (!_sidebarHoverExpanded) return;
+        _sidebarHoverExpanded = false;
+        if (_settings.SidebarCollapsed) ApplySidebarCollapsed(true, save: false);
+    }
+
+    private void CancelSidebarHover() => _sidebarHoverExpanded = false;
 
     private void ApplySidebarCollapsed(bool collapsed, bool save = true)
     {
@@ -125,6 +148,7 @@ public partial class MainWindow
         }
         ShowPage(page);
         LoadPageData(page);
+        CancelSidebarHover();
         ApplySidebarCollapsed(true);
     }
 }

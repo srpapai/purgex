@@ -2,7 +2,9 @@
 
 - **Mouse sem aceleração**: `mouse_no_accel` zera `MouseSpeed` e os dois limites em `HKCU\Control Panel\Mouse`, desligando a aceleração do ponteiro. Estado original preservado em `TweakBackup`.
 - **Sem aviso de Teclas de Aderência**: `sticky_keys_off` escreve `Flags=506` em `HKCU\Control Panel\Accessibility\StickyKeys` (sem atalho e sem o aviso), com volta para `62`.
-- **Validação**: build sem avisos, 89 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+- **Menu ao passar o mouse**: `Sidebar_MouseEnter` expande a barra de 76 para 256 px sem chamar `Save()`; `Sidebar_MouseLeave` volta ao estado salvo. Clique no botão ▤ continua fixando a preferência em `settings.json`.
+- **Histórico de páginas**: `_pageHistory` + `_historyIndex` em `MainWindow`; `Root_PreviewMouseDown` captura `XButton1`/`XButton2`, e `BtnBack`/`BtnForward` oferecem o mesmo controle na barra. Restaurar uma página do histórico usa o próprio `Nav_Checked`, sem gerar novo evento no histórico.
+- **Validação**: build sem avisos, 89 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440, além de sonda real de mouse para hover e histórico.
 
 ## Novidades da v0.49.0
 

@@ -67,7 +67,8 @@
         <!-- KeyValueRow e Meter vivem em Theme.xaml: também são usados por UserControls isolados. -->
     </Window.Resources>
 
-    <Border x:Name="Root" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+    <Border x:Name="Root" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+            PreviewMouseDown="Root_PreviewMouseDown">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="44"/>
@@ -82,6 +83,10 @@
             <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="18,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <Button x:Name="BtnSidebarToggle" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
                         ToolTip="Recolher menu" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                <Button x:Name="BtnBack" Style="{StaticResource CaptionButton}" Content="&#xE72B;" Click="BtnBack_Click"
+                        ToolTip="Voltar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                <Button x:Name="BtnForward" Style="{StaticResource CaptionButton}" Content="&#xE72A;" Click="BtnForward_Click"
+                        ToolTip="Avançar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button x:Name="BtnAdvanced" Style="{StaticResource CaptionButton}" Content="&#xE72E;" Click="BtnAdvanced_Click"
                         ToolTip="Modo avançado: desativado" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Image x:Name="TitleLogo" Source="Assets/logo.png" Width="22" Height="22" Margin="0,0,12,0" VerticalAlignment="Center"
@@ -103,7 +108,8 @@
 
             <!-- ===== Menu lateral por categorias (painel arredondado, sempre visível) ===== -->
             <Border x:Name="Sidebar" Grid.Row="1" Margin="14,0,0,14" Background="{DynamicResource Panel}"
-                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20">
+                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20"
+                    MouseEnter="Sidebar_MouseEnter" MouseLeave="Sidebar_MouseLeave">
                 <DockPanel>
                     <!-- Rodapé: aviso de sensores + leitura ao vivo compacta -->
                     <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom" Margin="16,6,16,16">

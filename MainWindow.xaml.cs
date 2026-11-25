@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
@@ -27,6 +28,10 @@ public partial class MainWindow : Window
     // Páginas abertas antes do hardware ficar pronto são inicializadas assim que a coleta termina.
     private readonly HashSet<string> _pendingPageInit = new(StringComparer.OrdinalIgnoreCase);
     private bool _hardwareReady;
+    // Histórico de navegação: voltar e avançar (botões laterais do mouse ou setas na barra).
+    private readonly List<string> _pageHistory = new();
+    private int _historyIndex = -1;
+    private bool _restoringHistory;
     // Diagnóstico de sensores consulta registry + identidade do usuário: no máximo a cada 10 s.
     private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
 
@@ -222,6 +227,7 @@ public partial class MainWindow : Window
         SnapshotUsb();
         RefreshDrives();
         if (page == "PageDash") TitlePage.Text = "Visão geral";
+        RecordPageVisit(page);
         // UpdateDashboard() completo antes de Show() fazia Event Log, registry e SetupDi de forma síncrona.
         // Os dados chegam em LoadHardwareAsync e o timer atualiza a tela com calma depois de aberta.
 
@@ -449,6 +455,8 @@ public partial class MainWindow : Window
         // O menu se recolhe assim que uma ação da esquerda é escolhida.
         _currentPage = page;
         SyncRailSelection(page);
+        CancelSidebarHover();
+        RecordPageVisit(page);
         ApplySidebarCollapsed(true);
     }
 
@@ -529,6 +537,90 @@ public partial class MainWindow : Window
         LoadPageData(page);
         _currentPage = page;
         SyncRailSelection(page);
+        RecordPageVisit(page);
+    }
+
+    // ---------------- Histórico: botões laterais do mouse e setas da barra ----------------
+
+    private void BtnBack_Click(object sender, RoutedEventArgs e) => GoBack();
+    private void BtnForward_Click(object sender, RoutedEventArgs e) => GoForward();
+
+    /// <summary>XButton1/2 existem em qualquer controle: captura no túnel antes dos filtros da página.</summary>
+    private void Root_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.XButton1)
+        {
+            GoBack();
+            e.Handled = true;
+        }
+        else if (e.ChangedButton == MouseButton.XButton2)
+        {
+            GoForward();
+            e.Handled = true;
+        }
+    }
+
+    private void GoBack()
+    {
+        if (_historyIndex <= 0) return;
+        _restoringHistory = true;
+        try
+        {
+            _historyIndex--;
+            RestoreHistoryPage(_pageHistory[_historyIndex]);
+        }
+        finally
+        {
+            _restoringHistory = false;
+            UpdateHistoryButtons();
+        }
+    }
+
+    private void GoForward()
+    {
+        if (_historyIndex < 0 || _historyIndex >= _pageHistory.Count - 1) return;
+        _restoringHistory = true;
+        try
+        {
+            _historyIndex++;
+            RestoreHistoryPage(_pageHistory[_historyIndex]);
+        }
+        finally
+        {
+            _restoringHistory = false;
+            UpdateHistoryButtons();
+        }
+    }
+
+    private void RestoreHistoryPage(string page)
+    {
+        // Marcar o botão da sidebar reaproveita Nav_Checked: título, grupo, dados e recolhimento.
+        if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
+        {
+            if (nav.IsChecked != true) { nav.IsChecked = true; return; }
+        }
+        ShowPage(page);
+        LoadPageData(page);
+        _currentPage = page;
+        SyncRailSelection(page);
+    }
+
+    private void RecordPageVisit(string page)
+    {
+        if (_restoringHistory || string.IsNullOrWhiteSpace(page)) return;
+        if (_historyIndex >= 0 && _historyIndex < _pageHistory.Count &&
+            string.Equals(_pageHistory[_historyIndex], page, StringComparison.OrdinalIgnoreCase)) return;
+        if (_historyIndex >= 0 && _historyIndex < _pageHistory.Count - 1)
+            _pageHistory.RemoveRange(_historyIndex + 1, _pageHistory.Count - _historyIndex - 1);
+        _pageHistory.Add(page);
+        _historyIndex = _pageHistory.Count - 1;
+        UpdateHistoryButtons();
+    }
+
+    private void UpdateHistoryButtons()
+    {
+        BtnBack.IsEnabled = _historyIndex > 0;
+        BtnForward.IsEnabled = _historyIndex >= 0 && _historyIndex < _pageHistory.Count - 1;
     }
 
     // ---------------- Unidades e dispositivos conectados ----------------

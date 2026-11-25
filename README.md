@@ -11,7 +11,9 @@
 ## Novidades da v0.50.0
 
 - **Dois ajustes de entrada em *Ajustes de sistema e segurança***: *Mouse sem aceleração* (movimento 1:1, sem "Aumentar precisão do ponteiro") e *Sem aviso de Teclas de Aderência* (evita o popup do Shift várias vezes sobre o jogo). Ambos em HKCU, com leitura do estado atual, backup e reversão.
-- **Validação**: build sem avisos, 89 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440.
+- **Menu que abre ao passar o mouse**: com a sidebar recolhida, basta parar o cursor sobre ela para a lista com os nomes aparecer; ao tirar o mouse, ela volta ao estado salvo. A expansão por hover nunca grava `settings.json` — só o botão ▤ fixa a preferência.
+- **Voltar/avanzar entre páginas**: os botões laterais do mouse (XButton1/XButton2) e as setas ‹ › na barra de título navegam pelo histórico. Depois de voltar, é possível avançar para a página seguinte; abrir uma página nova descarta apenas o futuro daquele ponto.
+- **Validação**: build sem avisos, 89 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI em 1320×840 e 3440×1440, além de sonda real de mouse para hover e histórico.
 
 ## Novidades da v0.49.0
 
