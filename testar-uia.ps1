@@ -229,6 +229,11 @@ try {
             continue
         }
 
+        # A arvore pode ser recriada durante coletas assincronas; um AutomationElement guardado
+        # antes disso pode ficar obsoleto. Reobter a janela evita falha intermitente nos IDs.
+        $fresh = Wait-AppWindow $proc.Id 5
+        if ($fresh) { $win = $fresh }
+
         $extra = ""
         if ($page -eq "PageUpdate") {
             foreach ($id in @("ChangeHistoryList", "BtnRestoreAllChanges", "BtnClearChangeHistory", "ChkHardwareAlerts", "TxtTempAlert")) {
