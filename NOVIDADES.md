@@ -1,3 +1,11 @@
+## Novidades da v0.56.0
+
+- **`AutomationProperties` nas listas de ajustes**: `Views/OptimizePage.xaml` declara `xmlns:auto` (`System.Windows.Automation`, `PresentationCore`) e os `CheckBox` de Jogos, Sistema e Privacidade passam a ter `auto:AutomationProperties.Name="{Binding Title}"` e `auto:AutomationProperties.AutomationId="{Binding Id}"`. O checkbox de seleção de programas recebe só o nome. `Tag`, `Click`, `x:Name` e o gate permanecem intactos.
+- **`Ctrl+F` em qualquer página**: `Window.PreviewKeyDown` em `MainWindow` captura `Key.F` com `Control`, chama `NavigateToPage("PageOptimize")` quando necessário e `OptimizePage.FocusTweakSearch()`. O handler fica na `Window` (e não no `Border` interno) porque, na abertura, o foco está na própria janela e o túnel do `Border` não receberia a tecla. O foco é aplicado no dispatcher com prioridade `Loaded` e o conteúdo do campo fica selecionado. Nada disso lê registry, backup ou valores de ajuste.
+- **Contador com estado vazio**: `CoreLogic.TweakFilterStatusText(tweaks, apps, filtered)` concentra o texto antes espalhado no code-behind, com teste para os casos normal, 1 resultado, múltiplos resultados e zero. `ApplyFilter` marca `TweakFilterStatus.Tag` com `Empty`/`Ok` e troca o `Foreground` para o recurso `Accent` quando não há resultados.
+- **Rotação de `erros.log`**: confirmei que `ErrorLog.RotateIfNeeded()` já usava `Retention.ErrorLogMaxBytes` (1 MB) e `Retention.ErrorLogBackups` (3), com teste de `RotationSteps`. Não havia o que implementar; passei a checar isso na auditoria para evitar regressão.
+- **Validação**: build sem avisos, 95 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.55.0
 
 - **`assinar-para-mim.ps1`**: novo script versionado, chamado por `publicar-para-mim.bat` logo após `dotnet publish`. Reaproveita um certificado `CN=Srpapai` com chave privada em `Cert:\CurrentUser\My`; se não houver, cria um com `New-SelfSignedCertificate -Type CodeSigningCert -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -NotAfter +5 anos`.

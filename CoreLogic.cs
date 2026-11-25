@@ -106,6 +106,14 @@ public static class CoreLogic
         return fields.Any(f => f is not null && FoldForSearch(f).Contains(query, StringComparison.Ordinal));
     }
 
+    /// <summary>Texto do contador do filtro rápido, puro para poder ser testado sem WPF.</summary>
+    public static string TweakFilterStatusText(int tweaks, int apps, bool filtered)
+    {
+        if (!filtered) return $"{tweaks} ajustes · {apps} programas";
+        int total = tweaks + apps;
+        return $"{total} resultado(s)" + (total == 0 ? " · limpe a busca" : "");
+    }
+
     /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
     private static string FoldForSearch(string value)
     {

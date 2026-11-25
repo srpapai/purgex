@@ -818,6 +818,14 @@ internal static class Program
             Assert.False(CoreLogic.TweakMatchesSearch("Alternância", "Teclas de Aderência"));
         });
 
+        r.Test("Filtro rapido: contador e estado sem resultados", () =>
+        {
+            Assert.Equal("34 ajustes · 2 programas", CoreLogic.TweakFilterStatusText(34, 2, false));
+            Assert.Equal("1 resultado(s)", CoreLogic.TweakFilterStatusText(1, 0, true));
+            Assert.Equal("3 resultado(s)", CoreLogic.TweakFilterStatusText(1, 2, true));
+            Assert.Equal("0 resultado(s) · limpe a busca", CoreLogic.TweakFilterStatusText(0, 0, true));
+        });
+
         r.Test("Filtro rapido: nenhum alvo de registry na busca", () =>
         {
             bool hit = CoreLogic.TweakMatchesSearch("AllowGameDVR", "Desativar Game DVR", "gravação");

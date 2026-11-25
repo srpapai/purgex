@@ -122,6 +122,17 @@ public partial class OptimizePage : UserControl
 
     private void TweakSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 
+    /// <summary>Atalho Ctrl+F: foca a busca sem ler, escrever ou restaurar nenhum ajuste.</summary>
+    public void FocusTweakSearch()
+    {
+        if (TweakSearch is null) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            TweakSearch.Focus();
+            TweakSearch.SelectAll();
+        }));
+    }
+
     private void TweakSearch_KeyUp(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
@@ -203,11 +214,17 @@ public partial class OptimizePage : UserControl
         OptPrivacyCard.Visibility = privacy > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         int total = games + system + privacy + apps;
-        TweakFilterStatus.Text = all && string.IsNullOrWhiteSpace(query)
-            ? $"{games + system + privacy} ajustes · {apps} programas"
-            : $"{total} resultado(s)" + (total == 0 ? " · limpe a busca" : "");
+        bool filtered = !all || !string.IsNullOrWhiteSpace(query);
+        TweakFilterStatus.Text = CoreLogic.TweakFilterStatusText(games + system + privacy, apps, filtered);
 
-        if (!string.IsNullOrWhiteSpace(query) || !all)
+        // Estado visual de "nada encontrado": o contador fica vermelho, sem mexer nas listas.
+        bool empty = filtered && total == 0;
+        TweakFilterStatus.Tag = empty ? "Empty" : "Ok";
+        TweakFilterStatus.Foreground = empty
+            ? TryFindResource("Accent") as Brush ?? Brushes.IndianRed
+            : TryFindResource("Faint") as Brush ?? Brushes.Gray;
+
+        if (filtered)
             FocusFirstResult(FirstVisibleList(games, system, privacy, apps));
     }
 

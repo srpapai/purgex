@@ -540,6 +540,17 @@ public partial class MainWindow : Window
         RecordPageVisit(page);
     }
 
+    // ---------------- Atalho global: Ctrl+F abre o filtro de Otimização ----------------
+
+    /// <summary>Ctrl+F funciona em qualquer página; abre Otimização se ainda não estiver lá.</summary>
+    private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control) return;
+        e.Handled = true;
+        if (_currentPage != "PageOptimize") NavigateToPage("PageOptimize");
+        PageOptimize.FocusTweakSearch();
+    }
+
     // ---------------- Histórico: botões laterais do mouse e setas da barra ----------------
 
     private void BtnBack_Click(object sender, RoutedEventArgs e) => GoBack();

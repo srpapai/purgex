@@ -1,4 +1,4 @@
-# PURGEX — v0.55.0
+# PURGEX — v0.56.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,14 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.56.0
+
+- **Checkboxes nomeados**: os ajustes das três listas agora expõem `AutomationProperties.Name` com o título e `AutomationId` com o ID do ajuste. Leitores de tela e ferramentas de automação identificam cada controle sem depender da raw view.
+- **`Ctrl+F` global**: funciona em qualquer página; abre **Otimização** se necessário e já deixa o campo de busca focado e selecionado. Continua sendo só visual — nenhum ajuste, registry ou `TweakBackup` é tocado.
+- **Estado “0 resultados”**: quando filtro/chips não encontram nada, o contador fica vermelho e marca `Tag=Empty` para a automação. O texto do contador passou para `CoreLogic.TweakFilterStatusText`, puro e testado.
+- **Rotação do log confirmada**: `erros.log` já era limitado a 1 MB com 3 backups (`Retention`/`ErrorLog`); agora isso também é verificado na auditoria, para não regredir.
+- **Validação**: build sem avisos, 95 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, auditoria com assinatura válida no pacote e no instalado.
 
 ## Novidades da v0.55.0
 
