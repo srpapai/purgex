@@ -260,6 +260,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
 
     private void Log(string msg)
     {
+        Retention.Trim(StressLog.Items, Retention.StressLogLines);
         StressLog.Items.Add($"{DateTime.Now:HH:mm:ss}  {msg}");
         StressLog.ScrollIntoView(StressLog.Items[^1]);
     }

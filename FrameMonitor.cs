@@ -20,12 +20,15 @@ public sealed class FrameMonitor : IDisposable
     private static readonly Guid D3D9Provider = new("783ACA0A-790E-4D7F-8451-AA850511C6B9");
     private const int DxgiPresentStart = 42, D3D9PresentStart = 1;
     private const double HistoryMs = 10_000; // janela para o 1% low
+    private static readonly long StalePidTicks = (long)(300 * Stopwatch.Frequency); // 5 min sem frames
+    private static readonly long PruneIntervalTicks = (long)(60 * Stopwatch.Frequency);
 
     private TraceEventSession? _session;
     private Thread? _thread;
     private readonly object _lock = new();
     private readonly Dictionary<int, Queue<double>> _presents = new(); // pid → timestamps (ms, relógio do ETW)
     private readonly Dictionary<int, long> _lastSeen = new();           // pid → Stopwatch do último evento recebido
+    private long _lastPrune;
 
     public bool Running => _thread?.IsAlive == true;
     public string? Error { get; private set; }
@@ -46,6 +49,7 @@ public sealed class FrameMonitor : IDisposable
                 catch (Exception ex) { Error = ex.Message; }
             }) { IsBackground = true, Name = "ETW frames" };
             _thread.Start();
+            _lastPrune = Stopwatch.GetTimestamp();
             Error = null;
         }
         catch (Exception ex)
@@ -69,7 +73,13 @@ public sealed class FrameMonitor : IDisposable
             if (!_presents.TryGetValue(e.ProcessID, out var q)) _presents[e.ProcessID] = q = new Queue<double>();
             q.Enqueue(t);
             while (q.Count > 0 && q.Peek() < t - HistoryMs) q.Dequeue();
-            _lastSeen[e.ProcessID] = Stopwatch.GetTimestamp();
+            long now = Stopwatch.GetTimestamp();
+            _lastSeen[e.ProcessID] = now;
+            if (now - _lastPrune >= PruneIntervalTicks)
+            {
+                _lastPrune = now;
+                Retention.PruneStalePids(_lastSeen, _presents, now, StalePidTicks);
+            }
         }
     }
 

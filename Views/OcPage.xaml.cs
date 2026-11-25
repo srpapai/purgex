@@ -542,7 +542,9 @@ private bool _ocInitialized;
         }
         obj[4] = (string)obj3;
         string summary = string.Concat(obj);
-        Runtime.Settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, "oc", flag4 ? 1.0 : 0.15, summary));
+        Runtime.Settings.BenchRecords = Retention.CapBenchRecords(
+            Runtime.Settings.BenchRecords.Prepend(new BenchRecord(DateTime.Now, "oc", flag4 ? 1.0 : 0.15, summary)),
+            r => r.Test, r => r.Date);
         Runtime.Settings.Save();
         UpdateOcHistory();
         UpdateRecentErrors();

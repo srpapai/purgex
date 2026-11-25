@@ -1,3 +1,11 @@
+## Novidades da v0.38.0
+
+- **Limites de retenção**: benchmarks e histórico de OC guardam 10 registros por teste; log do Stress para em 200 linhas; quarentenas `repair-undo.json.invalid.*` ficam nas 3 mais recentes.
+- **Cache de FPS sob controle**: entradas com mais de 7 dias e o excedente de 2.000 são removidos no carregamento e ao fim da varredura; as respostas da varredura são gravadas de uma vez só.
+- **erros.log rotacionado**: arquivo ativo até 1 MB, 3 backups numerados e o mesmo cabeçalho usado pelo relatório de erros recentes.
+- **Memória de sessão**: PIDs sem apresentação de frames por 5 minutos saem do `FrameMonitor`; timers de GPU e ray tracing são parados em `finally` e no fechamento, mesmo se a medição falhar.
+- **Validação**: build sem avisos, 56 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
+
 ## Novidades da v0.37.0
 
 - **Snapshot confiável**: `repair-undo.json` passa por validação antes de qualquer reversão. Arquivo corrompido é separado em `repair-undo.invalid.*`; entradas inválidas são removidas com aviso, sem mover pastas ou tocar serviços arbitrários.

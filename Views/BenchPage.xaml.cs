@@ -18,6 +18,8 @@ public partial class BenchPage : System.Windows.Controls.UserControl
     private string _benchPhase = "";
     private DateTime _benchPhaseStart;
     private GpuGameBench? _gpuBench;
+    private DispatcherTimer? _gpuTimer;
+    private DispatcherTimer? _rtTimer;
     private System.Windows.Media.Imaging.WriteableBitmap? _simBitmap;
     private int[] _simPixels = Array.Empty<int>();
     private const int SimView = 440;
@@ -28,6 +30,8 @@ public partial class BenchPage : System.Windows.Controls.UserControl
     public void Shutdown()
     {
         _benchTimer?.Stop();
+        _gpuTimer?.Stop();
+        _rtTimer?.Stop();
         Runtime.BenchCts?.Cancel();
         Runtime.GameBenchCts?.Cancel();
     }
@@ -198,10 +202,10 @@ public void Init()
     private void SaveBenchRecord(string test, double score, string summary)
     {
         Runtime.AddEvent("", "Benchmark concluído", summary, "");
-        Runtime.Settings.BenchRecords.Insert(0, new BenchRecord(DateTime.Now, test, score, summary));
-        // Mantém os 10 mais recentes de cada teste.
-        Runtime.Settings.BenchRecords = Runtime.Settings.BenchRecords.GroupBy(r => r.Test).SelectMany(g => g.Take(10))
-                                          .OrderByDescending(r => r.Date).ToList();
+        // Mantém os 10 mais recentes de cada teste, com a mesma regra usada pelo histórico de OC.
+        Runtime.Settings.BenchRecords = Retention.CapBenchRecords(
+            Runtime.Settings.BenchRecords.Prepend(new BenchRecord(DateTime.Now, test, score, summary)),
+            r => r.Test, r => r.Date);
         Runtime.Settings.Save();
         UpdateGameBenchHistory();
     }
@@ -246,7 +250,7 @@ public void Init()
         SetGameBenchRunning(BtnGpuBench, true);
         GbResult.ItemsSource = null;
         var bench = _gpuBench;
-        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
+        var timer = _gpuTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
         {
             GbFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
             GbProgress.ScaleX = bench.Progress;
@@ -259,14 +263,22 @@ public void Init()
         if (overlayWasOn) Runtime.SetOverlayEnabled(false); // o overlay também consulta a GPU
 
         // Thread dedicada: a cena roda num loop próprio com prioridade alta.
-        var r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        timer.Stop();
-        Runtime.GpuBenchActive = false;
-        if (overlayWasOn) Runtime.SetOverlayEnabled(true);
-        GbGpuNow.Text = "—";
-        SetGameBenchRunning(BtnGpuBench, false);
-        GbProgress.ScaleX = 0;
-        GbFpsNow.Text = "—";
+        GpuGameResult? r;
+        try
+        {
+            r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+        finally
+        {
+            timer.Stop();
+            _gpuTimer = null;
+            Runtime.GpuBenchActive = false;
+            if (overlayWasOn) Runtime.SetOverlayEnabled(true);
+            GbGpuNow.Text = "—";
+            SetGameBenchRunning(BtnGpuBench, false);
+            GbProgress.ScaleX = 0;
+            GbFpsNow.Text = "—";
+        }
 
         if (r == null)
         {
@@ -440,7 +452,7 @@ public void Init()
         SetGameBenchRunning(BtnRtBench, true);
         RtResult.ItemsSource = null;
         RtVerdict.Text = "";
-        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
+        var timer = _rtTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) =>
         {
             RtFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
             RtPhase.Text = bench.Phase.Length > 0 ? bench.Phase : "—";
@@ -453,13 +465,21 @@ public void Init()
         Runtime.GpuBenchActive = true;
         bool overlayWasOn = Runtime.OverlayVisible;
         if (overlayWasOn) Runtime.SetOverlayEnabled(false);
-        var r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        timer.Stop();
-        Runtime.GpuBenchActive = false;
-        if (overlayWasOn) Runtime.SetOverlayEnabled(true);
-        SetGameBenchRunning(BtnRtBench, false);
-        RtProgress.ScaleX = 0;
-        RtFpsNow.Text = "—";
+        GpuRtResult? r;
+        try
+        {
+            r = await Task.Factory.StartNew(bench.Run, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+        finally
+        {
+            timer.Stop();
+            _rtTimer = null;
+            Runtime.GpuBenchActive = false;
+            if (overlayWasOn) Runtime.SetOverlayEnabled(true);
+            SetGameBenchRunning(BtnRtBench, false);
+            RtProgress.ScaleX = 0;
+            RtFpsNow.Text = "—";
+        }
         RtPhase.Text = "—";
 
         if (r == null)

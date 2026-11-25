@@ -121,26 +121,30 @@ public partial class GamesPage : UserControl
     {
         string cpu = GameCatalog.ShortCpuName(_cpuName), gpu = GameCatalog.ShortGpuName(_gpuName);
         int ok = 0;
-        foreach (var row in _gameRows)
+        try
         {
-            if (ct.IsCancellationRequested) return;
-            try
+            foreach (var row in _gameRows)
             {
-                var r = await _fpsApi.GetAsync(cpu, gpu, row.Name, res, up, ct);
-                row.Set(r.AvgFps, r.Min1Fps, "HOWMANYFPS", "");
-                ok++;
-            }
-            catch (OperationCanceledException) { return; }
-            catch (Exception ex)
-            {
-                row.Set(row.Fps, 0, "ESTIMATIVA", $"API: {ex.Message}");
-                if (ex.Message.Contains("chave") || ex.Message.Contains("cota"))
+                if (ct.IsCancellationRequested) return;
+                try
                 {
-                    GameSourceText.Text = $"A API recusou a consulta ({ex.Message}). Mostrando a estimativa local.";
-                    return; // não adianta insistir nos outros jogos
+                    var r = await _fpsApi.GetAsync(cpu, gpu, row.Name, res, up, ct);
+                    row.Set(r.AvgFps, r.Min1Fps, "HOWMANYFPS", "");
+                    ok++;
+                }
+                catch (OperationCanceledException) { return; }
+                catch (Exception ex)
+                {
+                    row.Set(row.Fps, 0, "ESTIMATIVA", $"API: {ex.Message}");
+                    if (ex.Message.Contains("chave") || ex.Message.Contains("cota"))
+                    {
+                        GameSourceText.Text = $"A API recusou a consulta ({ex.Message}). Mostrando a estimativa local.";
+                        return; // não adianta insistir nos outros jogos
+                    }
                 }
             }
         }
+        finally { _fpsApi.Flush(); }
         if (!ct.IsCancellationRequested)
             GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
     }

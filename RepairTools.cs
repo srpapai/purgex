@@ -130,6 +130,7 @@ public static class RepairTools
     public static RepairSnapshot? LoadSnapshot(out string problem)
     {
         problem = "";
+        PruneQuarantinesOnce();
         try
         {
             if (!File.Exists(SnapshotPath)) return null;
@@ -156,14 +157,42 @@ public static class RepairTools
         }
     }
 
+    private static bool _quarantinePruned;
+
+    private static void PruneQuarantinesOnce()
+    {
+        if (_quarantinePruned) return;
+        _quarantinePruned = true;
+        PruneQuarantines();
+    }
+
+    /// <summary>Mantém apenas as quarentenas mais recentes; o registro ativo nunca é tocado.</summary>
+    private static void PruneQuarantines()
+    {
+        try
+        {
+            string dir = Path.GetDirectoryName(SnapshotPath)!;
+            string prefix = Path.GetFileName(SnapshotPath) + ".invalid.";
+            var files = Directory.GetFiles(dir, prefix + "*")
+                                 .OrderByDescending(f => f, StringComparer.Ordinal)
+                                 .Skip(Retention.QuarantineKeep);
+            foreach (string file in files)
+            {
+                try { File.Delete(file); } catch { }
+            }
+        }
+        catch { }
+    }
+
     private static void QuarantineSnapshot(out string note)
     {
         note = "";
-        string dest = SnapshotPath + ".invalid." + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        string dest = SnapshotPath + ".invalid." + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff");
         try
         {
             File.Move(SnapshotPath, dest);
             note = "separado em " + Path.GetFileName(dest);
+            PruneQuarantines();
         }
         catch
         {

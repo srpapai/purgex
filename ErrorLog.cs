@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -34,9 +35,31 @@ internal static class ErrorLog
                 }
                 text.AppendLine();
                 File.AppendAllText(LogPath, text.ToString());
+                RotateIfNeeded();
             }
         }
         catch { } // nunca deixar o registro de erro causar outro erro
+    }
+
+    /// <summary>Rotaciona por tamanho sem mudar o formato das linhas: .1 é o backup mais recente.</summary>
+    private static void RotateIfNeeded()
+    {
+        try
+        {
+            var info = new FileInfo(LogPath);
+            if (!info.Exists || info.Length <= Retention.ErrorLogMaxBytes) return;
+            foreach (var (from, to) in Retention.RotationSteps(LogPath, Retention.ErrorLogBackups))
+            {
+                try
+                {
+                    if (!File.Exists(from)) continue;
+                    if (File.Exists(to)) File.Delete(to);
+                    File.Move(from, to);
+                }
+                catch { }
+            }
+        }
+        catch { } // o registro de erro nunca pode causar outro erro
     }
 
     /// <summary>Últimas exceções registradas (uma linha de cabeçalho por erro), para o relatório.</summary>
@@ -46,10 +69,15 @@ internal static class ErrorLog
         {
             lock (Gate)
             {
-                if (!File.Exists(LogPath)) return Array.Empty<string>();
+                var files = new List<string>();
+                for (int i = Retention.ErrorLogBackups; i >= 1; i--) files.Add(LogPath + "." + i);
+                files.Add(LogPath);
+                if (!files.Any(File.Exists)) return Array.Empty<string>();
+
                 var entries = new List<string>();
                 var current = new StringBuilder();
-                foreach (string line in File.ReadLines(LogPath))
+                foreach (string path in files.Where(File.Exists))
+                foreach (string line in File.ReadLines(path))
                 {
                     if (Regex.IsMatch(line, @"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \["))
                     {

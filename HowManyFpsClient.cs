@@ -18,7 +18,9 @@ public sealed class HowManyFpsClient
     private static string CachePath => Path.Combine(AppSettings.Folder, "fps-cache.json");
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
+    private readonly object _cacheGate = new();
     private readonly Dictionary<string, CacheEntry> _cache;
+    private bool _cacheDirty;
 
     public string? ApiKey { get; set; }
     public bool Configured => !string.IsNullOrWhiteSpace(ApiKey);
@@ -41,6 +43,9 @@ public sealed class HowManyFpsClient
                 : new();
         }
         catch { _cache = new(); }
+        // Entradas vencidas não voltam a ser usadas; removê-las evita que o arquivo cresça para sempre.
+        if (Retention.PruneExpired(_cache, e => e.Fetched, DateTime.UtcNow, CacheTtl, Retention.FpsCacheMaxEntries) > 0)
+            SaveCache();
     }
 
     /// <summary>Consulta (ou devolve do cache). Lança exceção com mensagem legível em caso de erro.</summary>
@@ -48,8 +53,11 @@ public sealed class HowManyFpsClient
                                        CancellationToken ct = default)
     {
         string key = $"{cpu}|{gpu}|{game}|{resolution}|{upscaling}";
-        if (_cache.TryGetValue(key, out var c) && DateTime.UtcNow - c.Fetched < CacheTtl)
-            return new Result(c.AvgFps, c.Min1Fps);
+        lock (_cacheGate)
+        {
+            if (_cache.TryGetValue(key, out var c) && DateTime.UtcNow - c.Fetched < CacheTtl)
+                return new Result(c.AvgFps, c.Min1Fps);
+        }
         if (!Configured) throw new InvalidOperationException("Chave da API não configurada.");
 
         using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint)
@@ -78,9 +86,24 @@ public sealed class HowManyFpsClient
         if (data.AvgFps is not double avg) throw new HttpRequestException("resposta sem avgFps");
         var result = new Result(avg, data.Min1Fps ?? 0);
 
-        _cache[key] = new CacheEntry(result.AvgFps, result.Min1Fps, DateTime.UtcNow);
-        SaveCache();
+        lock (_cacheGate)
+        {
+            _cache[key] = new CacheEntry(result.AvgFps, result.Min1Fps, DateTime.UtcNow);
+            _cacheDirty = true; // uma varredura inteira grava o arquivo uma única vez
+        }
         return result;
+    }
+
+    /// <summary>Grava as respostas acumuladas. Chamado ao fim de uma varredura de jogos.</summary>
+    public void Flush()
+    {
+        lock (_cacheGate)
+        {
+            if (!_cacheDirty) return;
+            Retention.PruneExpired(_cache, e => e.Fetched, DateTime.UtcNow, CacheTtl, Retention.FpsCacheMaxEntries);
+            SaveCache();
+            _cacheDirty = false;
+        }
     }
 
     private void SaveCache()

@@ -445,6 +445,74 @@ internal static class Program
             Assert.Equal(r2, snapshot.Renames[0]);
         });
 
+        // ---------------- Sessões longas ----------------
+
+        r.Test("Retenção: benchmarks mantêm 10 registros por teste", () =>
+        {
+            var start = new DateTime(2026, 11, 1);
+            var items = new List<(DateTime Date, string Test, double Score)>();
+            for (int i = 0; i < 25; i++) items.Add((start.AddMinutes(i), "oc", i));
+            for (int i = 0; i < 12; i++) items.Add((start.AddMinutes(i), "gpu", i));
+            var kept = Retention.CapBenchRecords(items, x => x.Test, x => x.Date);
+            Assert.Equal(10, kept.Count(x => x.Test == "oc"));
+            Assert.Equal(10, kept.Count(x => x.Test == "gpu"));
+            Assert.Equal(24.0, kept.First(x => x.Test == "oc").Score);
+            Assert.Equal(11.0, kept.First(x => x.Test == "gpu").Score);
+            Assert.True(kept[0].Date >= kept[^1].Date);
+        });
+
+        r.Test("Retenção: cache expirado sai antes do teto por idade", () =>
+        {
+            var now = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
+            var cache = new Dictionary<string, DateTime>
+            {
+                ["expirado"] = now.AddDays(-8),
+                ["antigo"] = now.AddDays(-6),
+                ["recente"] = now.AddHours(-1)
+            };
+            int removed = Retention.PruneExpired(cache, v => v, now, TimeSpan.FromDays(7), 1);
+            Assert.Equal(2, removed); // vencido sai primeiro; o mais antigo dos válidos sai depois
+            Assert.Equal(1, cache.Count);
+            Assert.False(cache.ContainsKey("expirado"));
+            Assert.False(cache.ContainsKey("antigo"));
+            Assert.True(cache.ContainsKey("recente"));
+        });
+
+        r.Test("Retenção: PID parado há 5 min é podado, ativo continua", () =>
+        {
+            long now = 100_000;
+            var lastSeen = new Dictionary<int, long> { [1] = 90_000, [2] = 99_500 };
+            var presents = new Dictionary<int, Queue<double>>
+            {
+                [1] = new(new double[] { 1 }),
+                [2] = new(new double[] { 2 })
+            };
+            int removed = Retention.PruneStalePids(lastSeen, presents, now, 10_000);
+            Assert.Equal(1, removed);
+            Assert.False(lastSeen.ContainsKey(1));
+            Assert.False(presents.ContainsKey(1));
+            Assert.True(lastSeen.ContainsKey(2));
+            Assert.True(presents.ContainsKey(2));
+        });
+
+        r.Test("Retenção: lista visual corta as linhas mais antigas", () =>
+        {
+            var lines = new List<int> { 1, 2, 3, 4, 5 };
+            Retention.Trim(lines, 3);
+            Assert.Equal(3, lines.Count);
+            Assert.Equal(3, lines[0]);
+            Assert.Equal(5, lines[^1]);
+        });
+
+        r.Test("Retenção: rotação do log termina no arquivo ativo", () =>
+        {
+            var steps = Retention.RotationSteps("erros.log", 3);
+            Assert.Equal(3, steps.Count);
+            Assert.Equal(("erros.log.2", "erros.log.3"), steps[0]);
+            Assert.Equal(("erros.log.1", "erros.log.2"), steps[1]);
+            Assert.Equal(("erros.log", "erros.log.1"), steps[2]);
+        });
+
         return r.Finish();
     }
 }

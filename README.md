@@ -1,4 +1,4 @@
-# PURGEX — v0.37.0
+# PURGEX — v0.38.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -7,6 +7,14 @@
 >
 > **Contribuições:** este projeto não aceita pull requests. Fique à vontade para fazer um *fork* e modificar a sua própria cópia
 > (licença [MIT](LICENSE): mantenha o aviso de copyright).
+
+## Novidades da v0.38.0
+
+- **Histórico com teto**: benchmarks — inclusive a verificação de estabilidade do OC — mantêm 10 registros por teste; o log do Stress fica em 200 linhas e a quarentena de snapshots em 3 arquivos.
+- **Cache de FPS enxuto**: entradas vencidas (7 dias) e acima de 2.000 saem ao carregar e ao fim da varredura. Uma varredura inteira agora grava `fps-cache.json` uma única vez, em vez de reescrever o arquivo a cada jogo.
+- **Logs limitados**: `erros.log` rotaciona em 1 MB com 3 backups. O relatório continua lendo as entradas recentes no mesmo formato, incluindo os backups.
+- **Sessões longas**: `FrameMonitor` poda PIDs sem frames há 5 minutos; os timers de benchmark GPU/RT param mesmo se a medição falhar e também no fechamento do app.
+- **Testes**: build sem avisos, 56 testes de lógica, 28 verificações UIAutomation e 19 de regressão de UI.
 
 ## Novidades da v0.37.0
 
