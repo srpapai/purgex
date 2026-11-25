@@ -101,6 +101,7 @@ public partial class MainWindow : Window
         App.Mark("ctor: XAML + paginas");
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
+        _hoverCollapseTimer.Tick += HoverCollapseTimer_Tick;
         ApplyContentFrame();
         ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
         App.Mark("ctor: navegacao + gates");

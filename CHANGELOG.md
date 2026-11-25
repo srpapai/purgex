@@ -2,6 +2,19 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.58.0
+
+- **Atraso ao recolher o menu**: 500 ms de tolerância no hover, com cancelamento se o mouse retornar; a preferência salva continua mudando só pelo botão ▤.
+- **Dashboard por modo**: o cartão do iniciante fica sozinho; gráfico, benchmark, componentes, anéis, eventos e saúde só aparecem no modo avançado.
+- **Indicadores clicáveis**: memória → Limpeza, discos → Discos, versão → Atualizações, com realce vermelho no hover e sem gravação de configuração.
+- **Validação**: build sem avisos, 105 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda com 22 checagens e auditoria com assinatura válida.
+
+## Novidades da v0.57.0
+
+- **Modo iniciante e cartão inicial**: primeira instalação abre no modo iniciante com ajustes seguros em um clique, indicadores de memória/discos/atualização e próxima recomendação; o modo avançado preserva as preferências e os 48 gates.
+- **`Alt+←`/`Alt+→`**, **atualização por pacote local**, **exportação de ajustes em HTML/JSON**, **prévia da reversão com `R`**, **guia/histórico separados**, **backup do certificado** e **abertura sem gravação de `settings.json`**.
+- **Validação**: build sem avisos, 105 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, auditoria 78/78 com assinatura válida.
+
 ## Novidades da v0.56.0
 
 - **Checkboxes nomeados**: os ajustes das três listas agora expõem `AutomationProperties.Name` com o título e `AutomationId` com o ID do ajuste. Leitores de tela e ferramentas de automação identificam cada controle sem depender da raw view.

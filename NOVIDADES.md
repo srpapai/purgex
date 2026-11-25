@@ -1,3 +1,10 @@
+## Novidades da v0.58.0
+
+- **Menu com tolerância para recolher**: o hover passa a usar um `DispatcherTimer` de 500 ms antes de fechar a lista. Se o mouse sair e voltar nesse intervalo, o timer é cancelado e o menu continua aberto; a preferência em `settings.json` não é gravada pelo hover — só o botão ▤ fixa o estado.
+- **Dashboard separado por modo**: no **modo iniciante** só o cartão simples aparece. Gráfico, benchmark, componentes, anéis, eventos e saúde ficam dentro de `AdvancedDashboard`, que só fica visível depois de ativar o **modo avançado** (mesma confirmação do cadeado). Voltar ao iniciante esconde os painéis de novo. Os 48 gates, `x:Name`/`Tag`/`AutomationId` e as 33 verificações oficiais continuam intactos.
+- **Indicadores clicáveis**: memória livre abre *Limpeza*, discos abre *Discos* e versão/estado de atualização abre *Atualizações*. O novo estilo `IndicatorButton` mantém o visual dos cartões internos e só realça a borda em vermelho no hover; nenhum indicador lê registry, grava `settings.json` ou mexe em `TweakBackup`.
+- **Validação**: build sem avisos, 105 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda dedicada com 22 checagens (hover, separação de modos e atalhos) e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.57.0
 
 - **Modo iniciante no dashboard**: primeira instalação abre com o cartão “MODO INICIANTE” (selo “primeira vez”) trazendo memória livre, discos, versão/estado de atualização e uma recomendação contextual. O botão **OTIMIZAR AGORA** aplica um preset curado de 16 ajustes HKCU, reversíveis, depois da mesma confirmação de impacto dos presets — sem BIOS, driver, energia (HAGS/`powercfg`), rede ou segurança. O botão **MODO AVANÇADO** usa a confirmação do cadeado da barra; o retorno fica no próprio cartão. Os 48 gates, `x:Name`/`Tag`/`AutomationId` existentes e as 33 verificações oficiais não mudaram.

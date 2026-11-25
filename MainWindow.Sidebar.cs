@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace PurgeX;
 
@@ -15,7 +16,12 @@ public partial class MainWindow
     private const double ExpandedSidebarWidth = 256;
     private const double CollapsedSidebarWidth = 76;
 
+    // Tolerância antes de recolher o menu aberto pelo hover: evita o "piscar" quando o mouse
+    // só cruza a borda ou quando o usuário vai para um submenu. Cancelada se o mouse voltar.
+    private static readonly TimeSpan HoverCollapseDelay = TimeSpan.FromMilliseconds(500);
+
     private readonly Dictionary<string, RadioButton> _railByPage = new(StringComparer.OrdinalIgnoreCase);
+    private readonly DispatcherTimer _hoverCollapseTimer = new() { Interval = HoverCollapseDelay };
     private bool _syncingRail;
     private bool _sidebarHoverExpanded;
     private string? _currentPage;
@@ -94,6 +100,9 @@ public partial class MainWindow
     /// <summary>Expansão temporária ao passar o mouse, sem gravar settings.json.</summary>
     private void Sidebar_MouseEnter(object sender, MouseEventArgs e)
     {
+        // O mouse voltou antes da expiração: cancela o recolhimento pendente mesmo se o menu
+        // já estiver expandido pelo hover, senão ele fecharia logo após o reingresso.
+        _hoverCollapseTimer.Stop();
         if (!_settings.SidebarCollapsed || _sidebarHoverExpanded) return;
         _sidebarHoverExpanded = true;
         ApplySidebarCollapsed(false, save: false);
@@ -102,11 +111,24 @@ public partial class MainWindow
     private void Sidebar_MouseLeave(object sender, MouseEventArgs e)
     {
         if (!_sidebarHoverExpanded) return;
+        // Não recolhe na hora: dá tempo para atravessar a borda ou abrir um submenu.
+        _hoverCollapseTimer.Stop();
+        _hoverCollapseTimer.Start();
+    }
+
+    private void HoverCollapseTimer_Tick(object? sender, EventArgs e)
+    {
+        _hoverCollapseTimer.Stop();
+        if (!_sidebarHoverExpanded) return;
         _sidebarHoverExpanded = false;
         if (_settings.SidebarCollapsed) ApplySidebarCollapsed(true, save: false);
     }
 
-    private void CancelSidebarHover() => _sidebarHoverExpanded = false;
+    private void CancelSidebarHover()
+    {
+        _hoverCollapseTimer.Stop();
+        _sidebarHoverExpanded = false;
+    }
 
     private void ApplySidebarCollapsed(bool collapsed, bool save = true)
     {

@@ -32,6 +32,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     // Textos do cartão inicial sobrevivem às trocas de página (ApplyAdvancedMode chama RefreshBeginnerMode).
     private string _beginnerStatus = "Nenhuma alteração feita ainda.";
     private string _beginnerRecommendation = "coletando informações do PC…";
+    private bool _beginnerMode = true;
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
 
@@ -117,16 +118,19 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     /// </summary>
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
+        _beginnerMode = beginner;
         BeginnerTitle.Text = beginner ? "MODO INICIANTE" : "MODO AVANÇADO";
         BeginnerBadge.Text = beginner ? (fresh ? "primeira vez" : "1 clique") : "acesso liberado";
         BeginnerIntro.Text = beginner
             ? "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia."
-            : "Ações avançadas liberadas. O cadeado na barra e este botão voltam ao modo iniciante.";
+            : "Painéis detalhados liberados. O cadeado na barra e este botão voltam ao modo iniciante.";
         BeginnerStatus.Text = beginner ? _beginnerStatus : "";
-        BeginnerNext.Text = beginner ? _beginnerRecommendation : "Use as páginas abaixo para ajustes, drivers e testes de carga.";
+        BeginnerNext.Text = beginner ? _beginnerRecommendation : "Gráfico, benchmark, componentes e saúde aparecem abaixo.";
         BeginnerQuick.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
         BtnBeginnerApply.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
         BtnBeginnerAdvanced.Content = beginner ? "MODO AVANÇADO" : "VOLTAR AO MODO INICIANTE";
+        // Separação dos modos: o usuário iniciante vê só o cartão; os painéis técnicos surgem no avançado.
+        AdvancedDashboard.Visibility = beginner ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
@@ -168,11 +172,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         int pending = _health.Count(h => !h.Ok);
         _beginnerRecommendation = pending > 0
-            ? $"{pending} item(ns) para revisar em Saúde do PC. Clique em OTIMIZAR AGORA para ajustes seguros."
+            ? $"Há {pending} aviso(s) de hardware. Clique em OTIMIZAR AGORA para ajustes seguros."
             : Runtime.Settings.BenchRuns.Count == 0
-                ? "Rode o benchmark para saber a nota do seu PC. Os ajustes seguros já estão a um clique."
-                : "Tudo em ordem. Ajustes seguros aplicados e sem pendências de hardware.";
-        BeginnerNext.Text = _beginnerRecommendation;
+                ? "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis."
+                : "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";
+        // Em modo avançado o texto é controlado por RefreshBeginnerMode; não sobrescrever aqui.
+        if (_beginnerMode) BeginnerNext.Text = _beginnerRecommendation;
     }
 
     public void Update(bool full = true)

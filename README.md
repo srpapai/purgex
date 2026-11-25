@@ -1,4 +1,4 @@
-﻿# PURGEX — v0.57.0
+﻿# PURGEX — v0.58.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -17,14 +17,17 @@
 ## Interface
 - Visual preto e branco minimalista em **blocos** (cartões arredondados, inspirado em painéis de dashboard). Um único menu lateral
   com *Visão geral* no topo e categorias **PURGEX** recolhíveis (começam fechadas; clique para ver as sub-abas):
-  - *Visão geral* (`MainWindow.Dash.cs`): gráfico de área CPU × GPU (temperatura, carga ou consumo; 1/5/15 min),
-    desempenho do PURGEX BENCH, tabela de componentes, anéis de RAM/VRAM/disco, eventos recentes e saúde do PC.
+  - *Visão geral* (`MainWindow.Dash.cs`): no **modo iniciante** aparece só o cartão com ajustes seguros, indicadores e
+    próximo passo; ao ativar o **modo avançado** surgem o gráfico de área CPU × GPU (temperatura, carga ou consumo;
+    1/5/15 min), o PURGEX BENCH, a tabela de componentes, os anéis de RAM/VRAM/disco, os eventos recentes e a saúde do PC.
+    Os indicadores de memória, discos e atualização são atalhos clicáveis para as páginas correspondentes.
   - **PURGEX** · Sistema, Sensores, Placa de vídeo, Discos, Energia, Rede.
   - **PURGEX JOGOS** · Biblioteca, FPS estimado, Gargalo, Overlay.
   - **PURGEX DESEMPENHO** · Benchmark, Stress test, Overclock.
   - **PURGEX FERRAMENTAS** · Otimização (RAM, programas, ajustes de jogos, sistema e privacidade/telemetria, presets), Corrigir erros, Inicialização, Instalar apps, Drivers, Integração.
   - **PURGEX LIMPEZA** · Limpeza (arquivos, memória, limpezas rápidas, manutenção SFC/DISM).
   - **PURGEX MAKER** · Portas COM, Drivers seriais.
+- O menu lateral aberto pelo mouse agora espera 500 ms antes de recolher; se o mouse voltar nesse intervalo, o recolhimento é cancelado. O botão ▤ continua fixando a preferência.
 - Botão de **modo escuro/claro** no canto superior direito (`ThemeManager.cs`); a escolha fica salva. O overlay de jogos e os avisos de dispositivo ficam sempre escuros.
 - Leitura ao vivo de temperatura e carga da CPU e da GPU sempre visível no rodapé do menu.
 - Sensores com busca e filtros por tipo (chips); tema em `Theme.xaml`.
