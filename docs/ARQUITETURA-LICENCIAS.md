@@ -51,7 +51,9 @@ Vender o PURGEX com prazo, mantendo a experiência atual sempre que possível:
 ```
 
 - **Supabase Auth**: conta do vendedor. O backend verifica `profiles.role = 'seller'`. O MFA é opt-in: com
-  `MFA_REQUIRED=true` as Edge Functions exigem `aal2`; sem essa variável o fluxo continua como antes.
+  `MFA_REQUIRED=true` as Edge Functions exigem `aal2`; sem essa variável o fluxo continua como antes. Em produção o fator
+  TOTP foi inscrito e verificado em 26/11/2026 e `MFA_REQUIRED=true` foi ativado: o login do vendedor agora pede o código
+  de 6 dígitos e as Edge Functions `emitir-chave`, `painel-dados` e `administrar` exigem sessão `aal2`.
 - **Supabase Postgres**: fonte da verdade de chaves, ativações e revogações, protegida por RLS.
 - **Supabase Edge Functions**: emissão, administração e validação. **A privada existe apenas aqui**, como segredo.
 - **Cloudflare Worker**: endpoint público, rate limit por IP/`PX-ID` e repasse para o Supabase. Não guarda a privada

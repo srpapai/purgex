@@ -141,8 +141,9 @@ com brilho vermelho discreto e uma marca d'água do logo no painel lateral.
 Inscrição TOTP **opt-in**: o botão **2FA** no topo abre o QR Code; o vendedor confirma com um código de 6 dígitos e a
 sessão passa a `aal2`. Com um fator inscrito, o login pede o código antes de abrir o painel. Sem fator, o fluxo continua
 idêntico ao anterior. As Edge Functions `emitir-chave`, `painel-dados` e `administrar` só exigem `aal2` quando o segredo
-`MFA_REQUIRED` for `true` — ligue isso **depois** de inscrever o autenticador, para não trancar o vendedor. Nenhum
-segredo MFA entra no repositório, no Worker ou no navegador.
+`MFA_REQUIRED` for `true` — ligue isso **depois** de inscrever o autenticador, para não trancar o vendedor. Em produção
+o fator já está inscrito e `MFA_REQUIRED=true`; o relógio do computador precisa estar sincronizado para gerar códigos
+válidos. Nenhum segredo MFA entra no repositório, no Worker ou no navegador.
 
 ### Monitoramento
 

@@ -10,6 +10,7 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Controle reutilizável `GlassySidebar` (com modelos e conversores) adicionado ao fonte; não é instanciado na janela principal e não cria gates, IDs removidos, registry, `settings.json` ou telemetria.
 - Validação: build com 0 avisos/0 erros, 130 testes de lógica, 33 verificações UIAutomation no build Release e no executável publicado (21 páginas, filtros, menu, modo avançado), e pacote assinado localmente com `CN=Srpapai`, `sem-update.txt` e `SHA256.txt` conferido.
 - Loja: ciclo Pix em sandbox repetido após a rotação do `PAGBANK_TOKEN` — webhook assinado aceito, chave emitida e pedido `EMAIL_SENT`; detalhes da limitação de e-mail do sandbox em `docs\ARQUITETURA-LICENCIAS.md`.
+- Painel web: inscrição TOTP concluída e `MFA_REQUIRED=true` ativado em produção; sessão conferida em `aal2` com fator verificado e `painel-dados` respondendo `200`.
 
 ## Novidades da v0.70.0
 
