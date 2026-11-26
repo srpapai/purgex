@@ -1,5 +1,6 @@
 param(
-    [string]$EnvFile = "$env:LOCALAPPDATA\PurgeX-segredos\pagbank-loja.env"
+    [string]$EnvFile = "$env:LOCALAPPDATA\PurgeX-segredos\pagbank-loja.env",
+    [string]$ProjectRef = "glvldfmsbkroeqkeyrac"
 )
 
 # Lê credenciais de um arquivo LOCAL e publica os segredos/funções da loja.
@@ -47,15 +48,20 @@ if (-not [string]::IsNullOrWhiteSpace($values['PAGBANK_BASE_URL'])) {
 
 try {
     $supabase = (Get-Command supabase.cmd -ErrorAction Stop).Source
+    $tokenFile = Join-Path $env:LOCALAPPDATA 'PurgeX-segredos\supabase-token.txt'
+    if (Test-Path -LiteralPath $tokenFile) {
+        $env:SUPABASE_ACCESS_TOKEN = [IO.File]::ReadAllText($tokenFile).Trim()
+    }
+    $remote = if ($ProjectRef) { @("--remote=$ProjectRef") } else { @() }
     Set-Location -LiteralPath $PSScriptRoot
 
-    & $supabase secrets set --env-file $temp --yes *>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao configurar segredos (exit=$LASTEXITCODE)." }
+    & $supabase secrets set --env-file $temp --yes @remote *>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Falha ao configurar segredos (exit=$LASTEXITCODE). Verifique o token local do Supabase." }
 
-    & $supabase functions deploy loja-api --no-verify-jwt --use-api --yes *>&1 | Out-Null
+    & $supabase functions deploy loja-api --no-verify-jwt --use-api --yes @remote *>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Falha ao publicar loja-api (exit=$LASTEXITCODE)." }
 
-    & $supabase functions deploy webhook-pagbank --no-verify-jwt --use-api --yes *>&1 | Out-Null
+    & $supabase functions deploy webhook-pagbank --no-verify-jwt --use-api --yes @remote *>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Falha ao publicar webhook-pagbank (exit=$LASTEXITCODE)." }
 
     Write-Output 'OK  segredos configurados e funcoes da loja publicadas (valores nunca exibidos).'
