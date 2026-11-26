@@ -1,6 +1,6 @@
 # Desenho — licenças com Supabase Auth + Cloudflare
 
-**Status: implementado, implantado em 26/11/2026, endurecido na v0.68.0 e com loja PagBank/Pix na v0.69.0.** Nenhuma tranca, gate, `settings.json` ou
+**Status: implementado, implantado em 26/11/2026, endurecido na v0.68.0, com loja PagBank/Pix na v0.69.0 e visual refinado na v0.70.0.** Nenhuma tranca, gate, `settings.json` ou
 automação oficial foi alterado. A chave assinada continua sendo a credencial; o servidor entra como uma camada de
 **controle** (revogação, limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
 A v0.68.0 separa "servidor respondeu não" de "servidor não respondeu": só o segundo caso usa o ticket offline.
@@ -102,7 +102,7 @@ Contrato de validação (exemplo):
 
 ```json
 // pedido
-{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.69.0" }
+{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.70.0" }
 
 // resposta
 {

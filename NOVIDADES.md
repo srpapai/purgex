@@ -1,3 +1,9 @@
+## Novidades da v0.70.0
+
+- **Visual mais moderno, mesma estrutura:** fundo, painéis e cartões ganharam mais profundidade; linhas e textos discretos ficaram mais legíveis; cantos de cartões, botões e chips ficaram mais fechados.
+- **Dashboard:** os dois cartões principais ganharam uma sombra suave e os subtítulos são cortados com elipse em vez de invadir o espaço ao lado. Nada de controle novo: os 33 testes oficiais e as 48 gates continuam iguais.
+- **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
+
 ## Novidades da v0.69.0
 
 - **Compra com Pix**: a loja em `/loja/` mostra 30/90/365 dias, gera a cobrança no PagBank (sandbox) e envia a chave por e-mail depois do pagamento.

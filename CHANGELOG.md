@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.70.0
+
+- Modernização visual segura: paleta com mais profundidade (`Bg`, `Panel`, `Card`, linhas e textos), cantos levemente mais fechados em cartões, botões e chips e contraste ajustado no texto discreto.
+- Dashboard: sombra suave nos dois cartões principais e subtítulos com elipse quando o texto não cabe. Nenhum controle, `x:Name`, `Tag` ou `AutomationId` novo.
+- Mantém tudo o que chegou na v0.69.0: loja `/loja/`, Pix via PagBank, emissão por e-mail e o polimento do lote A.
+- **Sem mudança na tranca:** mesmos 48 gates, `TrialDays = 0`, 33 verificações UIAutomation e privacidade/telemetria em Otimização.
+- **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+
 ## Novidades da v0.69.0
 
 - Loja pública em `/loja/` com planos de **30/90/365 dias**, cobrança Pix via PagBank (sandbox primeiro) e entrega automática da chave por e-mail.

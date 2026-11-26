@@ -8,6 +8,9 @@
 
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
                         <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,0,0,16">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" Opacity="0.28" BlurRadius="18" ShadowDepth="0"/>
+                            </Border.Effect>
                             <StackPanel>
                                 <Grid>
                                     <TextBlock x:Name="BeginnerTitle" Text="MODO INICIANTE" Style="{StaticResource Label}"
@@ -90,6 +93,9 @@
                             </Grid.ColumnDefinitions>
 
                             <Border Style="{StaticResource CardBorder}" Padding="24,20">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000000" Opacity="0.28" BlurRadius="18" ShadowDepth="0"/>
+                                </Border.Effect>
                                 <StackPanel>
                                     <Grid>
                                         <StackPanel>
