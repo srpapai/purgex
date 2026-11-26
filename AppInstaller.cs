@@ -54,6 +54,19 @@ public static class AppInstaller
         new() { Name = "7-Zip", Description = "Compactador gratuito (zip, rar, 7z). Abre e cria arquivos compactados.", WingetId = "7zip.7zip", DisplayPrefix = "7-Zip" },
         new() { Name = "WinRAR", Description = "Compactador clássico (pago após o teste). Escolha ele ou o 7-Zip.", WingetId = "RARLab.WinRAR", DisplayPrefix = "WinRAR", PreSelect = false },
         new() { Name = "VLC", Description = "Player de vídeo e música que abre qualquer formato.", WingetId = "VideoLAN.VLC", DisplayPrefix = "VLC media player" },
+
+        // Gratuitos e verificados no winget em 26/11/2026. Os mais pesados (LibreOffice, GIMP, Audacity
+        // e VS Code) começam sem seleção para não transformar a instalação padrão em uma carga grande.
+        new() { Name = "Mozilla Firefox", Description = "Navegador gratuito e privado da Mozilla.", WingetId = "Mozilla.Firefox", DisplayPrefix = "Mozilla Firefox" },
+        new() { Name = "Mozilla Thunderbird", Description = "Cliente de e-mail gratuito da Mozilla.", WingetId = "Mozilla.Thunderbird", DisplayPrefix = "Mozilla Thunderbird", PreSelect = false },
+        new() { Name = "LibreOffice", Description = "Pacote de escritório gratuito: texto, planilhas e slides.", WingetId = "TheDocumentFoundation.LibreOffice", DisplayPrefix = "LibreOffice", PreSelect = false },
+        new() { Name = "SumatraPDF", Description = "Leitor de PDF leve e rápido.", WingetId = "SumatraPDF.SumatraPDF", DisplayPrefix = "SumatraPDF" },
+        new() { Name = "GIMP", Description = "Editor de imagens gratuito para retoques e desenho.", WingetId = "GIMP.GIMP", DisplayPrefix = "GIMP", PreSelect = false },
+        new() { Name = "Audacity", Description = "Editor de áudio gratuito para gravar e cortar som.", WingetId = "Audacity.Audacity", DisplayPrefix = "Audacity", PreSelect = false },
+        new() { Name = "KeePassXC", Description = "Gerenciador de senhas local, gratuito e sem nuvem.", WingetId = "KeePassXCTeam.KeePassXC", DisplayPrefix = "KeePassXC" },
+        new() { Name = "Bitwarden", Description = "Gerenciador de senhas com sincronização gratuita.", WingetId = "Bitwarden.Bitwarden", DisplayPrefix = "Bitwarden" },
+        new() { Name = "Visual Studio Code", Description = "Editor de código gratuito da Microsoft.", WingetId = "Microsoft.VisualStudioCode", DisplayPrefix = "Microsoft Visual Studio Code", PreSelect = false },
+        new() { Name = "Notepad++", Description = "Editor de texto leve com realce de sintaxe.", WingetId = "Notepad++.Notepad++", DisplayPrefix = "Notepad++" },
     };
 
     public static string WingetPath =>

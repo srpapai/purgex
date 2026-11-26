@@ -11,6 +11,9 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Webhook PagBank: respostas 204 sem corpo do PostgREST não viram mais 500 depois da emissão da chave, o que podia provocar reenvio e emissão duplicada.
 - Mantém tudo o que chegou na v0.69.0: loja `/loja/`, Pix via PagBank, emissão por e-mail e o polimento do lote A.
 - **Sem mudança na tranca:** mesmos 48 gates, `TrialDays = 0`, 33 verificações UIAutomation e privacidade/telemetria em Otimização.
+- Visual do app alinhado ao painel web: paleta com mais profundidade (`#08090B` / `#14171C`), títulos em branco com selo `PURGEX` em vermelho, botão principal em tom escuro de contraste alto, cantos de 16 px e cores semânticas compartilhadas (azul/âmbar/verde) nos tiles dos indicadores e nos alertas.
+- Página Sistema reorganizada: categorias em cartão com seleção discreta, cabeçalho com descrição de cada categoria e detalhes agrupados em cartões em vez de linhas soltas. IDs e eventos preservados.
+- Catálogo “Instalar apps” ganha 10 programas gratuitos verificados no winget (Firefox, Thunderbird, LibreOffice, SumatraPDF, GIMP, Audacity, KeePassXC, Bitwarden, VS Code e Notepad++). Os mais pesados começam sem seleção.
 - Janela de alerta/confirmação agora usa ícone em tile com cores semânticas: vermelho para risco, âmbar para aviso, azul para informação e verde para sucesso — sem trocar a identidade preto + `#FF5544`.
 - Visão geral do painel ampliada com taxa de ativação, atividade em barras (7/30 dias ou 12 meses), máquinas sem uso há 7 dias, expirações próximas e atalhos para emitir/ver ativos. Tudo calculado no navegador, sem nova API.
 - Acessibilidade do painel ajustada: fundo do botão principal levemente escurecido para contraste 4,5:1 e marcação de `main` única entre login e painel (Lighthouse 1,0 em acessibilidade).

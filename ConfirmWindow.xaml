@@ -4,16 +4,6 @@
         Title="PURGEX" Width="520" SizeToContent="Height" MaxHeight="640" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource Bg}">
-    <Window.Resources>
-        <SolidColorBrush x:Key="DialogDangerBg" Color="#22FF5544"/>
-        <SolidColorBrush x:Key="DialogDangerFg" Color="#FF5544"/>
-        <SolidColorBrush x:Key="DialogWarnBg" Color="#22FFB347"/>
-        <SolidColorBrush x:Key="DialogWarnFg" Color="#FFB347"/>
-        <SolidColorBrush x:Key="DialogInfoBg" Color="#2259C7E8"/>
-        <SolidColorBrush x:Key="DialogInfoFg" Color="#59C7E8"/>
-        <SolidColorBrush x:Key="DialogSuccessBg" Color="#227BDE9F"/>
-        <SolidColorBrush x:Key="DialogSuccessFg" Color="#7BDE9F"/>
-    </Window.Resources>
     <Border Style="{StaticResource CardBorder}" Margin="18" Padding="20">
         <Grid>
             <Grid.RowDefinitions>
@@ -24,7 +14,7 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" Orientation="Horizontal">
-                <Border x:Name="IconTile" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoft}"
+                <Border x:Name="IconTile" Style="{StaticResource IconTile}" Width="34" Height="34" CornerRadius="10"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock x:Name="Glyph" Text="?" Foreground="{DynamicResource Accent}"
                                FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>

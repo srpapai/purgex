@@ -2,6 +2,10 @@
 
 - **Visual mais moderno, mesma estrutura:** fundo, painéis e cartões ganharam mais profundidade; linhas e textos discretos ficaram mais legíveis; cantos de cartões, botões e chips ficaram mais fechados.
 - **Dashboard:** os cartões ganharam profundidade pela paleta e pelas bordas, e os subtítulos dinâmicos quebram linha em vez de invadir o espaço ao lado. Nada de controle novo: os 33 testes oficiais e as 48 gates continuam iguais.
+- **Caras do site no app:** títulos em branco com o selo `PURGEX` em vermelho, botão principal em tom de contraste alto, cores semânticas em azul/âmbar/verde nos indicadores e nos alertas, e tiles de ícone iguais aos do painel web.
+- **Sistema organizado:** categorias em um cartão na lateral, com descrição de cada uma no topo e os detalhes agrupados em cartões. O seletor não usa mais o bloco vermelho inteiro no item ativo.
+- **Instalar apps:** dez programas gratuitos a mais, todos conferidos no winget. LibreOffice, GIMP, Audacity e Visual Studio Code começam sem seleção para não pesar na instalação padrão; WinRAR continua como opção paga, fora da seleção.
+- **Painel e loja web:** navegação por seções, logos oficiais do app, Visão geral com taxa de ativação e atividade em barras. Lighthouse de acessibilidade 1,0 no painel.
 - **Ajustes finos:** eventos de “hoje” viram data depois da meia-noite, Enter ativa a chave e um item de saúde que o Windows não deixa ler aparece como “não foi possível consultar” em vez de sumir.
 - **Loja mais confiável:** uma resposta vazia do banco não derruba mais o webhook depois da chave emitida, e a implantação agora termina com falha se algum endpoint não responder.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.

@@ -22,10 +22,10 @@ public partial class ConfirmWindow : Window
         BtnYes.Content = yesNo ? "Sim" : "OK";
         var (background, foreground, glyph) = icon switch
         {
-            MessageBoxImage.Warning => ("DialogWarnBg", "DialogWarnFg", "!"),
-            MessageBoxImage.Error => ("DialogDangerBg", "DialogDangerFg", "!"),
-            MessageBoxImage.Information => ("DialogInfoBg", "DialogInfoFg", "i"),
-            _ => ("DialogDangerBg", "DialogDangerFg", "?"),
+            MessageBoxImage.Warning => ("WarnSoft", "Warn", "!"),
+            MessageBoxImage.Error => ("AccentSoft", "Accent", "!"),
+            MessageBoxImage.Information => ("InfoSoft", "Info", "i"),
+            _ => ("AccentSoft", "Accent", "?"),
         };
         IconTile.Background = (Brush)FindResource(background);
         Glyph.Foreground = (Brush)FindResource(foreground);

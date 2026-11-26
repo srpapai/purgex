@@ -27,7 +27,13 @@
                                             Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
-                                            <TextBlock Text="MEMÓRIA LIVRE" Style="{StaticResource Label}" Margin="0"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}">
+                                                    <TextBlock Text="M" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                                               Foreground="{DynamicResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="MEMÓRIA LIVRE" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
@@ -38,7 +44,13 @@
                                             Tag="PageDisks" ToolTip="Abrir Discos" Click="DashGo_Click" Margin="6,0"
                                             auto:AutomationProperties.Name="Discos — abrir Discos">
                                         <StackPanel>
-                                            <TextBlock Text="DISCOS" Style="{StaticResource Label}" Margin="0"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource WarnSoft}">
+                                                    <TextBlock Text="D" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                                               Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="DISCOS" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
@@ -49,7 +61,13 @@
                                             Tag="PageUpdate" ToolTip="Abrir Atualizações" Click="DashGo_Click" Margin="6,0,0,0"
                                             auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
                                         <StackPanel>
-                                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource SuccessSoft}">
+                                                    <TextBlock Text="U" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                                               Foreground="{DynamicResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerUpdateSub" Text="sem consulta à internet" FontSize="10"

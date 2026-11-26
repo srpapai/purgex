@@ -9,6 +9,16 @@ namespace PurgeX;
 /// </summary>
 public partial class SystemPage : UserControl
 {
+    private static readonly Dictionary<string, string> Hints = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Sistema operacional"] = "Versão, build e dados da instalação do Windows.",
+        ["Placa-mãe e BIOS"] = "Fabricante, modelo do computador e versão da BIOS.",
+        ["Processador"] = "Modelo do CPU, núcleos, cache e virtualização.",
+        ["Memória RAM"] = "Módulos instalados, velocidade, canais e tensão.",
+        ["Placa de vídeo"] = "GPU, versão do driver e resolução atual.",
+        ["Armazenamento"] = "Espaço usado nas unidades e discos físicos detectados.",
+    };
+
     public SystemPage() => InitializeComponent();
 
     public string Status
@@ -55,6 +65,7 @@ public partial class SystemPage : UserControl
     {
         if (InfoCategories.SelectedItem is not InfoNode node) return;
         InfoTitle.Text = node.Header;
+        InfoHint.Text = Hints.TryGetValue(node.Header, out var hint) ? hint : "";
         InfoDetails.ItemsSource = node.Children;
         bool storage = node.Header == "Armazenamento";
         DrivesPanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;

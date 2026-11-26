@@ -2,22 +2,32 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:PurgeX">
 
-    <!-- ===== Paleta monocromática ===== -->
-    <SolidColorBrush x:Key="Bg" Color="#050505"/>
-    <SolidColorBrush x:Key="Panel" Color="#0A0A0A"/>
-    <SolidColorBrush x:Key="Card" Color="#121212"/>
-    <SolidColorBrush x:Key="Hover" Color="#1C1C1C"/>
-    <SolidColorBrush x:Key="Line" Color="#242424"/>
-    <SolidColorBrush x:Key="LineStrong" Color="#444444"/>
-    <SolidColorBrush x:Key="Fg" Color="#F7F7F7"/>
-    <SolidColorBrush x:Key="Muted" Color="#9A9A9A"/>
-    <SolidColorBrush x:Key="Faint" Color="#7A7A7A"/>
+    <!-- ===== Paleta: mesma profundidade do painel web, mantendo o preto + vermelho do app ===== -->
+    <SolidColorBrush x:Key="Bg" Color="#08090B"/>
+    <SolidColorBrush x:Key="Panel" Color="#0D0F13"/>
+    <SolidColorBrush x:Key="Card" Color="#14171C"/>
+    <SolidColorBrush x:Key="Hover" Color="#1E2229"/>
+    <SolidColorBrush x:Key="Line" Color="#262B33"/>
+    <SolidColorBrush x:Key="LineStrong" Color="#46505C"/>
+    <SolidColorBrush x:Key="Fg" Color="#F5F7FA"/>
+    <SolidColorBrush x:Key="Muted" Color="#9AA3AF"/>
+    <SolidColorBrush x:Key="Faint" Color="#848D99"/>
     <!-- Vermelho: títulos, números e controles ativos -->
     <SolidColorBrush x:Key="Accent" Color="#FF5544"/>
     <!-- Texto sobre o vermelho -->
     <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
     <!-- Fundo discreto da seleção ativa -->
     <SolidColorBrush x:Key="AccentSoft" Color="#2A1210"/>
+    <!-- Botão principal: tom mais escuro para o texto branco atingir 4,5:1 -->
+    <SolidColorBrush x:Key="AccentButton" Color="#D93A2B"/>
+    <SolidColorBrush x:Key="AccentButtonHover" Color="#C93124"/>
+    <!-- Cores semânticas dos avisos e indicadores -->
+    <SolidColorBrush x:Key="Info" Color="#59C7E8"/>
+    <SolidColorBrush x:Key="InfoSoft" Color="#122A33"/>
+    <SolidColorBrush x:Key="Warn" Color="#FFB347"/>
+    <SolidColorBrush x:Key="WarnSoft" Color="#33260F"/>
+    <SolidColorBrush x:Key="Success" Color="#7BDE9F"/>
+    <SolidColorBrush x:Key="SuccessSoft" Color="#12291C"/>
     <SolidColorBrush x:Key="Ink" Color="#000000"/>
     <SolidColorBrush x:Key="ThumbBrush" Color="#2E2E2E"/>
     <SolidColorBrush x:Key="ThumbHover" Color="#6A6A6A"/>
@@ -40,7 +50,7 @@
     <Style x:Key="H1" TargetType="TextBlock">
         <Setter Property="FontSize" Value="26"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>
     <!-- Selo PURGEX acima do titulo: mantem a marca sem gritar em caixa alta -->
     <Style x:Key="BrandTag" TargetType="TextBlock">
@@ -79,8 +89,17 @@
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="16"/>
         <Setter Property="Padding" Value="20"/>
+    </Style>
+
+    <!-- Tile de ícone: o mesmo realce dos indicadores do painel web. -->
+    <Style x:Key="IconTile" TargetType="Border">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
     <!-- ===== Seção colapsável (usada no Otimizador para não virar parede de botões) ===== -->
@@ -135,9 +154,9 @@
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentButton}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentButton}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="13"/>
@@ -152,10 +171,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="b" Property="Opacity" Value="0.85"/>
+                            <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentButtonHover}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource AccentButtonHover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="b" Property="Opacity" Value="0.7"/>
+                            <Setter TargetName="b" Property="Opacity" Value="0.8"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="b" Property="Opacity" Value="0.3"/>
