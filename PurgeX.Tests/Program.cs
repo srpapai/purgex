@@ -968,6 +968,16 @@ internal static class Program
                 Assert.True(CoreLogic.IsBeginnerSafeSpec(spec), spec.Id);
         });
 
+        r.Test("Iniciante: aviso de hardware com plural correto", () =>
+        {
+            string one = CoreLogic.BeginnerHardwareWarning(1);
+            string many = CoreLogic.BeginnerHardwareWarning(3);
+            Assert.True(one.Contains("1 aviso de hardware"), one);
+            Assert.False(one.Contains("aviso(s)"), one);
+            Assert.True(many.Contains("3 avisos de hardware"), many);
+            Assert.False(many.Contains("aviso(s)"), many);
+        });
+
         return r.Finish();
     }
 }

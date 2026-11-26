@@ -172,7 +172,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         int pending = _health.Count(h => !h.Ok);
         _beginnerRecommendation = pending > 0
-            ? $"Há {pending} aviso(s) de hardware. Clique em OTIMIZAR AGORA para ajustes seguros."
+            ? CoreLogic.BeginnerHardwareWarning(pending)
             : Runtime.Settings.BenchRuns.Count == 0
                 ? "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis."
                 : "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";

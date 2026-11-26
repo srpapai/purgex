@@ -114,6 +114,11 @@ public static class CoreLogic
         return $"{total} resultado(s)" + (total == 0 ? " · limpe a busca" : "");
     }
 
+    /// <summary>Recomendação do cartão iniciante com plural correto; pura e testável sem WPF.</summary>
+    public static string BeginnerHardwareWarning(int pending) => pending == 1
+        ? "Há 1 aviso de hardware. Clique em OTIMIZAR AGORA para ajustes seguros."
+        : $"Há {pending} avisos de hardware. Clique em OTIMIZAR AGORA para ajustes seguros.";
+
     /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
     private static string FoldForSearch(string value)
     {

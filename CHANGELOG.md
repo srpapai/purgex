@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.58.1
+
+- **Plural do aviso de hardware** corrigido no cartão iniciante, com regra pura e teste unitário.
+- **Nomes UIA nos três indicadores clicáveis** para leitores de tela, sem alterar IDs, Tags ou gates.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda com 25 checagens e auditoria com assinatura válida.
+
 ## Novidades da v0.58.0
 
 - **Atraso ao recolher o menu**: 500 ms de tolerância no hover, com cancelamento se o mouse retornar; a preferência salva continua mudando só pelo botão ▤.

@@ -1,3 +1,9 @@
+## Novidades da v0.58.1
+
+- **Plural correto no cartão iniciante**: com um aviso de hardware o texto passa a dizer “Há **1 aviso** de hardware”; com vários, “Há **N avisos**”. A regra ficou pura em `CoreLogic.BeginnerHardwareWarning`, com teste próprio, sem ler registry ou gravar configuração.
+- **Indicadores nomeados para leitores de tela**: os três atalhos do cartão agora expõem `AutomationProperties.Name` (“Memória livre — abrir Limpeza”, “Discos — abrir Discos” e “Versão e atualização — abrir Atualizações”). `x:Name`, `Tag`, `AutomationId`, gates e as 33 verificações oficiais permanecem intactos.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda com 25 checagens e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.58.0
 
 - **Menu com tolerância para recolher**: o hover passa a usar um `DispatcherTimer` de 500 ms antes de fechar a lista. Se o mouse sair e voltar nesse intervalo, o timer é cancelado e o menu continua aberto; a preferência em `settings.json` não é gravada pelo hover — só o botão ▤ fixa o estado.
