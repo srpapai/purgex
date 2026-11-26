@@ -28,8 +28,11 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Login do painel: bloco de marca com o logo oficial, selo `PURGEXZERO` e legenda “Área do vendedor”, com brilho vermelho discreto e marca d'água do logo no painel lateral.
 - Loja: Turnstile **opt-in** — chave pública em `loja/config.js`, segredo `TURNSTILE_SECRET` somente no Worker; com os dois presentes, `action === 'criar'` é validada no `siteverify` e falha fechada com `challenge_failed`. Corrigido o botão **GERAR COBRANÇA PIX**, que nascia desabilitado e nunca era habilitado após carregar os planos.
 - SEO: `robots.txt` passa a desindexar `/v1/` e passa a referenciar `sitemap.xml`, que aponta somente para `/loja/`.
-- Nenhuma dessas mudanças entrou no app: tranca, 48 gates, IDs, registry e privacidade permanecem intactos.
-- **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+- Loja: `/loja/?ref=<uuid>` reabre o acompanhamento do pedido em outro dispositivo ou depois de fechar a aba; o botão **COPIAR LINK DE ACOMPANHAMENTO** guarda esse endereço. `action === 'status'` agora também devolve `qrText`/`qrPngUrl`, e o status é consultado imediatamente ao abrir o link. Referência inválida retorna `not_found` em vez de prender a página.
+- Painel: botões **EXPORTAR CSV** em “Quem comprou”, “Quem está ativo” e “Últimas aberturas”. Saem exatamente as linhas filtradas, com BOM UTF-8, `;` como separador e proteção contra fórmula no Excel. Nenhuma API nova: tudo é feito no navegador.
+- App: tooltips explicativos em ações com risco (limpar selecionados, esvaziar lixeira, reiniciar Explorer, remover pontos de restauração, restaurar/limpar histórico e desfazer última ação). Sem controle, `x:Name`, `Tag`, `AutomationId`, gate ou gravador de estado novo.
+- Nenhuma mudança mexeu na tranca: 48 gates, `TrialDays = 0`, IDs, registry e privacidade permanecem intactos; os tooltips são apenas texto de ajuda.
+- **Validação até aqui:** build 0 avisos/0 erros, 126 testes de lógica, 33 verificações UIAutomation (inclusive com os tooltips), sintaxe JS e IDs conferidos. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.69.0
 

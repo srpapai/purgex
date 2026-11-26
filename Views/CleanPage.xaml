@@ -88,7 +88,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <Button x:Name="BtnCleanCleanup" Style="{StaticResource PrimaryButton}" Content="LIMPAR SELECIONADOS" Padding="20,9"
-                                    Margin="0,12,0,0" HorizontalAlignment="Left" local:AdvancedGate.IsGated="True" Click="BtnCleanCleanup_Click"/>
+                                    Margin="0,12,0,0" HorizontalAlignment="Left" local:AdvancedGate.IsGated="True" Click="BtnCleanCleanup_Click"
+                                    ToolTip="Remove somente os itens marcados na lista. Arquivos em uso podem ser ignorados."/>
                             <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Border>
@@ -103,11 +104,16 @@
                                 Ações de um clique para liberar recursos e resolver problemas comuns. Sem confirmação; seguras de rodar a qualquer hora.
                             </TextBlock>
                             <WrapPanel>
-                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR DNS" Padding="12,7" Margin="0,0,8,8" Click="BtnFlushDns_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR ÁREA DE TRANSFERÊNCIA" Padding="12,7" Margin="0,0,8,8" Click="BtnClearClipboard_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="REINICIAR EXPLORER" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnRestartExplorer_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="ESVAZIAR LIXEIRA" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnEmptyRecycle_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR PONTOS DE RESTAURAÇÃO" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnClearRestorePoints_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR DNS" Padding="12,7" Margin="0,0,8,8" Click="BtnFlushDns_Click"
+                                        ToolTip="Limpa apenas o cache de nomes DNS. Não apaga senhas, histórico nem arquivos."/>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR ÁREA DE TRANSFERÊNCIA" Padding="12,7" Margin="0,0,8,8" Click="BtnClearClipboard_Click"
+                                        ToolTip="Apaga o conteúdo atual da área de transferência."/>
+                                <Button Style="{StaticResource OutlineButton}" Content="REINICIAR EXPLORER" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnRestartExplorer_Click"
+                                        ToolTip="Fecha e reabre o Explorer. A área de trabalho pisca por alguns segundos e janelas abertas podem ser perdidas."/>
+                                <Button Style="{StaticResource OutlineButton}" Content="ESVAZIAR LIXEIRA" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnEmptyRecycle_Click"
+                                        ToolTip="Esvazia a lixeira de todos os discos. Não é possível desfazer."/>
+                                <Button Style="{StaticResource OutlineButton}" Content="LIMPAR PONTOS DE RESTAURAÇÃO" Padding="12,7" Margin="0,0,8,8" local:AdvancedGate.IsGated="True" Click="BtnClearRestorePoints_Click"
+                                        ToolTip="Remove os pontos de restauração do sistema. Depois disso não será possível voltar a um estado anterior."/>
                             </WrapPanel>
                             <TextBlock x:Name="QuickCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>

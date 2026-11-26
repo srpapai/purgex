@@ -14,11 +14,53 @@ const pixCard = document.getElementById('pixCard');
 const qrImg = document.getElementById('qrImg');
 const pixText = document.getElementById('pixText');
 const pixStatus = document.getElementById('pixStatus');
+const copyTrackBtn = document.getElementById('copyTrackBtn');
 
 let requestId = null;
 let requestMachineId = null;
 let reference = null;
 let pollTimer = null;
+
+// Link de acompanhamento: /loja/?ref=<uuid> reabre o status sem depender da sessão.
+const trackingRef = (() => {
+  const raw = new URLSearchParams(window.location.search).get('ref') || '';
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)
+    ? raw.toLowerCase()
+    : '';
+})();
+
+function trackingUrl() {
+  return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(reference)}`;
+}
+
+function syncTrackingUrl() {
+  if (!reference) return;
+  window.history.replaceState(null, '', trackingUrl());
+  copyTrackBtn.hidden = false;
+}
+
+function openTracking() {
+  reference = trackingRef;
+  syncTrackingUrl();
+  planCard.hidden = true;
+  formCard.hidden = true;
+  pixCard.hidden = false;
+  qrImg.hidden = true;
+  pixText.closest('label').hidden = true;
+  setStatus(pixStatus, 'Acompanhando pedido…');
+  watchOrder();
+}
+
+async function copyTrackingLink() {
+  if (!reference) return;
+  const link = trackingUrl();
+  try {
+    await navigator.clipboard.writeText(link);
+    setStatus(pixStatus, 'Link de acompanhamento copiado.');
+  } catch {
+    setStatus(pixStatus, `Copie este link: ${link}`);
+  }
+}
 
 // Turnstile é opt-in: sem chave em config.js, nada é carregado e a loja segue
 // exatamente como antes. O segredo fica somente no Worker.
@@ -74,6 +116,7 @@ const reasons = {
   rate_limited: 'Muitas tentativas em pouco tempo. Aguarde um minuto.',
   challenge_failed: 'Confirme o desafio de segurança novamente.',
   payment_unavailable: 'A cobrança não pôde ser criada agora. Tente novamente em instantes.',
+  not_found: 'Pedido não encontrado. Confira o link ou gere uma nova cobrança.',
   service_unavailable: 'A loja está temporariamente indisponível.',
   upstream_error: 'A loja está temporariamente indisponível.',
   server_misconfigured: 'A loja ainda não foi configurada pelo vendedor.',
@@ -159,7 +202,7 @@ const statusText = {
 function watchOrder() {
   let attempts = 0;
   if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
+  const check = async () => {
     attempts += 1;
     if (attempts > 150) {
       clearInterval(pollTimer);
@@ -168,15 +211,30 @@ function watchOrder() {
     }
     try {
       const data = await call({ action: 'status', reference });
+      // Num link de acompanhamento o QR não veio do formulário: preenche aqui.
+      if (data.qrText) pixText.value = data.qrText;
+      if (data.qrPngUrl) {
+        if (qrImg.src !== data.qrPngUrl) qrImg.src = data.qrPngUrl;
+        qrImg.hidden = false;
+      }
+      if (data.qrText || data.qrPngUrl) pixText.closest('label').hidden = false;
       const done = ['EMAIL_SENT', 'EMAIL_FAILED', 'REVIEW', 'DECLINED', 'CANCELED'].includes(data.status);
       const kind = data.status === 'EMAIL_SENT' ? 'ok'
         : ['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status) ? 'error' : '';
       setStatus(pixStatus, statusText[data.status] || 'Atualizando…', kind);
       if (done) clearInterval(pollTimer);
-    } catch {
+    } catch (error) {
+      if (error?.reason === 'not_found') {
+        clearInterval(pollTimer);
+        setStatus(pixStatus, describe(error), 'error');
+        return;
+      }
       // Falha de rede não muda o estado: tenta de novo no próximo intervalo.
     }
-  }, 8000);
+  };
+  // Intervalo primeiro: se a checagem imediata encerrar, não recria o timer.
+  pollTimer = setInterval(() => { void check(); }, 8000);
+  void check();
 }
 
 form.addEventListener('submit', async (event) => {
@@ -227,6 +285,7 @@ form.addEventListener('submit', async (event) => {
     });
 
     reference = data.reference;
+    syncTrackingUrl();
     qrImg.src = data.qrPngUrl || '';
     qrImg.hidden = !data.qrPngUrl;
     pixText.value = data.qrText || '';
@@ -255,5 +314,7 @@ document.getElementById('copyPixBtn').addEventListener('click', async () => {
   }
 });
 
+copyTrackBtn.addEventListener('click', copyTrackingLink);
 setupTurnstile();
+if (trackingRef) openTracking();
 loadPlans();

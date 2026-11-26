@@ -173,7 +173,7 @@ async function orderStatus(body: Json): Promise<Response> {
   const reference = onlyText(body.reference, 80);
   if (!reference) throw new HttpError(400, 'invalid_request');
   const rows = await db<Array<Json>>(
-    `/rest/v1/store_orders?select=status,plan_days,paid_at,email_sent_at&reference_id=eq.${encodeURIComponent(reference)}&limit=1`,
+    `/rest/v1/store_orders?select=status,plan_days,paid_at,email_sent_at,qr_text,qr_png_url&reference_id=eq.${encodeURIComponent(reference)}&limit=1`,
   );
   const order = rows[0];
   if (!order) throw new HttpError(404, 'not_found');
@@ -183,6 +183,8 @@ async function orderStatus(body: Json): Promise<Response> {
     planDays: order.plan_days,
     paidAt: order.paid_at ?? null,
     emailSentAt: order.email_sent_at ?? null,
+    qrText: typeof order.qr_text === 'string' ? order.qr_text : '',
+    qrPngUrl: typeof order.qr_png_url === 'string' && order.qr_png_url ? order.qr_png_url : null,
   });
 }
 

@@ -338,9 +338,11 @@
                             <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnUndoLastAction" Style="{StaticResource OutlineButton}" Content="DESFAZER ÚLTIMA AÇÃO"
-                                        Padding="12,7" Margin="0,0,8,8" IsEnabled="False" local:AdvancedGate.IsGated="True" Click="BtnUndoLastAction_Click"/>
+                                        Padding="12,7" Margin="0,0,8,8" IsEnabled="False" local:AdvancedGate.IsGated="True" Click="BtnUndoLastAction_Click"
+                                        ToolTip="Volta somente a última ação aplicada, mantendo as anteriores."/>
                                 <Button x:Name="BtnClearHistory" Style="{StaticResource OutlineButton}" Content="LIMPAR HISTÓRICO"
-                                        Padding="12,7" Margin="0,0,8,8" IsEnabled="False" local:AdvancedGate.IsGated="True" Click="BtnClearHistory_Click"/>
+                                        Padding="12,7" Margin="0,0,8,8" IsEnabled="False" local:AdvancedGate.IsGated="True" Click="BtnClearHistory_Click"
+                                        ToolTip="Apaga o histórico exibido. Não altera nenhum ajuste já aplicado."/>
                             </StackPanel>
                             <TextBlock x:Name="HistoryStatus" TextWrapping="Wrap"/>
                         </StackPanel>

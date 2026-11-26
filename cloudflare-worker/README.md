@@ -152,7 +152,8 @@ Além da emissão, o painel mostra:
 - **Quem comprou**: cliente, prefixo da chave, máquina, data de emissão, validade, aberturas e situação;
 - **Quem está ativo**: uma linha por máquina, com primeira ativação, última abertura, contador e botão **LIBERAR**;
 - **Últimas aberturas**: as 10 validações mais recentes;
-- **Busca**: filtra cliente, máquina ou prefixo da chave nas duas tabelas principais.
+- **Busca**: filtra cliente, máquina ou prefixo da chave nas duas tabelas principais;
+- **Exportar CSV**: cada uma das três tabelas tem seu botão; o arquivo sai do navegador com exatamente as linhas filtradas, BOM UTF-8, `;` como separador e células iniciadas por `= + - @` prefixadas com `'` para não virarem fórmula no Excel. Nenhuma chamada nova à API.
 
 "Ativa" quer dizer licença válida e ativação liberada; `Ativa hoje` marca ativação com abertura nas últimas 24 horas.
 O app só valida na abertura, então o painel não tem presença em tempo real. Nenhum dado de uso de páginas, arquivos ou
@@ -189,5 +190,7 @@ presentes, `/v1/loja` valida o token em `action === 'criar'` contra o `siteverif
 `challenge_failed` (400) se falhar. Sem chave ou sem segredo, nada é carregado e a loja funciona como antes. O segredo
 nunca aparece no navegador, na URL ou em logs. Corrigido também o botão **GERAR COBRANÇA PIX**, que antes nascia
 desabilitado e só era habilitado após carregar os planos.
+
+A página também aceita `/loja/?ref=<uuid>`: a referência é validada no navegador (formato UUID) e a loja entra direto no cartão de acompanhamento; o status é consultado na hora e depois a cada 8 segundos. O botão **COPIAR LINK DE ACOMPANHAMENTO** guarda a URL com `?ref=`. Para isso, `status` passou a devolver `qrText`/`qrPngUrl` do pedido, então o QR reaparece em outro dispositivo; um `reference` inexistente devolve `not_found`. Nenhum dado do formulário (nome, CPF, e-mail) volta nessa rota.
 
 `painel/robots.txt` e `painel/sitemap.xml` são servidos na raiz; o sitemap aponta somente para `/loja/`.

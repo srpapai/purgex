@@ -29,6 +29,9 @@ const el = {
   issueStatus: document.getElementById('issueStatus'),
   listStatus: document.getElementById('listStatus'),
   activeStatus: document.getElementById('activeStatus'),
+  exportKeysBtn: document.getElementById('exportKeysBtn'),
+  exportActiveBtn: document.getElementById('exportActiveBtn'),
+  exportRecentBtn: document.getElementById('exportRecentBtn'),
   email: document.getElementById('emailInput'),
   password: document.getElementById('passwordInput'),
   name: document.getElementById('nameInput'),
@@ -738,6 +741,67 @@ function renderAll() {
   renderRecent();
 }
 
+// Exportação feita só no navegador: sai exatamente o que está filtrado na tela.
+function csvCell(value) {
+  let text = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`; // evita fórmula no Excel
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function downloadCsv(filename, header, rows) {
+  const content = [header, ...rows].map((row) => row.map(csvCell).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([`\uFEFF${content}`], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function fileStamp() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function exportKeys() {
+  const rows = filteredKeys().map((row) => [
+    pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']),
+    pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']),
+    pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']),
+    formatDate(pick(row, ['issuedAt', 'issued_at', 'emitidaEm'])),
+    formatValidity(row),
+    pick(row, ['usage_count', 'usageCount', 'aberturas', 'activationsCount']) ?? 0,
+    situationOf(row),
+  ]);
+  downloadCsv(`purgex-chaves-${fileStamp()}.csv`,
+    ['Cliente', 'Chave', 'Máquina', 'Emitida em', 'Validade', 'Aberturas', 'Situação'], rows);
+}
+
+function exportActive() {
+  const rows = filteredActivations()
+    .slice()
+    .sort((a, b) => String(b.last_seen_utc ?? '').localeCompare(String(a.last_seen_utc ?? '')))
+    .map((a) => [
+      a.holder_name, a.machine_id, formatDate(a.first_seen_utc),
+      formatDate(a.last_seen_utc), a.usage_count, activationSituation(a),
+    ]);
+  downloadCsv(`purgex-ativos-${fileStamp()}.csv`,
+    ['Cliente', 'Máquina', 'Primeira ativação', 'Última abertura', 'Aberturas', 'Situação'], rows);
+}
+
+function exportRecent() {
+  const rows = state.activations
+    .slice()
+    .sort((a, b) => String(b.last_seen_utc ?? '').localeCompare(String(a.last_seen_utc ?? '')))
+    .slice(0, 10)
+    .map((a) => [
+      a.holder_name, a.machine_id, formatDate(a.last_seen_utc), a.usage_count, activationSituation(a),
+    ]);
+  downloadCsv(`purgex-aberturas-${fileStamp()}.csv`,
+    ['Cliente', 'Máquina', 'Quando', 'Aberturas', 'Situação'], rows);
+}
+
 async function loadKeys(notice = '') {
   setStatus(el.listStatus, 'Carregando dados...');
   try {
@@ -969,6 +1033,9 @@ async function init() {
   el.magicLinkBtn.addEventListener('click', sendMagicLink);
   el.copyKeyBtn.addEventListener('click', copyKey);
   el.refreshBtn.addEventListener('click', () => loadKeys());
+  el.exportKeysBtn.addEventListener('click', exportKeys);
+  el.exportActiveBtn.addEventListener('click', exportActive);
+  el.exportRecentBtn.addEventListener('click', exportRecent);
   el.refreshTopBtn.addEventListener('click', () => loadKeys());
   el.refreshTopBtnQuick?.addEventListener('click', () => loadKeys());
   el.filterInput.addEventListener('input', renderAll);

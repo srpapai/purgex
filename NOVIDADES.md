@@ -16,6 +16,9 @@
 - **Mais segurança no painel:** dá para ativar a verificação em duas etapas pelo botão **2FA** — é só escanear o QR com o celular e confirmar o código. Quem não ativar continua entrando só com e-mail e senha, como hoje.
 - **Loja mais protegida:** o desafio anti-robô pode ser ligado quando o vendedor quiser; sem ele configurado, nada muda no checkout. Aproveitamos para corrigir o botão “Gerar cobrança Pix”, que antes podia ficar parado sem responder.
 - **Limite mais justo:** o contador de requisições do servidor agora não deixa rajadas simultâneas passarem do limite; continua havendo reserva se um dos serviços ficar indisponível.
+- **Pedido fácil de acompanhar:** a loja agora tem um link que reabre a cobrança mesmo depois de fechar a página — dá para copiar e conferir o status em outro aparelho. O QR volta a aparecer quando você reabre pelo link.
+- **Planilha do painel:** botões “Exportar CSV” nos cartões de clientes, máquinas ativas e últimas aberturas. Exporta justamente o que está filtrado na tela, prontinho para abrir no Excel.
+- **Ajuda antes de clicar:** botões que apagam ou restauram coisas no app agora mostram um aviso ao passar o mouse, explicando o que muda e se dá para desfazer.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
 
 ## Novidades da v0.69.0

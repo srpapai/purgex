@@ -259,7 +259,10 @@
             <h2>Quem comprou</h2>
             <p class="hint">Cada linha é uma chave emitida. O código completo nunca aparece aqui.</p>
           </div>
-          <button id="refreshBtn" class="button button--ghost button--small" type="button">ATUALIZAR</button>
+          <div class="actions">
+            <button id="exportKeysBtn" class="button button--ghost button--small" type="button">EXPORTAR CSV</button>
+            <button id="refreshBtn" class="button button--ghost button--small" type="button">ATUALIZAR</button>
+          </div>
         </div>
 
         <label class="field filter" for="filterInput">
@@ -297,6 +300,9 @@
             <h2>Quem está ativo</h2>
             <p class="hint">Ativações por máquina. "Última abertura" é a última validação do app.</p>
           </div>
+          <div class="actions">
+            <button id="exportActiveBtn" class="button button--ghost button--small" type="button">EXPORTAR CSV</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -325,6 +331,9 @@
             <span class="section-kicker">Tempo real</span>
             <h2>Últimas aberturas</h2>
             <p class="hint">As 10 validações mais recentes, para acompanhar o uso.</p>
+          </div>
+          <div class="actions">
+            <button id="exportRecentBtn" class="button button--ghost button--small" type="button">EXPORTAR CSV</button>
           </div>
         </div>
         <div class="table-wrap">
