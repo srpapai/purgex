@@ -1,3 +1,11 @@
+## Novidades da v0.66.0
+
+- **Chave com prazo protegida contra relógio**: o app grava a última data em UTC já vista e nunca a deixa voltar. Atrásar o relógio do Windows não revive uma chave expirada; adiantar também não adianta, porque a data mais alta continua valendo.
+- **Aviso de validade**: a lateral passa a mostrar a licença ativa com a data e os dias restantes (`faltam N dia(s)`). Chaves perpétuas mostram apenas o titular. A tela de ativação também informa o prazo logo depois de colar a chave.
+- **Regras puras e testadas**: `LicenseRules.EffectiveUtc`, `RemainingDays`, `StatusMessage` e `ActivatedMessage` ficaram isoladas de arquivo e relógio, com 7 testes novos.
+- **Sem mudança de tranca**: `TrialDays = 0`, assinatura RSA, ID da máquina, 48 gates, UIA e preferências permanecem os mesmos. A gravação extra é só `license-clock.txt` em `%APPDATA%\PurgeX`.
+- **Validação**: build com 0 avisos/0 erros, 117 testes de lógica, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.65.0
 
 - **Cabeçalho uniforme**: todas as páginas com título passam a usar o mesmo padrão — um selo `PURGEX` pequeno acima do nome da página em título-case. Chega de `LIMPEZA`, `CORRIGIR ERROS`, `INICIALIZAÇÃO`, `INSTALAR APPS`, `PORTAS COM`, `DRIVERS SERIAIS` e `OVERLAY` convivendo com `Sistema` e `Diagnóstico`.

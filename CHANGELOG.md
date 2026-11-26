@@ -2,6 +2,13 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.66.0
+
+- Relógio monotônico da licença em `license-clock.txt`: a data efetiva é sempre a maior entre a hora real e a última vista.
+- Aviso de dias restantes na lateral e na mensagem de ativação; chaves perpétuas continuam sem prazo.
+- Regras puras em `LicenseRules.cs`, com 7 testes novos.
+- **Validação**: build sem avisos, 117 testes, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.65.0
 
 - Cabeçalho padronizado nas páginas: selo `PURGEX` (`BrandTag`) acima do título em título-case.

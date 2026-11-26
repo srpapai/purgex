@@ -153,6 +153,8 @@
                             </StackPanel>
                             <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource Faint}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="LicenseStatusText" Foreground="{DynamicResource Faint}" FontSize="10"
+                                       TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </StackPanel>
 

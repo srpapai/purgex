@@ -94,7 +94,7 @@ public partial class MainWindow : Window
         if (!double.IsNaN(top)) Top = top;
     }
 
-    public MainWindow(string? startPage = null)
+    public MainWindow(string? startPage = null, string? licenseNote = null)
     {
         InitializeComponent();
         FitToWorkArea(); // 1320x840 não cabe em notebook 1366x768: sem isto a barra ficava cortada
@@ -119,6 +119,7 @@ public partial class MainWindow : Window
             _settings.UpdateFeedConfigured, buildFeed, privateBuild, CoreLogic.DefaultUpdateFeedUrl);
         var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
+        LicenseStatusText.Text = licenseNote ?? "";
         ThemeManager.Apply(_settings.LightTheme);
         UpdateThemeButton();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.

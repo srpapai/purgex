@@ -27,6 +27,7 @@ public static class Licensing
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX");
     private static readonly string LicenseFile = Path.Combine(DataFolder, "license.json");
     private static readonly string MachineFile = Path.Combine(DataFolder, "machine-id.txt");
+    private static readonly string ClockFile = Path.Combine(DataFolder, "license-clock.txt");
 
     /// <summary>ID estável da máquina (placa-mãe + CPU + disco), gravado para o gerador de chaves ler.</summary>
     public static string MachineId()
@@ -69,11 +70,41 @@ public static class Licensing
         catch { /* sem WMI: continua com os outros dados */ }
     }
 
+    /// <summary>Última data em UTC já vista pelo app. Um relógio atrasado não a desfaz.</summary>
+    private static DateTime? ReadClockUtc()
+    {
+        try
+        {
+            string text = File.ReadAllText(ClockFile).Trim();
+            if (DateTime.TryParse(text, out var d)) return d.ToUniversalTime();
+        }
+        catch { /* sem arquivo: primeira execução */ }
+        return null;
+    }
+
+    /// <summary>Hora efetiva: a maior entre a hora real e a última vista, gravada sem voltar.</summary>
+    private static DateTime CurrentUtc()
+    {
+        DateTime real = DateTime.UtcNow;
+        DateTime? last = ReadClockUtc();
+        DateTime effective = LicenseRules.EffectiveUtc(real, last);
+        if (last is null || effective > last.Value)
+        {
+            try
+            {
+                Directory.CreateDirectory(DataFolder);
+                CoreLogic.AtomicWriteAllText(ClockFile, effective.ToString("o"));
+            }
+            catch { /* sem gravação: a memória do processo ainda protege esta sessão */ }
+        }
+        return effective;
+    }
+
     /// <summary>Verifica a chave salva. Nunca confia no conteúdo do arquivo: a assinatura é conferida sempre.</summary>
     public static LicenseStatus Status(DateTime? nowUtc = null)
     {
         string id = MachineId();
-        DateTime now = nowUtc ?? DateTime.UtcNow;
+        DateTime now = nowUtc ?? CurrentUtc();
         try
         {
             if (File.Exists(LicenseFile))
@@ -85,9 +116,7 @@ public static class Licensing
                     return new LicenseStatus(false, id, "Chave inválida ou emitida para outro computador.", null, null);
                 if (info.ExpiresUtc is DateTime exp && exp < now)
                     return new LicenseStatus(false, id, "Licença expirada. Peça uma chave nova.", info.Name, exp);
-                string msg = info.ExpiresUtc is DateTime until
-                    ? $"Licença de {info.Name}, válida até {until:dd/MM/yyyy}."
-                    : $"Licença perpétua de {info.Name}.";
+                string msg = LicenseRules.StatusMessage(info.Name, info.ExpiresUtc, now);
                 return new LicenseStatus(true, id, msg, info.Name, info.ExpiresUtc);
             }
         }
@@ -112,13 +141,14 @@ public static class Licensing
     {
         string id = MachineId();
         var info = Verify(code.Trim(), id);
+        DateTime now = CurrentUtc();
         if (info == null) { message = "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final."; return false; }
-        if (info.ExpiresUtc is DateTime exp && exp < DateTime.UtcNow) { message = "Essa chave já expirou."; return false; }
+        if (info.ExpiresUtc is DateTime exp && exp < now) { message = "Essa chave já expirou."; return false; }
         try
         {
             Directory.CreateDirectory(DataFolder);
             CoreLogic.AtomicWriteAllText(LicenseFile, JsonSerializer.Serialize(new { Code = code.Trim() }));
-            message = $"Ativado! Licença de {info.Name}.";
+            message = LicenseRules.ActivatedMessage(info.Name, info.ExpiresUtc, now);
             return true;
         }
         catch (Exception ex) { message = "Não foi possível salvar a licença: " + ex.Message; return false; }

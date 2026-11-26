@@ -99,7 +99,7 @@ public partial class App : Application
         }
         Mark("eula: ok");
 
-        var window = new MainWindow(startPage);
+        var window = new MainWindow(startPage, license.Message);
         // Só os testes de layout usam isto: aplicado depois do FitToWorkArea para simular um monitor
         // maior que o real, sem alterar o comportamento normal da janela.
         if (windowSize.HasValue)

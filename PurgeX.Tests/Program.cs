@@ -1028,6 +1028,56 @@ internal static class Program
             Assert.True(CoreLogic.RangeStatsText(new double?[] { 40 }, " °C").Contains("coletando"));
         });
 
+        r.Test("Licença: relógio atrasado não volta no tempo", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            var visto = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(visto, LicenseRules.EffectiveUtc(agora, visto));
+        });
+
+        r.Test("Licença: relógio adianto usa a hora real", () =>
+        {
+            var agora = new DateTime(2026, 12, 3, 12, 0, 0, DateTimeKind.Utc);
+            var visto = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(agora, LicenseRules.EffectiveUtc(agora, visto));
+        });
+
+        r.Test("Licença: sem leitura anterior usa a hora real", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(agora, LicenseRules.EffectiveUtc(agora, null));
+        });
+
+        r.Test("Licença: dias restantes arredondam para cima", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(3, LicenseRules.RemainingDays(agora.AddDays(2.5), agora));
+            Assert.Equal(1, LicenseRules.RemainingDays(agora.AddHours(2), agora));
+        });
+
+        r.Test("Licença: chave vencida nunca devolve dias negativos", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(0, LicenseRules.RemainingDays(agora.AddDays(-5), agora));
+        });
+
+        r.Test("Licença: aviso mostra a data e os dias restantes", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            string texto = LicenseRules.StatusMessage("Cliente", agora.AddDays(4), agora);
+            Assert.True(texto.Contains("Cliente"), texto);
+            Assert.True(texto.Contains("30/11/2026"), texto);
+            Assert.True(texto.Contains("4 dia(s)"), texto);
+        });
+
+        r.Test("Licença: chave perpétua não mostra dias", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            string texto = LicenseRules.StatusMessage("Srpapai", null, agora);
+            Assert.True(texto.Contains("perpétua"), texto);
+            Assert.False(texto.Contains("dia(s)"), texto);
+        });
+
         return r.Finish();
     }
 }
