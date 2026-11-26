@@ -11,6 +11,8 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Webhook PagBank: respostas 204 sem corpo do PostgREST não viram mais 500 depois da emissão da chave, o que podia provocar reenvio e emissão duplicada.
 - Mantém tudo o que chegou na v0.69.0: loja `/loja/`, Pix via PagBank, emissão por e-mail e o polimento do lote A.
 - **Sem mudança na tranca:** mesmos 48 gates, `TrialDays = 0`, 33 verificações UIAutomation e privacidade/telemetria em Otimização.
+- Janela de alerta/confirmação agora usa ícone em tile com cores semânticas: vermelho para risco, âmbar para aviso, azul para informação e verde para sucesso — sem trocar a identidade preto + `#FF5544`.
+- Visão geral do painel ampliada com taxa de ativação, atividade em barras (7/30 dias ou 12 meses), máquinas sem uso há 7 dias, expirações próximas e atalhos para emitir/ver ativos. Tudo calculado no navegador, sem nova API.
 - Todos os alertas e confirmações do app saem do `MessageBox` do Windows e passam a usar uma janela única com o tema do PURGEX (mesmo texto, mesmos botões e mesmo retorno). Nenhuma confirmação foi removida.
 - Painel web e loja `/loja/` redesenhados: barra superior, hierarquia visual mais clara, cartões com profundidade, planos em destaque, resumo lateral e dúvidas frequentes. Rotas, IDs, chamadas à API e segredos continuam exatamente os mesmos.
 - **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.

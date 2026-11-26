@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 
 namespace PurgeX;
 
@@ -19,12 +20,16 @@ public partial class ConfirmWindow : Window
 
         BtnNo.Visibility = yesNo ? Visibility.Visible : Visibility.Collapsed;
         BtnYes.Content = yesNo ? "Sim" : "OK";
-        Glyph.Text = icon switch
+        var (background, foreground, glyph) = icon switch
         {
-            MessageBoxImage.Warning or MessageBoxImage.Error => "!",
-            MessageBoxImage.Information => "i",
-            _ => "?",
+            MessageBoxImage.Warning => ("DialogWarnBg", "DialogWarnFg", "!"),
+            MessageBoxImage.Error => ("DialogDangerBg", "DialogDangerFg", "!"),
+            MessageBoxImage.Information => ("DialogInfoBg", "DialogInfoFg", "i"),
+            _ => ("DialogDangerBg", "DialogDangerFg", "?"),
         };
+        IconTile.Background = (Brush)FindResource(background);
+        Glyph.Foreground = (Brush)FindResource(foreground);
+        Glyph.Text = glyph;
     }
 
     private void Yes_Click(object sender, RoutedEventArgs e) => DialogResult = true;

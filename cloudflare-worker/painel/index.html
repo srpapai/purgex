@@ -118,7 +118,59 @@
             <strong id="statLast">—</strong>
           </div>
         </div>
-        <p class="hint hint--tight">"Ativa" significa licença válida e ativação liberada.</p>
+
+        <div class="quick-actions">
+          <a class="button button--primary button--small" href="#issueCard" data-view-target="issue">EMITIR CHAVE</a>
+          <a class="button button--outline button--small" href="#activeCard" data-view-target="active">VER ATIVOS</a>
+          <button id="refreshTopBtnQuick" class="button button--ghost button--small" type="button">ATUALIZAR DADOS</button>
+        </div>
+
+        <div class="overview-grid">
+          <div class="overview-tile">
+            <div class="tile-head">
+              <span class="icon-tile" aria-hidden="true">%</span>
+              <span class="overview-label">Taxa de ativação</span>
+            </div>
+            <strong id="rateValue" class="overview-value">—</strong>
+            <div class="rate-bar" role="presentation"><span id="rateFill"></span></div>
+            <span class="tile-foot">Das chaves emitidas estão ativas</span>
+          </div>
+
+          <div class="overview-tile overview-tile--wide">
+            <div class="tile-head">
+              <span class="icon-tile icon-tile--info" aria-hidden="true">↗</span>
+              <span id="activityTitle" class="overview-label">Ativações nos últimos 30 dias</span>
+              <div class="period-switch" aria-label="Período da atividade">
+                <button type="button" data-period="7" aria-pressed="false">7</button>
+                <button type="button" data-period="30" aria-pressed="true">30</button>
+                <button type="button" data-period="0" aria-pressed="false">TODO</button>
+              </div>
+            </div>
+            <strong id="activityCount" class="overview-value">—</strong>
+            <div id="activityBars" class="mini-bars" aria-hidden="true"></div>
+            <span class="tile-foot">Cada barra é um dia; em “TODO”, um mês</span>
+          </div>
+
+          <div class="overview-tile">
+            <div class="tile-head">
+              <span class="icon-tile icon-tile--warn" aria-hidden="true">!</span>
+              <span class="overview-label">Sem uso há 7 dias</span>
+            </div>
+            <strong id="idleCount" class="overview-value">—</strong>
+            <ul id="idleList" class="idle-list"><li class="muted">Carregando…</li></ul>
+          </div>
+
+          <div class="overview-tile">
+            <div class="tile-head">
+              <span class="icon-tile icon-tile--ok" aria-hidden="true">✓</span>
+              <span class="overview-label">Expiram em 7 dias</span>
+            </div>
+            <strong id="expiringCount" class="overview-value">—</strong>
+            <span class="tile-foot">Licenças ativas com validade próxima</span>
+          </div>
+        </div>
+
+        <p class="hint hint--tight">"Ativa" significa licença válida e ativação liberada. Os indicadores abaixo usam os dados já carregados no painel.</p>
       </section>
 
       <div class="two-col" id="issueView" data-view="issue">

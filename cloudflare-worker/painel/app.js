@@ -44,6 +44,15 @@ const el = {
   statMachines: document.getElementById('statMachines'),
   statOpens: document.getElementById('statOpens'),
   statLast: document.getElementById('statLast'),
+  rateValue: document.getElementById('rateValue'),
+  rateFill: document.getElementById('rateFill'),
+  activityTitle: document.getElementById('activityTitle'),
+  activityCount: document.getElementById('activityCount'),
+  activityBars: document.getElementById('activityBars'),
+  idleCount: document.getElementById('idleCount'),
+  idleList: document.getElementById('idleList'),
+  expiringCount: document.getElementById('expiringCount'),
+  refreshTopBtnQuick: document.getElementById('refreshTopBtnQuick'),
   loginBtn: document.getElementById('loginBtn'),
   magicLinkBtn: document.getElementById('magicLinkBtn'),
   issueBtn: document.getElementById('issueBtn'),
@@ -52,7 +61,7 @@ const el = {
   refreshTopBtn: document.getElementById('refreshTopBtn'),
 };
 
-const state = { rows: [], activations: [] };
+const state = { rows: [], activations: [], period: 30 };
 
 function setStatus(node, message, kind = '') {
   node.textContent = message || '';
@@ -311,6 +320,92 @@ function emptyRow(body, colspan, message) {
   body.replaceChildren(tr);
 }
 
+function utcDay(value) {
+  const date = dateValue(value);
+  if (!date) return null;
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function renderOverview(ativos) {
+  const rows = state.rows;
+  const total = rows.length;
+  const percentual = total ? (ativos.length / total) * 100 : 0;
+  el.rateValue.textContent = total ? `${Math.round(percentual)}%` : '—';
+  el.rateFill.style.width = `${percentual}%`;
+
+  // Atividade: agrupa as ultimas aberturas por dia (7/30) ou por mes (TODO).
+  const porMes = state.period === 0;
+  const totalBuckets = porMes ? 12 : state.period;
+  const buckets = new Map();
+  for (let i = 0; i < totalBuckets; i += 1) buckets.set(i, 0);
+
+  const agora = new Date();
+  const hoje = Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate());
+  for (const ativacao of state.activations) {
+    const visto = dateValue(ativacao.last_seen_utc);
+    if (!visto) continue;
+    if (porMes) {
+      const meses = (agora.getUTCFullYear() - visto.getUTCFullYear()) * 12
+        + agora.getUTCMonth() - visto.getUTCMonth();
+      if (meses >= 0 && meses < totalBuckets) {
+        const indice = totalBuckets - 1 - meses;
+        buckets.set(indice, buckets.get(indice) + 1);
+      }
+    } else {
+      const vistoDia = utcDay(visto);
+      const dias = Math.round((hoje - vistoDia) / 86400000);
+      if (dias >= 0 && dias < totalBuckets) {
+        const indice = totalBuckets - 1 - dias;
+        buckets.set(indice, buckets.get(indice) + 1);
+      }
+    }
+  }
+
+  const valores = Array.from(buckets.values());
+  const maximo = Math.max(1, ...valores);
+  el.activityTitle.textContent = porMes
+    ? 'Ativações nos últimos 12 meses'
+    : `Ativações nos últimos ${state.period} dias`;
+  el.activityCount.textContent = String(valores.reduce((soma, n) => soma + n, 0));
+  el.activityBars.replaceChildren();
+  for (const valor of valores) {
+    const barra = document.createElement('i');
+    barra.style.height = `${Math.max(4, Math.round((valor / maximo) * 100))}%`;
+    barra.title = `${valor} ativação${valor === 1 ? '' : 'ões'}`;
+    el.activityBars.append(barra);
+  }
+
+  const limiteOcioso = Date.now() - 7 * 86400000;
+  const ociosos = state.activations
+    .filter((a) => {
+      const visto = dateValue(a.last_seen_utc);
+      return visto && visto.getTime() < limiteOcioso;
+    })
+    .sort((a, b) => String(a.last_seen_utc ?? '').localeCompare(String(b.last_seen_utc ?? '')));
+  el.idleCount.textContent = String(ociosos.length);
+  el.idleList.replaceChildren();
+  if (!ociosos.length) {
+    const item = document.createElement('li');
+    item.className = 'muted';
+    item.textContent = 'Nenhuma máquina parada há 7 dias.';
+    el.idleList.append(item);
+  } else {
+    for (const a of ociosos.slice(0, 3)) {
+      const item = document.createElement('li');
+      item.textContent = `${a.holder_name ?? '—'} · ${a.machine_id ?? '—'}`;
+      item.title = `Última abertura: ${formatDate(a.last_seen_utc)}`;
+      el.idleList.append(item);
+    }
+  }
+
+  const limiteExpirar = Date.now() + 7 * 86400000;
+  el.expiringCount.textContent = String(rows.filter((row) => {
+    const valor = pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
+    const data = dateValue(valor);
+    return Boolean(data && data.getTime() <= limiteExpirar && licenseIsLive(row));
+  }).length);
+}
+
 function renderSummary() {
   const rows = state.rows;
   const ativos = rows.filter(licenseIsLive);
@@ -326,6 +421,7 @@ function renderSummary() {
   el.statMachines.textContent = String(maquinas);
   el.statOpens.textContent = String(aberturas);
   el.statLast.textContent = formatDate(vistos[vistos.length - 1] ?? null);
+  renderOverview(ativos);
 }
 
 function renderKeys() {
@@ -647,6 +743,13 @@ function clearData() {
   el.statMachines.textContent = '—';
   el.statOpens.textContent = '—';
   el.statLast.textContent = '—';
+  el.rateValue.textContent = '—';
+  el.rateFill.style.width = '0%';
+  el.activityCount.textContent = '—';
+  el.activityBars.replaceChildren();
+  el.idleCount.textContent = '—';
+  el.idleList.replaceChildren();
+  el.expiringCount.textContent = '—';
 }
 
 function applySession(session) {
@@ -699,7 +802,17 @@ async function init() {
   el.copyKeyBtn.addEventListener('click', copyKey);
   el.refreshBtn.addEventListener('click', () => loadKeys());
   el.refreshTopBtn.addEventListener('click', () => loadKeys());
+  el.refreshTopBtnQuick?.addEventListener('click', () => loadKeys());
   el.filterInput.addEventListener('input', renderAll);
+  document.querySelectorAll('[data-period]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.period = Number(button.dataset.period) || 30;
+      document.querySelectorAll('[data-period]').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      renderSummary();
+    });
+  });
   el.logoutBtn.addEventListener('click', signOut);
 
   supabase.auth.onAuthStateChange((_event, session) => {
