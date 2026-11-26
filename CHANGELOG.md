@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.63.0
+
+- **Enquadramento da janela de ativação**: conteúdo rolável e botões SAIR/ATIVAR fixos na linha inferior, dentro do cartão.
+- Mesmo padrão de layout revisado nas demais janelas secundárias; nenhuma mudança de gating, registry ou preferências.
+- **Validação**: build sem avisos, 110 testes, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.62.0
 
 - **Startup mais rápido**: WMI e GPU em paralelo; LHM dividido entre grupo inicial (CPU/GPU/placa-mãe) e grupo tardio (memória/discos/rede/controladores), sem bloquear a janela. Hardware pronto caiu de ~3,6 s para ~1,8 s.

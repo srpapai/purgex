@@ -17,6 +17,7 @@ PurgeX-dist/
 *.log
 ui-tests/
 ui-tests-*/
+Previews/
 
 # Chave PRIVADA de assinatura das licencas (nunca vai no pacote)
 licenca-privada.xml

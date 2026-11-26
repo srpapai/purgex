@@ -1,3 +1,9 @@
+## Novidades da v0.63.0
+
+- **Janela de ativação sem botões vazando**: o conteúdo de `LicenseWindow` ficou rolável e os botões **SAIR** e **ATIVAR** passaram a ocupar uma linha fixa na parte inferior, dentro do cartão. É o mesmo padrão de enquadramento usado no diálogo do modo avançado.
+- **Varredura dos diálogos do app**: revisadas as janelas secundárias (`AdvancedConfirmWindow`, `LicenseWindow`, `EulaWindow`, `OverlayWindow` e `ToastWindow`). As demais já usam grade com linha fixa para os botões ou `SizeToContent`; nenhuma alteração de comportamento, registry, `settings.json` ou `TweakBackup`.
+- **Validação**: build com 0 avisos/0 erros, 110 testes de lógica, 33 verificações UIAutomation, auditoria com assinatura válida no pacote e no instalado, e checagem estática do enquadramento da janela de ativação.
+
 ## Novidades da v0.62.0
 
 - **Abertura mais rápida**: os grupos WMI e as fontes da GPU (DXGI/NVML/WMI) agora são coletados em paralelo, mantendo a ordem das categorias e o tratamento de erro por bloco. O LibreHardwareMonitor foi dividido: CPU/GPU/placa-mãe abrem com a janela; memória, discos, rede e controladores entram logo depois, sem bloquear o dashboard. O hardware fica pronto em ~1,8 s (antes ~3,6 s) e a janela continua aparecendo em ~1 s.
