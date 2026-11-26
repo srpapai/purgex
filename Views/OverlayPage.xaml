@@ -5,7 +5,13 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <StackPanel Margin="0,0,0,20">
-                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                <Grid Margin="0,0,0,6">
+                    <Border Style="{StaticResource IconTile}" Background="{DynamicResource SuccessSoft}">
+                        <TextBlock Text="F" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                   Foreground="{DynamicResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
                 <TextBlock Text="Overlay" Style="{StaticResource H1}"/>
                 <TextBlock Text="FPS, frametime e sensores por cima do jogo" Style="{StaticResource Sub}"/>
                 <TextBlock Text="As escolhas são aplicadas na hora e valem também para a prévia abaixo." Style="{StaticResource Hint}"/>

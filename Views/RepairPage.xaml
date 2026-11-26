@@ -16,7 +16,13 @@
         <!-- Cabeçalho: título, atalhos e estado do desfazer sempre visíveis -->
         <Grid>
             <StackPanel>
-                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                <Grid Margin="0,0,0,6">
+                    <Border Style="{StaticResource IconTile}" Background="{DynamicResource WarnSoft}">
+                        <TextBlock Text="R" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                   Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
                 <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
                 <TextBlock Text="Enter confirma a ferramenta selecionada · R desfaz a última correção · Esc cancela."
@@ -87,8 +93,11 @@
                                     <StackPanel Margin="0,0,12,0">
                                         <Grid>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,96,0"/>
-                                            <TextBlock Text="{Binding Category}" Foreground="{DynamicResource Accent}" FontSize="9.5"
-                                                       FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="6,2"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,0,0">
+                                                <TextBlock Text="{Binding Category}" Foreground="{DynamicResource Accent}" FontSize="9.5"
+                                                           FontWeight="Bold"/>
+                                            </Border>
                                         </Grid>
                                         <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="11"
                                                    TextWrapping="Wrap" Margin="0,3,0,0"/>
@@ -119,8 +128,12 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="DetailTitle" Text="Selecione uma ferramenta" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                        <StackPanel Margin="0,0,0,4">
+                            <TextBlock x:Name="DetailTitle" Text="Selecione uma ferramenta" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                            <Border Height="2" Width="40" Background="{DynamicResource Accent}" HorizontalAlignment="Left"
+                                    Margin="0,6,0,0"/>
+                        </StackPanel>
                         <TextBlock x:Name="DetailCategory" Grid.Row="1" Text="Nenhuma seleção" Style="{StaticResource Label}" Margin="0,4,0,8"/>
                         <TextBlock x:Name="DetailDescription" Grid.Row="2" Text="A descrição e o impacto aparecem aqui antes de confirmar."
                                    Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
