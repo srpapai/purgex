@@ -15,7 +15,12 @@ const LIMIT_PER_MINUTE = 30;
 const LOJA_LIMIT_PER_MINUTE = 12; // loja pública tem limite próprio, separado do /v1/validate
 const WINDOW_MS = 60_000;
 const KV_TTL_SECONDS = 70; // cobre a janela com folga para relógios com pequeno desvio
-const MAX_BODY_CHARS = 64 * 1024;
+// Limite em bytes, não em caracteres: acentos e emoji ocupam mais de 1 byte no corpo JSON.
+const MAX_BODY_BYTES = 64 * 1024;
+const bodyEncoder = new TextEncoder();
+function bodyTooLarge(raw) {
+  return !raw || bodyEncoder.encode(raw).byteLength > MAX_BODY_BYTES;
+}
 
 const CORS_HEADERS = Object.freeze({
   'access-control-allow-origin': '*',
@@ -237,7 +242,7 @@ export default {
       } catch {
         return badRequest();
       }
-      if (!rawBody || rawBody.length > MAX_BODY_CHARS) return badRequest();
+      if (bodyTooLarge(rawBody)) return badRequest();
 
       const body = readBody(rawBody);
       if (!body) return badRequest();
@@ -270,7 +275,7 @@ export default {
       } catch {
         return badRequest();
       }
-      if (!rawBody || rawBody.length > MAX_BODY_CHARS) return badRequest();
+      if (bodyTooLarge(rawBody)) return badRequest();
 
       let shape;
       try {

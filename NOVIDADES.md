@@ -6,6 +6,8 @@
 - **Sistema organizado:** categorias em um cartão na lateral, com descrição de cada uma no topo e os detalhes agrupados em cartões. O seletor não usa mais o bloco vermelho inteiro no item ativo.
 - **Instalar apps:** dez programas gratuitos a mais, todos conferidos no winget. LibreOffice, GIMP, Audacity e Visual Studio Code começam sem seleção para não pesar na instalação padrão; WinRAR continua como opção paga, fora da seleção.
 - **Painel e loja web:** navegação por seções, logos oficiais do app, Visão geral com taxa de ativação e atividade em barras. Lighthouse de acessibilidade 1,0 no painel.
+- **Diagnóstico e Discos:** mesma linguagem de tiles e cartões do painel, com cabeçalho de colunas em Diagnóstico e estado verde/âmbar em Discos.
+- **Servidor:** limite de requisição agora conta bytes de verdade, então texto com acento não é medido como se fosse ASCII.
 - **Ajustes finos:** eventos de “hoje” viram data depois da meia-noite, Enter ativa a chave e um item de saúde que o Windows não deixa ler aparece como “não foi possível consultar” em vez de sumir.
 - **Loja mais confiável:** uma resposta vazia do banco não derruba mais o webhook depois da chave emitida, e a implantação agora termina com falha se algum endpoint não responder.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.

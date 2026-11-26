@@ -17,16 +17,37 @@
                     Padding="16,8" HorizontalAlignment="Right" VerticalAlignment="Center"
                     Click="BtnDiagRefresh_Click"/>
         </Grid>
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="14,12,14,2" Margin="0,0,0,14">
-            <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                Este painel reúne as fontes que o PURGEX usa. Quando algo falta, o motivo aparece na última coluna —
-                nenhuma leitura é inventada e nada é instalado automaticamente.
-            </TextBlock>
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="16,14,16,2" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}" Margin="0,0,12,0">
+                    <TextBlock Text="i" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                               Foreground="{DynamicResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Grid.Column="1" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                    Este painel reúne as fontes que o PURGEX usa. Quando algo falta, o motivo aparece na última coluna —
+                    nenhuma leitura é inventada e nada é instalado automaticamente.
+                </TextBlock>
+            </Grid>
         </Border>
         <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="6,14,6,6">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="DiagList" Margin="8,0,8,0">
-                    <ItemsControl.ItemTemplate>
+                <StackPanel>
+                    <Grid Margin="8,0,8,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="FONTE" Style="{StaticResource Label}" Margin="0"/>
+                        <TextBlock Grid.Column="1" Text="LEITURA" Style="{StaticResource Label}" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="2" Text="DETALHE" Style="{StaticResource Label}" Margin="0"/>
+                    </Grid>
+                    <ItemsControl x:Name="DiagList" Margin="8,0,8,0">
+                        <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,10">
                                 <Grid>
@@ -49,7 +70,8 @@
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    </ItemsControl>
+                </StackPanel>
             </ScrollViewer>
         </Border>
     </Grid>

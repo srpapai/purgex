@@ -20,16 +20,28 @@
                             <StackPanel>
                                 <Grid>
                                     <StackPanel Margin="0,0,130,0">
-                                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Meta}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource IconTile}" Margin="0,0,10,0">
+                                                <TextBlock Text="D" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                                           Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Meta}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" BorderBrush="{DynamicResource Fg}" BorderThickness="1" Padding="12,4">
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="1" CornerRadius="8" Padding="12,5">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsAlert}" Value="True">
-                                                        <Setter Property="Background" Value="{DynamicResource Fg}"/>
+                                                        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -37,10 +49,10 @@
                                         <TextBlock Text="{Binding VerdictText}" FontSize="11" FontWeight="SemiBold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsAlert}" Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
