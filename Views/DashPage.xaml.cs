@@ -391,11 +391,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         for (int i = 0; i < data.Count; i++) if (gpu(data[i]) is float g) gLine.Points.Add(new Point(X(i), Y(g)));
         DashChart.Children.Add(gLine);
 
-        // CPU: área com degradê monocromático + linha
+        // CPU: área com degradê + linha em vermelho (tema Split-Tone); GPU em cinza escuro
         var pts = new List<Point>();
         for (int i = 0; i < data.Count; i++) if (cpu(data[i]) is float c) pts.Add(new Point(X(i), Y(c)));
         if (pts.Count < 2) return;
-        var col = fg.Color;
+        var accent = (SolidColorBrush)FindResource("Accent");
+        var col = accent.Color;
         var area = new Polygon
         {
             Fill = new LinearGradientBrush(Color.FromArgb(0x55, col.R, col.G, col.B), Color.FromArgb(0x00, col.R, col.G, col.B), 90)
@@ -404,7 +405,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         area.Points.Add(new Point(pts[^1].X, top + plotH));
         area.Points.Add(new Point(pts[0].X, top + plotH));
         DashChart.Children.Add(area);
-        var line = new Polyline { Stroke = fg, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
+        var line = new Polyline { Stroke = accent, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
         foreach (var p in pts) line.Points.Add(p);
         DashChart.Children.Add(line);
 

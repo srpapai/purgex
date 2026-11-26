@@ -1,0 +1,243 @@
+<UserControl x:Class="PurgeX.GlassySidebar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PurgeX"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             Name="Root"
+             d:DesignHeight="600" d:DesignWidth="280">
+
+    <UserControl.Resources>
+        <!-- ===== Glassy Sidebar: "glassmorphism" sobre o tema escuro do PurgeX =====
+             WPF não tem backdrop-blur nativo; o efeito vítreo é feito com
+             fundo translúcido + borda clara + realce interno. -->
+        <SolidColorBrush x:Key="GlassFill" Color="#1AFFFFFF"/>
+        <SolidColorBrush x:Key="GlassFillStrong" Color="#24FFFFFF"/>
+        <SolidColorBrush x:Key="GlassStroke" Color="#33FFFFFF"/>
+        <SolidColorBrush x:Key="GlassHighlight" Color="#26FFFFFF"/>
+
+        <local:GlassyBoolToVisibilityConverter x:Key="BoolToVis"/>
+        <local:GlassySelectedToAccentConverter x:Key="SelectedToAccent"/>
+
+        <!-- Item de navegação -->
+        <Style x:Key="GlassyNavItemStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent" BorderThickness="1" CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="3"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="accentBar" Grid.Column="0" Width="3" Height="20" CornerRadius="2"
+                                        Background="{DynamicResource Accent}" VerticalAlignment="Center"
+                                        Margin="-12,0,0,0" Opacity="0"/>
+                                <ContentPresenter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource GlassFillStrong}"/>
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource GlassHighlight}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding DataContext.IsSelected, RelativeSource={RelativeSource TemplatedParent}}" Value="true">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="accentBar" Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Selo numérico -->
+        <Style x:Key="GlassyBadgeStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="MinWidth" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Padding" Value="5,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Cabeçalho de seção -->
+        <Style x:Key="GlassySectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource GlassFill}"
+            BorderBrush="{DynamicResource GlassStroke}"
+            BorderThickness="1"
+            CornerRadius="14"
+            Padding="10"
+            SnapsToDevicePixels="True">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.45"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- marca -->
+                <RowDefinition Height="*"/>    <!-- nav + projetos -->
+                <RowDefinition Height="Auto"/> <!-- rodapé do usuário -->
+            </Grid.RowDefinitions>
+
+            <!-- ===== Marca ===== -->
+            <StackPanel Grid.Row="0" Margin="8,8,8,12">
+                <TextBlock Text="{Binding BrandTitle, ElementName=Root}" FontSize="17" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Fg}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <Border Background="{DynamicResource Accent}" CornerRadius="3" Width="6" Height="6"
+                            VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="{Binding Version, ElementName=Root}" FontSize="11"
+                               Foreground="{DynamicResource Muted}"/>
+                    <TextBlock Text="{Binding Workspace, ElementName=Root}" FontSize="11"
+                               Foreground="{DynamicResource Faint}" Margin="6,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ===== Navegação + Projetos ===== -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- Navegação principal -->
+                    <ItemsControl ItemsSource="{Binding NavItems, ElementName=Root}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassyNavItemStyle}"
+                                        Command="{Binding NavCommand, ElementName=Root}"
+                                        CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Icon}"
+                                                   FontFamily="{DynamicResource Icons}" FontSize="16"
+                                                   Foreground="{Binding IsSelected, Converter={StaticResource SelectedToAccent}}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13.5"
+                                                   VerticalAlignment="Center" Margin="10,0,8,0"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <Border Grid.Column="2" Style="{StaticResource GlassyBadgeStyle}"
+                                                Visibility="{Binding HasBadge, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Badge}" FontSize="10.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource OnAccent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Projetos -->
+                    <Grid Margin="8,16,8,6">
+                        <TextBlock Style="{StaticResource GlassySectionHeaderStyle}"
+                                   Text="{Binding ProjectsHeader, ElementName=Root}" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnAddProject" HorizontalAlignment="Right" Width="24" Height="24"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                Command="{Binding AddProjectCommand, ElementName=Root}"
+                                ToolTip="Adicionar projeto">
+                            <TextBlock Text="&#xE710;" FontFamily="{DynamicResource Icons}" FontSize="12"
+                                       Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding Projects, ElementName=Root}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource GlassyNavItemStyle}"
+                                        Command="{Binding ProjectCommand, ElementName=Root}"
+                                        CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Icon}"
+                                                   FontFamily="{DynamicResource Icons}" FontSize="15"
+                                                   Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13"
+                                                   VerticalAlignment="Center" Margin="10,0,8,0"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <Border Grid.Column="2" Style="{StaticResource GlassyBadgeStyle}"
+                                                Background="{DynamicResource Card}"
+                                                Visibility="{Binding HasBadge, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Badge}" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Muted}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ===== Rodapé: usuário + consumo ===== -->
+            <Border Grid.Row="2" Background="{DynamicResource GlassFillStrong}"
+                    BorderBrush="{DynamicResource GlassStroke}" BorderThickness="1"
+                    CornerRadius="10" Padding="10" Margin="2,10,2,2">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- avatar -->
+                        <Border Width="32" Height="32" CornerRadius="16"
+                                Background="{DynamicResource AccentSoft}"
+                                BorderBrush="{DynamicResource GlassStroke}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding UserInitials, ElementName=Root}" FontSize="12" FontWeight="Bold"
+                                       Foreground="{DynamicResource Accent}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding UserName, ElementName=Root}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Fg}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding UserEmail, ElementName=Root}" FontSize="11"
+                                       Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- consumo -->
+                    <StackPanel Margin="0,10,0,0"
+                                Visibility="{Binding ShowUsage, ElementName=Root, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="0,0,0,5">
+                            <TextBlock Text="{Binding UsageLabel, ElementName=Root}" FontSize="11"
+                                       Foreground="{DynamicResource Muted}"/>
+                            <TextBlock Text="{Binding UsageText, ElementName=Root}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Fg}" HorizontalAlignment="Right"/>
+                        </Grid>
+                        <ProgressBar Height="5" Minimum="0" Maximum="100"
+                                     Value="{Binding UsagePercent, ElementName=Root}"
+                                     Background="{DynamicResource Hover}"
+                                     Foreground="{DynamicResource Accent}"
+                                     BorderThickness="0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

@@ -66,7 +66,7 @@ public partial class MainWindow
                 {
                     Height = 1,
                     Margin = new Thickness(14, 5, 14, 4),
-                    Background = (Brush)FindResource("Line")
+                    Background = (Brush)FindResource("SidebarLine")
                 });
             lastGroup = group;
 

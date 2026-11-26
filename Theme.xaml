@@ -2,26 +2,23 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:PurgeX">
 
-    <!-- ===== Paleta: mesma profundidade do painel web, mantendo o preto + vermelho do app ===== -->
-    <SolidColorBrush x:Key="Bg" Color="#08090B"/>
-    <SolidColorBrush x:Key="Panel" Color="#0D0F13"/>
-    <SolidColorBrush x:Key="Card" Color="#14171C"/>
-    <SolidColorBrush x:Key="Hover" Color="#1E2229"/>
-    <SolidColorBrush x:Key="Line" Color="#262B33"/>
-    <SolidColorBrush x:Key="LineStrong" Color="#46505C"/>
-    <SolidColorBrush x:Key="Fg" Color="#F5F7FA"/>
-    <SolidColorBrush x:Key="Muted" Color="#9AA3AF"/>
-    <SolidColorBrush x:Key="Faint" Color="#848D99"/>
-    <!-- Vermelho: títulos, números e controles ativos -->
-    <SolidColorBrush x:Key="Accent" Color="#FF5544"/>
-    <!-- Texto sobre o vermelho -->
+    <!-- ===== Paleta: Dark Glassmorphism =====
+         Fundo atmosférico escuro + superfícies de vidro fosco translúcido + acento vermelho.
+         Apenas visual: nenhuma chave removida; ThemeManager reatribui as cores em runtime. -->
+    <SolidColorBrush x:Key="Bg" Color="#09090B"/>
+    <SolidColorBrush x:Key="Panel" Color="#990A0A0A"/>   <!-- neutral-950 / 60% -->
+    <SolidColorBrush x:Key="Card" Color="#990A0A0A"/>    <!-- vidro fosco translúcido -->
+    <SolidColorBrush x:Key="Hover" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>    <!-- border-white/15 -->
+    <SolidColorBrush x:Key="LineStrong" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="Fg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Muted" Color="#A1A1AA"/>     <!-- zinc-400 -->
+    <SolidColorBrush x:Key="Faint" Color="#71717A"/>     <!-- zinc-500 -->
+    <SolidColorBrush x:Key="Accent" Color="#EF4444"/>    <!-- red-500 -->
     <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
-    <!-- Fundo discreto da seleção ativa -->
-    <SolidColorBrush x:Key="AccentSoft" Color="#2A1210"/>
-    <!-- Botão principal: tom mais escuro para o texto branco atingir 4,5:1 -->
-    <SolidColorBrush x:Key="AccentButton" Color="#D93A2B"/>
-    <SolidColorBrush x:Key="AccentButtonHover" Color="#C93124"/>
-    <!-- Cores semânticas dos avisos e indicadores -->
+    <SolidColorBrush x:Key="AccentSoft" Color="#33DC2626"/>
+    <SolidColorBrush x:Key="AccentButton" Color="#DC2626"/>      <!-- red-600 -->
+    <SolidColorBrush x:Key="AccentButtonHover" Color="#B91C1C"/> <!-- red-700 -->
     <SolidColorBrush x:Key="Info" Color="#59C7E8"/>
     <SolidColorBrush x:Key="InfoSoft" Color="#122A33"/>
     <SolidColorBrush x:Key="Warn" Color="#FFB347"/>
@@ -29,11 +26,60 @@
     <SolidColorBrush x:Key="Success" Color="#7BDE9F"/>
     <SolidColorBrush x:Key="SuccessSoft" Color="#12291C"/>
     <SolidColorBrush x:Key="Ink" Color="#000000"/>
-    <SolidColorBrush x:Key="ThumbBrush" Color="#2E2E2E"/>
-    <SolidColorBrush x:Key="ThumbHover" Color="#6A6A6A"/>
-    <SolidColorBrush x:Key="ThumbDrag" Color="#9A9A9A"/>
-    <!-- Fundo das previas 3D: permanece escuro mesmo no tema claro -->
+    <SolidColorBrush x:Key="ThumbBrush" Color="#3F3F46"/>
+    <SolidColorBrush x:Key="ThumbHover" Color="#52525B"/>
+    <SolidColorBrush x:Key="ThumbDrag" Color="#EF4444"/>
     <SolidColorBrush x:Key="RenderBackdrop" Color="#050505"/>
+
+    <!-- Fundo atmosférico: gradiente escuro #09090b -> #18181b + pontos de luz difusa em vermelho escuro (#7f1d1d) -->
+    <DrawingBrush x:Key="BgGradient" Stretch="Fill" TileMode="None">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#09090B" Offset="0"/>
+                            <GradientStop Color="#18181B" Offset="1"/>
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1,1"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- luz difusa vermelho escuro, sutil, canto superior esquerdo -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <RadialGradientBrush Center="0.12,0.08" GradientOrigin="0.12,0.08" RadiusX="0.55" RadiusY="0.55">
+                            <GradientStop Color="#247F1D1D" Offset="0"/>
+                            <GradientStop Color="#007F1D1D" Offset="1"/>
+                        </RadialGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1,1"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <!-- luz difusa vermelho escuro, sutil, canto inferior direito -->
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <RadialGradientBrush Center="0.9,0.95" GradientOrigin="0.9,0.95" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#1A7F1D1D" Offset="0"/>
+                            <GradientStop Color="#007F1D1D" Offset="1"/>
+                        </RadialGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1,1"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!-- ===== Barra lateral flutuante de vidro ===== -->
+    <SolidColorBrush x:Key="SidebarBg" Color="#990A0A0A"/>   <!-- vidro fosco escuro -->
+    <SolidColorBrush x:Key="SidebarCard" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="SidebarFg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SidebarMuted" Color="#A1A1AA"/>
+    <SolidColorBrush x:Key="SidebarFaint" Color="#71717A"/>
+    <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/> <!-- border-white/15 -->
+    <SolidColorBrush x:Key="SidebarHover" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="SidebarCategory" Color="#EF4444"/> <!-- caixa alta + vermelho red-500 -->
+    <!-- Item selecionado: BRANCO sólido + texto/ícone vermelho (red-600), rounded-xl -->
+    <SolidColorBrush x:Key="SidebarActiveBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SidebarActiveFg" Color="#DC2626"/>
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -42,9 +88,9 @@
     <local:CompactVisibilityConverter x:Key="HiddenWhenCompact"/>
 
     <!-- Canto entre as barras de rolagem e afins -->
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#050505"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1C1C1C"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#1C1C1C"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#09090B"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#27272A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#27272A"/>
 
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">
@@ -75,30 +121,48 @@
     <Style x:Key="Label" TargetType="TextBlock">
         <Setter Property="FontSize" Value="10.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <!-- Títulos de seção + vermelho (red-500); categorias do menu já são escritas em CAIXA ALTA -->
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
         <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
+    <!-- Número principal em preto/grafite forte (slate-900, font-bold); o vermelho fica no ícone/título -->
     <Style x:Key="Big" TargetType="TextBlock">
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>
 
-    <!-- ===== Cartão ===== -->
+    <!-- ===== Cartão (Bento): branco limpo, borda slate-200/80, rounded-2xl, sombra sutil + elevação no hover ===== -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="CornerRadius" Value="24"/>
         <Setter Property="Padding" Value="20"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.06" Color="#0F172A"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.12" Color="#0F172A"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
-    <!-- Tile de ícone: o mesmo realce dos indicadores do painel web. -->
+    <!-- Tile de ícone KPI: quadrado arredondado vermelho suave (red-50) + ícone vermelho (red-600) -->
     <Style x:Key="IconTile" TargetType="Border">
         <Setter Property="Width" Value="28"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="CornerRadius" Value="9"/>
         <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentButton}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
@@ -110,7 +174,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Expander">
                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="14">
+                            BorderThickness="1" CornerRadius="24">
                         <StackPanel>
                             <ToggleButton x:Name="Header" Padding="20,14" Cursor="Hand"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
@@ -166,7 +230,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -195,7 +259,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -224,7 +288,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="10" Padding="12,10">
+                            BorderThickness="1" CornerRadius="12" Padding="12,10">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Border>
@@ -253,6 +317,36 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Botão de ação rápida na barra direita branca da barra lateral (ícone vermelho) -->
+    <Style x:Key="RailQuick" TargetType="Button">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentButton}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="2,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#140F172A"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#1F0F172A"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="CaptionButton" TargetType="Button">
@@ -296,9 +390,9 @@
         </Setter>
     </Style>
 
-    <!-- ===== Navegação lateral ===== -->
+    <!-- ===== Navegação lateral (barra escura): item selecionado = vermelho sólido + texto/ícone branco, rounded-xl ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="GroupName" Value="Nav"/>
@@ -306,23 +400,19 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <!-- Item selecionado: fundo vermelho discreto + barra lateral vermelha -->
                     <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
                         <Grid>
-                            <Rectangle x:Name="bar" Width="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource Accent}"
-                                       HorizontalAlignment="Left" Margin="3,7,0,7" Visibility="Collapsed"/>
                             <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource Hover}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarHover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarFg}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoft}"/>
-                            <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarActiveBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarActiveFg}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -331,26 +421,26 @@
         </Setter>
     </Style>
 
-    <!-- Título de categoria no menu lateral -->
+    <!-- Título de categoria no menu lateral: caixa alta + vermelho -->
     <Style x:Key="NavHeader" TargetType="TextBlock">
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
         <Setter Property="Margin" Value="26,18,0,6"/>
     </Style>
 
     <!-- Subgrupo visual: separa itens dentro da categoria sem criar outro clique -->
     <Style x:Key="NavSubHeader" TargetType="TextBlock" BasedOn="{StaticResource Label}">
         <Setter Property="FontSize" Value="10"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
         <Setter Property="Margin" Value="22,10,0,4"/>
     </Style>
 
     <BooleanToVisibilityConverter x:Key="BoolVis"/>
 
-    <!-- Categoria recolhível do menu lateral: clica e mostra/esconde as sub-abas -->
+    <!-- Categoria recolhível do menu lateral: caixa alta + vermelho; clica e mostra/esconde as sub-abas -->
     <Style x:Key="NavGroup" TargetType="ToggleButton">
-        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -362,7 +452,7 @@
                     <Border x:Name="bg" Background="Transparent" Height="36" CornerRadius="12">
                         <DockPanel Margin="14,0,12,0">
                             <TextBlock x:Name="chev" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource Icons}" FontSize="10"
-                                       VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                       VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Foreground="{DynamicResource SidebarFaint}">
                                 <TextBlock.RenderTransform><RotateTransform Angle="-90"/></TextBlock.RenderTransform>
                             </TextBlock>
                             <ContentPresenter VerticalAlignment="Center"/>
@@ -370,11 +460,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource Hover}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarHover}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
                             <Setter TargetName="chev" Property="RenderTransform">
                                 <Setter.Value><RotateTransform Angle="0"/></Setter.Value>
                             </Setter>
@@ -385,9 +474,9 @@
         </Setter>
     </Style>
 
-    <!-- Item do menu recolhido: só ícone, com o mesmo acento vermelho do menu aberto -->
+    <!-- Item do menu recolhido: só ícone; selecionado = vermelho sólido + ícone branco -->
     <Style x:Key="NavRailItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="GroupName" Value="NavRail"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Height" Value="42"/>
@@ -398,20 +487,17 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
                         <Grid>
-                            <Rectangle x:Name="bar" Width="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource Accent}"
-                                       HorizontalAlignment="Left" Margin="2,8,0,8" Visibility="Collapsed"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource Hover}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarHover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarFg}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource AccentSoft}"/>
-                            <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarActiveBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SidebarActiveFg}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -419,11 +505,11 @@
         </Setter>
     </Style>
 
-    <!-- Número grande de cartão (como os valores em destaque da referência) -->
+    <!-- Número grande de cartão KPI: preto/grafite forte (slate-900, font-bold); vermelho no ícone/título -->
     <Style x:Key="Hero" TargetType="TextBlock">
         <Setter Property="FontSize" Value="34"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>
 
     <!-- ===== Abas superiores (na barra de título) ===== -->
@@ -520,11 +606,11 @@
         </Setter>
     </Style>
 
-    <!-- ===== TextBox (Tag = placeholder) ===== -->
+    <!-- ===== TextBox (Tag = placeholder): fundo claro, borda sutil, vermelho ao focar ===== -->
     <Style TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource Bg}"/>
+        <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CaretBrush" Value="{DynamicResource Fg}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource ThumbHover}"/>
@@ -534,7 +620,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
                         <Grid>
                             <TextBlock x:Name="ph" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Faint}"
                                        Margin="{TemplateBinding Padding}" Padding="2,0,0,0" Visibility="Collapsed"
@@ -560,9 +646,9 @@
 
     <!-- ===== PasswordBox (mesmo visual do TextBox) ===== -->
     <Style TargetType="PasswordBox">
-        <Setter Property="Background" Value="{DynamicResource Bg}"/>
+        <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CaretBrush" Value="{DynamicResource Fg}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource ThumbHover}"/>
@@ -572,7 +658,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
                         <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -642,9 +728,9 @@
 
     <!-- ===== ComboBox (caixas de selecao) ===== -->
     <Style TargetType="ComboBox">
-        <Setter Property="Background" Value="{DynamicResource Bg}"/>
+        <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="8,5"/>
@@ -654,7 +740,7 @@
                 <ControlTemplate TargetType="ComboBox">
                     <Border x:Name="b" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
                         <Grid>
                             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
                                               Content="{TemplateBinding SelectionBoxItem}"
@@ -667,8 +753,8 @@
                             </ToggleButton>
                             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
                                    IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Slide">
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource LineStrong}"
-                                        BorderThickness="1" CornerRadius="8" MinWidth="{TemplateBinding ActualWidth}"
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
+                                        BorderThickness="1" CornerRadius="12" MinWidth="{TemplateBinding ActualWidth}"
                                         MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                     <ScrollViewer>
                                         <ItemsPresenter/>
@@ -797,7 +883,7 @@
         <Setter Property="Background" Value="Transparent"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                <Setter Property="Background" Value="{DynamicResource Hover}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource Hover}"/>

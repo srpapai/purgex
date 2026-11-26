@@ -5,7 +5,7 @@
         xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
         Title="PURGEX" Icon="Assets/app.ico" Width="1320" Height="840" MinWidth="1120" MinHeight="660"
         WindowStartupLocation="Manual" WindowStyle="None" ResizeMode="CanResize"
-        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}"
+        Background="{DynamicResource BgGradient}" Foreground="{DynamicResource Fg}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         PreviewKeyDown="Root_PreviewKeyDown">
@@ -81,6 +81,15 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
+            <!-- Camada de fundo atmosférico SEPARADA e desfocada: permite efeito "vidro fosco" (glassmorphism)
+                 real sem recursão; puramente visual, não captura mouse; aditiva, sem remover nada. -->
+            <Border x:Name="AppBackground" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
+                    Panel.ZIndex="-1" IsHitTestVisible="false" Background="{DynamicResource BgGradient}">
+                <Border.Effect>
+                    <BlurEffect Radius="24"/>
+                </Border.Effect>
+            </Border>
+
             <!-- ===== Barra de título (marca + página atual + botões da janela) ===== -->
             <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="18,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <Button x:Name="BtnSidebarToggle" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
@@ -112,22 +121,23 @@
             </StackPanel>
 
             <!-- ===== Menu lateral por categorias (painel arredondado, sempre visível) ===== -->
-            <Border x:Name="Sidebar" Grid.Row="1" Margin="14,0,0,14" Background="{DynamicResource Panel}"
-                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20"
+            <Border x:Name="Sidebar" Grid.Row="1" Margin="14,0,0,14" Background="{DynamicResource SidebarBg}"
+                    BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1" CornerRadius="20"
+                    TextElement.Foreground="{DynamicResource SidebarFg}"
                     MouseEnter="Sidebar_MouseEnter" MouseLeave="Sidebar_MouseLeave">
                 <DockPanel>
                     <!-- Rodapé: aviso de sensores + leitura ao vivo compacta -->
                     <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom" Margin="16,6,16,16">
-                        <Border x:Name="CpuSensorWarn" Visibility="Collapsed" BorderBrush="{DynamicResource Fg}" BorderThickness="1"
+                        <Border x:Name="CpuSensorWarn" Visibility="Collapsed" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1"
                                 CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Sem temperatura e consumo da CPU" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="CpuSensorWarnText" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,8"/>
+                                <TextBlock x:Name="CpuSensorWarnText" Foreground="{DynamicResource SidebarMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,8"/>
                                 <Button Style="{StaticResource PrimaryButton}" Content="CORRIGIR" Padding="10,5" FontSize="11"
                                         Click="BtnFixCpuSensors_Click"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="14,10">
+                        <Border Background="{DynamicResource SidebarCard}" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1" CornerRadius="14" Padding="14,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="46"/>
@@ -139,28 +149,49 @@
                                     <RowDefinition/>
                                     <RowDefinition/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="CPU" Foreground="{DynamicResource Faint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
+                                <TextBlock Text="CPU" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideTemp" Grid.Column="1" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
-                                <TextBlock x:Name="SideLoad" Grid.Column="2" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,3"/>
-                                <TextBlock Grid.Row="1" Text="GPU" Foreground="{DynamicResource Faint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SideLoad" Grid.Column="2" Text="-" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource SidebarMuted}" Margin="0,3"/>
+                                <TextBlock Grid.Row="1" Text="GPU" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideGpuTemp" Grid.Row="1" Grid.Column="1" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
-                                <TextBlock x:Name="SideGpuLoad" Grid.Row="1" Grid.Column="2" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,3"/>
-                                <TextBlock Grid.Row="2" Text="TESTE" Foreground="{DynamicResource Faint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SideGpuLoad" Grid.Row="1" Grid.Column="2" Text="-" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource SidebarMuted}" Margin="0,3"/>
+                                <TextBlock Grid.Row="2" Text="TESTE" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                             </Grid>
                         </Border>
                         <StackPanel Margin="4,10,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="SideVersion" Text="v0.0.0" Foreground="{DynamicResource Accent}" FontSize="11"/>
-                                <TextBlock x:Name="UpdateDot" Text="●" Foreground="{DynamicResource Fg}" FontSize="10"
+                                <TextBlock x:Name="UpdateDot" Text="●" Foreground="{DynamicResource SidebarFg}" FontSize="10"
                                            Margin="6,0,0,0" Visibility="Collapsed" ToolTip="Nova versão disponível"/>
                             </StackPanel>
-                            <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource Faint}" FontSize="10"
+                            <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,6,0,0"/>
-                            <TextBlock x:Name="LicenseStatusText" Foreground="{DynamicResource Faint}" FontSize="10"
+                            <TextBlock x:Name="LicenseStatusText" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </StackPanel>
+
+                    <!-- Barra vertical estreita em BRANCO sólido na extremidade direita do menu expandido:
+                         botão de recolher menu (ícone vermelho) + ícones de ação rápida.
+                         Visível só quando expandido; não remove nenhum controle nem muda nenhuma ação. -->
+                    <Border DockPanel.Dock="Right" x:Name="SidebarRailRight" Width="36"
+                            Background="#FFFFFF" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1,0,0,0"
+                            CornerRadius="0,20,20,0"
+                            Visibility="{Binding Visibility, ElementName=NavScroll}">
+                        <StackPanel VerticalAlignment="Top" Margin="0,8,0,0">
+                            <Button x:Name="BtnSidebarToggleRail" Style="{StaticResource RailQuick}"
+                                    Content="&#xE700;" Click="BtnSidebarToggle_Click"
+                                    ToolTip="Recolher menu"
+                                    auto:AutomationProperties.Name="Recolher menu (barra direita)"/>
+                            <Button Style="{StaticResource RailQuick}" Content="&#xE706;" Click="Theme_Click"
+                                    ToolTip="Modo claro"
+                                    auto:AutomationProperties.Name="Alternar tema"/>
+                            <Button Style="{StaticResource RailQuick}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
+                                    ToolTip="Copiar relatório de suporte sanitizado"
+                                    auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado (barra direita)"/>
+                        </StackPanel>
+                    </Border>
 
                     <!-- Navegação: lista completa ou barra de ícones (a escolha de uma página recolhe sozinha) -->
                     <Grid x:Name="NavArea">
