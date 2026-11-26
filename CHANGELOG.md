@@ -23,6 +23,12 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Worker: o limite de 64 KB do corpo JSON passa a ser medido em bytes com `TextEncoder`, não em caracteres — acentos e emoji não escapam por contagem errada. Rotas, segredos e respostas continuam iguais.
 - Todos os alertas e confirmações do app saem do `MessageBox` do Windows e passam a usar uma janela única com o tema do PURGEX (mesmo texto, mesmos botões e mesmo retorno). Nenhuma confirmação foi removida.
 - Painel web e loja `/loja/` redesenhados: barra superior, hierarquia visual mais clara, cartões com profundidade, planos em destaque, resumo lateral e dúvidas frequentes. Rotas, IDs, chamadas à API e segredos continuam exatamente os mesmos.
+- Worker: limite de requisições agora usa um Durable Object por chave (`RATE_LIMITER`/`RateLimiter`), com contagem atômica da janela; KV distribuído e `Map` por isolado continuam como fallback. Migration `v1` declarada no `wrangler.toml`.
+- Painel web: inscrição TOTP **opt-in** com QR Code, desafio de 6 dígitos no login e botão **2FA** no topo. `emitir-chave`, `painel-dados` e `administrar` só exigem `aal2` quando `MFA_REQUIRED=true`, deixado desligado por padrão para não trancar o vendedor.
+- Login do painel: bloco de marca com o logo oficial, selo `PURGEXZERO` e legenda “Área do vendedor”, com brilho vermelho discreto e marca d'água do logo no painel lateral.
+- Loja: Turnstile **opt-in** — chave pública em `loja/config.js`, segredo `TURNSTILE_SECRET` somente no Worker; com os dois presentes, `action === 'criar'` é validada no `siteverify` e falha fechada com `challenge_failed`. Corrigido o botão **GERAR COBRANÇA PIX**, que nascia desabilitado e nunca era habilitado após carregar os planos.
+- SEO: `robots.txt` passa a desindexar `/v1/` e passa a referenciar `sitemap.xml`, que aponta somente para `/loja/`.
+- Nenhuma dessas mudanças entrou no app: tranca, 48 gates, IDs, registry e privacidade permanecem intactos.
 - **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.69.0

@@ -416,13 +416,80 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .login-main { padding: 28px; }
 .login-main .grid { grid-template-columns: 1fr; }
 
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 85, 68, 0.22);
+  border-radius: 14px;
+  background:
+    radial-gradient(280px 120px at 0% 0%, rgba(255, 85, 68, 0.16), transparent 72%),
+    rgba(255, 255, 255, 0.02);
+}
+
+.login-brand-mark {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 85, 68, 0.35);
+  background: rgba(8, 9, 11, 0.7);
+  box-shadow: 0 0 22px rgba(255, 85, 68, 0.18);
+}
+
+.login-brand-mark img { width: 38px; height: 38px; object-fit: contain; }
+.login-brand-copy { display: grid; gap: 3px; }
+.login-brand-copy strong {
+  color: var(--fg);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.login-brand-copy small {
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.mfa-panel { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.mfa-panel h2 { font-size: 20px; margin: 12px 0 8px; }
+.mfa-panel .field { max-width: 260px; }
+.mfa-qr {
+  display: flex; justify-content: center;
+  padding: 12px; margin: 14px 0;
+  background: #fff; border-radius: 12px;
+}
+.mfa-qr svg { width: 180px; height: 180px; }
+
 .login-aside {
+  position: relative;
+  overflow: hidden;
   padding: 28px;
   border-left: 1px solid var(--line);
   background:
     radial-gradient(420px 260px at 100% 0%, rgba(255, 85, 68, 0.13), transparent 70%),
     var(--card-2);
 }
+
+.login-aside-logo {
+  position: absolute;
+  right: -18px;
+  bottom: -22px;
+  width: 150px;
+  height: 150px;
+  display: grid;
+  place-items: center;
+  opacity: 0.11;
+  pointer-events: none;
+}
+.login-aside-logo img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) brightness(2); }
+.login-aside > *:not(.login-aside-logo) { position: relative; z-index: 1; }
 
 .login-aside h3 { margin: 14px 0 16px; font-size: 15px; }
 

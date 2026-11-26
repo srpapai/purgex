@@ -12,6 +12,10 @@
 - **Servidor:** limite de requisição agora conta bytes de verdade, então texto com acento não é medido como se fosse ASCII.
 - **Ajustes finos:** eventos de “hoje” viram data depois da meia-noite, Enter ativa a chave e um item de saúde que o Windows não deixa ler aparece como “não foi possível consultar” em vez de sumir.
 - **Loja mais confiável:** uma resposta vazia do banco não derruba mais o webhook depois da chave emitida, e a implantação agora termina com falha se algum endpoint não responder.
+- **Login com cara de PURGEX:** o cartão de entrada agora traz o logo oficial junto do nome `PURGEXZERO` e da legenda “Área do vendedor”, com um brilho vermelho discreto e o logo aparecendo também de leve no lado direito.
+- **Mais segurança no painel:** dá para ativar a verificação em duas etapas pelo botão **2FA** — é só escanear o QR com o celular e confirmar o código. Quem não ativar continua entrando só com e-mail e senha, como hoje.
+- **Loja mais protegida:** o desafio anti-robô pode ser ligado quando o vendedor quiser; sem ele configurado, nada muda no checkout. Aproveitamos para corrigir o botão “Gerar cobrança Pix”, que antes podia ficar parado sem responder.
+- **Limite mais justo:** o contador de requisições do servidor agora não deixa rajadas simultâneas passarem do limite; continua havendo reserva se um dos serviços ficar indisponível.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
 
 ## Novidades da v0.69.0

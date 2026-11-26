@@ -27,8 +27,10 @@ o `service_role` também fica apenas no servidor. O front-end usa exclusivamente
    um projeto novo.
 3. Confirme `SUPABASE_VALIDATE_URL` apontando para
    `https://<SEU-PROJETO>.supabase.co/functions/v1/validar-chave`.
-4. O namespace `RATE_LIMIT_KV` já está configurado. Para um projeto novo, crie com
-   `npx wrangler kv namespace create RATE_LIMIT_KV` e cole o `id` retornado. Sem KV, o limite vale por isolado apenas.
+4. O contador primário é um Durable Object (`RATE_LIMITER`, classe `RateLimiter`) por chave: contagem atômica. A
+   migration `v1` em `wrangler.toml` cria a classe no primeiro deploy. O namespace `RATE_LIMIT_KV` segue como fallback
+   distribuído; para um projeto novo, crie com `npx wrangler kv namespace create RATE_LIMIT_KV` e cole o `id`.
+   Sem nenhum dos dois, o limite vale por isolado apenas (best-effort).
 5. Envie o segredo compartilhado: `npx wrangler secret put WORKER_SECRET`. Use o mesmo valor configurado na Edge
    Function `validar-chave`. **Nunca** coloque esse valor em `[vars]`, no repositório ou no painel web.
 6. Publique: `npx wrangler deploy`.
@@ -89,9 +91,9 @@ a resposta é:
 
 As chaves do KV expiram automaticamente após 70 segundos. Nenhuma resposta é cacheada (`cache-control: no-store`).
 
-O contador usa `get` seguido de `put` no KV: é **best-effort**, então rajadas simultâneas podem ultrapassar o limite
-por algumas chamadas. O limite não é a única barreira — a validação da assinatura e as regras da licença continuam
-no Supabase. Para contagem estritamente atômica seria preciso um Durable Object; não há isso hoje.
+A contagem primária é um Durable Object por chave: como um DO processa uma requisição por vez, `get` e `put` ficam
+serializados e a janela é atômica. Sem o binding, o Worker cai para o KV (best-effort) e, por fim, para um `Map` por
+isolado. O limite não é a única barreira — a assinatura e as regras da licença continuam no Supabase.
 
 ## Exemplos com curl
 
@@ -131,6 +133,17 @@ A sessão é mantida em `localStorage` pelo Supabase JS (via CDN ESM). O painel 
 - `supabase.functions.invoke('administrar', { body: { action: 'revoke', licenseId, keyHash } })` — revogação;
 - `supabase.functions.invoke('administrar', { body: { action: 'reset_activation', licenseId, machineId } })` — libera a máquina.
 
+O cartão de login traz um bloco de marca com o logo oficial, o selo `PURGEXZERO` e a legenda “Área do vendedor”,
+com brilho vermelho discreto e uma marca d'água do logo no painel lateral.
+
+### Verificação em duas etapas (MFA)
+
+Inscrição TOTP **opt-in**: o botão **2FA** no topo abre o QR Code; o vendedor confirma com um código de 6 dígitos e a
+sessão passa a `aal2`. Com um fator inscrito, o login pede o código antes de abrir o painel. Sem fator, o fluxo continua
+idêntico ao anterior. As Edge Functions `emitir-chave`, `painel-dados` e `administrar` só exigem `aal2` quando o segredo
+`MFA_REQUIRED` for `true` — ligue isso **depois** de inscrever o autenticador, para não trancar o vendedor. Nenhum
+segredo MFA entra no repositório, no Worker ou no navegador.
+
 ### Monitoramento
 
 Além da emissão, o painel mostra:
@@ -169,3 +182,12 @@ Corpos aceitos:
 A resposta de `criar` traz o QR Code (`qrText` e `qrPngUrl`) e o `reference` do pedido; a chave **nunca** volta para a
 página — ela é enviada por e-mail pelo webhook do PagBank. Limite: 12 chamadas por minuto por IP, em bucket separado
 do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seção 13.
+
+O desafio anti-bot do Turnstile também é **opt-in**: coloque a chave pública do site em `painel/loja/config.js`
+(`window.PURGEX_TURNSTILE_SITE_KEY`) e o segredo no Worker com `npx wrangler secret put TURNSTILE_SECRET`. Com os dois
+presentes, `/v1/loja` valida o token em `action === 'criar'` contra o `siteverify` da Cloudflare e devolve
+`challenge_failed` (400) se falhar. Sem chave ou sem segredo, nada é carregado e a loja funciona como antes. O segredo
+nunca aparece no navegador, na URL ou em logs. Corrigido também o botão **GERAR COBRANÇA PIX**, que antes nascia
+desabilitado e só era habilitado após carregar os planos.
+
+`painel/robots.txt` e `painel/sitemap.xml` são servidos na raiz; o sitemap aponta somente para `/loja/`.

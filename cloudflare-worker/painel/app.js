@@ -55,6 +55,17 @@ const el = {
   refreshTopBtnQuick: document.getElementById('refreshTopBtnQuick'),
   loginBtn: document.getElementById('loginBtn'),
   magicLinkBtn: document.getElementById('magicLinkBtn'),
+  mfaPanel: document.getElementById('mfaPanel'),
+  mfaForm: document.getElementById('mfaForm'),
+  mfaTitle: document.getElementById('mfaTitle'),
+  mfaHint: document.getElementById('mfaHint'),
+  mfaQr: document.getElementById('mfaQr'),
+  mfaCode: document.getElementById('mfaCode'),
+  mfaStatus: document.getElementById('mfaStatus'),
+  mfaSubmitBtn: document.getElementById('mfaSubmitBtn'),
+  mfaEnrollBtn: document.getElementById('mfaEnrollBtn'),
+  mfaCancelBtn: document.getElementById('mfaCancelBtn'),
+  mfaManageBtn: document.getElementById('mfaManageBtn'),
   issueBtn: document.getElementById('issueBtn'),
   copyKeyBtn: document.getElementById('copyKeyBtn'),
   refreshBtn: document.getElementById('refreshBtn'),
@@ -62,6 +73,11 @@ const el = {
 };
 
 const state = { rows: [], activations: [], period: 30 };
+
+// MFA é opt-in: sem fator inscrito, o fluxo continua exatamente como antes.
+let mfaMode = ''; // '' | 'challenge' | 'enroll'
+let mfaFactorId = '';
+let aplicandoSessao = false;
 
 function setStatus(node, message, kind = '') {
   node.textContent = message || '';
@@ -73,6 +89,135 @@ function showView(session) {
   el.loginCard.hidden = autenticado;
   el.dashboard.hidden = !autenticado;
   el.logoutBtn.hidden = !autenticado;
+  el.mfaManageBtn.hidden = !autenticado;
+}
+
+function closeMfaPanel() {
+  mfaMode = '';
+  mfaFactorId = '';
+  el.mfaPanel.hidden = true;
+  el.loginForm.hidden = false;
+  el.mfaQr.replaceChildren();
+}
+
+function revealDashboard(session) {
+  closeMfaPanel();
+  showView(session);
+  if (session && !ultimaCarga) {
+    ultimaCarga = true;
+    loadKeys();
+  }
+}
+
+async function maybeRequireMfa(session) {
+  if (!session) return false;
+  try {
+    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance?.currentLevel === 'aal2') {
+      closeMfaPanel();
+      return false;
+    }
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const verified = (factors?.totp ?? []).find((factor) => factor.status === 'verified');
+    if (!verified) {
+      closeMfaPanel();
+      return false;
+    }
+    mfaMode = 'challenge';
+    mfaFactorId = verified.id;
+    el.loginCard.hidden = false;
+    el.dashboard.hidden = true;
+    el.mfaPanel.hidden = false;
+    el.loginForm.hidden = true;
+    el.mfaTitle.textContent = 'Verificação em duas etapas';
+    el.mfaHint.textContent = 'Digite o código de 6 dígitos do seu autenticador para entrar.';
+    el.mfaQr.hidden = true;
+    el.mfaEnrollBtn.hidden = true;
+    el.mfaCancelBtn.hidden = false;
+    el.mfaCode.value = '';
+    setStatus(el.mfaStatus, '');
+    el.mfaCode.focus();
+    return true;
+  } catch {
+    // Indisponibilidade da API de MFA não tranca o painel.
+    closeMfaPanel();
+    return false;
+  }
+}
+
+async function enrollMfa() {
+  el.mfaManageBtn.disabled = true;
+  el.mfaEnrollBtn.disabled = true;
+  try {
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
+    if (error) throw error;
+    const totp = data?.totp;
+    if (!totp) throw new Error('O autenticador não devolveu os dados de inscrição.');
+    mfaMode = 'enroll';
+    mfaFactorId = data.id;
+    el.loginCard.hidden = false;
+    el.dashboard.hidden = true;
+    el.mfaPanel.hidden = false;
+    el.loginForm.hidden = true;
+    el.mfaTitle.textContent = 'Ativar verificação em duas etapas';
+    el.mfaHint.textContent = `Escaneie o QR ou digite a chave ${totp.secret} no autenticador; depois confirme com o código de 6 dígitos.`;
+    el.mfaQr.replaceChildren();
+    if (totp.qr_code) el.mfaQr.innerHTML = totp.qr_code;
+    el.mfaQr.hidden = !totp.qr_code;
+    el.mfaEnrollBtn.hidden = true;
+    el.mfaCancelBtn.hidden = false;
+    el.mfaCode.value = '';
+    setStatus(el.mfaStatus, '');
+    el.mfaCode.focus();
+  } catch (error) {
+    handleError(error, el.issueStatus, 'Não foi possível iniciar a inscrição em 2FA.');
+  } finally {
+    el.mfaManageBtn.disabled = false;
+    el.mfaEnrollBtn.disabled = false;
+  }
+}
+
+async function manageMfa() {
+  try {
+    const { data } = await supabase.auth.mfa.listFactors();
+    if ((data?.totp ?? []).some((factor) => factor.status === 'verified')) {
+      setStatus(el.issueStatus, 'Já existe um autenticador ativado nesta conta.', 'ok');
+      return;
+    }
+    await enrollMfa();
+  } catch (error) {
+    handleError(error, el.issueStatus, 'Não foi possível consultar a verificação em duas etapas.');
+  }
+}
+
+async function submitMfa(event) {
+  event.preventDefault();
+  if (!mfaMode || !mfaFactorId) return;
+  const code = el.mfaCode.value.replace(/\D/g, '').slice(0, 6);
+  if (code.length !== 6) {
+    setStatus(el.mfaStatus, 'Digite os 6 dígitos do autenticador.', 'error');
+    return;
+  }
+  el.mfaSubmitBtn.disabled = true;
+  setStatus(el.mfaStatus, 'Verificando...');
+  try {
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
+    if (challengeError) throw challengeError;
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId: mfaFactorId,
+      challengeId: challenge.id,
+      code,
+    });
+    if (verifyError) throw verifyError;
+    const { data } = await supabase.auth.getSession();
+    const ativou = mfaMode === 'enroll';
+    revealDashboard(data?.session ?? null);
+    if (ativou) setStatus(el.issueStatus, 'Verificação em duas etapas ativada.', 'ok');
+  } catch {
+    setStatus(el.mfaStatus, 'Código inválido ou expirado. Tente novamente.', 'error');
+  } finally {
+    el.mfaSubmitBtn.disabled = false;
+  }
 }
 
 function pick(row, keys) {
@@ -109,6 +254,16 @@ function isAuthError(error) {
 }
 
 function handleError(error, statusNode, fallback) {
+  if (String(error?.message ?? '').toLowerCase().includes('mfa_required')) {
+    setStatus(statusNode, 'Confirme o autenticador para continuar.', 'error');
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data?.session) return;
+      const bloqueado = await maybeRequireMfa(data.session);
+      if (!bloqueado) await enrollMfa();
+    })();
+    return;
+  }
   if (isAuthError(error)) {
     setStatus(statusNode, SESSAO_EXPIRADA, 'error');
     if (statusNode !== el.loginStatus) setStatus(el.loginStatus, SESSAO_EXPIRADA, 'error');
@@ -651,7 +806,7 @@ async function login(event) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     setStatus(el.loginStatus, 'Sessão iniciada.', 'ok');
-    if (data?.session) showView(data.session);
+    if (data?.session) await applySession(data.session);
   } catch (error) {
     handleError(error, el.loginStatus, 'Não foi possível entrar. Confira e-mail e senha.');
   } finally {
@@ -752,16 +907,25 @@ function clearData() {
   el.expiringCount.textContent = '—';
 }
 
-function applySession(session) {
-  const autenticado = Boolean(session);
-  showView(session);
-  if (autenticado && !ultimaCarga) {
-    ultimaCarga = true;
-    loadKeys();
-  }
-  if (!autenticado) {
-    ultimaCarga = false;
-    clearData();
+async function applySession(session) {
+  if (aplicandoSessao) return;
+  aplicandoSessao = true;
+  try {
+    if (!session) {
+      closeMfaPanel();
+      showView(null);
+      ultimaCarga = false;
+      clearData();
+      return;
+    }
+    if (await maybeRequireMfa(session)) {
+      el.dashboard.hidden = true;
+      el.loginCard.hidden = false;
+      return;
+    }
+    revealDashboard(session);
+  } finally {
+    aplicandoSessao = false;
   }
 }
 
@@ -798,6 +962,10 @@ async function init() {
 
   el.loginForm.addEventListener('submit', login);
   el.issueForm.addEventListener('submit', issueKey);
+  el.mfaForm.addEventListener('submit', submitMfa);
+  el.mfaEnrollBtn.addEventListener('click', enrollMfa);
+  el.mfaCancelBtn.addEventListener('click', signOut);
+  el.mfaManageBtn.addEventListener('click', manageMfa);
   el.magicLinkBtn.addEventListener('click', sendMagicLink);
   el.copyKeyBtn.addEventListener('click', copyKey);
   el.refreshBtn.addEventListener('click', () => loadKeys());

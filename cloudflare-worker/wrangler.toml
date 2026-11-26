@@ -12,7 +12,15 @@ compatibility_date = "2026-11-26"
 directory = "./painel"
 run_worker_first = ["/v1/*"]
 
-# Rate limit distribuído entre isolados.
+# Rate limit: Durable Object por chave (contagem atômica), com KV como fallback.
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RateLimiter"]
+
 [[kv_namespaces]]
 binding = "RATE_LIMIT_KV"
 id = "bdea2b0fb66945fa9fb51f727575ed75"

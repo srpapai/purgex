@@ -40,11 +40,30 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   return await res.json() as T;
 }
 
+// MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
+// vendedor não fica trancado antes de inscrever o autenticador no painel.
+function jwtAal(token: string): string {
+  try {
+    const segment = token.split('.')[1];
+    if (!segment) return 'aal1';
+    const claims = JSON.parse(atob(segment.replace(/-/g, '+').replace(/_/g, '/'))) as Json;
+    return typeof claims.aal === 'string' ? claims.aal : 'aal1';
+  } catch {
+    return 'aal1';
+  }
+}
+
+function requireMfa(token: string): void {
+  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') return;
+  if (jwtAal(token) !== 'aal2') throw new HttpError(403, 'mfa_required');
+}
+
 // Verificação manual do JWT via /auth/v1/user; role conferido em profiles.
 async function requireSeller(req: Request): Promise<string> {
   const auth = req.headers.get('authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(auth.trim());
   if (!match) throw new HttpError(401, 'unauthorized');
+  requireMfa(match[1].trim());
 
   let res: Response;
   try {

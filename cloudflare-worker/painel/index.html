@@ -27,6 +27,7 @@
 
       <div class="topbar-right">
         <span class="live-chip app-only"><i class="pulse" aria-hidden="true"></i> Sistema ativo</span>
+        <button id="mfaManageBtn" class="button button--ghost button--small" type="button" hidden>2FA</button>
         <button id="logoutBtn" class="button button--ghost button--small" type="button" hidden>SAIR</button>
       </div>
     </div>
@@ -44,8 +45,14 @@
 
     <main id="loginCard" class="card login-card">
       <div class="login-main">
-        <span class="section-kicker">Acesso reservado</span>
-        <h2>Entrar</h2>
+        <div class="login-brand">
+          <span class="login-brand-mark"><img src="./assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="login-brand-copy">
+            <strong>PURGEX<span class="brand-zero">ZERO</span></strong>
+            <small>Área do vendedor</small>
+          </span>
+        </div>
+        <h2>Entrar no painel</h2>
         <p class="hint">Use a conta de vendedor para gerenciar as licenças.</p>
 
         <form id="loginForm" novalidate>
@@ -67,9 +74,29 @@
             <button id="magicLinkBtn" class="button button--outline" type="button">ENVIAR MAGIC LINK</button>
           </div>
         </form>
+
+        <div id="mfaPanel" class="mfa-panel" hidden>
+          <span class="section-kicker">Segurança</span>
+          <h2 id="mfaTitle">Verificação em duas etapas</h2>
+          <p id="mfaHint" class="hint">Confirme o código do seu autenticador para continuar.</p>
+          <div id="mfaQr" class="mfa-qr" hidden></div>
+          <form id="mfaForm" novalidate>
+            <label class="field" for="mfaCode">
+              <span>Código de 6 dígitos</span>
+              <input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+            </label>
+            <p id="mfaStatus" class="status" role="status" aria-live="polite"></p>
+            <div class="actions">
+              <button id="mfaSubmitBtn" class="button button--primary" type="submit">CONFIRMAR</button>
+              <button id="mfaEnrollBtn" class="button button--outline" type="button">ATIVAR 2FA</button>
+              <button id="mfaCancelBtn" class="button button--ghost" type="button" hidden>CANCELAR</button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <aside class="login-aside">
+        <span class="login-aside-logo" aria-hidden="true"><img src="./assets/logo.png" alt="" width="150" height="150"></span>
         <span class="section-kicker">Painel ampliado</span>
         <h3>Tudo sob controle</h3>
         <ul class="login-points">

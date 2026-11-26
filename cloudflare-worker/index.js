@@ -134,8 +134,24 @@ async function kvTake(kv, key, limit) {
   return true;
 }
 
+async function durableTake(env, key, limit) {
+  const binding = env.RATE_LIMITER;
+  const stub = binding.get(binding.idFromName(key));
+  const response = await stub.fetch(`https://rate-limiter.internal/?limit=${limit}`);
+  const result = await response.json();
+  return result.allowed === true;
+}
+
 async function takeBucket(env, kind, id, limit = LIMIT_PER_MINUTE) {
   const key = `purgex:rl:${kind}:${id}`;
+  // Durable Object: um isolado por chave, get+put serializados — contagem atômica.
+  if (env && env.RATE_LIMITER && typeof env.RATE_LIMITER.idFromName === 'function') {
+    try {
+      return await durableTake(env, key, limit);
+    } catch {
+      // Sem DO disponível: cai para o KV distribuído e, por fim, para a memória.
+    }
+  }
   const kv = env && env.RATE_LIMIT_KV;
   if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
     try {
@@ -176,6 +192,28 @@ async function enforceLojaRateLimit(env, ip) {
   return takeBucket(env, 'loja', ip, LOJA_LIMIT_PER_MINUTE);
 }
 
+/**
+ * Turnstile é opt-in: sem TURNSTILE_SECRET o fluxo permanece idêntico ao anterior.
+ * O segredo vai no corpo da chamada ao siteverify, nunca na URL ou em logs.
+ */
+async function verifyTurnstile(env, token, ip) {
+  const secret = env && env.TURNSTILE_SECRET;
+  if (typeof secret !== 'string' || !secret) return true;
+  if (typeof token !== 'string' || !token.trim()) return false;
+  try {
+    const form = new URLSearchParams({ secret, response: token.trim() });
+    if (ip && ip !== 'unknown') form.set('remoteip', ip);
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+    });
+    const result = await response.json();
+    return response.ok && Boolean(result && result.success === true);
+  } catch {
+    return false; // desafio habilitado => falha fechada
+  }
+}
+
 async function callSupabase(rawBody, env, url = env.SUPABASE_VALIDATE_URL) {
   const response = await fetch(url, {
     method: 'POST',
@@ -199,6 +237,44 @@ async function callSupabase(rawBody, env, url = env.SUPABASE_VALIDATE_URL) {
   // Não devolve stack trace nem detalhes internos de falhas 5xx do Supabase.
   if (!response.ok && response.status >= 500) return json(upstreamError(), 502);
   return json(payload, response.ok ? 200 : response.status);
+}
+
+/**
+ * Contador atômico de janela fixa. Cada chave (IP, máquina ou loja) vira um
+ * Durable Object distinto; como um DO processa uma requisição por vez, não há
+ * corrida entre `get` e `put`. O alarme só limpa a chave — nenhum segredo é
+ * guardado aqui.
+ */
+export class RateLimiter {
+  constructor(state) {
+    this.state = state;
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const requested = Number(url.searchParams.get('limit'));
+    const limit = Number.isFinite(requested) && requested > 0
+      ? Math.min(Math.floor(requested), 10_000)
+      : LIMIT_PER_MINUTE;
+
+    const now = Date.now();
+    const windowStart = Math.floor(now / WINDOW_MS) * WINDOW_MS;
+    const stored = await this.state.storage.get('bucket');
+    const valid = stored && stored.windowStart === windowStart && Number.isFinite(stored.count);
+
+    if (valid && stored.count >= limit) return json({ allowed: false });
+
+    await this.state.storage.put('bucket', {
+      windowStart,
+      count: valid ? stored.count + 1 : 1,
+    });
+    await this.state.storage.setAlarm(now + KV_TTL_SECONDS * 1000);
+    return json({ allowed: true });
+  }
+
+  async alarm() {
+    await this.state.storage.delete('bucket');
+  }
 }
 
 export default {
@@ -285,6 +361,13 @@ export default {
       }
       if (!shape || typeof shape !== 'object' || Array.isArray(shape) || typeof shape.action !== 'string') {
         return badRequest();
+      }
+
+      if (
+        shape.action === 'criar' &&
+        !(await verifyTurnstile(env, shape.turnstileToken, clientIp(request)))
+      ) {
+        return json({ ok: false, reason: 'challenge_failed', serverUtc: utcNow() }, 400);
       }
 
       if (!(await enforceLojaRateLimit(env, clientIp(request)))) {

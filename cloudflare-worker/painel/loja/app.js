@@ -20,11 +20,59 @@ let requestMachineId = null;
 let reference = null;
 let pollTimer = null;
 
+// Turnstile é opt-in: sem chave em config.js, nada é carregado e a loja segue
+// exatamente como antes. O segredo fica somente no Worker.
+const turnstileSiteKey = String(window.PURGEX_TURNSTILE_SITE_KEY || '').trim();
+let turnstileWidgetId = null;
+let plansReady = false;
+let turnstileReady = !turnstileSiteKey;
+let submitting = false;
+
+function updatePayButton() {
+  payBtn.disabled = submitting || !plansReady || !turnstileReady;
+}
+
+function setupTurnstile() {
+  if (!turnstileSiteKey) return;
+  const slot = document.getElementById('turnstileSlot');
+  slot.hidden = false;
+  const widget = document.createElement('div');
+  widget.className = 'cf-turnstile';
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async = true;
+  script.defer = true;
+  script.onload = () => {
+    if (!window.turnstile) return;
+    turnstileWidgetId = window.turnstile.render(widget, {
+      sitekey: turnstileSiteKey,
+      theme: 'dark',
+      callback: () => { turnstileReady = true; updatePayButton(); },
+      'expired-callback': () => { turnstileReady = false; updatePayButton(); },
+      'error-callback': () => { turnstileReady = false; updatePayButton(); },
+    });
+  };
+  slot.appendChild(widget);
+  document.head.appendChild(script);
+}
+
+function resetTurnstile() {
+  turnstileReady = false;
+  if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+  updatePayButton();
+}
+
+function turnstileToken() {
+  if (!turnstileSiteKey || turnstileWidgetId === null || !window.turnstile) return '';
+  return String(window.turnstile.getResponse(turnstileWidgetId) || '');
+}
+
 const reasons = {
   invalid_request: 'Confira os dados informados.',
   invalid_customer: 'Nome, CPF/CNPJ, e-mail ou ID da máquina inválidos.',
   invalid_plan: 'Escolha um dos planos disponíveis.',
   rate_limited: 'Muitas tentativas em pouco tempo. Aguarde um minuto.',
+  challenge_failed: 'Confirme o desafio de segurança novamente.',
   payment_unavailable: 'A cobrança não pôde ser criada agora. Tente novamente em instantes.',
   service_unavailable: 'A loja está temporariamente indisponível.',
   upstream_error: 'A loja está temporariamente indisponível.',
@@ -84,13 +132,16 @@ async function loadPlans() {
       label.append(radio, days, price);
       planList.appendChild(label);
     });
+    plansReady = true;
+    updatePayButton();
   } catch (error) {
     // O erro é da lista de planos: mostrar aqui, senão o cartão 1 fica preso em "Carregando…".
     const message = document.createElement('p');
     message.className = 'muted';
     message.textContent = describe(error);
     planList.replaceChildren(message);
-    payBtn.disabled = true;
+    plansReady = false;
+    updatePayButton();
   }
 }
 
@@ -136,7 +187,12 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  payBtn.disabled = true;
+  if (turnstileSiteKey && !turnstileToken()) {
+    setStatus(formStatus, 'Confirme o desafio de segurança antes de continuar.', 'error');
+    return;
+  }
+  submitting = true;
+  updatePayButton();
   setStatus(formStatus, 'Gerando cobrança…');
   const machineId = document.getElementById('machineInput').value.trim();
   // O requestId só é reaproveitado para a MESMA máquina: trocar o ID não pode
@@ -167,6 +223,7 @@ form.addEventListener('submit', async (event) => {
       taxId: document.getElementById('taxIdInput').value,
       email: document.getElementById('emailInput').value,
       machineId,
+      turnstileToken: turnstileToken(),
     });
 
     reference = data.reference;
@@ -182,7 +239,9 @@ form.addEventListener('submit', async (event) => {
     watchOrder();
   } catch (error) {
     setStatus(formStatus, describe(error), 'error');
-    payBtn.disabled = false;
+    submitting = false;
+    resetTurnstile();
+    updatePayButton();
   }
 });
 
@@ -196,4 +255,5 @@ document.getElementById('copyPixBtn').addEventListener('click', async () => {
   }
 });
 
+setupTurnstile();
 loadPlans();

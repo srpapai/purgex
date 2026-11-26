@@ -92,6 +92,9 @@ supabase secrets set `
 - `LICENSE_PUBLIC_PEM` — verifica a assinatura da chave recebida.
 - `WORKER_SECRET` — compartilhado apenas com o Worker que chama `validar-chave`.
 - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` — acesso servidor ao Auth e ao PostgREST.
+- `MFA_REQUIRED` — **opcional**, ausente por padrão. Somente o valor `true` exige `aal2` em `emitir-chave`,
+  `painel-dados` e `administrar`. Configure isso **depois** que o vendedor inscrever o autenticador no painel;
+  ligar antes trancaria o acesso.
 
 Se precisar trocar a privada, use `supabase secrets unset` + `set` e faça o deploy novamente; as Edge Functions cacheiam a `CryptoKey` por instância, então um redeploy encerra o cache antigo.
 
@@ -107,7 +110,9 @@ where email = 'vendedor@exemplo.com'
 on conflict (user_id) do update set role = 'seller', display_name = excluded.display_name;
 ```
 
-Somente `role = 'seller'` consegue emitir, revogar, transferir ativação e consultar o painel.
+Somente `role = 'seller'` consegue emitir, revogar, transferir ativação e consultar o painel. O painel permite inscrever
+um autenticador TOTP (botão **2FA**); depois da inscrição a sessão passa a `aal2`. Para exigir o segundo fator também
+em chamadas diretas às funções, configure `MFA_REQUIRED=true` conforme acima.
 
 ## 6. Deploy
 

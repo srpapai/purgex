@@ -3,6 +3,8 @@
 .hero--store { margin-bottom: 26px; }
 .hero--store .subtitle { max-width: 700px; }
 
+.turnstile-slot { margin: 16px 0 4px; overflow-x: auto; }
+
 .trust-row {
   display: flex;
   flex-wrap: wrap;

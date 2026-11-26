@@ -13,13 +13,22 @@ directory = "./painel"
 # Se a versão do seu Wrangler der prioridade aos arquivos estáticos, descomente:
 # run_worker_first = ["/v1/*"]
 
-# Rate limit distribuído (recomendado). Crie o namespace com:
+# Rate limit atômico: um Durable Object por chave. A classe RateLimiter já está
+# em index.js; a migration abaixo só precisa ser aplicada uma vez.
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RateLimiter"]
+
+# KV é o fallback distribuído quando o DO não está disponível. Crie com:
 #   npx wrangler kv namespace create RATE_LIMIT_KV
-# e cole o id retornado abaixo. Sem esta binding, o Worker usa um Map em memória
-# por isolado, o que é apenas best-effort.
 # [[kv_namespaces]]
 # binding = "RATE_LIMIT_KV"
 # id = "<ID_DO_NAMESPACE_KV>"
+# Sem nenhuma das duas bindings, o Worker usa um Map por isolado (best-effort).
 
 [vars]
 # URL completa da Edge Function que valida a chave (implementada no Supabase).
