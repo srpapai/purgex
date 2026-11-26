@@ -98,6 +98,8 @@ supabase secrets set `
 
 Se precisar trocar a privada, use `supabase secrets unset` + `set` e faça o deploy novamente; as Edge Functions cacheiam a `CryptoKey` por instância, então um redeploy encerra o cache antigo.
 
+A mesma regra vale para `PAGBANK_TOKEN`, `EMAIL_API_KEY` e `EMAIL_FROM`: `loja-api` e `webhook-pagbank` leem esses valores na inicialização. Depois de substituir a linha no arquivo local, rode `configurar-loja.ps1` de novo para sincronizar os segredos e publicar as funções.
+
 ## 5. Criar o primeiro seller
 
 Crie o usuário no Supabase Auth (painel ou CLI) e depois vincule o perfil no SQL Editor:
@@ -144,6 +146,10 @@ supabase functions deploy webhook-pagbank --no-verify-jwt
    `SUPABASE_TOKEN` e `CLOUDFLARE_TOKEN`).
 5. Configure o webhook PagBank para `https://<REF>.supabase.co/functions/v1/webhook-pagbank`. A URL também é enviada
    automaticamente em `notification_urls` da cobrança.
+
+**Se o pedido ficar `EMAIL_FAILED`:** a chave já foi emitida, mas o banco guarda só o hash; o webhook não consegue reenviar
+o código em claro. Confira se `EMAIL_FROM` é um domínio verificado no Resend (em sandbox use `onboarding@resend.dev`) e se
+o destinatário é permitido. Se ainda falhar, emita uma chave nova pelo painel e envie manualmente ao cliente.
 
 `_shared\loja.ts` concentra assinatura da chave, leitura de planos, acesso ao banco e envio de e-mail. Ele não é uma
 Edge Function e nunca é servido ao navegador.

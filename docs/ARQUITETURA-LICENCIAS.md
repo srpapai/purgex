@@ -5,8 +5,9 @@ automação oficial foi alterado. A chave assinada continua sendo a credencial; 
 **controle** (revogação, limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
 A v0.68.0 separa "servidor respondeu não" de "servidor não respondeu": só o segundo caso usa o ticket offline.
 
-**Implantação atual:** projeto Supabase `Otimizador Papai` (`glvldfmsbkroeqkeyrac`), 4 Edge Functions publicadas,
-segredos configurados, Worker Cloudflare em `https://purgex-license.lyon-alvarenga.workers.dev` com KV de rate limit.
+**Implantação atual:** projeto Supabase `Otimizador Papai` (`glvldfmsbkroeqkeyrac`), 6 Edge Functions publicadas,
+segredos configurados, Worker Cloudflare em `https://purgex-license.lyon-alvarenga.workers.dev` com rate limit no Durable
+Object (`RATE_LIMITER`) e KV como fallback.
 O modo online está ligado pelo arquivo `license-service.txt` ao lado do `PurgeX.exe`; sem esse arquivo o app volta a se
 comportar exatamente como a v0.66.0.
 
@@ -49,14 +50,22 @@ Vender o PURGEX com prazo, mantendo a experiência atual sempre que possível:
                                        Postgres (RLS, service_role só no servidor)
 ```
 
-- **Supabase Auth**: conta do vendedor. O backend verifica `profiles.role = 'seller'`; MFA é recomendado no painel, mas
-  ainda não é exigido pelas Edge Functions nesta versão.
+- **Supabase Auth**: conta do vendedor. O backend verifica `profiles.role = 'seller'`. O MFA é opt-in: com
+  `MFA_REQUIRED=true` as Edge Functions exigem `aal2`; sem essa variável o fluxo continua como antes.
 - **Supabase Postgres**: fonte da verdade de chaves, ativações e revogações, protegida por RLS.
 - **Supabase Edge Functions**: emissão, administração e validação. **A privada existe apenas aqui**, como segredo.
 - **Cloudflare Worker**: endpoint público, rate limit por IP/`PX-ID` e repasse para o Supabase. Não guarda a privada
   nem escreve no banco.
-- **Turnstile**: não implementado nesta versão. A proteção pública é o rate limit do Worker por IP e por `PX-ID`,
-  somado ao login do Supabase Auth no painel.
+- **Turnstile**: implementado na loja e ligado para o domínio do Worker. O segredo fica só em `TURNSTILE_SECRET`;
+  a chave pública em `cloudflare-worker\painel\loja\config.js`. Estados possíveis:
+
+  | Site key em `config.js` | `TURNSTILE_SECRET` no Worker | Comportamento |
+  | --- | --- | --- |
+  | vazia | qualquer | sem script, sem widget; loja igual à versão anterior |
+  | preenchida | ausente | widget aparece, mas o servidor aceita (`verifyTurnstile()` devolve `true`) |
+  | preenchida | presente | `siteverify` obrigatório; sem token, resposta `challenge_failed` |
+
+  O rate limit do Worker por IP e por `PX-ID` continua ativo, somado ao login do Supabase Auth no painel.
 
 O app só fala com o Worker. Se o arquivo `license-service.txt` ao lado do `.exe` não existir, nada é enviado e o
 comportamento continua exatamente o da v0.66.0 (validação local). A URL é opt-in, pelo mesmo padrão de `sem-update.txt`.
@@ -224,8 +233,8 @@ de uma conta Supabase, um Worker e um domínio; a chave privada é migrada uma v
 
 - **Pronto e versionado:** `supabase\` (schema, RLS, Edge Functions), `cloudflare-worker\` (Worker, config e painel web
   no visual do app), `converter-chave-servidor.ps1`, `emitir-chaves.ps1/.bat`, `LicenseService.cs`, regras puras e testes.
-- **Implantado em 26/11/2026:** schema aplicado, segredos configurados, 4 Edge Functions e o Worker publicados, KV de
-  rate limit ativo e usuário vendedor com `role = 'seller'`. O painel está na raiz do Worker.
+- **Implantado em 26/11/2026:** schema aplicado, segredos configurados, 6 Edge Functions e o Worker publicados, Durable
+  Object de rate limit ativo (KV como fallback) e usuário vendedor com `role = 'seller'`. O painel está na raiz do Worker.
 - **Como ativar no app:** a URL do Worker vai em `license-service.txt` ao lado de `PurgeX.exe`. Sem esse arquivo, nada
   muda em relação à v0.66.0; com ele, a política endurecida da v0.68.0 passa a valer.
 
@@ -270,6 +279,7 @@ PagBank --POST webhook (x-authenticity-token)--> webhook-pagbank (Supabase)
 - **Segredos:** `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM`, `PLAN_*_CENTS` e `LICENSE_PRIVATE_PEM` existem só no
   Supabase. O utilitário `configurar-loja.ps1` lê um arquivo local em `%LOCALAPPDATA%\PurgeX-segredos\` e usa
   `supabase secrets set --env-file`; nada é impresso nem versionado.
-- **Limite:** `/v1/loja` aceita 12 requisições por minuto por IP no KV do Worker, separado do limite de 30/min do app.
+- **Limite:** `/v1/loja` aceita 12 requisições por minuto por IP no Durable Object do Worker (KV como fallback), separado
+  do limite de 30/min do app.
 - **App:** link discreto “Pague com Pix” na tela de ativação aponta para `/loja/`. Sem `x:Name`, `Tag`, `AutomationId`,
   gate, registry ou `settings.json` novo.

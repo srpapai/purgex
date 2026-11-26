@@ -27,6 +27,7 @@
 
       <div class="topbar-right">
         <span class="live-chip app-only"><i class="pulse" aria-hidden="true"></i> Sistema ativo</span>
+        <span class="topbar-status app-only" data-topbar-status role="status" aria-live="polite"></span>
         <button id="mfaManageBtn" class="button button--ghost button--small" type="button" hidden>2FA</button>
         <button id="logoutBtn" class="button button--ghost button--small" type="button" hidden>SAIR</button>
       </div>
@@ -149,7 +150,6 @@
         <div class="quick-actions">
           <a class="button button--primary button--small" href="#issueCard" data-view-target="issue">EMITIR CHAVE</a>
           <a class="button button--outline button--small" href="#activeCard" data-view-target="active">VER ATIVOS</a>
-          <button id="refreshTopBtnQuick" class="button button--ghost button--small" type="button">ATUALIZAR DADOS</button>
         </div>
 
         <div class="overview-grid">
@@ -166,7 +166,7 @@
           <div class="overview-tile overview-tile--wide">
             <div class="tile-head">
               <span class="icon-tile icon-tile--info" aria-hidden="true">↗</span>
-              <span id="activityTitle" class="overview-label">Ativações nos últimos 30 dias</span>
+              <span id="activityTitle" class="overview-label">Máquinas vistas nos últimos 30 dias</span>
               <div class="period-switch" aria-label="Período da atividade">
                 <button type="button" data-period="7" aria-pressed="false">7</button>
                 <button type="button" data-period="30" aria-pressed="true">30</button>
@@ -193,7 +193,7 @@
               <span class="overview-label">Expiram em 7 dias</span>
             </div>
             <strong id="expiringCount" class="overview-value">—</strong>
-            <span class="tile-foot">Licenças ativas com validade próxima</span>
+            <ul class="idle-list" data-expiring-list><li class="muted">Carregando…</li></ul>
           </div>
         </div>
 
@@ -270,17 +270,24 @@
           <input id="filterInput" type="search" autocomplete="off" placeholder="Ex.: Maria ou PX-0123">
         </label>
 
+        <div class="actions quick-filters" role="group" aria-label="Filtrar por situação">
+          <button type="button" class="button button--ghost button--small" data-situation="" aria-pressed="true">TODAS</button>
+          <button type="button" class="button button--ghost button--small" data-situation="Ativa" aria-pressed="false">ATIVAS</button>
+          <button type="button" class="button button--ghost button--small" data-situation="Revogada" aria-pressed="false">REVOGADAS</button>
+          <button type="button" class="button button--ghost button--small" data-situation="Expirando" aria-pressed="false">EXPIRANDO</button>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Cliente</th>
-                <th>Chave</th>
-                <th>Máquina</th>
-                <th>Emitida em</th>
-                <th>Validade</th>
-                <th>Aberturas</th>
-                <th>Situação</th>
+                <th data-sort="name" data-table="keys" tabindex="0" role="button" aria-sort="none">Cliente</th>
+                <th data-sort="key" data-table="keys" tabindex="0" role="button" aria-sort="none">Chave</th>
+                <th data-sort="machine" data-table="keys" tabindex="0" role="button" aria-sort="none">Máquina</th>
+                <th data-sort="issued" data-table="keys" tabindex="0" role="button" aria-sort="none">Emitida em</th>
+                <th data-sort="validity" data-table="keys" tabindex="0" role="button" aria-sort="none">Validade</th>
+                <th data-sort="usage" data-table="keys" tabindex="0" role="button" aria-sort="none">Aberturas</th>
+                <th data-sort="situation" data-table="keys" tabindex="0" role="button" aria-sort="none">Situação</th>
                 <th><span class="sr-only">Ações</span></th>
               </tr>
             </thead>
@@ -308,12 +315,12 @@
           <table>
             <thead>
               <tr>
-                <th>Cliente</th>
-                <th>Máquina</th>
-                <th>Primeira ativação</th>
-                <th>Última abertura</th>
-                <th>Aberturas</th>
-                <th>Situação</th>
+                <th data-sort="name" data-table="activations" tabindex="0" role="button" aria-sort="none">Cliente</th>
+                <th data-sort="machine" data-table="activations" tabindex="0" role="button" aria-sort="none">Máquina</th>
+                <th data-sort="first" data-table="activations" tabindex="0" role="button" aria-sort="none">Primeira ativação</th>
+                <th data-sort="last" data-table="activations" tabindex="0" role="button" aria-sort="descending" aria-label="Última abertura, ordem decrescente">Última abertura</th>
+                <th data-sort="usage" data-table="activations" tabindex="0" role="button" aria-sort="none">Aberturas</th>
+                <th data-sort="situation" data-table="activations" tabindex="0" role="button" aria-sort="none">Situação</th>
                 <th><span class="sr-only">Ações</span></th>
               </tr>
             </thead>
@@ -329,8 +336,8 @@
         <div class="card-heading">
           <div>
             <span class="section-kicker">Tempo real</span>
-            <h2>Últimas aberturas</h2>
-            <p class="hint">As 10 validações mais recentes, para acompanhar o uso.</p>
+            <h2>Ativações mais recentes</h2>
+            <p class="hint">As 10 ativações com última validação mais recente, para acompanhar o uso.</p>
           </div>
           <div class="actions">
             <button id="exportRecentBtn" class="button button--ghost button--small" type="button">EXPORTAR CSV</button>

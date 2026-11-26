@@ -23,6 +23,7 @@ const el = {
   loginCard: document.getElementById('loginCard'),
   dashboard: document.getElementById('dashboard'),
   logoutBtn: document.getElementById('logoutBtn'),
+  topbarStatus: document.querySelector('[data-topbar-status]'),
   loginForm: document.getElementById('loginForm'),
   issueForm: document.getElementById('issueForm'),
   loginStatus: document.getElementById('loginStatus'),
@@ -55,7 +56,7 @@ const el = {
   idleCount: document.getElementById('idleCount'),
   idleList: document.getElementById('idleList'),
   expiringCount: document.getElementById('expiringCount'),
-  refreshTopBtnQuick: document.getElementById('refreshTopBtnQuick'),
+  expiringList: document.querySelector('[data-expiring-list]'),
   loginBtn: document.getElementById('loginBtn'),
   magicLinkBtn: document.getElementById('magicLinkBtn'),
   mfaPanel: document.getElementById('mfaPanel'),
@@ -75,7 +76,17 @@ const el = {
   refreshTopBtn: document.getElementById('refreshTopBtn'),
 };
 
-const state = { rows: [], activations: [], period: 30 };
+const SETE_DIAS = 7 * 86400000;
+const state = {
+  rows: [],
+  activations: [],
+  period: 30,
+  situation: '',
+  sort: {
+    keys: { key: '', dir: 1 },
+    activations: { key: 'last', dir: -1 },
+  },
+};
 
 // MFA é opt-in: sem fator inscrito, o fluxo continua exatamente como antes.
 let mfaMode = ''; // '' | 'challenge' | 'enroll'
@@ -173,7 +184,7 @@ async function enrollMfa() {
     setStatus(el.mfaStatus, '');
     el.mfaCode.focus();
   } catch (error) {
-    handleError(error, el.issueStatus, 'Não foi possível iniciar a inscrição em 2FA.');
+    handleError(error, el.mfaStatus, 'Não foi possível iniciar a inscrição em 2FA.');
   } finally {
     el.mfaManageBtn.disabled = false;
     el.mfaEnrollBtn.disabled = false;
@@ -184,12 +195,12 @@ async function manageMfa() {
   try {
     const { data } = await supabase.auth.mfa.listFactors();
     if ((data?.totp ?? []).some((factor) => factor.status === 'verified')) {
-      setStatus(el.issueStatus, 'Já existe um autenticador ativado nesta conta.', 'ok');
+      setStatus(el.topbarStatus, 'Já existe um autenticador ativado nesta conta.', 'ok');
       return;
     }
     await enrollMfa();
   } catch (error) {
-    handleError(error, el.issueStatus, 'Não foi possível consultar a verificação em duas etapas.');
+    handleError(error, el.topbarStatus, 'Não foi possível consultar a verificação em duas etapas.');
   }
 }
 
@@ -215,7 +226,7 @@ async function submitMfa(event) {
     const { data } = await supabase.auth.getSession();
     const ativou = mfaMode === 'enroll';
     revealDashboard(data?.session ?? null);
-    if (ativou) setStatus(el.issueStatus, 'Verificação em duas etapas ativada.', 'ok');
+    if (ativou) setStatus(el.topbarStatus, 'Verificação em duas etapas ativada.', 'ok');
   } catch {
     setStatus(el.mfaStatus, 'Código inválido ou expirado. Tente novamente.', 'error');
   } finally {
@@ -259,12 +270,15 @@ function isAuthError(error) {
 function handleError(error, statusNode, fallback) {
   if (String(error?.message ?? '').toLowerCase().includes('mfa_required')) {
     setStatus(statusNode, 'Confirme o autenticador para continuar.', 'error');
+    setStatus(el.mfaStatus, 'Confirme o autenticador para continuar.', 'error');
     void (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data?.session) return;
       const bloqueado = await maybeRequireMfa(data.session);
       if (!bloqueado) await enrollMfa();
-    })();
+    })().catch(() => {
+      setStatus(el.mfaStatus, 'Não foi possível iniciar a verificação em duas etapas.', 'error');
+    });
     return;
   }
   if (isAuthError(error)) {
@@ -437,13 +451,22 @@ function matches(value, needle) {
   return !needle || String(value ?? '').toLocaleLowerCase('pt-BR').includes(needle);
 }
 
+function expiresWithin(row, days) {
+  const data = dateValue(pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']));
+  return Boolean(data && data.getTime() <= Date.now() + days * 86400000);
+}
+
 function filteredKeys() {
   const needle = termo();
-  return state.rows.filter((row) =>
-    matches(pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']), needle) ||
-    matches(pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']), needle) ||
-    matches(pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']), needle),
-  );
+  return state.rows.filter((row) => {
+    const situacao = situationOf(row);
+    if (state.situation === 'Ativa' && situacao !== 'Ativa') return false;
+    if (state.situation === 'Revogada' && situacao !== 'Revogada') return false;
+    if (state.situation === 'Expirando' && !(situacao === 'Ativa' && expiresWithin(row, 7))) return false;
+    return matches(pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']), needle) ||
+      matches(pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']), needle) ||
+      matches(pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']), needle);
+  });
 }
 
 function filteredActivations() {
@@ -451,6 +474,49 @@ function filteredActivations() {
   return state.activations.filter((a) =>
     matches(a.holder_name, needle) || matches(a.machine_id, needle) || matches(a.key_hash_prefix, needle),
   );
+}
+
+function keySortValue(row, key) {
+  switch (key) {
+    case 'name': return pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']);
+    case 'key': return pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']);
+    case 'machine': return pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']);
+    case 'issued': return pick(row, ['issuedAt', 'issued_at', 'emitidaEm']);
+    case 'validity': return pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
+    case 'usage': return Number(pick(row, ['usage_count', 'usageCount', 'aberturas', 'activationsCount'])) || 0;
+    case 'situation': return situationOf(row);
+    default: return null;
+  }
+}
+
+function activationSortValue(a, key) {
+  switch (key) {
+    case 'name': return a.holder_name;
+    case 'machine': return a.machine_id;
+    case 'first': return a.first_seen_utc;
+    case 'last': return a.last_seen_utc;
+    case 'usage': return a.usage_count;
+    case 'situation': return activationSituation(a);
+    default: return null;
+  }
+}
+
+function compareValues(left, right, dir) {
+  if (left === right) return 0;
+  if (left === null || left === undefined) return 1;
+  if (right === null || right === undefined) return -1;
+  if (typeof left === 'number' && typeof right === 'number') return (left - right) * dir;
+  const a = dateValue(left);
+  const b = dateValue(right);
+  if (a && b) return (a.getTime() - b.getTime()) * dir;
+  return String(left).localeCompare(String(right), 'pt-BR') * dir;
+}
+
+function sortRows(list, table, valueOf) {
+  const cfg = state.sort[table];
+  if (!cfg || !cfg.key) return list;
+  return list.slice().sort((left, right) =>
+    compareValues(valueOf(left, cfg.key), valueOf(right, cfg.key), cfg.dir));
 }
 
 function cell(row, keys, className = '') {
@@ -491,7 +557,7 @@ function renderOverview(ativos) {
   el.rateValue.textContent = total ? `${Math.round(percentual)}%` : '—';
   el.rateFill.style.width = `${percentual}%`;
 
-  // Atividade: agrupa as ultimas aberturas por dia (7/30) ou por mes (TODO).
+  // Atividade: agrupa as maquinas vistas por dia (7/30) ou por mes (12 meses).
   const porMes = state.period === 0;
   const totalBuckets = porMes ? 12 : state.period;
   const buckets = new Map();
@@ -522,8 +588,8 @@ function renderOverview(ativos) {
   const valores = Array.from(buckets.values());
   const maximo = Math.max(1, ...valores);
   el.activityTitle.textContent = porMes
-    ? 'Ativações nos últimos 12 meses'
-    : `Ativações nos últimos ${state.period} dias`;
+    ? 'Máquinas vistas nos últimos 12 meses'
+    : `Máquinas vistas nos últimos ${state.period} dias`;
   el.activityCount.textContent = String(valores.reduce((soma, n) => soma + n, 0));
   el.activityBars.replaceChildren();
   for (const valor of valores) {
@@ -533,7 +599,7 @@ function renderOverview(ativos) {
     el.activityBars.append(barra);
   }
 
-  const limiteOcioso = Date.now() - 7 * 86400000;
+  const limiteOcioso = Date.now() - SETE_DIAS;
   const ociosos = state.activations
     .filter((a) => {
       const visto = dateValue(a.last_seen_utc);
@@ -556,12 +622,22 @@ function renderOverview(ativos) {
     }
   }
 
-  const limiteExpirar = Date.now() + 7 * 86400000;
-  el.expiringCount.textContent = String(rows.filter((row) => {
-    const valor = pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
-    const data = dateValue(valor);
-    return Boolean(data && data.getTime() <= limiteExpirar && licenseIsLive(row));
-  }).length);
+  const expirando = rows.filter((row) => licenseIsLive(row) && expiresWithin(row, 7));
+  el.expiringCount.textContent = String(expirando.length);
+  el.expiringList.replaceChildren();
+  if (!expirando.length) {
+    const item = document.createElement('li');
+    item.className = 'muted';
+    item.textContent = 'Nenhuma licença expira em 7 dias.';
+    el.expiringList.append(item);
+  } else {
+    for (const row of expirando.slice(0, 3)) {
+      const item = document.createElement('li');
+      item.textContent = `${pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']) ?? '—'} · ${formatValidity(row)}`;
+      item.title = `Validade: ${formatValidity(row)}`;
+      el.expiringList.append(item);
+    }
+  }
 }
 
 function renderSummary() {
@@ -583,7 +659,7 @@ function renderSummary() {
 }
 
 function renderKeys() {
-  const rows = filteredKeys();
+  const rows = sortRows(filteredKeys(), 'keys', keySortValue);
   if (!rows.length) {
     emptyRow(el.keysBody, 8, state.rows.length ? 'Nenhuma chave corresponde à busca.' : 'Nenhuma chave emitida ainda.');
     return;
@@ -637,9 +713,7 @@ function renderKeys() {
 }
 
 function renderActivations() {
-  const ativacoes = filteredActivations()
-    .slice()
-    .sort((a, b) => String(b.last_seen_utc ?? '').localeCompare(String(a.last_seen_utc ?? '')));
+  const ativacoes = sortRows(filteredActivations(), 'activations', activationSortValue);
 
   if (!ativacoes.length) {
     emptyRow(
@@ -802,7 +876,13 @@ function exportRecent() {
     ['Cliente', 'Máquina', 'Quando', 'Aberturas', 'Situação'], rows);
 }
 
+let carregando = false;
+
 async function loadKeys(notice = '') {
+  if (carregando) return;
+  carregando = true;
+  el.refreshBtn.disabled = true;
+  el.refreshTopBtn.disabled = true;
   setStatus(el.listStatus, 'Carregando dados...');
   try {
     const data = await invoke('painel-dados');
@@ -820,6 +900,10 @@ async function loadKeys(notice = '') {
     );
   } catch (error) {
     handleError(error, el.listStatus, 'Não foi possível carregar os dados.');
+  } finally {
+    carregando = false;
+    el.refreshBtn.disabled = false;
+    el.refreshTopBtn.disabled = false;
   }
 }
 
@@ -969,6 +1053,12 @@ function clearData() {
   el.idleCount.textContent = '—';
   el.idleList.replaceChildren();
   el.expiringCount.textContent = '—';
+  el.expiringList.replaceChildren();
+  setStatus(el.topbarStatus, '');
+  state.situation = '';
+  document.querySelectorAll('[data-situation]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.situation === ''));
+  });
 }
 
 async function applySession(session) {
@@ -994,12 +1084,12 @@ async function applySession(session) {
 }
 
 async function signOut() {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    setStatus(el.loginStatus, 'Não foi possível sair.', 'error');
-    return;
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    handleError(error, el.topbarStatus, 'Não foi possível sair.');
   }
-  setStatus(el.loginStatus, 'Sessão encerrada.');
 }
 
 async function init() {
@@ -1037,11 +1127,43 @@ async function init() {
   el.exportActiveBtn.addEventListener('click', exportActive);
   el.exportRecentBtn.addEventListener('click', exportRecent);
   el.refreshTopBtn.addEventListener('click', () => loadKeys());
-  el.refreshTopBtnQuick?.addEventListener('click', () => loadKeys());
   el.filterInput.addEventListener('input', renderAll);
+  document.querySelectorAll('[data-situation]').forEach((button) => {
+    button.addEventListener('click', () => {
+      state.situation = button.dataset.situation || '';
+      document.querySelectorAll('[data-situation]').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      renderKeys();
+    });
+  });
+
+  function toggleSort(header) {
+    const table = header.dataset.table;
+    const cfg = state.sort[table];
+    if (!cfg) return;
+    if (cfg.key === header.dataset.sort) cfg.dir = -cfg.dir;
+    else { cfg.key = header.dataset.sort; cfg.dir = 1; }
+    document.querySelectorAll(`th[data-sort][data-table="${table}"]`).forEach((other) => {
+      const escolhido = other === header;
+      other.setAttribute('aria-sort', escolhido ? (cfg.dir === 1 ? 'ascending' : 'descending') : 'none');
+    });
+    renderAll();
+  }
+  document.querySelectorAll('th[data-sort]').forEach((header) => {
+    header.addEventListener('click', () => toggleSort(header));
+    header.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleSort(header);
+      }
+    });
+  });
+
   document.querySelectorAll('[data-period]').forEach((button) => {
     button.addEventListener('click', () => {
-      state.period = Number(button.dataset.period) || 30;
+      const periodo = Number(button.dataset.period);
+      state.period = Number.isFinite(periodo) ? periodo : 30;
       document.querySelectorAll('[data-period]').forEach((other) => {
         other.setAttribute('aria-pressed', String(other === button));
       });

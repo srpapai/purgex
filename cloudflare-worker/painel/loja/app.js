@@ -84,8 +84,11 @@ function setupTurnstile() {
   script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   script.async = true;
   script.defer = true;
+  const falhaVerificacao = () => {
+    setStatus(formStatus, 'Não foi possível carregar a verificação de segurança. Recarregue a página.', 'error');
+  };
   script.onload = () => {
-    if (!window.turnstile) return;
+    if (!window.turnstile) { falhaVerificacao(); return; }
     turnstileWidgetId = window.turnstile.render(widget, {
       sitekey: turnstileSiteKey,
       theme: 'dark',
@@ -94,6 +97,7 @@ function setupTurnstile() {
       'error-callback': () => { turnstileReady = false; updatePayButton(); },
     });
   };
+  script.onerror = falhaVerificacao;
   slot.appendChild(widget);
   document.head.appendChild(script);
 }
@@ -180,8 +184,12 @@ async function loadPlans() {
   } catch (error) {
     // O erro é da lista de planos: mostrar aqui, senão o cartão 1 fica preso em "Carregando…".
     const message = document.createElement('p');
-    message.className = 'muted';
-    message.textContent = describe(error);
+    message.className = 'muted retry-hint';
+    message.textContent = `${describe(error)} Clique para tentar novamente.`;
+    message.addEventListener('click', () => {
+      message.textContent = 'Carregando planos…';
+      loadPlans();
+    });
     planList.replaceChildren(message);
     plansReady = false;
     updatePayButton();
@@ -201,6 +209,7 @@ const statusText = {
 
 function watchOrder() {
   let attempts = 0;
+  let falhas = 0;
   if (pollTimer) clearInterval(pollTimer);
   const check = async () => {
     attempts += 1;
@@ -222,6 +231,7 @@ function watchOrder() {
       const kind = data.status === 'EMAIL_SENT' ? 'ok'
         : ['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status) ? 'error' : '';
       setStatus(pixStatus, statusText[data.status] || 'Atualizando…', kind);
+      falhas = 0;
       if (done) clearInterval(pollTimer);
     } catch (error) {
       if (error?.reason === 'not_found') {
@@ -229,7 +239,9 @@ function watchOrder() {
         setStatus(pixStatus, describe(error), 'error');
         return;
       }
-      // Falha de rede não muda o estado: tenta de novo no próximo intervalo.
+      // Falha de rede não muda o estado: avisa depois de algumas tentativas e segue tentando.
+      falhas += 1;
+      if (falhas >= 3) setStatus(pixStatus, 'Sem conexão. Tentando novamente…');
     }
   };
   // Intervalo primeiro: se a checagem imediata encerrar, não recria o timer.
@@ -268,6 +280,7 @@ form.addEventListener('submit', async (event) => {
       }
     } catch {
       requestId = crypto.randomUUID();
+      setStatus(formStatus, 'Não foi possível guardar o código desta cobrança nesta aba; se recarregar, outra pode ser criada.', 'error');
     }
     requestMachineId = machineId;
   }

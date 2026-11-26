@@ -58,10 +58,10 @@ sem caminhos do seu usuário) + `LEIA-ME.txt`. No outro PC só é preciso instal
 ```
 dotnet run --project PurgeX.Tests\PurgeX.Tests.csproj
 ```
-São 42 verificações rápidas, sem NuGet extra: extração de percentual do SFC/DISM, cálculo de RAM, detecção de tela cheia,
+São 130 verificações rápidas, sem NuGet extra: extração de percentual do SFC/DISM, cálculo de RAM, detecção de tela cheia,
 escrita atômica do `settings.json`, regras dos presets, textos de confirmação/undo, mapeamento página→sidebar, conversão
-da URL de releases, escolha do canal, intervalo de verificação e comparação de versões. O GitHub Actions executa os testes
-antes de publicar.
+da URL de releases, escolha do canal, intervalo de verificação e comparação de versões. A suíte official de UIAutomation
+é `testar-uia.bat` / `testar-uia.ps1` (33 verificações, precisa de administrador).
 
 Para inspecionar a interface sem depender da captura de tela do Windows, o app aceita
 `PurgeX.exe --page=PageOptimize --screenshot=C:\caminho\preview.png`: abre a página indicada, renderiza a janela em PNG e fecha.
@@ -83,15 +83,15 @@ Também dá para usar um arquivo PFX local: `set PURGEX_CERT_PFX=C:\caminho\cert
 Para conferir um arquivo recebido: `verificar-assinatura.bat C:\caminho\PurgeX.exe` mostra o resultado da verificação
 e o SHA-256. Sem o Windows SDK instalado ele não consegue verificar a assinatura, mas ainda mostra o hash.
 
-No GitHub Actions, configure os segredos `SIGN_CERT_PFX` (PFX em Base64) e `SIGN_CERT_PASSWORD`:
-os `.exe` das releases são assinados e têm o hash SHA-256 publicado em `SHA256SUMS.txt`. Sem esses segredos o build
-segue em frente, mas os executáveis ficam sem assinatura (há um aviso explícito no log).
+A publicação é **local**: `publicar-para-mim.bat` assina o `.exe` com o certificado local `CN=Srpapai` (RSA-2048/SHA-256,
+sem carimbo de tempo), grava `sem-update.txt` e escreve `SHA256.txt` depois da assinatura. Nenhum segredo de assinatura
+entra no repositório, no Worker ou no pacote do cliente.
 
 ### Publicar só para você (sem internet)
 - Rode `publicar-para-mim.bat` (ou `publicar-para-mim.bat x86`). Ele gera `..\PurgeX-para-mim\PurgeX-v<versão>\` com o `.exe`
   independente (com o .NET embutido), os scripts de instalação e um `SHA256.txt`.
-- **Nada é enviado para lugar nenhum**: o script não usa git, não chama o GitHub e não cria release. Quem publica na internet
-  é somente `.github\workflows\publicar.yml`, e ele só dispara quando você faz `git push` (esta pasta não é um repositório Git).
+- **Nada é enviado para lugar nenhum**: o script não usa git, não chama o GitHub e não cria release. O repositório é apenas
+  o histórico do código; o executável é gerado e conferido localmente.
 - Por padrão o build privado leva `sem-update.txt` e não consulta releases. Para distribuir com avisos de atualização,
   rode `publicar-para-mim.bat x86 https://github.com/SEU-USUARIO/SEU-REPO/releases/latest`: o script grava `update-feed.txt`
   com o seu canal. Também dá para configurar depois na página *Atualizações* do app — a escolha salva sempre vence o padrão.
@@ -102,11 +102,13 @@ segue em frente, mas os executáveis ficam sem assinatura (há um aviso explíci
 - **Validação online é opt-in:** crie `license-service.txt` ao lado de `PurgeX.exe` contendo apenas a URL do Worker (por exemplo `https://licencas.seudominio.com`). Sem esse arquivo o app não faz nenhuma requisição e se comporta exatamente como a v0.66.0.
 - **Contagem de uso:** com o servidor configurado, cada abertura com licença válida incrementa o contador daquela máquina, no máximo uma vez a cada 15 minutos. Somente a **falta de resposta HTTP** autoriza o ticket offline: se o servidor responder `429` ou `5xx`, o app bloqueia e não usa o ticket. O ticket também respeita a validade da chave e o prazo de 7 dias assinados.
 - **Privacidade:** quando habilitado, o único contato externo envia código da chave, `PX-ID`, versão do app e a hora da abertura. O servidor registra só o contador de aberturas da licença; não há telemetria de páginas, ações, arquivos nem dados de hardware além do ID já usado pela tranca.
+- **Recuperar sem conexão:** reconecte e abra o app para receber um ticket novo. Sem ticket salvo, o app bloqueia.
+- **Prazo do ticket:** é o menor entre 7 dias e a validade da chave; configurar `settings.json` não estende esse prazo.
 
-### Baixar a versão mais recente
-A cada push na `main`, o GitHub Actions (`.github/workflows/publicar.yml`) gera o `PurgeX.exe` e atualiza a release
-**latest** (aba *Releases* do repositório), com o `.exe` e um `.zip`. É só baixar de lá, sem compilar.
-Ao criar uma tag (`git tag v0.12` e `git push --tags`), também sai uma release fixa dessa versão.
+### Obter a versão mais recente
+A versão atual está em `PurgeX.csproj` (`0.70.0`). O código e o histórico ficam em `srpapai/purgex`, mas não há release
+automática por push: rode `publicar-para-mim.bat` e use o conteúdo de `..\PurgeX-para-mim\PurgeX-v0.70.0\`. Cada pacote
+traz `sem-update.txt`, `leia-me.txt`, os scripts de instalação e `SHA256.txt` conferido depois da assinatura.
 
 ### Instalar, desinstalar e atualizar
 - Baixe `PurgeX-instalador.zip`, extraia e rode `instalar.bat` (aceita o pedido de administrador). Ele instala em
