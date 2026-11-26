@@ -120,6 +120,36 @@ public static class CoreLogic
         ? "Há 1 aviso de hardware. Clique em OTIMIZAR AGORA para ajustes seguros."
         : $"Há {pending} avisos de hardware. Clique em OTIMIZAR AGORA para ajustes seguros.";
 
+    /// <summary>RAM livre abaixo disto já merece um passo em Limpeza.</summary>
+    public const double BeginnerLowRamFraction = 0.10;
+
+    /// <summary>Espaço livre em C: abaixo disto (em GB) já merece um passo em Discos.</summary>
+    public const double BeginnerLowDiskGb = 15;
+
+    /// <summary>
+    /// Próximo passo do cartão iniciante, priorizando o que mais afeta o PC. Regra pura: não lê
+    /// hardware, registry ou settings — o chamador passa os valores já coletados no ciclo de update.
+    /// </summary>
+    public static string BeginnerNextStep(
+        int pendingHealth, long ramTotal, long ramAvailable, double? cFreeGb,
+        int benchRuns, bool presetApplied)
+    {
+        if (ramTotal > 0 && (double)ramAvailable / ramTotal < BeginnerLowRamFraction)
+            return "Memória com menos de 10% livre. Abra Limpeza para liberar RAM.";
+
+        if (cFreeGb is double free && free < BeginnerLowDiskGb)
+            return "Pouco espaço no disco C. Abra Discos para liberar arquivos temporários.";
+
+        if (pendingHealth > 0) return BeginnerHardwareWarning(pendingHealth);
+
+        if (benchRuns == 0)
+            return presetApplied
+                ? "Rode o benchmark para medir a nota do seu PC."
+                : "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis.";
+
+        return "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";
+    }
+
     /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
     private static string FoldForSearch(string value)
     {

@@ -168,14 +168,18 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         BeginnerUpdateSub.Text = state;
     }
 
-    private void UpdateBeginnerRecommendation()
+    /// <summary>
+    /// Escolhe o próximo passo com os valores já coletados no ciclo de update (memória passa pelo
+    /// chamador para não repetir a leitura). Não escreve registry, settings.json nem TweakBackup.
+    /// </summary>
+    private void UpdateBeginnerRecommendation((long Total, long Available)? mem = null)
     {
-        int pending = _health.Count(h => !h.Ok);
-        _beginnerRecommendation = pending > 0
-            ? CoreLogic.BeginnerHardwareWarning(pending)
-            : Runtime.Settings.BenchRuns.Count == 0
-                ? "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis."
-                : "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";
+        var ram = mem ?? Optimizer.MemoryStatus();
+        var c = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+        double? cFreeGb = c != null ? c.Free / 1073741824.0 : null;
+        _beginnerRecommendation = CoreLogic.BeginnerNextStep(
+            _health.Count(h => !h.Ok), ram.Total, ram.Available, cFreeGb,
+            Runtime.Settings.BenchRuns.Count, Runtime.Settings.FirstRunUtc.HasValue);
         // Em modo avançado o texto é controlado por RefreshBeginnerMode; não sobrescrever aqui.
         if (_beginnerMode) BeginnerNext.Text = _beginnerRecommendation;
     }
@@ -187,7 +191,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         UpdateDashComponents(mem);
         UpdateDashRings(mem);
         UpdateBeginnerIndicators(mem);
-        UpdateBeginnerRecommendation();
+        UpdateBeginnerRecommendation(mem);
         if (full)
         {
             UpdateDashScores();
@@ -197,7 +201,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60))
         {
             UpdateDashHealth();
-            UpdateBeginnerRecommendation();
+            UpdateBeginnerRecommendation(mem);
         }
     }
 

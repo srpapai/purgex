@@ -978,6 +978,28 @@ internal static class Program
             Assert.False(many.Contains("aviso(s)"), many);
         });
 
+        r.Test("Iniciante: proximo passo prioriza hardware, RAM, disco e benchmark", () =>
+        {
+            const long gb = 1073741824L;
+            string Step(int pending, long total, long avail, double? disk, int bench, bool preset)
+                => CoreLogic.BeginnerNextStep(pending, total, avail, disk, bench, preset);
+
+            // RAM com menos de 10% livre vem primeiro, mesmo com avisos de hardware.
+            Assert.True(Step(2, 100 * gb, 8 * gb, 5, 3, true).Contains("Limpeza"));
+            // Depois vem o disco C com menos de 15 GB livres.
+            Assert.True(Step(2, 100 * gb, 50 * gb, 12, 3, true).Contains("Discos"));
+            // Só então os avisos de hardware, com plural correto.
+            Assert.True(Step(2, 100 * gb, 50 * gb, 50, 0, false).Contains("2 avisos de hardware"));
+            // Sem avisos: texto antes do preset, benchmark depois dele.
+            Assert.True(Step(0, 100 * gb, 50 * gb, 50, 0, false).Contains("OTIMIZAR AGORA"));
+            Assert.True(Step(0, 100 * gb, 50 * gb, 50, 0, true).Contains("benchmark"));
+            // Tudo pronto.
+            Assert.True(Step(0, 100 * gb, 50 * gb, 50, 1, true).Contains("Tudo em ordem"));
+            // Limites nao disparam aviso; sem leitura de RAM tambem nao inventa um.
+            Assert.True(Step(0, 100 * gb, 10 * gb, 15, 0, false).Contains("OTIMIZAR AGORA"));
+            Assert.True(Step(0, 0, 0, null, 0, false).Contains("OTIMIZAR AGORA"));
+        });
+
         return r.Finish();
     }
 }

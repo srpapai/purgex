@@ -1,3 +1,9 @@
+## Novidades da v0.60.0
+
+- **“Próximo passo” contextual no dashboard**: o cartão iniciante agora prioriza RAM com menos de 10% livre (leva à Limpeza), disco C com menos de 15 GB livres (leva a Discos), avisos de hardware e só depois benchmark/preset. Antes ele olhava apenas hardware e benchmark.
+- **Regra pura e testada**: `CoreLogic.BeginnerNextStep` decide o texto sem ler hardware, registry ou `settings.json`; o chamador reaproveita a leitura de memória do próprio ciclo de update. Os 3 indicadores, os 48 gates, `x:Name`/`Tag`/`AutomationId` e as 33 verificações oficiais continuam iguais.
+- **Validação**: build sem avisos, 107 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, varredura UIA zerada, sonda com checagens dedicadas e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.59.0
 
 - **Varredura de acessibilidade em todo o app**: as 19 páginas foram percorridas por UIAutomation e os **61 controles interativos sem nome** passaram a ter `AutomationProperties.Name`. Agora são **0 controles sem nome** na varredura completa (exceto as partes internas do template do Slider, que ficam sem nome de propósito para não quebrar o teste oficial de controles de tamanho zero).
