@@ -1,3 +1,11 @@
+## Novidades da v0.61.0
+
+- **Mínimo, média e máximo no gráfico**: abaixo da legenda CPU/GPU aparece o resumo do período escolhido (1/5/15 min e temperatura/carga/consumo), com a quantidade de amostras. A regra pura `CoreLogic.RangeStatsText` calcula os valores já coletados, sem nova leitura de hardware.
+- **Indicadores com cor de estado**: os três indicadores do cartão ficam brancos no estado normal, vermelhos no alerta (RAM < 10% livre, disco C com < 15 GB livres ou atualização disponível) e cinzas quando não há leitura. Usa os mesmos limites do “próximo passo” e não cria controles novos.
+- **Selo “otimizado” no cartão**: depois de aplicar o preset, o selo muda de “1 clique”/“primeira vez” para “otimizado”. A mudança acontece no clique do usuário; abrir a página continua sem gravar `settings.json`.
+- **Regras puras e testadas**: `BeginnerIndicatorTone`, `BeginnerBadgeText` e `RangeStatsText`, com testes próprios. `x:Name`, `Tag`, `AutomationId`, os 48 gates, registry, `TweakBackup` e as 33 verificações oficiais permanecem intactos.
+- **Validação**: build sem avisos, 110 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, varredura UIA zerada, sondas dedicadas e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.60.0
 
 - **“Próximo passo” contextual no dashboard**: o cartão iniciante agora prioriza RAM com menos de 10% livre (leva à Limpeza), disco C com menos de 15 GB livres (leva a Discos), avisos de hardware e só depois benchmark/preset. Antes ele olhava apenas hardware e benchmark.

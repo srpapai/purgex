@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.61.0
+
+- **Gráfico com resumo**: mínimo, média e máximo do período, ao lado da quantidade de amostras, calculados das amostras já em memória.
+- **Indicadores com tom de estado**: alerta em vermelho (RAM/disco/atualização), normal em branco e sem leitura em cinza; mesmos limites do próximo passo.
+- **Selo “otimizado”** no cartão iniciante depois do preset, mantidos “primeira vez”, “1 clique” e “acesso liberado”.
+- Regras puras em `CoreLogic` com testes; nenhuma escrita em registry, `settings.json` ou `TweakBackup`.
+- **Validação**: build sem avisos, 110 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440 e auditoria com assinatura válida.
+
 ## Novidades da v0.60.0
 
 - **Próximo passo contextual**: a recomendação do cartão iniciante prioriza RAM livre, espaço em C:, hardware e benchmark, em vez de considerar só hardware e benchmark.

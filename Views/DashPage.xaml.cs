@@ -33,6 +33,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private string _beginnerStatus = "Nenhuma alteração feita ainda.";
     private string _beginnerRecommendation = "coletando informações do PC…";
     private bool _beginnerMode = true;
+    private bool _freshInstall;
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
 
@@ -48,6 +49,14 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private float? MainGpuTemp() => Runtime.MainGpuTemp();
     private float? MainGpuPower() => Runtime.MainGpuPower();
     private string MainGpuPerfCap() => Runtime.MainGpuPerfCap();
+
+    /// <summary>Tom dos indicadores: vermelho no alerta, cinza sem leitura, branco no normal.</summary>
+    private Brush Tone(CoreLogic.DashIndicatorTone tone) => (Brush)FindResource(tone switch
+    {
+        CoreLogic.DashIndicatorTone.Alert => "Accent",
+        CoreLogic.DashIndicatorTone.Unavailable => "Muted",
+        _ => "Fg",
+    });
 
     public void CollectSample()
     {
@@ -119,8 +128,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
         _beginnerMode = beginner;
+        _freshInstall = fresh;
         BeginnerTitle.Text = beginner ? "MODO INICIANTE" : "MODO AVANÇADO";
-        BeginnerBadge.Text = beginner ? (fresh ? "primeira vez" : "1 clique") : "acesso liberado";
+        UpdateBeginnerBadge(fresh);
         BeginnerIntro.Text = beginner
             ? "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia."
             : "Painéis detalhados liberados. O cadeado na barra e este botão voltam ao modo iniciante.";
@@ -133,6 +143,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         AdvancedDashboard.Visibility = beginner ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>Selo do cartão, recalculado quando o preset é aplicado ou o modo muda.</summary>
+    private void UpdateBeginnerBadge(bool? fresh = null)
+    {
+        // RefreshBeginnerMode também roda no construtor da janela, antes da injeção do Runtime.
+        // O estado de instalação fresca é lembrado para o Update() não trocar "primeira vez" por "1 clique".
+        bool presetApplied = Runtime?.Settings?.FirstRunUtc.HasValue == true;
+        BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(
+            _beginnerMode, fresh ?? _freshInstall, presetApplied);
+    }
+
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
     {
         string result = Runtime.ApplyBeginnerPreset();
@@ -142,7 +162,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         // Só uma ação do usuário marca o onboarding como visto; nunca a abertura da página.
         if (!result.StartsWith("Preset indisponível", StringComparison.Ordinal) &&
             !result.StartsWith("Nenhum ajuste", StringComparison.Ordinal))
+        {
             Runtime.Settings.MarkOnboardingSeen();
+            UpdateBeginnerBadge();
+        }
         UpdateBeginnerRecommendation();
     }
 
@@ -150,22 +173,31 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
     {
-        BeginnerMem.Text = mem.Total > 0 ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
-        BeginnerMemSub.Text = mem.Total > 0 ? $"de {mem.Total / 1073741824.0:0} GB instalados" : "sem leitura";
+        bool hasMem = mem.Total > 0;
+        BeginnerMem.Text = hasMem ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
+        BeginnerMemSub.Text = hasMem ? $"de {mem.Total / 1073741824.0:0} GB instalados" : "sem leitura";
+        BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
+            hasMem, hasMem && (double)mem.Available / mem.Total < CoreLogic.BeginnerLowRamFraction));
 
         var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
-        BeginnerDisks.Text = drives.Count > 0 ? $"{drives.Count}" : "—";
-        BeginnerDisksSub.Text = drives.Count > 0
+        bool hasDrives = drives.Count > 0;
+        double minFreeGb = hasDrives ? drives.Min(d => d.Free) / 1073741824.0 : 0;
+        BeginnerDisks.Text = hasDrives ? $"{drives.Count}" : "—";
+        BeginnerDisksSub.Text = hasDrives
             ? $"{DriveCard.Fmt(drives.Min(d => d.Free))} livres no menor"
             : "detectando unidades…";
+        BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
+            hasDrives, hasDrives && minFreeGb < CoreLogic.BeginnerLowDiskGb));
 
         string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
         string? tag = Runtime.Settings.LastUpdateTag;
-        string state = CoreLogic.IsNewerVersion(current, tag) ? $"v{tag} disponível"
+        bool newer = CoreLogic.IsNewerVersion(current, tag);
+        string state = newer ? $"v{tag} disponível"
                      : tag != null ? "em dia"
                      : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
         BeginnerUpdate.Text = $"v{current}";
         BeginnerUpdateSub.Text = state;
+        BeginnerUpdate.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(true, newer));
     }
 
     /// <summary>
@@ -186,6 +218,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     public void Update(bool full = true)
     {
+        UpdateBeginnerBadge(); // agora o Runtime já foi injetado pelo MainWindow
         var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
         DrawDashChart();
         UpdateDashComponents(mem);
@@ -288,6 +321,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashChartDelta.Text = cNow is float a && firstC is float b
             ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {(range >= 60 ? $"{range / 60} min" : $"{range} s")}"
             : cNow == null && metric != "load" ? "sem leitura da CPU (veja o aviso no menu)" : "coletando…";
+        DashChartStats.Text = CoreLogic.RangeStatsText(
+            data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
 
         var all = data.SelectMany(s => new[] { cpu(s), gpu(s) }).Where(v => v != null).Select(v => (double)v!.Value).ToList();
         double yMin = metric == "temp" ? 20 : 0;

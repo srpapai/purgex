@@ -122,6 +122,8 @@
                                         <Line X1="0" X2="14" Stroke="{DynamicResource Muted}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                     </StackPanel>
+                                    <TextBlock x:Name="DashChartStats" Text="coletando…" Foreground="{DynamicResource Faint}"
+                                               FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 

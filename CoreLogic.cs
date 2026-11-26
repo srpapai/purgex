@@ -150,6 +150,31 @@ public static class CoreLogic
         return "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";
     }
 
+    /// <summary>Tom visual de um indicador do cartão iniciante.</summary>
+    public enum DashIndicatorTone { Normal, Alert, Unavailable }
+
+    /// <summary>Regra pura do tom do indicador: sem ler hardware, registry ou settings.</summary>
+    public static DashIndicatorTone BeginnerIndicatorTone(bool hasData, bool alert)
+        => !hasData ? DashIndicatorTone.Unavailable
+         : alert ? DashIndicatorTone.Alert
+         : DashIndicatorTone.Normal;
+
+    /// <summary>Selo do cartão: primeira vez, 1 clique ou otimizado (preset já aplicado).</summary>
+    public static string BeginnerBadgeText(bool beginner, bool fresh, bool presetApplied)
+    {
+        if (!beginner) return "acesso liberado";
+        if (presetApplied) return "otimizado";
+        return fresh ? "primeira vez" : "1 clique";
+    }
+
+    /// <summary>Resumo mínimo/médio/máximo de uma série já coletada, para o gráfico.</summary>
+    public static string RangeStatsText(IEnumerable<double?> values, string unit)
+    {
+        var v = values.Where(x => x.HasValue).Select(x => x!.Value).ToList();
+        if (v.Count < 2) return "coletando…";
+        return $"mín {v.Min():0.#}{unit} · média {v.Average():0.#}{unit} · máx {v.Max():0.#}{unit} · {v.Count} amostras";
+    }
+
     /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
     private static string FoldForSearch(string value)
     {

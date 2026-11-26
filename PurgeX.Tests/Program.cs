@@ -1000,6 +1000,34 @@ internal static class Program
             Assert.True(Step(0, 0, 0, null, 0, false).Contains("OTIMIZAR AGORA"));
         });
 
+        r.Test("Iniciante: tom dos indicadores por estado", () =>
+        {
+            Assert.Equal(CoreLogic.DashIndicatorTone.Unavailable,
+                         CoreLogic.BeginnerIndicatorTone(false, true));
+            Assert.Equal(CoreLogic.DashIndicatorTone.Alert,
+                         CoreLogic.BeginnerIndicatorTone(true, true));
+            Assert.Equal(CoreLogic.DashIndicatorTone.Normal,
+                         CoreLogic.BeginnerIndicatorTone(true, false));
+        });
+
+        r.Test("Iniciante: selo do cartao reflete o preset", () =>
+        {
+            Assert.Equal("primeira vez", CoreLogic.BeginnerBadgeText(true, true, false));
+            Assert.Equal("1 clique", CoreLogic.BeginnerBadgeText(true, false, false));
+            Assert.Equal("otimizado", CoreLogic.BeginnerBadgeText(true, true, true));
+            Assert.Equal("acesso liberado", CoreLogic.BeginnerBadgeText(false, false, false));
+        });
+
+        r.Test("Dashboard: resumo de minimo, media e maximo", () =>
+        {
+            string stats = CoreLogic.RangeStatsText(new double?[] { 40, 50, null, 60 }, " °C");
+            Assert.True(stats.Contains("mín 40"), stats);
+            Assert.True(stats.Contains("média 50"), stats);
+            Assert.True(stats.Contains("máx 60"), stats);
+            Assert.True(stats.Contains("3 amostras"), stats);
+            Assert.True(CoreLogic.RangeStatsText(new double?[] { 40 }, " °C").Contains("coletando"));
+        });
+
         return r.Finish();
     }
 }
