@@ -7,7 +7,8 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,190,0">
-                    <TextBlock Text="INICIALIZAÇÃO" Style="{StaticResource H1}"/>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
                     <TextBlock Text="Programas que abrem junto com o Windows · desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"

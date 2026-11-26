@@ -1,3 +1,10 @@
+## Novidades da v0.65.0
+
+- **Cabeçalho uniforme**: todas as páginas com título passam a usar o mesmo padrão — um selo `PURGEX` pequeno acima do nome da página em título-case. Chega de `LIMPEZA`, `CORRIGIR ERROS`, `INICIALIZAÇÃO`, `INSTALAR APPS`, `PORTAS COM`, `DRIVERS SERIAIS` e `OVERLAY` convivendo com `Sistema` e `Diagnóstico`.
+- **Cores ligadas ao tema**: o fundo das prévias 3D do Bench e a seleção de texto agora vêm de recursos dinâmicos, então acompanham o tema claro. A janela do overlay continua sempre escura de propósito — ela aparece por cima do jogo.
+- **Só aparência**: nenhum `x:Name`, `Tag`, `AutomationId`, gate, registry ou `settings.json` mudou. A alteração é limitada a TextBlocks de título e pincéis.
+- **Validação**: build com 0 avisos/0 erros, 110 testes de lógica, 33 verificações UIAutomation, 22 páginas de layout/texto e auditoria com assinatura válida.
+
 ## Novidades da v0.64.0
 
 - **Menu reorganizado por intenção**: *Visão geral*, *Diagnóstico* e *Atualizações* continuam no topo; as categorias passam a ser **Sistema** (inventário e leituras), **Jogos** (biblioteca, FPS, gargalo, overlay), **Desempenho** (benchmark, stress, OC), **Manutenção** (otimização, reparos, inicialização, apps), **Limpeza**, e **Hardware** (iluminação, drivers, portas COM, drivers seriais).

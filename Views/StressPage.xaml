@@ -14,6 +14,7 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                         <TextBlock Text="Stress test" Style="{StaticResource H1}"/>
                         <TextBlock Text="Carga máxima com corte automático por temperatura" Style="{StaticResource Sub}"/>
                     </StackPanel>

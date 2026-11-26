@@ -7,7 +7,8 @@
                     <StackPanel Margin="36,30,36,30">
                         <Grid Margin="0,0,0,20">
                             <StackPanel Margin="0,0,190,0">
-                                <TextBlock Text="PURGEX INTEGRAÇÃO" Style="{StaticResource H1}"/>
+                                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                                <TextBlock Text="Integração" Style="{StaticResource H1}"/>
                                 <TextBlock Text="Iluminação e efeitos do PC · Corsair iCUE, OpenRGB (MSI, Gigabyte, ASUS...) e Razer Chroma (em teste)" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                             </StackPanel>
                             <Button x:Name="BtnLightConnect" Style="{StaticResource OutlineButton}" Content="CONECTAR TUDO" Padding="20,9"

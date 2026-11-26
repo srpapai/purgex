@@ -16,7 +16,8 @@
         <!-- Cabeçalho: título, atalhos e estado do desfazer sempre visíveis -->
         <Grid>
             <StackPanel>
-                <TextBlock Text="CORRIGIR ERROS" Style="{StaticResource H1}"/>
+                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
                 <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
                 <TextBlock Text="Enter confirma a ferramenta selecionada · R desfaz a última correção · Esc cancela."
                            Style="{StaticResource Hint}"/>

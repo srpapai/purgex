@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.65.0
+
+- Cabeçalho padronizado nas páginas: selo `PURGEX` (`BrandTag`) acima do título em título-case.
+- Títulos em caixa alta convertidos: Limpeza, Corrigir erros, Inicialização, Instalar apps, Portas COM, Drivers seriais e Overlay.
+- Fundo das prévias 3D do Bench e seleção de texto passam a usar `DynamicResource`; overlay permanece sempre escuro.
+- IDs, gates, automação e preferências preservados.
+- **Validação**: build sem avisos, 110 testes, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.64.0
 
 - **Navegação reorganizada**: Sistema, Jogos, Desempenho, Manutenção, Limpeza e Hardware, com Gargalo em Jogos e Drivers em Hardware.

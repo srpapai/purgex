@@ -18,7 +18,8 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                            <TextBlock Text="PURGEX JOGOS" Style="{StaticResource H1}"/>
+                            <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                            <TextBlock Text="Jogos" Style="{StaticResource H1}"/>
                             <TextBlock x:Name="LGameCount" Text="Procurando seus jogos…" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,0,0,10">

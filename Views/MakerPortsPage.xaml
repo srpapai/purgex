@@ -6,7 +6,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <StackPanel Margin="0,0,0,20">
-                <TextBlock Text="PORTAS COM" Style="{StaticResource H1}"/>
+                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                <TextBlock Text="Portas COM" Style="{StaticResource H1}"/>
                 <TextBlock Text="Arduino, ESP32 e conversores seriais · remova dispositivos fantasmas e libere números COM presos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
             </StackPanel>
             <Border Style="{StaticResource CardBorder}">

@@ -7,6 +7,7 @@
                     <StackPanel Margin="36,30,36,30">
                         <Grid Margin="0,0,0,20">
                             <StackPanel Margin="0,0,250,0">
+                                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                                 <TextBlock Text="Atualizações" Style="{StaticResource H1}"/>
                                 <TextBlock Text="Confira a versão, ative avisos e escolha o canal da sua instalação"
                                            Style="{StaticResource Sub}" TextWrapping="Wrap"/>

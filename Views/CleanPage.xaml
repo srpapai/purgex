@@ -6,7 +6,8 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <StackPanel Margin="0,0,0,20">
-                <TextBlock Text="LIMPEZA" Style="{StaticResource H1}"/>
+                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                <TextBlock Text="Limpeza" Style="{StaticResource H1}"/>
                 <TextBlock Text="Limpeza de arquivos, memória e manutenção do Windows" Style="{StaticResource Sub}"/>
                 <TextBlock Text="Arquivos e memória à esquerda; ações rápidas e manutenção à direita." Style="{StaticResource Hint}"/>
             </StackPanel>

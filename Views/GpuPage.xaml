@@ -10,6 +10,7 @@
 
         <Grid Margin="0,0,0,20">
             <StackPanel>
+                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Placa de vídeo" Style="{StaticResource H1}"/>
                 <TextBlock Text="Especificações completas e sensores em tempo real" Style="{StaticResource Sub}"/>
             </StackPanel>

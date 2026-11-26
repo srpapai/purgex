@@ -7,7 +7,8 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel>
-                    <TextBlock Text="PURGEX OTIMIZA" Style="{StaticResource H1}"/>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <TextBlock Text="Otimiza" Style="{StaticResource H1}"/>
                     <TextBlock Text="Libera memória, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}"/>
                     <TextBlock Text="Seções separadas por natureza; cada alteração fica no histórico e pode ser desfeita." Style="{StaticResource Hint}"/>
                 </StackPanel>

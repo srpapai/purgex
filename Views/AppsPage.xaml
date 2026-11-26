@@ -7,7 +7,8 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,250,0">
-                    <TextBlock Text="INSTALAR APPS" Style="{StaticResource H1}"/>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
                     <TextBlock Text="Os essenciais depois de formatar o PC · versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnAppsInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR SELECIONADOS" Padding="20,9"

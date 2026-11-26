@@ -6,7 +6,8 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,190,0">
-                    <TextBlock Text="DRIVERS SERIAIS" Style="{StaticResource H1}"/>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <TextBlock Text="Drivers seriais" Style="{StaticResource H1}"/>
                     <TextBlock Text="CH340 · CP2102/CP210x · FTDI · Prolific · Arduino — diagnóstico, reinstalação e troca de versão do driver" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnMakerScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR" Padding="20,9"
