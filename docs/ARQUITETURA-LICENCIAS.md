@@ -271,6 +271,9 @@ PagBank --POST webhook (x-authenticity-token)--> webhook-pagbank (Supabase)
   `PLAN_365_CENTS`; a página só recebe os valores já convertidos pela `loja-api`.
 - **Ambiente:** `PAGBANK_BASE_URL` assume `https://sandbox.api.pagseguro.com`. Para produção, trocar o segredo e o token;
   nenhum arquivo versionado muda.
+- **Migração suspensa (26/11/2026):** token de produção validado contra `https://api.pagseguro.com` e URL base já
+  registrada no arquivo local de segredos, mas **nada foi publicado**. A troca fica aguardando a verificação do domínio
+  `purgex.com.br` no Resend (registros DNS ainda `Pending`); até lá a loja continua em sandbox.
 - **Dados coletados:** nome, CPF/CNPJ, e-mail e `PX-ID`. CPF/CNPJ não é gravado no banco; e-mail é guardado apenas para
   a entrega da chave. O QR Code e o código Copia e Cola ficam em `store_orders` para o cliente recuperar o pedido.
 - **Idempotência:** a página gera um `requestId`; repetir o envio devolve a mesma cobrança, nunca uma segunda.
