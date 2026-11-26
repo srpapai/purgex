@@ -8,9 +8,22 @@ using System.Threading.Tasks;
 
 namespace PurgeX;
 
+/// <summary>Origem da resposta da validação online.</summary>
+public enum LicenseValidationOutcome
+{
+    /// <summary>Servidor respondeu 200 com ok=true.</summary>
+    Ok,
+    /// <summary>Servidor respondeu 200 com ok=false (recusa autoritativa).</summary>
+    Refused,
+    /// <summary>Servidor respondeu, mas com status não-2xx ou JSON inválido.</summary>
+    ServerError,
+    /// <summary>Não houve resposta HTTP: é este o único caso que autoriza o ticket offline.</summary>
+    Unreachable
+}
+
 /// <summary>Resposta do servidor de licenças. TicketText já vem verificado pelo chamador.</summary>
 public sealed record OnlineLicenseResult(bool Ok, string Reason, string? Name, DateTime? ExpiresUtc,
-    DateTime ServerUtc, string TicketText);
+    DateTime ServerUtc, string TicketText, LicenseValidationOutcome Outcome);
 
 /// <summary>Ticket offline assinado pelo servidor: permite abrir o app por um prazo curto sem conexão.</summary>
 public sealed record LicenseTicket(string MachineId, DateTime? ExpiresUtc, DateTime ServerUtc, DateTime GraceUtc);
@@ -45,7 +58,11 @@ public static class LicenseService
         catch { return null; }
     }
 
-    /// <summary>Consulta o Worker. Qualquer falha de rede devolve null para o modo offline assumir.</summary>
+    /// <summary>
+    /// Consulta o Worker. Só devolve null quando não há servidor configurado.
+    /// Resposta não-2xx (429/5xx/etc.) é erro do servidor e bloqueia; apenas a ausência total de
+    /// resposta HTTP é tratada como offline, autorizando o ticket assinado salvo anteriormente.
+    /// </summary>
     public static async Task<OnlineLicenseResult?> ValidateAsync(string code, string machineId)
     {
         string? endpoint = Endpoint();
@@ -56,20 +73,31 @@ public static class LicenseService
             string body = JsonSerializer.Serialize(new { code, machineId, appVersion = AppVersion() });
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
             using var response = await Client.SendAsync(request).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return null;
+            if (!response.IsSuccessStatusCode) return await FailureAsync(response).ConfigureAwait(false);
             string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-            bool ok = root.TryGetProperty("ok", out var okValue) && okValue.GetBoolean();
-            string reason = root.TryGetProperty("reason", out var reasonValue) ? reasonValue.GetString() ?? "" : "";
-            string? name = root.TryGetProperty("name", out var nameValue) && nameValue.ValueKind == JsonValueKind.String
-                ? nameValue.GetString() : null;
-            DateTime? expires = ParseDate(root, "expiresUtc");
-            DateTime server = ParseDate(root, "serverUtc") ?? DateTime.UtcNow;
-            string ticket = root.TryGetProperty("offlineTicket", out var ticketValue) ? ticketValue.GetString() ?? "" : "";
-            return new OnlineLicenseResult(ok, reason, name, expires, server, ticket);
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                bool ok = root.TryGetProperty("ok", out var okValue) && okValue.GetBoolean();
+                string reason = root.TryGetProperty("reason", out var reasonValue) ? reasonValue.GetString() ?? "" : "";
+                string? name = root.TryGetProperty("name", out var nameValue) && nameValue.ValueKind == JsonValueKind.String
+                    ? nameValue.GetString() : null;
+                DateTime? expires = ParseDate(root, "expiresUtc");
+                DateTime server = ParseDate(root, "serverUtc") ?? DateTime.UtcNow;
+                string ticket = root.TryGetProperty("offlineTicket", out var ticketValue) ? ticketValue.GetString() ?? "" : "";
+                return new OnlineLicenseResult(ok, reason, name, expires, server, ticket,
+                    ok ? LicenseValidationOutcome.Ok : LicenseValidationOutcome.Refused);
+            }
+            catch
+            {
+                return Failure("server_unavailable", DateTime.UtcNow);
+            }
         }
-        catch { return null; }
+        catch
+        {
+            return Failure("offline_unreachable", DateTime.UtcNow, LicenseValidationOutcome.Unreachable);
+        }
     }
 
     /// <summary>Lê o último ticket salvo, conferindo assinatura e máquina antes de usar.</summary>
@@ -94,6 +122,29 @@ public static class LicenseService
         }
         catch { /* sem gravação: a validação online do próximo uso resolve */ }
     }
+
+    private static async Task<OnlineLicenseResult> FailureAsync(HttpResponseMessage response)
+    {
+        int status = (int)response.StatusCode;
+        string reason = LicenseRules.ServerFailureReason(status, null);
+        DateTime server = DateTime.UtcNow;
+        try
+        {
+            string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            string? informed = root.TryGetProperty("reason", out var r) && r.ValueKind == JsonValueKind.String
+                ? r.GetString() : null;
+            reason = LicenseRules.ServerFailureReason(status, informed);
+            server = ParseDate(root, "serverUtc") ?? server;
+        }
+        catch { /* corpo sem JSON: mantém o motivo pelo status HTTP */ }
+        return Failure(reason, server);
+    }
+
+    private static OnlineLicenseResult Failure(string reason, DateTime serverUtc,
+        LicenseValidationOutcome outcome = LicenseValidationOutcome.ServerError)
+        => new(false, reason, null, null, serverUtc, "", outcome);
 
     private static DateTime? ParseDate(JsonElement root, string name)
         => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&

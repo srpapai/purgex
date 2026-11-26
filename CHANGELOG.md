@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.68.0
+
+- Correção de segurança na validação online: resposta `429`/`5xx`, JSON inválido ou recusa do servidor passam a bloquear o app. Antes, qualquer falha não-2xx era tratada como offline e podia liberar a graça.
+- Ativação também falha fechada quando o servidor está configurado e não responde ou responde com erro; a chave local deixa de ser salva nesses casos.
+- O ticket offline agora respeita também a validade da chave (`e`), além da graça (`g`) e do relógio monotônico.
+- Regras puras novas e testadas: `TicketExpired` e `ServerFailureReason`; mensagens para `server_unavailable` e `offline_unreachable`.
+- **Validação:** build sem avisos, testes de lógica, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.67.0
 
 - `emitir-chaves.ps1` + `emitir-chaves.bat`: painel local do vendedor para emissão de chaves, com auto-teste que confere a assinatura contra a chave pública do app.

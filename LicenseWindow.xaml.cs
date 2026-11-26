@@ -7,12 +7,14 @@ public partial class LicenseWindow : Window
 {
     private readonly string _machineId;
 
-    public LicenseWindow()
+    public LicenseWindow(string? reason = null)
     {
         InitializeComponent();
         _machineId = Licensing.MachineId();
         MachineIdText.Text = _machineId;
-        StatusText.Text = "Sem chave o PURGEX não abre. O ID acima identifica somente este computador.";
+        StatusText.Text = string.IsNullOrWhiteSpace(reason)
+            ? "Sem chave o PURGEX não abre. O ID acima identifica somente este computador."
+            : reason + " Envie o ID acima para receber a chave.";
     }
 
     private void BtnCopyId_Click(object sender, RoutedEventArgs e)

@@ -1100,6 +1100,23 @@ internal static class Program
             Assert.False(LicenseRules.GraceExpired(agora, null));
         });
 
+        r.Test("Licença: validade do ticket também limita o offline", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            Assert.True(LicenseRules.TicketExpired(agora, agora.AddDays(-1)));
+            Assert.True(LicenseRules.TicketExpired(agora, agora));
+            Assert.False(LicenseRules.TicketExpired(agora, agora.AddDays(1)));
+            Assert.False(LicenseRules.TicketExpired(agora, null));
+        });
+
+        r.Test("Licença: motivo de falha do servidor não vira offline", () =>
+        {
+            Assert.Equal("rate_limited", LicenseRules.ServerFailureReason(429, null));
+            Assert.Equal("server_unavailable", LicenseRules.ServerFailureReason(503, null));
+            Assert.Equal("server_unavailable", LicenseRules.ServerFailureReason(502, ""));
+            Assert.Equal("revoked", LicenseRules.ServerFailureReason(200, "revoked"));
+        });
+
         r.Test("Licença: intervalo de contagem de uso e 15 minutos", () =>
             Assert.Equal(TimeSpan.FromMinutes(15), LicenseRules.UsageCountInterval));
 
@@ -1109,6 +1126,8 @@ internal static class Program
             Assert.True(LicenseRules.ReasonMessage("machine_mismatch").Contains("outro computador"));
             Assert.True(LicenseRules.ReasonMessage("activation_limit").Contains("outra máquina"));
             Assert.True(LicenseRules.ReasonMessage("rate_limited").Contains("Muitas tentativas"));
+            Assert.True(LicenseRules.ReasonMessage("server_unavailable").Contains("indisponível"));
+            Assert.True(LicenseRules.ReasonMessage("offline_unreachable").Contains("Sem conexão"));
             Assert.True(LicenseRules.ReasonMessage("qualquer").Contains("validar"));
         });
 

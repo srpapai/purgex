@@ -50,7 +50,7 @@ Para desenvolvimento local: `npx wrangler dev`. O segredo pode ser passado em `.
 Corpo aceito em `/v1/validate`:
 
 ```json
-{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.67.0" }
+{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.68.0" }
 ```
 
 Os três campos são obrigatórios e devem ser strings não vazias. JSON malformado ou campo com tipo inválido recebe
@@ -98,7 +98,7 @@ curl https://SEU-WORKER.example.com/v1/time
 
 curl -X POST https://SEU-WORKER.example.com/v1/validate \
   -H "content-type: application/json" \
-  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.67.0"}'
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.68.0"}'
 
 # Pré-voo CORS
 curl -i -X OPTIONS https://SEU-WORKER.example.com/v1/validate \

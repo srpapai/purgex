@@ -45,6 +45,16 @@ public static class LicenseRules
     public static bool GraceExpired(DateTime nowUtc, DateTime? graceUtc)
         => graceUtc.HasValue && nowUtc >= graceUtc.Value;
 
+    /// <summary>A validade da chave informada no ticket também limita o modo offline.</summary>
+    public static bool TicketExpired(DateTime nowUtc, DateTime? expiresUtc)
+        => expiresUtc.HasValue && nowUtc >= expiresUtc.Value;
+
+    /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão usa o status.</summary>
+    public static string ServerFailureReason(int statusCode, string? serverReason)
+        => string.IsNullOrWhiteSpace(serverReason)
+            ? (statusCode == 429 ? "rate_limited" : "server_unavailable")
+            : serverReason!;
+
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
     public static readonly TimeSpan UsageCountInterval = TimeSpan.FromMinutes(15);
 
@@ -57,6 +67,9 @@ public static class LicenseRules
         "revoked" => "Esta chave foi revogada. Peça uma chave nova.",
         "activation_limit" => "Esta chave já está em uso em outra máquina. Peça a liberação.",
         "rate_limited" => "Muitas tentativas. Aguarde um momento e tente de novo.",
+        "server_unavailable" => "Servidor de licenças indisponível. Tente novamente em instantes.",
+        "service_unavailable" => "Servidor de licenças indisponível. Tente novamente em instantes.",
+        "offline_unreachable" => "Sem conexão com o servidor de licenças. Conecte-se e tente novamente.",
         _ => "Não foi possível validar a chave agora."
     };
 }

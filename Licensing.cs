@@ -163,12 +163,20 @@ public static class Licensing
         if (string.IsNullOrWhiteSpace(code)) return local;
 
         var answer = LicenseService.ValidateAsync(code, local.MachineId).GetAwaiter().GetResult();
-        if (answer is null)
+        if (answer is null) return local; // sem servidor configurado
+
+        // Sem resposta HTTP: aqui sim o ticket assinado pode autorizar a abertura,
+        // desde que nem a graça (g) nem a validade da chave (e) tenham passado.
+        if (answer.Outcome == LicenseValidationOutcome.Unreachable)
         {
             var ticket = LicenseService.LoadTicket();
-            if (ticket is null) return local;
+            if (ticket is null)
+                return new LicenseStatus(false, local.MachineId,
+                    "Sem conexão com o servidor de licenças e nenhum ticket salvo. Conecte-se para validar.",
+                    local.Name, local.ExpiresUtc);
             DateTime nowOffline = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), ticket.ServerUtc);
-            if (LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
+            if (LicenseRules.TicketExpired(nowOffline, ticket.ExpiresUtc) ||
+                LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
                 return new LicenseStatus(false, local.MachineId,
                     "Sem conexão e o prazo de validação offline terminou. Conecte-se para validar a licença.",
                     local.Name, local.ExpiresUtc);
@@ -177,9 +185,10 @@ public static class Licensing
                 local.Name, local.ExpiresUtc);
         }
 
+        // O servidor respondeu (429, 5xx, recusa, JSON inválido): não é offline e não usa ticket.
         if (!answer.Ok)
             return new LicenseStatus(false, local.MachineId, LicenseRules.ReasonMessage(answer.Reason),
-                answer.Name, answer.ExpiresUtc);
+                answer.Name ?? local.Name, answer.ExpiresUtc);
 
         DateTime now = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), answer.ServerUtc);
         WriteClockUtc(now);
@@ -226,9 +235,11 @@ public static class Licensing
         if (LicenseService.Endpoint() is not null)
         {
             var answer = LicenseService.ValidateAsync(code.Trim(), id).GetAwaiter().GetResult();
-            if (answer is not null && !answer.Ok)
+            if (answer is not null &&
+                (answer.Outcome == LicenseValidationOutcome.Unreachable || !answer.Ok))
             {
-                message = LicenseRules.ReasonMessage(answer.Reason);
+                message = LicenseRules.ReasonMessage(answer.Outcome == LicenseValidationOutcome.Unreachable
+                    ? "offline_unreachable" : answer.Reason);
                 return false;
             }
             if (answer?.Ok == true) LicenseService.SaveTicket(answer.TicketText, id);

@@ -88,7 +88,7 @@ public partial class App : Application
         var license = Licensing.StatusOnline();
         if (!license.Ok)
         {
-            if (new LicenseWindow().ShowDialog() == true) license = Licensing.StatusOnline();
+            if (new LicenseWindow(license.Message).ShowDialog() == true) license = Licensing.StatusOnline();
             if (!license.Ok) { Shutdown(); return; }
         }
         Mark("licenca: ok");

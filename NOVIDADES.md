@@ -1,3 +1,11 @@
+## Novidades da v0.68.0
+
+- **Servidor manda, offline só quando não há servidor**: `429`, `503`, `502` e JSON inválido agora bloqueiam com aviso claro. Antes eles eram confundidos com "sem conexão" e podiam liberar a graça de 7 dias.
+- **Ativação sem falha aberta**: com `license-service.txt` presente, uma chave só é salva depois que o servidor responde `ok`. Sem resposta ou com erro do servidor, nada é gravado.
+- **Ticket mais rigoroso**: além do prazo `g`, o ticket passa a respeitar a validade `e` da chave. Atrásar o relógio continua sem efeito.
+- **Sem mudança de tranca**: mesmos 48 gates, 33 verificações UIA, `TrialDays = 0`, privacidade em Otimização e nada de registry/`settings.json` novo.
+- **Validação**: build com 0 avisos/0 erros, 125 testes de lógica, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.67.0
 
 - **Painel de emissão local**: `emitir-chaves.bat` abre uma janela no visual do PURGEX para gerar a chave informando nome do cliente, ID da máquina e prazo, com botão de copiar. A chave privada continua apenas na pasta do vendedor.
