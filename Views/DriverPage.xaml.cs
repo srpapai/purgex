@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace PurgeX;
 
-/// <summary>Aba PURGEX DRIVER: inventário, NVIDIA/AMD, placa-mãe, Windows Update e backup.</summary>
+/// <summary>Aba PURGEX DRIVER: inventÃ¡rio, NVIDIA/AMD, placa-mÃ£e, Windows Update e backup.</summary>
 public partial class DriverPage : UserControl
 {
     private bool _init, _busy;
@@ -15,7 +15,7 @@ public partial class DriverPage : UserControl
 
     public DriverPage() => InitializeComponent();
 
-    /// <summary>Atalho para a aba de reparos; a execução continua com confirmação em Corrigir erros.</summary>
+    /// <summary>Atalho para a aba de reparos; a execuÃ§Ã£o continua com confirmaÃ§Ã£o em Corrigir erros.</summary>
     public Action OpenRepairDevices { get; set; } = () => { };
 
     public void Init()
@@ -55,10 +55,10 @@ public partial class DriverPage : UserControl
         try
         {
             await Task.Run(DriverManager.PruneDownloads);
-            SetStatus("Lendo drivers instalados…", 0.1);
+            SetStatus("Lendo drivers instaladosâ€¦", 0.1);
             DrvList.ItemsSource = await Task.Run(DriverManager.Inventory);
 
-            SetStatus("Lendo placa de vídeo e placa-mãe…", 0.3);
+            SetStatus("Lendo placa de vÃ­deo e placa-mÃ£eâ€¦", 0.3);
             _gpus = await Task.Run(DriverManager.ReadGpus);
             _board = await Task.Run(DriverManager.ReadBoard);
             ShowBoard();
@@ -67,16 +67,16 @@ public partial class DriverPage : UserControl
             int i = 0;
             foreach (var g in _gpus)
             {
-                SetStatus($"Consultando {g.Vendor.ToUpperInvariant()} para {g.GpuName}…", 0.4 + 0.5 * i / Math.Max(1, _gpus.Count));
+                SetStatus($"Consultando {g.Vendor.ToUpperInvariant()} para {g.GpuName}â€¦", 0.4 + 0.5 * i / Math.Max(1, _gpus.Count));
                 if (g.Vendor == "NVIDIA") await DriverManager.CheckNvidiaAsync(g, studio, _cts.Token);
                 else if (g.Vendor == "AMD") await DriverManager.CheckAmdAsync(g, _cts.Token);
-                else if (g.Vendor == "Intel") g.Message = $"{g.Vendor}: use a página oficial para ver a versão mais recente (instalado: {g.Installed}).";
-                else g.Message = "Fabricante não reconhecido.";
+                else if (g.Vendor == "Intel") g.Message = $"{g.Vendor}: use a pÃ¡gina oficial para ver a versÃ£o mais recente (instalado: {g.Installed}).";
+                else g.Message = "Fabricante nÃ£o reconhecido.";
                 i++;
             }
             DrvGpus.ItemsSource = null;
             DrvGpus.ItemsSource = _gpus;
-            SetStatus($"Pronto às {DateTime.Now:HH:mm:ss}.", 1);
+            SetStatus($"Pronto Ã s {DateTime.Now:HH:mm:ss}.", 1);
         }
         catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
         finally { Busy(false); }
@@ -85,8 +85,8 @@ public partial class DriverPage : UserControl
     private void ShowBoard()
     {
         var b = _board;
-        DrvBoard.Text = $"{b.Maker} {b.Model}\nBIOS: {(b.Bios.Length > 0 ? b.Bios : "—")}" +
-                        (b.Brand.Length > 0 ? $"\nFabricante reconhecido: {b.Brand}" : "\nFabricante não reconhecido");
+        DrvBoard.Text = $"{b.Maker} {b.Model}\nBIOS: {(b.Bios.Length > 0 ? b.Bios : "â€”")}" +
+                        (b.Brand.Length > 0 ? $"\nFabricante reconhecido: {b.Brand}" : "\nFabricante nÃ£o reconhecido");
         BtnDrvBoardPage.IsEnabled = b.SupportUrl.Length > 0;
     }
 
@@ -110,9 +110,9 @@ public partial class DriverPage : UserControl
         string msg = g.Vendor == "AMD"
             ? $"Baixar e abrir o instalador AMD Software {g.Latest}?\nO arquivo vem do servidor oficial da AMD."
             : g.UpdateAvailable
-            ? $"Instalar o driver NVIDIA {g.Latest} ({g.SizeText})?\nO instalador oficial será baixado e aberto."
-            : $"Você já está com a versão {g.Installed}. Baixar e abrir o instalador {g.Latest} mesmo assim (reinstalação)?";
-        if (MessageBox.Show(Owner, msg, "PURGEX DRIVER", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            ? $"Instalar o driver NVIDIA {g.Latest} ({g.SizeText})?\nO instalador oficial serÃ¡ baixado e aberto."
+            : $"VocÃª jÃ¡ estÃ¡ com a versÃ£o {g.Installed}. Baixar e abrir o instalador {g.Latest} mesmo assim (reinstalaÃ§Ã£o)?";
+        if (ThemedDialog.Show(Owner, msg, "PURGEX DRIVER", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
         Busy(true);
         _cts = new CancellationTokenSource();
@@ -129,13 +129,13 @@ public partial class DriverPage : UserControl
     {
         if (_busy) return;
         Busy(true);
-        SetStatus("Procurando drivers no Windows Update (pode levar 1 minuto)…", 0.3);
+        SetStatus("Procurando drivers no Windows Update (pode levar 1 minuto)â€¦", 0.3);
         try
         {
             _wu = await DriverManager.SearchWindowsUpdateAsync();
             DrvWuList.Text = _wu.Count == 0
                 ? "Nenhum driver novo no Windows Update."
-                : string.Join("\n", _wu.Select(w => "• " + w.Title + (w.SizeBytes > 0 ? $" ({w.SizeBytes / 1048576.0:F0} MB)" : "")));
+                : string.Join("\n", _wu.Select(w => "â€¢ " + w.Title + (w.SizeBytes > 0 ? $" ({w.SizeBytes / 1048576.0:F0} MB)" : "")));
             SetStatus($"{_wu.Count} driver(s) encontrados.", 1);
         }
         catch (Exception ex) { DrvWuList.Text = "Falhou: " + ex.Message; SetStatus("Falhou: " + ex.Message, 0); }
@@ -145,7 +145,7 @@ public partial class DriverPage : UserControl
     private async void BtnDrvWuInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || _wu.Count == 0) return;
-        if (MessageBox.Show(Owner, $"Instalar {_wu.Count} driver(s) do Windows Update? Pode ser preciso reiniciar.", "PURGEX DRIVER",
+        if (ThemedDialog.Show(Owner, $"Instalar {_wu.Count} driver(s) do Windows Update? Pode ser preciso reiniciar.", "PURGEX DRIVER",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Busy(true);
         try

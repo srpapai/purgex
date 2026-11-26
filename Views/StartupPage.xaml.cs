@@ -3,15 +3,15 @@ using System.Windows.Controls;
 
 namespace PurgeX;
 
-/// <summary>Aba PURGEX MANUTENÇÃO · Inicialização: programas que abrem junto com o Windows.</summary>
+/// <summary>Aba PURGEX MANUTENÃ‡ÃƒO Â· InicializaÃ§Ã£o: programas que abrem junto com o Windows.</summary>
 public partial class StartupPage : UserControl
 {
     public StartupPage() => InitializeComponent();
 
-    /// <summary>Configurações com a lista de entradas removidas (para desfazer).</summary>
+    /// <summary>ConfiguraÃ§Ãµes com a lista de entradas removidas (para desfazer).</summary>
     public AppSettings Settings { get; set; } = null!;
 
-    /// <summary>Permissão de administrador, fornecida pela janela; evita referência de volta ao MainWindow.</summary>
+    /// <summary>PermissÃ£o de administrador, fornecida pela janela; evita referÃªncia de volta ao MainWindow.</summary>
     public Func<bool> RequireAdmin { get; set; } = () => false;
 
     public void Scan() => _ = ScanAsync();
@@ -20,12 +20,12 @@ public partial class StartupPage : UserControl
     {
         List<StartupEntry> list;
         try { list = await Task.Run(StartupManager.List); }
-        catch (Exception ex) { StartupResult.Text = $"Não foi possível listar: {ex.Message}"; return; }
+        catch (Exception ex) { StartupResult.Text = $"NÃ£o foi possÃ­vel listar: {ex.Message}"; return; }
 
         StartupList.ItemsSource = list;
         int on = list.Count(e => e.Enabled);
-        StartupSummary.Text = list.Count == 0 ? "NENHUM PROGRAMA NA INICIALIZAÇÃO"
-                            : $"{list.Count} PROGRAMAS · {on} ATIVADOS · {list.Count - on} DESATIVADOS";
+        StartupSummary.Text = list.Count == 0 ? "NENHUM PROGRAMA NA INICIALIZAÃ‡ÃƒO"
+                            : $"{list.Count} PROGRAMAS Â· {on} ATIVADOS Â· {list.Count - on} DESATIVADOS";
         BtnStartupRestore.IsEnabled = Settings.StartupRemoved.Count > 0;
         BtnStartupRestore.Content = Settings.StartupRemoved.Count > 0
             ? $"RESTAURAR REMOVIDOS ({Settings.StartupRemoved.Count})" : "RESTAURAR REMOVIDOS";
@@ -45,7 +45,7 @@ public partial class StartupPage : UserControl
         try
         {
             StartupManager.SetEnabled(item, turnOn);
-            StartupResult.Text = $"{item.Name}: {(turnOn ? "ativado" : "desativado")}. Vale na próxima inicialização do Windows.";
+            StartupResult.Text = $"{item.Name}: {(turnOn ? "ativado" : "desativado")}. Vale na prÃ³xima inicializaÃ§Ã£o do Windows.";
         }
         catch (Exception ex) { StartupResult.Text = $"{item.Name}: falhou ({ex.Message})."; }
         Scan();
@@ -55,20 +55,20 @@ public partial class StartupPage : UserControl
     {
         if (sender is not FrameworkElement { Tag: StartupEntry item }) return;
         if (item.Machine && !RequireAdmin()) return;
-        var r = MessageBox.Show($"Remover \"{item.Name}\" da inicialização do Windows?\n\n{item.Command}\n\n" +
-                                "O programa continua instalado, só deixa de abrir sozinho. " +
-                                "Dá para desfazer em \"Restaurar removidos\".\n\n" +
-                                "Se só quiser testar, prefira desligar o interruptor.",
-                                "Inicialização", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var r = ThemedDialog.Show($"Remover \"{item.Name}\" da inicializaÃ§Ã£o do Windows?\n\n{item.Command}\n\n" +
+                                "O programa continua instalado, sÃ³ deixa de abrir sozinho. " +
+                                "DÃ¡ para desfazer em \"Restaurar removidos\".\n\n" +
+                                "Se sÃ³ quiser testar, prefira desligar o interruptor.",
+                                "InicializaÃ§Ã£o", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         try
         {
             Settings.StartupRemoved.Add(StartupManager.Remove(item));
             Settings.Save();
             ChangeJournal.Record(Settings, "Startup", item.Name, item.Command, "StartupRemoved");
-            StartupResult.Text = $"{item.Name} removido da inicialização.";
+            StartupResult.Text = $"{item.Name} removido da inicializaÃ§Ã£o.";
         }
-        catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover ({ex.Message})."; }
+        catch (Exception ex) { StartupResult.Text = $"{item.Name}: nÃ£o foi possÃ­vel remover ({ex.Message})."; }
         Scan();
     }
 
@@ -77,10 +77,10 @@ public partial class StartupPage : UserControl
         var removed = Settings.StartupRemoved;
         if (removed.Count == 0) return;
         if (removed.Any(b => b.Machine) && !RequireAdmin()) return;
-        string names = string.Join("\n", removed.Take(12).Select(b => $"  • {b.Name}"))
-                       + (removed.Count > 12 ? $"\n  … e mais {removed.Count - 12}" : "");
-        var r = MessageBox.Show($"Devolver {removed.Count} programas à inicialização do Windows?\n\n{names}",
-                                "Inicialização", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        string names = string.Join("\n", removed.Take(12).Select(b => $"  â€¢ {b.Name}"))
+                       + (removed.Count > 12 ? $"\n  â€¦ e mais {removed.Count - 12}" : "");
+        var r = ThemedDialog.Show($"Devolver {removed.Count} programas Ã  inicializaÃ§Ã£o do Windows?\n\n{names}",
+                                "InicializaÃ§Ã£o", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
 
         var failed = new List<string>();
@@ -92,7 +92,7 @@ public partial class StartupPage : UserControl
         Settings.Save();
         ChangeJournal.Record(Settings, "Startup", "Restaurar removidos",
             $"{removed.Count - failed.Count} devolvido(s)" + (failed.Count > 0 ? $"; falhas: {string.Join("; ", failed)}" : ""));
-        StartupResult.Text = failed.Count == 0 ? "Programas restaurados." : $"Não restaurados: {string.Join("; ", failed)}";
+        StartupResult.Text = failed.Count == 0 ? "Programas restaurados." : $"NÃ£o restaurados: {string.Join("; ", failed)}";
         Scan();
     }
 }

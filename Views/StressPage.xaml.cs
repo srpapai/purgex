@@ -37,7 +37,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
 
     private void BtnStress_Click(object sender, RoutedEventArgs e)
     {
-        if (Runtime.TestRunning) StopStress("Parado pelo usuário");
+        if (Runtime.TestRunning) StopStress("Parado pelo usuÃ¡rio");
         else StartStress();
     }
 
@@ -64,35 +64,35 @@ public partial class StressPage : System.Windows.Controls.UserControl
         if (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
             || _tempLimit < 40 || _tempLimit > 110)
         {
-            StressHint.Text = "Limite da CPU deve estar entre 40 e 110 °C.";
+            StressHint.Text = "Limite da CPU deve estar entre 40 e 110 Â°C.";
             return;
         }
         if (gpu && (!double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _gpuTempLimit)
                     || _gpuTempLimit < 40 || _gpuTempLimit > 100))
         {
-            StressHint.Text = "Limite da GPU deve estar entre 40 e 100 °C.";
+            StressHint.Text = "Limite da GPU deve estar entre 40 e 100 Â°C.";
             return;
         }
         if (!double.TryParse(TxtDuration.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double minutes) || minutes < 0)
         {
-            StressHint.Text = "Duração inválida.";
+            StressHint.Text = "DuraÃ§Ã£o invÃ¡lida.";
             return;
         }
         if ((cpu || ram) && Runtime.Monitor.CpuTemperature == null)
         {
             string why = SensorMonitor.IsPawnIOInstalled
                 ? ""
-                : "\n\nCausa provável: o driver PawnIO não está instalado. Instale com:\n" +
+                : "\n\nCausa provÃ¡vel: o driver PawnIO nÃ£o estÃ¡ instalado. Instale com:\n" +
                   "winget install namazso.PawnIO\ne reabra o PURGEX.";
-            var r = MessageBox.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
-                                    "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
+            var r = ThemedDialog.Show("Nenhum sensor de temperatura da CPU foi encontrado, entÃ£o o corte automÃ¡tico " +
+                                    "por temperatura da CPU NÃƒO funcionarÃ¡. Continuar mesmo assim?" + why,
                                     "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
         if (gpu && Runtime.MainGpuTemp() == null)
         {
-            var r = MessageBox.Show("Nenhum sensor de temperatura da GPU foi encontrado, então o corte automático " +
-                                    "por temperatura da GPU NÃO funcionará. Continuar mesmo assim?",
+            var r = ThemedDialog.Show("Nenhum sensor de temperatura da GPU foi encontrado, entÃ£o o corte automÃ¡tico " +
+                                    "por temperatura da GPU NÃƒO funcionarÃ¡. Continuar mesmo assim?",
                                     "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
@@ -108,7 +108,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
 
         if (cpu || ram) _stress.Start(cpu, ram, fraction);
 
-        string gpuDesc = "não";
+        string gpuDesc = "nÃ£o";
         if (gpu)
         {
             string res = CheckedTag(GpuResPanel) ?? "1920x1080";
@@ -124,19 +124,19 @@ public partial class StressPage : System.Windows.Controls.UserControl
             });
             Runtime.GpuBurnOn = true;
             gpuDesc = $"sim ({(full ? "tela cheia" : res)}, {(msaa > 1 ? $"MSAA {msaa}x" : "sem MSAA")}, " +
-                      $"{GpuIntensityPanel.Children.OfType<RadioButton>().First(r => r.IsChecked == true).Content}, limite {_gpuTempLimit:0} °C)";
+                      $"{GpuIntensityPanel.Children.OfType<RadioButton>().First(r => r.IsChecked == true).Content}, limite {_gpuTempLimit:0} Â°C)";
         }
 
         SetStressControls(running: true);
         SetStatus("Rodando", alert: false);
         RefreshHardware();
-        Log($"Iniciado · CPU {(cpu ? $"sim (limite {_tempLimit:0} °C)" : "não")} · RAM {(ram ? $"sim ({fraction:P0} da livre)" : "não")} · " +
-            $"GPU {gpuDesc} · {(minutes > 0 ? $"{minutes:0.##} min" : "sem limite de tempo")}");
+        Log($"Iniciado Â· CPU {(cpu ? $"sim (limite {_tempLimit:0} Â°C)" : "nÃ£o")} Â· RAM {(ram ? $"sim ({fraction:P0} da livre)" : "nÃ£o")} Â· " +
+            $"GPU {gpuDesc} Â· {(minutes > 0 ? $"{minutes:0.##} min" : "sem limite de tempo")}");
     }
 
     private void StopStress(string reason)
     {
-        if (Runtime.TestRunning) Runtime.AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
+        if (Runtime.TestRunning) Runtime.AddEvent("î¥…", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
         if (!Runtime.TestRunning) return;
         var errors = _stress.MemoryErrors;
         var passes = _stress.MemoryPasses;
@@ -149,16 +149,16 @@ public partial class StressPage : System.Windows.Controls.UserControl
         {
             Runtime.Burn.Stop();
             Runtime.GpuBurnOn = false;
-            // "Pontuação" no estilo FurMark: frames renderizados e FPS médio.
-            gpuSummary = $" · GPU: {Runtime.Burn.Frames:N0} frames, média {Runtime.Burn.AverageFps:0} FPS, temp. máx. {_gpuMaxTemp:0.#} °C";
+            // "PontuaÃ§Ã£o" no estilo FurMark: frames renderizados e FPS mÃ©dio.
+            gpuSummary = $" Â· GPU: {Runtime.Burn.Frames:N0} frames, mÃ©dia {Runtime.Burn.AverageFps:0} FPS, temp. mÃ¡x. {_gpuMaxTemp:0.#} Â°C";
         }
         SetStressControls(running: false);
 
         bool aborted = reason.StartsWith("ABORTADO");
         SetStatus(aborted ? "Abortado" : "Parado", alert: aborted);
-        Log($"{reason} · duração {DateTime.Now - _stressStart:hh\\:mm\\:ss}" +
-            (hadCpu ? $" · CPU temp. máx. {_stressMaxTemp:0.#} °C" : "") +
-            (hadRam ? $" · RAM {passes} passes, {errors} erros" : "") + gpuSummary);
+        Log($"{reason} Â· duraÃ§Ã£o {DateTime.Now - _stressStart:hh\\:mm\\:ss}" +
+            (hadCpu ? $" Â· CPU temp. mÃ¡x. {_stressMaxTemp:0.#} Â°C" : "") +
+            (hadRam ? $" Â· RAM {passes} passes, {errors} erros" : "") + gpuSummary);
     }
 
     private void SetStressControls(bool running)
@@ -172,7 +172,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
         Runtime.SetSidebarStress(running ? "rodando" : "parado");
     }
 
-    /// <summary>Alerta = cartão invertido (branco com texto preto).</summary>
+    /// <summary>Alerta = cartÃ£o invertido (branco com texto preto).</summary>
     private void SetStatus(string text, bool alert)
     {
         StStatus.Text = text;
@@ -186,8 +186,8 @@ public partial class StressPage : System.Windows.Controls.UserControl
     {
         float? temp = Runtime.Monitor.CpuTemperature;
         float? load = Runtime.Monitor.CpuLoad;
-        Runtime.SetSidebarTemp(temp == null ? "—" : $"{temp:0.#} °C");
-        Runtime.SetSidebarLoad(load == null ? "—" : $"{load:0} %");
+        Runtime.SetSidebarTemp(temp == null ? "â€”" : $"{temp:0.#} Â°C");
+        Runtime.SetSidebarLoad(load == null ? "â€”" : $"{load:0} %");
     }
 
     public void UpdatePanel()
@@ -211,19 +211,19 @@ public partial class StressPage : System.Windows.Controls.UserControl
             if (Runtime.GpuBurnOn && gt > _gpuMaxTemp) _gpuMaxTemp = gt;
         }
 
-        StTemp.Text = temp == null ? "—" : $"{temp:0.#} °C"; Runtime.SetSidebarTemp(StTemp.Text);
-        StTempMax.Text = _stressMaxTemp > 0 ? $"máx. {_stressMaxTemp:0.#} °C" : "máx. —";
-        Runtime.SetSidebarLoad(load == null ? "—" : $"{load:0} %");
-        StLoad.Text = load == null ? "carga —" : $"carga {load:0} %";
-        StPower.Text = power == null ? "—" : $"{power:0.#} W";
+        StTemp.Text = temp == null ? "â€”" : $"{temp:0.#} Â°C"; Runtime.SetSidebarTemp(StTemp.Text);
+        StTempMax.Text = _stressMaxTemp > 0 ? $"mÃ¡x. {_stressMaxTemp:0.#} Â°C" : "mÃ¡x. â€”";
+        Runtime.SetSidebarLoad(load == null ? "â€”" : $"{load:0} %");
+        StLoad.Text = load == null ? "carga â€”" : $"carga {load:0} %";
+        StPower.Text = power == null ? "â€”" : $"{power:0.#} W";
 
-        StGpuTemp.Text = gTemp == null ? "—" : $"{gTemp:0.#} °C";
-        StGpuTempMax.Text = _gpuMaxTemp > 0 ? $"máx. {_gpuMaxTemp:0.#} °C" : "máx. —";
-        StGpuPower.Text = gPower == null ? "—" : $"{gPower:0.#} W";
+        StGpuTemp.Text = gTemp == null ? "â€”" : $"{gTemp:0.#} Â°C";
+        StGpuTempMax.Text = _gpuMaxTemp > 0 ? $"mÃ¡x. {_gpuMaxTemp:0.#} Â°C" : "mÃ¡x. â€”";
+        StGpuPower.Text = gPower == null ? "â€”" : $"{gPower:0.#} W";
         string cap = Runtime.MainGpuPerfCap();
-        StGpuCap.Text = cap.Length > 0 ? $"limitador: {cap}" : "—";
-        StFps.Text = Runtime.GpuBurnOn && Runtime.Burn.Fps > 0 ? $"{Runtime.Burn.Fps:0}" : "—";
-        StFpsAvg.Text = Runtime.GpuBurnOn && Runtime.Burn.AverageFps > 0 ? $"média {Runtime.Burn.AverageFps:0}" : "média —";
+        StGpuCap.Text = cap.Length > 0 ? $"limitador: {cap}" : "â€”";
+        StFps.Text = Runtime.GpuBurnOn && Runtime.Burn.Fps > 0 ? $"{Runtime.Burn.Fps:0}" : "â€”";
+        StFpsAvg.Text = Runtime.GpuBurnOn && Runtime.Burn.AverageFps > 0 ? $"mÃ©dia {Runtime.Burn.AverageFps:0}" : "mÃ©dia â€”";
 
         if (Runtime.TestRunning)
         {
@@ -231,31 +231,31 @@ public partial class StressPage : System.Windows.Controls.UserControl
             StElapsed.Text = elapsed.ToString(@"hh\:mm\:ss");
             StRam.Text = _stress.MemoryAllocatedBytes > 0
                 ? $"{_stress.MemoryPasses} / {_stress.MemoryErrors}"
-                : "—";
+                : "â€”";
 
             if (_stress.Running && temp >= _tempLimit)
-                StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
+                StopStress($"ABORTADO: CPU a {temp:0.#} Â°C atingiu o limite de {_tempLimit:0} Â°C");
             else if (Runtime.GpuBurnOn && gTemp >= _gpuTempLimit)
-                StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");
+                StopStress($"ABORTADO: GPU a {gTemp:0.#} Â°C atingiu o limite de {_gpuTempLimit:0} Â°C");
             else if (_stress.MemoryErrors > 0)
-                StopStress($"ABORTADO: {_stress.MemoryErrors} erros de memória detectados");
+                StopStress($"ABORTADO: {_stress.MemoryErrors} erros de memÃ³ria detectados");
             else if (Runtime.GpuBurnOn && !Runtime.Burn.Running)
                 StopStress(Runtime.Burn.Error != null ? $"ABORTADO: falha na GPU ({Runtime.Burn.Error})"
-                                               : "Janela da GPU fechada pelo usuário");
+                                               : "Janela da GPU fechada pelo usuÃ¡rio");
             else if (_stressDuration > TimeSpan.Zero && elapsed >= _stressDuration)
-                StopStress("Concluído (tempo esgotado)");
+                StopStress("ConcluÃ­do (tempo esgotado)");
         }
 
         if (IsVisible) DrawChart();
     }
 
-    /// <summary>Linha com CPU, GPU e RAM da máquina no topo do registro, para constar em capturas de tela.</summary>
+    /// <summary>Linha com CPU, GPU e RAM da mÃ¡quina no topo do registro, para constar em capturas de tela.</summary>
     public void RefreshHardware()
     {
         var (total, _) = Optimizer.MemoryStatus();
-        string gpus = Runtime.Gpus.Count > 0 ? string.Join(" + ", Runtime.Gpus.Select(g => g.Name)) : "—";
-        string ram = total > 0 ? $"{total / 1073741824.0:0.#} GB" : "—";
-        StressHw.Text = $"CPU: {(Runtime.CpuName.Length > 0 ? Runtime.CpuName : "—")}  ·  GPU: {gpus}  ·  RAM: {ram}";
+        string gpus = Runtime.Gpus.Count > 0 ? string.Join(" + ", Runtime.Gpus.Select(g => g.Name)) : "â€”";
+        string ram = total > 0 ? $"{total / 1073741824.0:0.#} GB" : "â€”";
+        StressHw.Text = $"CPU: {(Runtime.CpuName.Length > 0 ? Runtime.CpuName : "â€”")}  Â·  GPU: {gpus}  Â·  RAM: {ram}";
     }
 
     private void Log(string msg)
@@ -267,7 +267,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
 
     private void TempChart_SizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
 
-    /// <summary>Desenha o histórico de temperatura da CPU (branco) e da GPU (cinza) com as linhas de limite.</summary>
+    /// <summary>Desenha o histÃ³rico de temperatura da CPU (branco) e da GPU (cinza) com as linhas de limite.</summary>
     private void DrawChart()
     {
         TempChart.Children.Clear();
@@ -283,7 +283,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
         for (double v = yMin; v <= yMax; v += 20)
         {
             TempChart.Children.Add(new Line { X1 = left, X2 = w, Y1 = Y(v), Y2 = Y(v), Stroke = gridBrush });
-            var lbl = new TextBlock { Text = $"{v:0}°", FontSize = 10, Foreground = (Brush)FindResource("Faint"),
+            var lbl = new TextBlock { Text = $"{v:0}Â°", FontSize = 10, Foreground = (Brush)FindResource("Faint"),
                                       FontFamily = (FontFamily)FindResource("Mono") };
             Canvas.SetLeft(lbl, 0); Canvas.SetTop(lbl, Y(v) - 7);
             TempChart.Children.Add(lbl);
@@ -301,7 +301,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
         void Series(List<double> data, Brush stroke, bool fill)
         {
             if (data.Count < 2) return;
-            int offset = HistoryLength - data.Count; // alinha à direita
+            int offset = HistoryLength - data.Count; // alinha Ã  direita
             var line = new Polyline { Stroke = stroke, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round };
             for (int i = 0; i < data.Count; i++)
                 line.Points.Add(new Point(left + (offset + i) * step, Y(data[i])));

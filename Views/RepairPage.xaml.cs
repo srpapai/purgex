@@ -6,8 +6,8 @@ using System.Windows.Input;
 namespace PurgeX;
 
 /// <summary>
-/// Aba CORRIGIR ERROS: 15 reparos de rede, dispositivos e Windows. Cada ação pede confirmação
-/// (Enter ou botão) e as mudanças de serviço/adaptador ficam em repair-undo.json para a tecla R.
+/// Aba CORRIGIR ERROS: 15 reparos de rede, dispositivos e Windows. Cada aÃ§Ã£o pede confirmaÃ§Ã£o
+/// (Enter ou botÃ£o) e as mudanÃ§as de serviÃ§o/adaptador ficam em repair-undo.json para a tecla R.
 /// </summary>
 public partial class RepairPage : UserControl
 {
@@ -28,11 +28,11 @@ public partial class RepairPage : UserControl
         ApplyFilter();
         UpdateUndoSummary();
         UpdateRevertButton();
-        if (_snapshotProblem.Length > 0) SetStatus("Atenção: " + _snapshotProblem);
-        else if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
+        if (_snapshotProblem.Length > 0) SetStatus("AtenÃ§Ã£o: " + _snapshotProblem);
+        else if (!_snapshot.IsEmpty) SetStatus("HÃ¡ uma correÃ§Ã£o anterior que ainda pode ser desfeita com R.");
     }
 
-    /// <summary>Recarrega o registro do disco, a menos que a gravação tenha falhado nesta sessão.</summary>
+    /// <summary>Recarrega o registro do disco, a menos que a gravaÃ§Ã£o tenha falhado nesta sessÃ£o.</summary>
     private void ReloadSnapshot()
     {
         if (_snapshotSaveFailed && !_snapshot.IsEmpty) return;
@@ -40,37 +40,37 @@ public partial class RepairPage : UserControl
         _snapshotSaveFailed = false;
     }
 
-    /// <summary>Snapshot válida para usar agora: a do disco, ou a em memória se o disco falhou.</summary>
+    /// <summary>Snapshot vÃ¡lida para usar agora: a do disco, ou a em memÃ³ria se o disco falhou.</summary>
     private RepairSnapshot CurrentSnapshot(out string problem)
     {
         if (_snapshotSaveFailed)
         {
-            problem = "o registro da última correção não pôde ser gravado; R usará o estado em memória e será perdido ao fechar o app";
+            problem = "o registro da Ãºltima correÃ§Ã£o nÃ£o pÃ´de ser gravado; R usarÃ¡ o estado em memÃ³ria e serÃ¡ perdido ao fechar o app";
             return _snapshot;
         }
         var disk = RepairTools.LoadSnapshot(out problem);
         if (problem.Length > 0) _snapshotProblem = problem;
         if (disk is null && !_snapshot.IsEmpty)
         {
-            problem = "arquivo de desfazer ausente; usando o estado em memória desta sessão";
+            problem = "arquivo de desfazer ausente; usando o estado em memÃ³ria desta sessÃ£o";
             return _snapshot;
         }
         return disk ?? new();
     }
 
-    /// <summary>Evento da janela para o histórico/toast.</summary>
+    /// <summary>Evento da janela para o histÃ³rico/toast.</summary>
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
 
     private RepairTool? Selected => ToolList.SelectedItem as RepairTool;
 
-    /// <summary>Chamado ao abrir a aba: recarrega o estado salvo caso outra instância tenha revertido.</summary>
+    /// <summary>Chamado ao abrir a aba: recarrega o estado salvo caso outra instÃ¢ncia tenha revertido.</summary>
     public void Init()
     {
         ReloadSnapshot();
         UpdateUndoSummary();
         UpdateRevertButton();
-        if (_snapshotProblem.Length > 0) SetStatus("Atenção: " + _snapshotProblem);
-        else if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
+        if (_snapshotProblem.Length > 0) SetStatus("AtenÃ§Ã£o: " + _snapshotProblem);
+        else if (!_snapshot.IsEmpty) SetStatus("HÃ¡ uma correÃ§Ã£o anterior que ainda pode ser desfeita com R.");
         else SetStatus("Nada para desfazer. Selecione uma ferramenta e confirme com Enter.");
         Focus();
     }
@@ -84,9 +84,9 @@ public partial class RepairPage : UserControl
         _previewCts = null;
     }
 
-    // ---------------- Filtro e seleção ----------------
+    // ---------------- Filtro e seleÃ§Ã£o ----------------
 
-    /// <summary>Usado pelo atalho da página Drivers: abre a aba já filtrada, sem executar nada.</summary>
+    /// <summary>Usado pelo atalho da pÃ¡gina Drivers: abre a aba jÃ¡ filtrada, sem executar nada.</summary>
     public void SetCategoryFilter(string category)
     {
         _filter = category;
@@ -111,7 +111,7 @@ public partial class RepairPage : UserControl
         {
             bool byGroup = _filter switch
             {
-                "Reversíveis" => t.Reversible,
+                "ReversÃ­veis" => t.Reversible,
                 "Todas" => true,
                 _ => t.Category == _filter
             };
@@ -159,10 +159,10 @@ public partial class RepairPage : UserControl
         if (tool is null)
         {
             DetailTitle.Text = "Selecione uma ferramenta";
-            DetailCategory.Text = "Nenhuma seleção";
-            DetailDescription.Text = "A descrição e o impacto aparecem aqui antes de confirmar.";
-            DetailImpact.Text = "Impacto: —";
-            DetailTarget.Text = "—";
+            DetailCategory.Text = "Nenhuma seleÃ§Ã£o";
+            DetailDescription.Text = "A descriÃ§Ã£o e o impacto aparecem aqui antes de confirmar.";
+            DetailImpact.Text = "Impacto: â€”";
+            DetailTarget.Text = "â€”";
             DetailPreview.Text = "Selecione uma ferramenta para ler o que ela vai tocar.";
             return;
         }
@@ -185,7 +185,7 @@ public partial class RepairPage : UserControl
 
     private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Não sequestra as letras digitadas na caixa de busca.
+        // NÃ£o sequestra as letras digitadas na caixa de busca.
         if (e.OriginalSource is TextBox && e.Key != Key.Escape) return;
 
         if (_busy)
@@ -205,7 +205,7 @@ public partial class RepairPage : UserControl
         }
     }
 
-    // ---------------- Execução ----------------
+    // ---------------- ExecuÃ§Ã£o ----------------
 
     private async void BtnRepairRun_Click(object sender, RoutedEventArgs e) => await RunSelectedAsync();
 
@@ -225,14 +225,14 @@ public partial class RepairPage : UserControl
 
         string preview = string.IsNullOrWhiteSpace(_previewText) ? "" : $"\nEstado atual:\n{_previewText}\n";
         string question = $"Executar \"{tool.Title}\"?\n\n{tool.Description}\n\nImpacto: {tool.Impact}{preview}\nAlvo: {tool.TargetText}";
-        if (MessageBox.Show(question, "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
+        if (ThemedDialog.Show(question, "PURGEX Â· Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
         _busy = true;
         _cts = new CancellationTokenSource();
         SetButtons();
         SetStatus($"Executando {tool.Title} ...");
-        AppendLog($"{DateTime.Now:HH:mm:ss}  INICIO  {tool.Title} · {tool.TargetText}");
+        AppendLog($"{DateTime.Now:HH:mm:ss}  INICIO  {tool.Title} Â· {tool.TargetText}");
         var progress = new Progress<string>(line => AppendLog("         " + line));
         try
         {
@@ -249,13 +249,13 @@ public partial class RepairPage : UserControl
                 }
                 else
                 {
-                    _snapshotProblem = "reparo executado, mas o registro para R não pôde ser salvo: " + saveError;
+                    _snapshotProblem = "reparo executado, mas o registro para R nÃ£o pÃ´de ser salvo: " + saveError;
                     status += " | " + _snapshotProblem;
                 }
             }
             SetStatus($"{tool.Title}: {status}");
-            AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} · {status}");
-            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
+            AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} Â· {status}");
+            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " â€” " + status);
             if (result.Output.Length > 0)
                 foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     AppendLog("         " + line);
@@ -263,7 +263,7 @@ public partial class RepairPage : UserControl
         catch (Exception ex)
         {
             tool.LastStatus = "FALHOU";
-            SetStatus($"{tool.Title}: falhou — {ex.Message}");
+            SetStatus($"{tool.Title}: falhou â€” {ex.Message}");
             AppendLog($"{DateTime.Now:HH:mm:ss}  FALHA  {ex.Message}");
             AddEvent("!", "PURGEX", "Corrigir erros", ex.Message);
         }
@@ -286,18 +286,18 @@ public partial class RepairPage : UserControl
         if (snapshot.IsEmpty)
         {
             SetStatus(currentProblem.Length > 0
-                ? "Nada para reverter. Atenção: " + currentProblem
-                : "Nada para reverter: não há uma correção registrada.");
+                ? "Nada para reverter. AtenÃ§Ã£o: " + currentProblem
+                : "Nada para reverter: nÃ£o hÃ¡ uma correÃ§Ã£o registrada.");
             return;
         }
         string what =
-            $"Serviços: {snapshot.Services.Count} · adaptadores: {snapshot.Adapters.Count} · pastas: {snapshot.Renames.Count}";
+            $"ServiÃ§os: {snapshot.Services.Count} Â· adaptadores: {snapshot.Adapters.Count} Â· pastas: {snapshot.Renames.Count}";
         var preview = RepairLogic.RevertPreviewLines(snapshot);
-        string previewText = string.Join("\n", preview.Select(l => "• " + l));
-        string warning = currentProblem.Length > 0 ? "\n\nAtenção: " + currentProblem : "";
-        string question = $"Reverter estados de serviços/adaptadores da última correção?\n\n{what}\n\n" +
-            $"O QUE SERÁ DESFEITO ({snapshot.At:dd/MM HH:mm}):\n{previewText}{warning}";
-        if (MessageBox.Show(question, "PURGEX · Corrigir erros", MessageBoxButton.YesNo,
+        string previewText = string.Join("\n", preview.Select(l => "â€¢ " + l));
+        string warning = currentProblem.Length > 0 ? "\n\nAtenÃ§Ã£o: " + currentProblem : "";
+        string question = $"Reverter estados de serviÃ§os/adaptadores da Ãºltima correÃ§Ã£o?\n\n{what}\n\n" +
+            $"O QUE SERÃ DESFEITO ({snapshot.At:dd/MM HH:mm}):\n{previewText}{warning}";
+        if (ThemedDialog.Show(question, "PURGEX Â· Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         foreach (string line in preview) AppendLog("         PREVIA  " + line);
 
@@ -315,7 +315,7 @@ public partial class RepairPage : UserControl
             _snapshotProblem = outcome.StorageOk ? "" : outcome.StorageProblem;
             SetStatus(outcome.Message);
             AppendLog($"{DateTime.Now:HH:mm:ss}  {(outcome.Ok ? "OK    " : "FALHA ")} {outcome.Message}");
-            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
+            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter â€” " + outcome.Message);
         }
         catch (Exception ex)
         {
@@ -340,7 +340,7 @@ public partial class RepairPage : UserControl
         BtnRepairRun.IsEnabled = !_busy;
         BtnRepairRevert.IsEnabled = !_busy;
         BtnRepairCancel.IsEnabled = _busy;
-        BtnRepairRun.Content = _busy ? "EXECUTANDO…" : "CONFIRMAR (ENTER)";
+        BtnRepairRun.Content = _busy ? "EXECUTANDOâ€¦" : "CONFIRMAR (ENTER)";
     }
 
     private void UpdateUndoSummary()
@@ -348,7 +348,7 @@ public partial class RepairPage : UserControl
         var s = CurrentSnapshot(out _);
         UndoSummary.Text = s.IsEmpty
             ? "Nada para desfazer."
-            : $"Última correção: {s.At:dd/MM HH:mm} · {s.Services.Count} serviços · {s.Adapters.Count} adaptadores · {s.Renames.Count} pastas";
+            : $"Ãšltima correÃ§Ã£o: {s.At:dd/MM HH:mm} Â· {s.Services.Count} serviÃ§os Â· {s.Adapters.Count} adaptadores Â· {s.Renames.Count} pastas";
     }
 
     private void UpdateRevertButton()

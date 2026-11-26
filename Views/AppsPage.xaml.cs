@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace PurgeX;
 
-/// <summary>Aba PURGEX MANUTENÇÃO · Instalar apps: essenciais pós-formatação pelo winget.</summary>
+/// <summary>Aba PURGEX MANUTENÃ‡ÃƒO Â· Instalar apps: essenciais pÃ³s-formataÃ§Ã£o pelo winget.</summary>
 public partial class AppsPage : UserControl
 {
     private List<InstallableApp>? _installApps;
@@ -12,7 +12,7 @@ public partial class AppsPage : UserControl
 
     public AppsPage() => InitializeComponent();
 
-    /// <summary>Configurações usadas apenas para registrar a instalação no diário de alterações.</summary>
+    /// <summary>ConfiguraÃ§Ãµes usadas apenas para registrar a instalaÃ§Ã£o no diÃ¡rio de alteraÃ§Ãµes.</summary>
     public AppSettings Settings { get; set; } = null!;
 
     public void Init() => _ = InitAppsAsync();
@@ -22,7 +22,7 @@ public partial class AppsPage : UserControl
     private async Task InitAppsAsync()
     {
         if (_appsBusy) return;
-        // Registry dos 3 hives fora da thread da interface; só a atribuição final volta para a UI.
+        // Registry dos 3 hives fora da thread da interface; sÃ³ a atribuiÃ§Ã£o final volta para a UI.
         var names = await Task.Run(AppInstaller.InstalledNames);
         if (_installApps == null)
         {
@@ -38,9 +38,9 @@ public partial class AppsPage : UserControl
         BtnAppsInstall.IsEnabled = winget;
         int installed = _installApps.Count(a => a.Installed);
         AppsStatus.Text = winget
-            ? $"{installed} de {_installApps.Count} já instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
-            : "O winget não foi encontrado. Em PC recém-formatado ele aparece depois que a Microsoft Store atualiza o " +
-              "\"Instalador de Aplicativo\": use o botão abaixo, espere atualizar e abra esta página de novo.";
+            ? $"{installed} de {_installApps.Count} jÃ¡ instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
+            : "O winget nÃ£o foi encontrado. Em PC recÃ©m-formatado ele aparece depois que a Microsoft Store atualiza o " +
+              "\"Instalador de Aplicativo\": use o botÃ£o abaixo, espere atualizar e abra esta pÃ¡gina de novo.";
     }
 
     private void BtnAppsAll_Click(object sender, RoutedEventArgs e)
@@ -57,9 +57,9 @@ public partial class AppsPage : UserControl
 
     private void BtnAppsStore_Click(object sender, RoutedEventArgs e)
     {
-        // Página do "Instalador de Aplicativo" (App Installer), que traz o winget.
+        // PÃ¡gina do "Instalador de Aplicativo" (App Installer), que traz o winget.
         try { Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9NBLGGH4NNS1") { UseShellExecute = true }); }
-        catch (Exception ex) { AppsStatus.Text = $"Não foi possível abrir a Microsoft Store: {ex.Message}"; }
+        catch (Exception ex) { AppsStatus.Text = $"NÃ£o foi possÃ­vel abrir a Microsoft Store: {ex.Message}"; }
     }
 
     private void BtnAppsInstall_Click(object sender, RoutedEventArgs e) => _ = InstallAppsAsync();
@@ -67,13 +67,13 @@ public partial class AppsPage : UserControl
     private async Task InstallAppsAsync()
     {
         if (_installApps == null) return;
-        if (_appsBusy) { _appsStop = true; BtnAppsInstall.IsEnabled = false; AppsStatus.Text = "Parando depois do app atual…"; return; }
+        if (_appsBusy) { _appsStop = true; BtnAppsInstall.IsEnabled = false; AppsStatus.Text = "Parando depois do app atualâ€¦"; return; }
 
         var sel = _installApps.Where(a => a.Selected && !a.Installed).ToList();
         if (sel.Count == 0) { AppsStatus.Text = "Nenhum app selecionado."; return; }
         if (sel.Any(a => a.WingetId == "RARLab.WinRAR") && sel.Any(a => a.WingetId == "7zip.7zip"))
         {
-            var r = MessageBox.Show("WinRAR e 7-Zip fazem a mesma coisa. Instalar os dois mesmo assim?", "Instalar apps",
+            var r = ThemedDialog.Show("WinRAR e 7-Zip fazem a mesma coisa. Instalar os dois mesmo assim?", "Instalar apps",
                                     MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
         }
@@ -87,9 +87,9 @@ public partial class AppsPage : UserControl
 
         foreach (var app in sel)
         {
-            if (_appsStop) { app.Status = "Não instalado (parado)."; continue; }
-            AppsStatus.Text = $"Instalando {app.Name} ({done + 1} de {sel.Count})… baixando do site oficial, pode levar alguns minutos.";
-            app.Status = "Instalando…";
+            if (_appsStop) { app.Status = "NÃ£o instalado (parado)."; continue; }
+            AppsStatus.Text = $"Instalando {app.Name} ({done + 1} de {sel.Count})â€¦ baixando do site oficial, pode levar alguns minutos.";
+            app.Status = "Instalandoâ€¦";
             try
             {
                 var (success, msg) = await AppInstaller.InstallAsync(app, CancellationToken.None);
@@ -108,8 +108,8 @@ public partial class AppsPage : UserControl
         BtnAppsInstall.IsEnabled = true;
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
                           (failed.Count > 0 ? $" Falharam: {string.Join(", ", failed)} (veja o motivo na lista)." : "") +
-                          (_appsStop ? " Instalação interrompida." : "");
+                          (_appsStop ? " InstalaÃ§Ã£o interrompida." : "");
         ChangeJournal.Record(Settings, "App", "Instalar aplicativos",
-            $"{string.Join(", ", sel.Select(a => a.Name))} · {ok}/{sel.Count} instalados");
+            $"{string.Join(", ", sel.Select(a => a.Name))} Â· {ok}/{sel.Count} instalados");
     }
 }

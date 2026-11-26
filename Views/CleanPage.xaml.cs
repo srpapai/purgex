@@ -6,8 +6,8 @@ using System.Windows.Threading;
 namespace PurgeX;
 
 /// <summary>
-/// Aba LIMPEZA. O timer de limpeza automática e a manutenção sfc/DISM passam a viver aqui;
-/// a janela só injeta configuração, evento e a checagem de carga intensa.
+/// Aba LIMPEZA. O timer de limpeza automÃ¡tica e a manutenÃ§Ã£o sfc/DISM passam a viver aqui;
+/// a janela sÃ³ injeta configuraÃ§Ã£o, evento e a checagem de carga intensa.
 /// </summary>
 public partial class CleanPage : UserControl
 {
@@ -22,20 +22,20 @@ public partial class CleanPage : UserControl
 
     public AppSettings Settings { get; set; } = null!;
 
-    // As três listas são as mesmas instâncias da janela: "Restaurar originais" devolve tudo.
+    // As trÃªs listas sÃ£o as mesmas instÃ¢ncias da janela: "Restaurar originais" devolve tudo.
     public IReadOnlyList<Tweak> GameTweaks { get; set; } = Array.Empty<Tweak>();
     public IReadOnlyList<Tweak> SystemTweaks { get; set; } = Array.Empty<Tweak>();
     public IReadOnlyList<Tweak> CleanupTweaks { get; set; } = Array.Empty<Tweak>();
 
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
 
-    /// <summary> Retorna o motivo quando jogo/benchmark/teste está rodando; null quando pode limpar. </summary>
+    /// <summary> Retorna o motivo quando jogo/benchmark/teste estÃ¡ rodando; null quando pode limpar. </summary>
     public Func<string?> WorkloadReason { get; set; } = () => null;
 
     /// <summary>Chama RestoreAllTweaksCore na janela.</summary>
     public Action<IEnumerable<Tweak>> RestoreTweaks { get; set; } = _ => { };
 
-    /// <summary>Registra a ação no histórico da aba Otimiza, mantendo um único sistema de undo.</summary>
+    /// <summary>Registra a aÃ§Ã£o no histÃ³rico da aba Otimiza, mantendo um Ãºnico sistema de undo.</summary>
     public Action<string, IEnumerable<Tweak>> RecordTweakAction { get; set; } = (_, _) => { };
 
     public void Init()
@@ -45,12 +45,12 @@ public partial class CleanPage : UserControl
         RestoreAutoCleanSettings();
     }
 
-    /// <summary>Restaura as opções de limpeza automática e inicia o timer. Chamado no arranque e ao abrir Limpeza.</summary>
+    /// <summary>Restaura as opÃ§Ãµes de limpeza automÃ¡tica e inicia o timer. Chamado no arranque e ao abrir Limpeza.</summary>
     public void RestoreAutoCleanSettings()
     {
         if (ChkAutoClean == null) return;
         // Atribuir IsChecked/SelectedIndex dispara eventos: sem a bandeira eles regravam settings.json
-        // só de abrir o app, mesmo quando os valores já eram os mesmos.
+        // sÃ³ de abrir o app, mesmo quando os valores jÃ¡ eram os mesmos.
         _restoringAutoClean = true;
         try
         {
@@ -63,13 +63,13 @@ public partial class CleanPage : UserControl
             int tidx = Array.IndexOf(thresholds, Settings.AutoCleanRamThresholdPercent);
             if (tidx < 0) tidx = 1;
             if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
-            // Restaurar o que já está no settings.json não deve regravar o arquivo no arranque.
+            // Restaurar o que jÃ¡ estÃ¡ no settings.json nÃ£o deve regravar o arquivo no arranque.
             if (Settings.AutoCleanMemory) ApplyAutoCleanSettings(save: false);
         }
         finally { _restoringAutoClean = false; }
     }
 
-    /// <summary>A aba Limpeza não mostra mais ajustes; o método permanece para o "Restaurar tudo" da janela.</summary>
+    /// <summary>A aba Limpeza nÃ£o mostra mais ajustes; o mÃ©todo permanece para o "Restaurar tudo" da janela.</summary>
     public void RefreshTweakLists() { }
 
     /// <summary>Encerramento da janela: para o timer e cancela sfc/DISM se estiverem rodando.</summary>
@@ -79,7 +79,7 @@ public partial class CleanPage : UserControl
         if (_maintCts is { IsCancellationRequested: false }) _maintCts.Cancel();
     }
 
-    // ---------------- Manutenção (sfc / DISM) ----------------
+    // ---------------- ManutenÃ§Ã£o (sfc / DISM) ----------------
 
     private async void BtnSfc_Click(object sender, RoutedEventArgs e) =>
         await RunMaintenanceAsync("SFC /scannow", "sfc /scannow", BtnSfc, "SFC /SCANNOW");
@@ -96,10 +96,10 @@ public partial class CleanPage : UserControl
         _maintCts.Cancel();
     }
 
-    /// <summary>Roda sfc/DISM com saída linha a linha: barra e log atualizam durante a execução.</summary>
+    /// <summary>Roda sfc/DISM com saÃ­da linha a linha: barra e log atualizam durante a execuÃ§Ã£o.</summary>
     private async Task RunMaintenanceAsync(string title, string cmd, Button button, string originalContent)
     {
-        if (_maintRunning) { AppendMaint($"\n{DateTime.Now:HH:mm:ss} - Já existe uma manutenção em andamento.\n"); return; }
+        if (_maintRunning) { AppendMaint($"\n{DateTime.Now:HH:mm:ss} - JÃ¡ existe uma manutenÃ§Ã£o em andamento.\n"); return; }
         _maintRunning = true;
         _maintCts = new CancellationTokenSource();
         var ct = _maintCts.Token;
@@ -107,7 +107,7 @@ public partial class CleanPage : UserControl
         BtnMaintCancel.IsEnabled = true;
         button.Content = "AGUARDE...";
         MaintLog.Text = $"{DateTime.Now:HH:mm:ss} - {title}\n";
-        MaintProgress.Text = "0% · 00:00";
+        MaintProgress.Text = "0% Â· 00:00";
         MaintBar.ScaleX = 0;
         var sw = Stopwatch.StartNew();
         int lastPercent = -1;
@@ -118,7 +118,7 @@ public partial class CleanPage : UserControl
             {
                 lastPercent = pct.Value;
                 MaintBar.ScaleX = pct.Value / 100.0;
-                MaintProgress.Text = $"{pct.Value}% · {CoreLogic.FormatElapsed(sw.Elapsed)}";
+                MaintProgress.Text = $"{pct.Value}% Â· {CoreLogic.FormatElapsed(sw.Elapsed)}";
             }
             AppendMaint(line + "\n");
         });
@@ -127,16 +127,16 @@ public partial class CleanPage : UserControl
             int code = await Task.Run(() => RunCmdStreaming(cmd, progress, ct), ct);
             ct.ThrowIfCancellationRequested();
             MaintBar.ScaleX = 1;
-            MaintProgress.Text = $"concluído ({code}) · {CoreLogic.FormatElapsed(sw.Elapsed)}";
-            AppendMaint($"\n{title} finalizado. Código de saída: {code}.\n");
-            if (code != 0) AppendMaint($"Atenção: o comando terminou com código {code}. Confira as linhas acima.\n");
-            AddEvent(code == 0 ? "?" : "!", "PURGEX", "Manutenção", $"{title}: {code}");
+            MaintProgress.Text = $"concluÃ­do ({code}) Â· {CoreLogic.FormatElapsed(sw.Elapsed)}";
+            AppendMaint($"\n{title} finalizado. CÃ³digo de saÃ­da: {code}.\n");
+            if (code != 0) AppendMaint($"AtenÃ§Ã£o: o comando terminou com cÃ³digo {code}. Confira as linhas acima.\n");
+            AddEvent(code == 0 ? "?" : "!", "PURGEX", "ManutenÃ§Ã£o", $"{title}: {code}");
         }
         catch (OperationCanceledException)
         {
-            AppendMaint("\nCancelado pelo usuário.\n");
+            AppendMaint("\nCancelado pelo usuÃ¡rio.\n");
             MaintProgress.Text = "cancelado";
-            AddEvent("!", "PURGEX", "Manutenção", $"{title}: cancelado");
+            AddEvent("!", "PURGEX", "ManutenÃ§Ã£o", $"{title}: cancelado");
         }
         catch (Exception ex) { AppendMaint($"\nFalhou: {ex.Message}\n"); MaintProgress.Text = "falhou"; }
         finally
@@ -151,9 +151,9 @@ public partial class CleanPage : UserControl
     }
 
     /// <summary>
-    /// Log rolante: mantém as últimas linhas para não travar a UI. Acompanha o fim automaticamente
-    /// só enquanto o usuário não rola para cima ler; nesse caso nada é removido e a leitura segue
-    /// exatamente onde estava. A saída de sfc/DISM é finita, então não há crescimento ilimitado.
+    /// Log rolante: mantÃ©m as Ãºltimas linhas para nÃ£o travar a UI. Acompanha o fim automaticamente
+    /// sÃ³ enquanto o usuÃ¡rio nÃ£o rola para cima ler; nesse caso nada Ã© removido e a leitura segue
+    /// exatamente onde estava. A saÃ­da de sfc/DISM Ã© finita, entÃ£o nÃ£o hÃ¡ crescimento ilimitado.
     /// </summary>
     private void AppendMaint(string text)
     {
@@ -172,8 +172,8 @@ public partial class CleanPage : UserControl
         using var p = new Process { StartInfo = psi };
         p.OutputDataReceived += (_, e) => { if (e.Data != null) progress.Report(e.Data.TrimEnd()); };
         p.ErrorDataReceived += (_, e) => { if (e.Data != null && e.Data.Trim().Length > 0) progress.Report(e.Data.TrimEnd()); };
-        if (!p.Start()) throw new InvalidOperationException("Não foi possível iniciar o processo.");
-        // Mata o cmd.exe e os filhos (sfc/dism) quando o usuário cancela.
+        if (!p.Start()) throw new InvalidOperationException("NÃ£o foi possÃ­vel iniciar o processo.");
+        // Mata o cmd.exe e os filhos (sfc/dism) quando o usuÃ¡rio cancela.
         using var reg = ct.Register(() =>
         {
             try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }
@@ -181,17 +181,17 @@ public partial class CleanPage : UserControl
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         p.WaitForExit();
-        p.WaitForExit(200); // dá tempo aos eventos assíncronos esvaziarem o buffer
+        p.WaitForExit(200); // dÃ¡ tempo aos eventos assÃ­ncronos esvaziarem o buffer
         return p.ExitCode;
     }
 
-    // ---------------- Memória automática ----------------
+    // ---------------- MemÃ³ria automÃ¡tica ----------------
 
     private void AutoClean_Changed(object sender, RoutedEventArgs e) => ApplyAutoCleanSettings(save: true);
 
     private void ApplyAutoCleanSettings(bool save)
     {
-        // O SelectedIndex do XAML dispara isto durante InitializeComponent, antes da injeção.
+        // O SelectedIndex do XAML dispara isto durante InitializeComponent, antes da injeÃ§Ã£o.
         if (Settings is null || ChkAutoClean == null || CmbAutoCleanInterval == null) return;
 
         bool on = ChkAutoClean.IsChecked == true;
@@ -214,23 +214,23 @@ public partial class CleanPage : UserControl
             _autoCleanTimer.Tick += AutoClean_Tick;
             _autoCleanTimer.Start();
             if (AutoCleanStatus != null) AutoCleanStatus.Text =
-                $"Limpeza automática ativa: a cada {Settings.AutoCleanMemoryMinutes} min, se RAM acima de {Settings.AutoCleanRamThresholdPercent}%.";
+                $"Limpeza automÃ¡tica ativa: a cada {Settings.AutoCleanMemoryMinutes} min, se RAM acima de {Settings.AutoCleanRamThresholdPercent}%.";
         }
         else
         {
             _autoCleanTimer?.Stop();
-            if (AutoCleanStatus != null) AutoCleanStatus.Text = "Limpeza automática desativada.";
+            if (AutoCleanStatus != null) AutoCleanStatus.Text = "Limpeza automÃ¡tica desativada.";
         }
     }
 
     private async void AutoClean_Tick(object? sender, EventArgs e)
     {
-        if (_autoCleanBusy) return; // não acumula limpezas se a anterior ainda está rodando
+        if (_autoCleanBusy) return; // nÃ£o acumula limpezas se a anterior ainda estÃ¡ rodando
 
         string? reason = WorkloadReason();
         if (!string.IsNullOrEmpty(reason))
         {
-            AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpeza automática adiada: {reason}.";
+            AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpeza automÃ¡tica adiada: {reason}.";
             return;
         }
 
@@ -243,24 +243,24 @@ public partial class CleanPage : UserControl
         }
 
         _autoCleanBusy = true;
-        AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpando memória (RAM em {used}%)...";
+        AutoCleanStatus.Text = $"{DateTime.Now:HH:mm:ss} - limpando memÃ³ria (RAM em {used}%)...";
         try
         {
             // CleanMemory varre todos os processos: rodar em segundo plano evita engasgo na interface.
             var mem = await Task.Run(Optimizer.CleanMemory);
             string hint = string.IsNullOrWhiteSpace(mem.StandbyError) ? "" : $" Aviso: {mem.StandbyError}";
-            AutoCleanStatus.Text = $"Última limpeza automática: {DateTime.Now:HH:mm:ss} - " +
+            AutoCleanStatus.Text = $"Ãšltima limpeza automÃ¡tica: {DateTime.Now:HH:mm:ss} - " +
                                    $"{mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{hint}";
         }
         catch (Exception ex)
         {
-            AutoCleanStatus.Text = $"Falha na limpeza automática às {DateTime.Now:HH:mm:ss}: {ex.Message}";
-            AddEvent("!", "PURGEX", "Limpeza automática", ex.Message);
+            AutoCleanStatus.Text = $"Falha na limpeza automÃ¡tica Ã s {DateTime.Now:HH:mm:ss}: {ex.Message}";
+            AddEvent("!", "PURGEX", "Limpeza automÃ¡tica", ex.Message);
         }
         finally { _autoCleanBusy = false; }
     }
 
-    // ---------------- Limpezas rápidas ----------------
+    // ---------------- Limpezas rÃ¡pidas ----------------
 
     private void BtnFlushDns_Click(object sender, RoutedEventArgs e)
     {
@@ -277,7 +277,7 @@ public partial class CleanPage : UserControl
         try
         {
             System.Windows.Clipboard.Clear();
-            QuickCleanStatus.Text = "Área de transferência limpa.";
+            QuickCleanStatus.Text = "Ãrea de transferÃªncia limpa.";
         }
         catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
     }
@@ -289,7 +289,7 @@ public partial class CleanPage : UserControl
             foreach (var p in Process.GetProcessesByName("explorer")) try { p.Kill(); } catch { }
             System.Threading.Thread.Sleep(500);
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
-            QuickCleanStatus.Text = "Explorer reiniciado (cache de ícones recriado).";
+            QuickCleanStatus.Text = "Explorer reiniciado (cache de Ã­cones recriado).";
         }
         catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
     }
@@ -301,7 +301,7 @@ public partial class CleanPage : UserControl
             string? error = WindowsCleanup.EmptyRecycleBin();
             QuickCleanStatus.Text = error == null ? "Lixeira esvaziada." : $"Falhou: {error}";
             ChangeJournal.Record(Settings, "Cleanup", "Esvaziar lixeira",
-                error == null ? "Arquivos excluídos definitivamente" : "Falhou: " + error);
+                error == null ? "Arquivos excluÃ­dos definitivamente" : "Falhou: " + error);
             if (error != null) AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", error);
         }
         catch (Exception ex)
@@ -313,13 +313,13 @@ public partial class CleanPage : UserControl
 
     private void BtnClearRestorePoints_Click(object sender, RoutedEventArgs e)
     {
-        var r = MessageBox.Show("Remover todos os pontos de restauração (exceto o mais recente)?",
+        var r = ThemedDialog.Show("Remover todos os pontos de restauraÃ§Ã£o (exceto o mais recente)?",
                                 "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return;
         try
         {
             RunCmdQuiet("vssadmin delete shadows /all /quiet");
-            QuickCleanStatus.Text = "Pontos de restauração antigos removidos.";
+            QuickCleanStatus.Text = "Pontos de restauraÃ§Ã£o antigos removidos.";
         }
         catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
     }
@@ -336,7 +336,7 @@ public partial class CleanPage : UserControl
     private async void BtnCalcCleanup_Click(object sender, RoutedEventArgs e)
     {
         BtnCalcCleanup.IsEnabled = false;
-        CleanupStatus.Text = "Calculando tamanhos…";
+        CleanupStatus.Text = "Calculando tamanhosâ€¦";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
         await WindowsCleanup.CalculateSizesAsync(_cleanupItems, progress);
         BtnCalcCleanup.IsEnabled = true;
@@ -350,22 +350,22 @@ public partial class CleanPage : UserControl
         if (sel.Count == 0) { CleanupStatus.Text = "Nenhum item selecionado."; return; }
         if (sel.Any(i => i.Dangerous))
         {
-            var r = MessageBox.Show("Os itens selecionados incluem ações irreversíveis (Lixeira, dumps, Windows.old). Continuar?",
+            var r = ThemedDialog.Show("Os itens selecionados incluem aÃ§Ãµes irreversÃ­veis (Lixeira, dumps, Windows.old). Continuar?",
                                     "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
         BtnCleanCleanup.IsEnabled = false;
-        BtnCleanCleanup.Content = "LIMPANDO…";
-        CleanupStatus.Text = "Limpando…";
+        BtnCleanCleanup.Content = "LIMPANDOâ€¦";
+        CleanupStatus.Text = "Limpandoâ€¦";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
         var result = await WindowsCleanup.CleanAsync(sel, progress);
         BtnCleanCleanup.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
         long freedMb = result.FreedBytes / 1048576;
-        CleanupStatus.Text = $"Liberados: {freedMb:N0} MB · {result.Errors} erro(s). " + string.Join(" ", result.Messages);
+        CleanupStatus.Text = $"Liberados: {freedMb:N0} MB Â· {result.Errors} erro(s). " + string.Join(" ", result.Messages);
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
         ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
-            $"{sel.Count} item(ns) · {freedMb:N0} MB liberados · {result.Errors} erro(s)");
+            $"{sel.Count} item(ns) Â· {freedMb:N0} MB liberados Â· {result.Errors} erro(s)");
     }
 
     private void CleanupSelectAll_Click(object sender, RoutedEventArgs e)
