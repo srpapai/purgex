@@ -19,6 +19,7 @@
 - **Pedido fácil de acompanhar:** a loja agora tem um link que reabre a cobrança mesmo depois de fechar a página — dá para copiar e conferir o status em outro aparelho. O QR volta a aparecer quando você reabre pelo link.
 - **Planilha do painel:** botões “Exportar CSV” nos cartões de clientes, máquinas ativas e últimas aberturas. Exporta justamente o que está filtrado na tela, prontinho para abrir no Excel.
 - **Ajuda antes de clicar:** botões que apagam ou restauram coisas no app agora mostram um aviso ao passar o mouse, explicando o que muda e se dá para desfazer.
+- **Mais fácil de navegar:** campos de busca, chave de API e sliders de iluminação e energia agora “falam” o que fazem para leitores de tela, com a unidade certa. Nada de novo na tranca ou na privacidade.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
 
 ## Novidades da v0.69.0

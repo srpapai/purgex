@@ -87,7 +87,8 @@
                                     <TextBlock x:Name="OcPowerValue" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Slider x:Name="OcPower" Minimum="175" Maximum="300" Value="250" TickFrequency="5"
-                                        IsSnapToTickEnabled="True" ValueChanged="OcPower_Changed"/>
+                                        IsSnapToTickEnabled="True" ValueChanged="OcPower_Changed"
+                                        auto:AutomationProperties.Name="Limite de energia da CPU em watts"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,16">
                                     Mais energia = clocks mais altos sustentados (e mais calor). Menos energia = PC mais frio e silencioso.
                                 </TextBlock>

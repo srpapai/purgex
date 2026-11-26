@@ -31,8 +31,9 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Loja: `/loja/?ref=<uuid>` reabre o acompanhamento do pedido em outro dispositivo ou depois de fechar a aba; o botão **COPIAR LINK DE ACOMPANHAMENTO** guarda esse endereço. `action === 'status'` agora também devolve `qrText`/`qrPngUrl`, e o status é consultado imediatamente ao abrir o link. Referência inválida retorna `not_found` em vez de prender a página.
 - Painel: botões **EXPORTAR CSV** em “Quem comprou”, “Quem está ativo” e “Últimas aberturas”. Saem exatamente as linhas filtradas, com BOM UTF-8, `;` como separador e proteção contra fórmula no Excel. Nenhuma API nova: tudo é feito no navegador.
 - App: tooltips explicativos em ações com risco (limpar selecionados, esvaziar lixeira, reiniciar Explorer, remover pontos de restauração, restaurar/limpar histórico e desfazer última ação). Sem controle, `x:Name`, `Tag`, `AutomationId`, gate ou gravador de estado novo.
-- Nenhuma mudança mexeu na tranca: 48 gates, `TrialDays = 0`, IDs, registry e privacidade permanecem intactos; os tooltips são apenas texto de ajuda.
-- **Validação até aqui:** build 0 avisos/0 erros, 126 testes de lógica, 33 verificações UIAutomation (inclusive com os tooltips), sintaxe JS e IDs conferidos. A auditoria final com assinatura entra na publicação.
+- App: passada de acessibilidade com `AutomationProperties.Name` nos 9 controles focáveis que ainda não tinham nome — buscas de jogo/sensor, chave de API, argumentos extras e os cinco sliders de iluminação/energia. Leitor de tela agora anuncia a função e a unidade; nenhum ID, gate ou evento mudou.
+- Nenhuma mudança mexeu na tranca: 48 gates, `TrialDays = 0`, IDs, registry e privacidade permanecem intactos; tooltips e nomes acessíveis são apenas texto de ajuda.
+- **Validação até aqui:** build 0 avisos/0 erros, 126 testes de lógica, 33 verificações UIAutomation (com tooltips e nomes novos), sintaxe JS e IDs conferidos. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.69.0
 
