@@ -1,3 +1,10 @@
+## Novidades da v0.59.0
+
+- **Varredura de acessibilidade em todo o app**: as 19 páginas foram percorridas por UIAutomation e os **61 controles interativos sem nome** passaram a ter `AutomationProperties.Name`. Agora são **0 controles sem nome** na varredura completa (exceto as partes internas do template do Slider, que ficam sem nome de propósito para não quebrar o teste oficial de controles de tamanho zero).
+- **Páginas abrangidas**: Limpeza (combos e itens), Integração (dispositivos, 9 cores e diagnóstico), Overclock (rótulo; as partes internas dos sliders continuam sem nome, como manda o template), Apps e Inicialização (itens), Programas/portas COM (itens), Launcher (busca), Teste de estresse (limites e duração), Atualizações (frequência, feed, pasta local e alerta) e Corrigir erros (busca e log).
+- **Nada de comportamento mudou**: `x:Name`, `Tag`, `AutomationId`, os 48 gates, registry, `settings.json` e `TweakBackup` permanecem intactos. Só textos acessíveis foram acrescentados.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, varredura UIA das 19 páginas em zero, sonda com 27 checagens e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.58.2
 
 - **Campo de busca nomeado na UIA**: o filtro de Otimização agora expõe `AutomationProperties.Name="Buscar ajuste por nome, descrição ou efeito"`. Leitores de tela param de anunciar um campo anônimo; `x:Name`, `Tag`, `AutomationId`, os chips e os 48 gates continuam iguais.

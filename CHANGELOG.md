@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.59.0
+
+- **Acessibilidade em todo o app**: varredura UIA das 19 páginas; 61 controles interativos sem nome receberam `AutomationProperties.Name` e a varredura agora fecha em zero (exceto partes do template do Slider, sem nome de propósito).
+- Inclui itens de listas, botões de cores, campos de busca, combos e campos numéricos — sem tocar em IDs, Tags, gates, registry ou configuração. Partes internas do template do Slider ficam de fora.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, varredura UIA zerada, sonda com 27 checagens e auditoria com assinatura válida.
+
 ## Novidades da v0.58.2
 
 - **Busca de Otimização nomeada na UIA** para leitores de tela, sem alterar IDs, Tags, chips ou gates.

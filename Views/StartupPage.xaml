@@ -1,7 +1,8 @@
 <UserControl x:Class="PurgeX.StartupPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PurgeX">
+             xmlns:local="clr-namespace:PurgeX"
+              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
@@ -36,6 +37,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Tag="{Binding}" local:AdvancedGate.IsGated="True" Click="StartupToggle_Click"
+                                                                         auto:AutomationProperties.Name="{Binding Name}"
                                                   VerticalAlignment="Top" Margin="0,1,12,0" ToolTip="Ativar / desativar na inicialização"/>
                                         <StackPanel Grid.Column="1">
                                             <Grid>

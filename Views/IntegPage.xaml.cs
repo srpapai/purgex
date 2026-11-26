@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -73,6 +74,7 @@ public partial class IntegPage : UserControl
                 Tag = (r, g, b),
                 Template = SwatchTemplate(),
             };
+            AutomationProperties.SetName(btn, name);
             btn.Click += (_, _) => { var (rr, gg, bb) = ((byte, byte, byte))btn.Tag; LightR.Value = rr; LightG.Value = gg; LightB.Value = bb; };
             LightSwatches.Children.Add(btn);
         }
