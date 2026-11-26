@@ -22,6 +22,10 @@ Previews/
 # Chave PRIVADA de assinatura das licencas (nunca vai no pacote)
 licenca-privada.xml
 *.pfx
+*.pem
+
+# Configuracao local do servidor de licencas (opt-in, nunca versionada)
+license-service.txt
 
 # Drivers seriais embutidos (PURGEX MAKER): as DLLs fazem parte dos pacotes assinados
 !Drivers/**

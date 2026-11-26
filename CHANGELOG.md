@@ -2,6 +2,15 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.67.0
+
+- `emitir-chaves.ps1` + `emitir-chaves.bat`: painel local do vendedor para emissão de chaves, com auto-teste que confere a assinatura contra a chave pública do app.
+- `LicenseService.cs`: validação online opcional via `license-service.txt`; ticket offline assinado e limite de graça de 7 dias.
+- `LicenseRules`: gerência da maior hora entre relógio local, arquivo monotonic e servidor, motivos de recusa e regra de contagem de uso a cada 15 minutos.
+- `supabase\` e `cloudflare-worker\`: infraestrutura pronta para implantar (tabelas/RLS, Edge Functions e painel web de login no visual do PURGEX). Nada é implantado automaticamente.
+- `docs\ARQUITETURA-LICENCIAS.md`: desenho da arquitetura e decisões adotadas.
+- **Validação**: build sem avisos, 123 testes, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.66.0
 
 - Relógio monotônico da licença em `license-clock.txt`: a data efetiva é sempre a maior entre a hora real e a última vista.

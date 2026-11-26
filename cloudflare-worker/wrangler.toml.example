@@ -1,0 +1,33 @@
+# PURGEX — exemplo de configuração do Worker.
+# Copie para wrangler.toml e ajuste os valores antes de publicar.
+# Não coloque segredos (WORKER_SECRET, service_role, chave privada) neste arquivo.
+
+name = "purgex-license"
+main = "index.js"
+compatibility_date = "2026-11-26"
+
+# O painel do vendedor é servido como arquivo estático a partir de ./painel.
+# As rotas /v1/* continuam sendo handleadas pelo Worker.
+[assets]
+directory = "./painel"
+# Se a versão do seu Wrangler der prioridade aos arquivos estáticos, descomente:
+# run_worker_first = ["/v1/*"]
+
+# Rate limit distribuído (recomendado). Crie o namespace com:
+#   npx wrangler kv namespace create RATE_LIMIT_KV
+# e cole o id retornado abaixo. Sem esta binding, o Worker usa um Map em memória
+# por isolado, o que é apenas best-effort.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<ID_DO_NAMESPACE_KV>"
+
+[vars]
+# URL completa da Edge Function que valida a chave (implementada no Supabase).
+SUPABASE_VALIDATE_URL = "https://<SEU-PROJETO>.supabase.co/functions/v1/validar-chave"
+
+# WORKER_SECRET NÃO deve ficar em [vars] nem neste arquivo.
+# Configure como segredo (não aparece em logs nem no painel do Cloudflare):
+#   npx wrangler secret put WORKER_SECRET
+#
+# A URL e a chave anon usadas pelo painel ficam no topo de painel/app.js.
+# Nunca coloque service_role ou a chave privada no front-end.

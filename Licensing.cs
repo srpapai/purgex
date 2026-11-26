@@ -88,16 +88,30 @@ public static class Licensing
         DateTime real = DateTime.UtcNow;
         DateTime? last = ReadClockUtc();
         DateTime effective = LicenseRules.EffectiveUtc(real, last);
-        if (last is null || effective > last.Value)
-        {
-            try
-            {
-                Directory.CreateDirectory(DataFolder);
-                CoreLogic.AtomicWriteAllText(ClockFile, effective.ToString("o"));
-            }
-            catch { /* sem gravação: a memória do processo ainda protege esta sessão */ }
-        }
+        if (last is null || effective > last.Value) WriteClockUtc(effective);
         return effective;
+    }
+
+    /// <summary>Grava a maior data vista, sem nunca voltar.</summary>
+    private static void WriteClockUtc(DateTime value)
+    {
+        try
+        {
+            Directory.CreateDirectory(DataFolder);
+            CoreLogic.AtomicWriteAllText(ClockFile, value.ToString("o"));
+        }
+        catch { /* sem gravação: a memória do processo ainda protege esta sessão */ }
+    }
+
+    /// <summary>Código salvo, para a checagem online usar exatamente o que está ativo no PC.</summary>
+    public static string? SavedCode()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(LicenseFile));
+            return doc.RootElement.TryGetProperty("Code", out var c) ? c.GetString() : null;
+        }
+        catch { return null; }
     }
 
     /// <summary>Verifica a chave salva. Nunca confia no conteúdo do arquivo: a assinatura é conferida sempre.</summary>
@@ -136,6 +150,71 @@ public static class Licensing
         return new LicenseStatus(false, id, "PURGEX bloqueado. Informe a chave de ativação para continuar.", null, null);
     }
 
+    /// <summary>
+    /// Checagem usada na abertura do app: validação local de sempre e, se configurada, consulta ao servidor.
+    /// Sem license-service.txt, devolve exatamente o resultado de Status().
+    /// </summary>
+    public static LicenseStatus StatusOnline()
+    {
+        var local = Status();
+        if (!local.Ok || LicenseService.Endpoint() is null) return local;
+
+        string? code = SavedCode();
+        if (string.IsNullOrWhiteSpace(code)) return local;
+
+        var answer = LicenseService.ValidateAsync(code, local.MachineId).GetAwaiter().GetResult();
+        if (answer is null)
+        {
+            var ticket = LicenseService.LoadTicket();
+            if (ticket is null) return local;
+            DateTime nowOffline = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), ticket.ServerUtc);
+            if (LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
+                return new LicenseStatus(false, local.MachineId,
+                    "Sem conexão e o prazo de validação offline terminou. Conecte-se para validar a licença.",
+                    local.Name, local.ExpiresUtc);
+            return new LicenseStatus(true, local.MachineId,
+                LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, nowOffline) + " (offline)",
+                local.Name, local.ExpiresUtc);
+        }
+
+        if (!answer.Ok)
+            return new LicenseStatus(false, local.MachineId, LicenseRules.ReasonMessage(answer.Reason),
+                answer.Name, answer.ExpiresUtc);
+
+        DateTime now = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), answer.ServerUtc);
+        WriteClockUtc(now);
+        string name = string.IsNullOrWhiteSpace(answer.Name) ? local.Name ?? "" : answer.Name;
+        return new LicenseStatus(true, local.MachineId,
+            LicenseRules.StatusMessage(name, answer.ExpiresUtc, now) + " (online)", name, answer.ExpiresUtc);
+    }
+
+    /// <summary>Confere o ticket offline com a mesma chave pública das licenças.</summary>
+    public static LicenseTicket? VerifyTicket(string ticket, string machineId)
+    {
+        if (string.IsNullOrWhiteSpace(ticket)) return null;
+        try
+        {
+            string[] parts = ticket.Trim().Split('.');
+            if (parts.Length != 2) return null;
+            byte[] payload = Convert.FromBase64String(parts[0]);
+            byte[] signature = Convert.FromBase64String(parts[1]);
+            using var rsa = RSA.Create();
+            rsa.FromXmlString(LicensingKeys.PublicXml);
+            if (!rsa.VerifyData(payload, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                return null;
+            using var doc = JsonDocument.Parse(payload);
+            var root = doc.RootElement;
+            string machine = root.TryGetProperty("m", out var m) ? m.GetString() ?? "" : "";
+            if (!string.Equals(machine, machineId, StringComparison.OrdinalIgnoreCase)) return null;
+            if (!root.TryGetProperty("t", out var tValue) || !DateTime.TryParse(tValue.GetString(), out var t)) return null;
+            if (!root.TryGetProperty("g", out var gValue) || !DateTime.TryParse(gValue.GetString(), out var g)) return null;
+            DateTime? expires = root.TryGetProperty("e", out var eValue) &&
+                DateTime.TryParse(eValue.GetString(), out var exp) ? exp.ToUniversalTime() : null;
+            return new LicenseTicket(machine, expires, t.ToUniversalTime(), g.ToUniversalTime());
+        }
+        catch { return null; }
+    }
+
     /// <summary>Grava a chave depois de conferir assinatura, máquina e validade.</summary>
     public static bool Activate(string code, out string message)
     {
@@ -144,6 +223,16 @@ public static class Licensing
         DateTime now = CurrentUtc();
         if (info == null) { message = "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final."; return false; }
         if (info.ExpiresUtc is DateTime exp && exp < now) { message = "Essa chave já expirou."; return false; }
+        if (LicenseService.Endpoint() is not null)
+        {
+            var answer = LicenseService.ValidateAsync(code.Trim(), id).GetAwaiter().GetResult();
+            if (answer is not null && !answer.Ok)
+            {
+                message = LicenseRules.ReasonMessage(answer.Reason);
+                return false;
+            }
+            if (answer?.Ok == true) LicenseService.SaveTicket(answer.TicketText, id);
+        }
         try
         {
             Directory.CreateDirectory(DataFolder);

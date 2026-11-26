@@ -1,4 +1,4 @@
-﻿# PURGEX — v0.66.0
+﻿# PURGEX — v0.67.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -95,6 +95,13 @@ segue em frente, mas os executáveis ficam sem assinatura (há um aviso explíci
 - Por padrão o build privado leva `sem-update.txt` e não consulta releases. Para distribuir com avisos de atualização,
   rode `publicar-para-mim.bat x86 https://github.com/SEU-USUARIO/SEU-REPO/releases/latest`: o script grava `update-feed.txt`
   com o seu canal. Também dá para configurar depois na página *Atualizações* do app — a escolha salva sempre vence o padrão.
+
+### Licenças: emissão local e servidor opcional
+- **Emitir chave:** rode `emitir-chaves.bat` na pasta do código. Abre um painel local no visual do PURGEX: nome do cliente, ID da máquina, prazo em dias e botão copiar. A chave privada fica só nessa pasta (`licenca-privada.xml`, ignorada pelo Git) e nunca entra no pacote do cliente. O comando `gerar-licenca.ps1` continua disponível para automação.
+- **Painel web do vendedor:** os arquivos em `cloudflare-worker\painel\` têm login com e-mail/senha do Supabase e a mesma cara do aplicativo. O desenho completo está em `docs\ARQUITETURA-LICENCIAS.md`; a implantação exige sua conta Supabase, seu Worker e seus segredos — nada é enviado daqui.
+- **Validação online é opt-in:** crie `license-service.txt` ao lado de `PurgeX.exe` contendo apenas a URL do Worker (por exemplo `https://licencas.seudominio.com`). Sem esse arquivo o app não faz nenhuma requisição e se comporta exatamente como a v0.66.0.
+- **Contagem de uso:** com o servidor configurado, cada abertura com licença válida incrementa o contador daquela máquina, no máximo uma vez a cada 15 minutos. Sem conexão, um ticket assinado pelo servidor mantém o app aberto por até 7 dias; depois disso ele pede conexão para validar.
+- **Privacidade:** quando habilitado, o único contato externo envia código da chave, `PX-ID`, versão do app e a hora da abertura. O servidor registra só o contador de aberturas da licença; não há telemetria de páginas, ações, arquivos nem dados de hardware além do ID já usado pela tranca.
 
 ### Baixar a versão mais recente
 A cada push na `main`, o GitHub Actions (`.github/workflows/publicar.yml`) gera o `PurgeX.exe` e atualiza a release

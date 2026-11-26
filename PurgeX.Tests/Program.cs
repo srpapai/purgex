@@ -1078,6 +1078,48 @@ internal static class Program
             Assert.False(texto.Contains("dia(s)"), texto);
         });
 
+        r.Test("Licença: hora do servidor vence a hora local", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            var servidor = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(servidor, LicenseRules.EffectiveUtc(agora, null, servidor));
+        });
+
+        r.Test("Licença: hora local vence quando o servidor nao informa nada", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            var visto = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+            Assert.Equal(visto, LicenseRules.EffectiveUtc(agora, visto, null));
+        });
+
+        r.Test("Licença: graça offline expira no limite", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            Assert.False(LicenseRules.GraceExpired(agora, agora.AddMinutes(1)));
+            Assert.True(LicenseRules.GraceExpired(agora, agora));
+            Assert.False(LicenseRules.GraceExpired(agora, null));
+        });
+
+        r.Test("Licença: intervalo de contagem de uso e 15 minutos", () =>
+            Assert.Equal(TimeSpan.FromMinutes(15), LicenseRules.UsageCountInterval));
+
+        r.Test("Licença: mensagens dos motivos do servidor", () =>
+        {
+            Assert.True(LicenseRules.ReasonMessage("revoked").Contains("revogada"));
+            Assert.True(LicenseRules.ReasonMessage("machine_mismatch").Contains("outro computador"));
+            Assert.True(LicenseRules.ReasonMessage("activation_limit").Contains("outra máquina"));
+            Assert.True(LicenseRules.ReasonMessage("rate_limited").Contains("Muitas tentativas"));
+            Assert.True(LicenseRules.ReasonMessage("qualquer").Contains("validar"));
+        });
+
+        r.Test("Licença: mensagem de ativação mantém os dias restantes", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            string texto = LicenseRules.ActivatedMessage("Cliente", agora.AddDays(3), agora);
+            Assert.True(texto.StartsWith("Ativado!"), texto);
+            Assert.True(texto.Contains("3 dia(s)"), texto);
+        });
+
         return r.Finish();
     }
 }

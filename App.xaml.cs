@@ -85,10 +85,10 @@ public partial class App : Application
 
         // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
         Mark("licenca: inicio");
-        var license = Licensing.Status();
+        var license = Licensing.StatusOnline();
         if (!license.Ok)
         {
-            if (new LicenseWindow().ShowDialog() == true) license = Licensing.Status();
+            if (new LicenseWindow().ShowDialog() == true) license = Licensing.StatusOnline();
             if (!license.Ok) { Shutdown(); return; }
         }
         Mark("licenca: ok");

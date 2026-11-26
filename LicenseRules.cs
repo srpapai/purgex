@@ -33,4 +33,30 @@ public static class LicenseRules
     /// <summary>Texto mostrado logo após a ativação.</summary>
     public static string ActivatedMessage(string name, DateTime? expiresUtc, DateTime nowUtc)
         => "Ativado! " + StatusMessage(name, expiresUtc, nowUtc);
+
+    /// <summary>Maior data entre a hora real, a última vista no PC e a hora informada pelo servidor.</summary>
+    public static DateTime EffectiveUtc(DateTime nowUtc, DateTime? lastSeenUtc, DateTime? serverUtc)
+    {
+        DateTime effective = EffectiveUtc(nowUtc, lastSeenUtc);
+        return serverUtc.HasValue && serverUtc.Value > effective ? serverUtc.Value : effective;
+    }
+
+    /// <summary>Sem conexão: o ticket assinado só vale até a graça enviada pelo servidor.</summary>
+    public static bool GraceExpired(DateTime nowUtc, DateTime? graceUtc)
+        => graceUtc.HasValue && nowUtc >= graceUtc.Value;
+
+    /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
+    public static readonly TimeSpan UsageCountInterval = TimeSpan.FromMinutes(15);
+
+    /// <summary>Texto amigável para cada motivo de recusa do servidor de licenças.</summary>
+    public static string ReasonMessage(string reason) => reason switch
+    {
+        "invalid_signature" => "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final.",
+        "machine_mismatch" => "Chave emitida para outro computador.",
+        "expired" => "Licença expirada. Peça uma chave nova.",
+        "revoked" => "Esta chave foi revogada. Peça uma chave nova.",
+        "activation_limit" => "Esta chave já está em uso em outra máquina. Peça a liberação.",
+        "rate_limited" => "Muitas tentativas. Aguarde um momento e tente de novo.",
+        _ => "Não foi possível validar a chave agora."
+    };
 }

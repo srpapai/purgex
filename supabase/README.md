@@ -1,0 +1,226 @@
+# PURGEX — licenças no Supabase
+
+Esta pasta contém a parte de servidor do sistema de licenças: schema Postgres, quatro Edge Functions e o guia de operação.
+**Nada aqui altera o aplicativo.** A tranca local continua igual; o servidor apenas assina, revoga, limita ativações e fornece a hora confiável.
+
+> ⚠️ **A chave privada nunca vai para o repositório, para o `.exe`, para o navegador nem para o pacote distribuído.**
+> Hoje ela está em `licenca-privada.xml` (ignorado pelo Git). No servidor ela vive somente como segredo `LICENSE_PRIVATE_PEM`.
+> O mesmo vale para os PEMs gerados pelo conversor: configure os segredos e remova/guarde os arquivos fora do repositório. Se o seu fork ainda não ignora `*.pem`, adicione a entrada ao `.gitignore` antes de qualquer `git add`.
+
+## 1. Como funciona (contrato)
+
+**Chave de ativação** — `Base64(JSON UTF-8 compacto) + "." + Base64(assinatura RSA-2048/SHA-256/PKCS#1 v1.5)`:
+
+```json
+{"n":"Nome do cliente","m":"PX-0123456789ABCDEF","e":"2026-12-26T12:00:00.000Z"}
+```
+
+- `n` = nome; `m` = ID da máquina; `e` = expiração UTC.
+- `days = 0` produz chave **perpétua**: o campo `e` é **omitido** (mesmo formato de `gerar-licenca.ps1`).
+- A assinatura cobre exatamente os bytes do JSON, não o texto Base64.
+
+**Ticket offline** — mesmo formato, assinado com a **mesma chave privada**:
+
+```json
+{"m":"PX-0123456789ABCDEF","e":"2026-12-26T12:00:00.000Z","t":"2026-11-26T12:00:00.000Z","g":"2026-12-03T12:00:00.000Z"}
+```
+
+- `t` = hora do servidor; `g = t + 7 dias`.
+- Para licença perpétua, `e` vem `null` (o app deve tratar como sem vencimento; é compatível com o `Verify` atual, que só lê `e` quando é string).
+- O ticket é devolvido somente em validações bem-sucedidas.
+
+**Contagem de uso:** cada validação com `ok` atualiza `last_seen_utc`, mas `usage_count` só aumenta quando
+`now - last_counted_utc >= 15 minutos`; ao incrementar, `last_counted_utc` recebe `now`. A regra fica na RPC
+`px_registrar_validacao`, com `FOR UPDATE` na licença para evitar corrida no limite de ativações.
+
+## 2. Decisões tomadas
+
+| Ponto | Decisão |
+|---|---|
+| Dono da licença | `issued_by` identifica o **vendedor** (base do painel e da RLS); `owner_id` é o vínculo opcional com a **conta do cliente**, usado no SELECT do cliente. Ambos estão documentados no `schema.sql`. |
+| Autenticação das funções de vendedor | Verificação **manual do JWT** com `GET /auth/v1/user` (GoTrue), usando o token do chamador em `Authorization` e a `service_role` key como `apikey`. Depois conferimos `profiles.role = 'seller'`. Sem dependências `npm:`, menos coisas para quebrar no deploy. |
+| `service_role` | Usado apenas dentro das Edge Functions. O cliente nunca o recebe. RLS está ligada nas quatro tabelas; não existem políticas de INSERT/UPDATE/DELETE para `anon`/`authenticated`. |
+| Limite de ativações | 1 ativação ativa por licença (padrão). A transição para outro PC é feita por `reset_activation`. |
+| Chaves antigas (emitidas pelo painel local) | Continuam valendo online pela assinatura, mesmo sem linha no banco; por não terem registro, não entram na contagem de uso nem podem ser revogadas até serem reemitidas. |
+| `daysRemaining` | `-1` significa **perpétua**; casos com prazo usam dias inteiros arredondados para cima, nunca negativos. |
+| Status HTTP | `validar-chave` responde **200** para reasons de negócio (`invalid_signature`, `machine_mismatch`, `expired`, `revoked`, `activation_limit`); erros de transporte/configuração usam 4xx/5xx. As funções de vendedor usam 401/403/404/409/500 com `{ ok:false, reason }`. |
+| Verificação do JWT do app | `validar-chave` **não** usa JWT: exige header `x-worker-secret` igual a `WORKER_SECRET`. Por isso ela precisa ser deployada com `--no-verify-jwt`. |
+| Logs | Nenhum `console.log` com chave, hash completo ou token. Erros genéricos, sem vazar segredo. |
+
+## 3. Criar o projeto e aplicar o schema
+
+```powershell
+supabase login
+supabase link --project-ref <REF_DO_PROJETO>
+# Aplique o schema no SQL Editor do painel, ou:
+psql "<STRING_DE_CONEXAO>" -f .\supabase\schema.sql
+```
+
+O script é idempotente (`create ... if not exists` e `drop policy if exists`). Ele cria:
+
+- `profiles`, `licenses`, `activations`, `audit` (todas com RLS);
+- índices em `key_hash`, `machine_id`, `license_id` e afins;
+- a RPC atômica `px_registrar_validacao`, executável somente por `service_role`.
+
+## 4. Converter a chave e configurar segredos
+
+Na raiz do repositório, converta o XML do .NET para PEM:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\converter-chave-servidor.ps1
+```
+
+Saídas padrão: `licenca-privada.pem` (PKCS#8) e `licenca-publica.pem` (SPKI), ambas UTF-8 sem BOM e com ACL restrita quando o Windows permitir. O conversor não imprime o conteúdo das chaves e não gera chave nova. Para caminhos fora do repo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\converter-chave-servidor.ps1 `
+  -Out C:\segredos\licenca-privada.pem -PublicOut C:\segredos\licenca-publica.pem
+```
+
+Configure os cinco segredos (o comando abaixo lê os arquivos; não imprime o conteúdo):
+
+```powershell
+supabase secrets set `
+  LICENSE_PRIVATE_PEM="$(Get-Content -Raw .\licenca-privada.pem)" `
+  LICENSE_PUBLIC_PEM="$(Get-Content -Raw .\licenca-publica.pem)" `
+  WORKER_SECRET="<SEGREDO_DO_WORKER>" `
+  SUPABASE_URL="https://<REF>.supabase.co" `
+  SUPABASE_SERVICE_ROLE_KEY="<SERVICE_ROLE_DO_PROJETO>"
+```
+
+- `LICENSE_PRIVATE_PEM` — assina chaves e tickets (**nunca** no app/repo).
+- `LICENSE_PUBLIC_PEM` — verifica a assinatura da chave recebida.
+- `WORKER_SECRET` — compartilhado apenas com o Worker que chama `validar-chave`.
+- `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` — acesso servidor ao Auth e ao PostgREST.
+
+Se precisar trocar a privada, use `supabase secrets unset` + `set` e faça o deploy novamente; as Edge Functions cacheiam a `CryptoKey` por instância, então um redeploy encerra o cache antigo.
+
+## 5. Criar o primeiro seller
+
+Crie o usuário no Supabase Auth (painel ou CLI) e depois vincule o perfil no SQL Editor:
+
+```sql
+insert into public.profiles (user_id, display_name, role)
+select id, 'Vendedor principal', 'seller'
+from auth.users
+where email = 'vendedor@exemplo.com'
+on conflict (user_id) do update set role = 'seller', display_name = excluded.display_name;
+```
+
+Somente `role = 'seller'` consegue emitir, revogar, transferir ativação e consultar o painel.
+
+## 6. Deploy
+
+```powershell
+#Esta é a única função sem JWT: o Worker se autentica por x-worker-secret.
+supabase functions deploy validar-chave --no-verify-jwt
+
+supabase functions deploy emitir-chave
+supabase functions deploy administrar
+supabase functions deploy painel-dados
+```
+
+Para testar localmente:
+
+```powershell
+supabase functions serve validar-chave --no-verify-jwt --env-file .\supabase\.env.local
+```
+
+## 7. Exemplos de teste
+
+Substitua os marcadores entre `<...>`. Nenhum valor real de segredo aparece aqui.
+
+**Emitir** (JWT de seller):
+
+```powershell
+curl -X POST "https://<REF>.supabase.co/functions/v1/emitir-chave" `
+  -H "Authorization: Bearer <JWT_SELLER>" -H "Content-Type: application/json" `
+  -d '{"name":"Cliente teste","machineId":"PX-0123456789ABCDEF","days":30,"note":"venda 01"}'
+# -> {"id":"...","code":"<base64>.<base64>","expiresUtc":"..."}
+# O "code" aparece só aqui: copie e envie ao cliente. Guarde só o id/key_hash.
+```
+
+**Validar** (chamada do Worker; sem JWT):
+
+```powershell
+curl -X POST "https://<REF>.supabase.co/functions/v1/validar-chave" `
+  -H "x-worker-secret: <WORKER_SECRET>" -H "Content-Type: application/json" `
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.67.0"}'
+```
+
+Resposta de sucesso:
+
+```json
+{
+  "ok": true,
+  "reason": "ok",
+  "name": "Cliente teste",
+  "expiresUtc": "2026-12-26T12:00:00.000Z",
+  "daysRemaining": 30,
+  "serverUtc": "2026-11-26T12:00:00.000Z",
+  "offlineTicket": "<base64>.<base64>",
+  "usageCount": 1
+}
+```
+
+Repetindo a chamada em menos de 15 minutos, `usageCount` continua `1` e `last_seen_utc` avança.
+Na segunda máquina, a resposta é `{"ok":false,"reason":"activation_limit",...}` com HTTP 200.
+
+**Administrar:**
+
+```powershell
+# Revogar por id
+curl -X POST "https://<REF>.supabase.co/functions/v1/administrar" `
+  -H "Authorization: Bearer <JWT_SELLER>" -H "Content-Type: application/json" `
+  -d '{"action":"revoke","licenseId":"<UUID>","reason":"estorno"}'
+
+# Revogar por hash (64 hex)
+curl -X POST "https://<REF>.supabase.co/functions/v1/administrar" `
+  -H "Authorization: Bearer <JWT_SELLER>" -H "Content-Type: application/json" `
+  -d '{"action":"revoke","keyHash":"<SHA256_HEX>","reason":"chargeback"}'
+
+# Transferir: libera uma máquina específica (ou todas se machineId for omitido)
+curl -X POST "https://<REF>.supabase.co/functions/v1/administrar" `
+  -H "Authorization: Bearer <JWT_SELLER>" -H "Content-Type: application/json" `
+  -d '{"action":"reset_activation","licenseId":"<UUID>","machineId":"PX-0123456789ABCDEF"}'
+```
+
+**Painel:**
+
+```powershell
+curl "https://<REF>.supabase.co/functions/v1/painel-dados" -H "Authorization: Bearer <JWT_SELLER>"
+```
+
+A função também aceita `POST`, porque `supabase.functions.invoke()` do painel web usa POST por padrão.
+
+```json
+{
+  "ok": true,
+  "licenses": [
+    {
+      "id": "<UUID>",
+      "key_hash_prefix": "<12 primeiros hex>",
+      "holder_name": "Cliente teste",
+      "machine_id": "PX-0123456789ABCDEF",
+      "expires_utc": "2026-12-26T12:00:00.000Z",
+      "issued_at": "2026-11-26T12:00:00.000Z",
+      "note": "venda 01",
+      "revoked_at": null,
+      "revoked_reason": null,
+      "activations": [
+        {
+          "machine_id": "PX-0123456789ABCDEF",
+          "usage_count": 1,
+          "first_seen_utc": "2026-11-26T12:00:00.000Z",
+          "last_seen_utc": "2026-11-26T12:00:00.000Z",
+          "last_counted_utc": "2026-11-26T12:00:00.000Z",
+          "active": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+`reason` de `validar-chave`: `ok`, `invalid_signature`, `machine_mismatch`, `expired`, `revoked`, `activation_limit`.
+Para problemas de pedido/servidor: `invalid_request`, `unauthorized`, `method_not_allowed`, `server_misconfigured`, `db_error`, `internal_error`.

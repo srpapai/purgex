@@ -1,0 +1,252 @@
+/**
+ * PURGEX — Worker de licenças (Cloudflare Workers, ES module).
+ *
+ *Este arquivo é apenas um proxy público e controlado:
+ *  - valida o formato do corpo e aplica rate limit por IP e por machineId;
+ *  - repassa o corpo original para a Edge Function SUPABASE_VALIDATE_URL;
+ *  - devolve o JSON recebido ao app, com CORS.
+ *
+ *O Worker NÃO verifica assinatura, NÃO guarda chave privada, NÃO escreve em banco
+ *e NÃO registra logs com segredos, tokens ou código completo de licença.
+ *A privada existe somente no Supabase (segredo da Edge Function).
+ */
+
+const LIMIT_PER_MINUTE = 30;
+const WINDOW_MS = 60_000;
+const KV_TTL_SECONDS = 70; // cobre a janela com folga para relógios com pequeno desvio
+const MAX_BODY_CHARS = 64 * 1024;
+
+const CORS_HEADERS = Object.freeze({
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'content-type',
+  'access-control-max-age': '86400',
+});
+
+// Usado apenas quando RATE_LIMIT_KV não está configurado.
+// Em Workers cada isolado tem seu próprio Map, então o limite é best-effort nesse modo.
+const memoryBuckets = new Map();
+
+function utcNow() {
+  return new Date().toISOString();
+}
+
+function json(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...CORS_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
+function preflight() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+function badRequest() {
+  return json({ ok: false, reason: 'invalid_request' }, 400);
+}
+
+function methodNotAllowed(allow) {
+  return json({ ok: false, reason: 'method_not_allowed', serverUtc: utcNow() }, 405, { allow });
+}
+
+function upstreamError() {
+  return { ok: false, reason: 'upstream_error', serverUtc: utcNow() };
+}
+
+function clientIp(request) {
+  const cfIp = request.headers.get('cf-connecting-ip');
+  if (cfIp) return cfIp.trim();
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  return 'unknown';
+}
+
+function isHttpUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/** Valida tipos e devolve o corpo já interpretado (o texto original é repassado na íntegra). */
+function readBody(raw) {
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  if (typeof body.code !== 'string' || !body.code.trim()) return null;
+  if (typeof body.machineId !== 'string' || !body.machineId.trim()) return null;
+  if (typeof body.appVersion !== 'string' || !body.appVersion.trim()) return null;
+  return body;
+}
+
+function pruneMemory(now) {
+  for (const [key, value] of memoryBuckets) {
+    if (value.expiresAt <= now) memoryBuckets.delete(key);
+  }
+}
+
+function memoryTake(key) {
+  const now = Date.now();
+  if (memoryBuckets.size > 5000) pruneMemory(now);
+  const current = memoryBuckets.get(key);
+  if (!current || current.expiresAt <= now) {
+    memoryBuckets.set(key, { count: 1, expiresAt: now + WINDOW_MS });
+    return true;
+  }
+  if (current.count >= LIMIT_PER_MINUTE) return false;
+  current.count += 1;
+  return true;
+}
+
+async function kvTake(kv, key) {
+  const now = Date.now();
+  const windowStart = Math.floor(now / WINDOW_MS) * WINDOW_MS;
+  const stored = await kv.get(key, 'json');
+  const valid =
+    stored &&
+    typeof stored === 'object' &&
+    stored.windowStart === windowStart &&
+    Number.isFinite(stored.count);
+  const count = valid ? stored.count : 0;
+  if (count >= LIMIT_PER_MINUTE) return false;
+  await kv.put(key, JSON.stringify({ windowStart, count: count + 1 }), {
+    expirationTtl: KV_TTL_SECONDS,
+  });
+  return true;
+}
+
+async function takeBucket(env, kind, id) {
+  const key = `purgex:rl:${kind}:${id}`;
+  const kv = env && env.RATE_LIMIT_KV;
+  if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
+    try {
+      return await kvTake(kv, key);
+    } catch {
+      // KV indisponível: degrade para o contador em memória desta isolado.
+      return memoryTake(key);
+    }
+  }
+  return memoryTake(key);
+}
+
+/** Não guarda o PX-ID em claro no KV: usa só um prefixo do hash SHA-256. */
+async function machineBucket(machineId) {
+  const normalized = machineId.trim().toLowerCase();
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0'))
+      .join('')
+      .slice(0, 32);
+  } catch {
+    return normalized.replace(/[^a-z0-9_-]/g, '_').slice(0, 64);
+  }
+}
+
+async function enforceRateLimit(env, ip, machineId) {
+  const machine = await machineBucket(machineId);
+  // As duas contagens são independentes: exceder qualquer uma bloqueia a chamada.
+  const [byIp, byMachine] = await Promise.all([
+    takeBucket(env, 'ip', ip),
+    takeBucket(env, 'machine', machine),
+  ]);
+  return byIp && byMachine;
+}
+
+async function callSupabase(rawBody, env) {
+  const response = await fetch(env.SUPABASE_VALIDATE_URL, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-worker-secret': env.WORKER_SECRET,
+    },
+    body: rawBody, // exatamente o corpo recebido do app
+  });
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    return json(upstreamError(), 502);
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return json(upstreamError(), 502);
+  }
+  if (payload.reason === 'rate_limited') return json(payload, 429);
+  // Não devolve stack trace nem detalhes internos de falhas 5xx do Supabase.
+  if (!response.ok && response.status >= 500) return json(upstreamError(), 502);
+  return json(payload, response.ok ? 200 : response.status);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    // ctx fica reservado para trabalhos em segundo plano; nada é assíncrono após a resposta.
+    void ctx;
+
+    if (request.method === 'OPTIONS') return preflight();
+
+    let pathname;
+    try {
+      pathname = new URL(request.url).pathname;
+    } catch {
+      return json({ ok: false, reason: 'not_found', serverUtc: utcNow() }, 404);
+    }
+
+    if (pathname === '/v1/health') {
+      if (request.method !== 'GET') return methodNotAllowed('GET, OPTIONS');
+      return json({ ok: true, service: 'purgex-license' });
+    }
+
+    if (pathname === '/v1/time') {
+      if (request.method !== 'GET') return methodNotAllowed('GET, OPTIONS');
+      return json({ utc: utcNow() });
+    }
+
+    if (pathname === '/v1/validate') {
+      if (request.method !== 'POST') return methodNotAllowed('POST, OPTIONS');
+
+      if (
+        !isHttpUrl(env && env.SUPABASE_VALIDATE_URL) ||
+        typeof (env && env.WORKER_SECRET) !== 'string' ||
+        !env.WORKER_SECRET
+      ) {
+        return json({ ok: false, reason: 'service_unavailable', serverUtc: utcNow() }, 503);
+      }
+
+      let rawBody;
+      try {
+        rawBody = await request.text();
+      } catch {
+        return badRequest();
+      }
+      if (!rawBody || rawBody.length > MAX_BODY_CHARS) return badRequest();
+
+      const body = readBody(rawBody);
+      if (!body) return badRequest();
+
+      if (!(await enforceRateLimit(env, clientIp(request), body.machineId))) {
+        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
+      }
+
+      try {
+        return await callSupabase(rawBody, env);
+      } catch {
+        return json(upstreamError(), 502);
+      }
+    }
+
+    return json({ ok: false, reason: 'not_found', serverUtc: utcNow() }, 404);
+  },
+};

@@ -1,0 +1,131 @@
+# PURGEX — Worker de licenças e painel do vendedor
+
+Esta pasta contém a camada pública de licenças do PURGEX:
+
+- `index.js` — Cloudflare Worker (ES module): recebe a validação do app, aplica rate limit e repassa para o Supabase.
+- `wrangler.toml.example` — modelo de configuração do Wrangler.
+- `painel/index.html`, `painel/styles.css`, `painel/app.js` — painel web do vendedor, servido como arquivo estático.
+
+## Como funciona
+
+```
+app PURGEX --POST /v1/validate--> Worker --fetch + x-worker-secret--> Edge Function validar-chave (Supabase)
+                                      |                                  |
+                                      <-------- JSON de resposta ---------
+```
+
+O Worker **não** verifica assinatura, **não** guarda a chave privada, **não** escreve no banco e **não** registra logs com
+segredos, tokens ou código completo. A chave privada fica **somente no Supabase**, como segredo das Edge Functions;
+o `service_role` também fica apenas no servidor. O front-end usa exclusivamente URL + chave **anon**.
+
+## Deploy
+
+1. Instale o Wrangler (se ainda não tiver): `npm install -g wrangler`.
+2. Copie o exemplo: `cp wrangler.toml.example wrangler.toml`.
+3. Em `wrangler.toml`, ajuste `name` se quiser e confirme `SUPABASE_VALIDATE_URL` apontando para
+   `https://<SEU-PROJETO>.supabase.co/functions/v1/validar-chave`.
+4. Crie o namespace do KV (opcional, mas recomendado):
+   `npx wrangler kv namespace create RATE_LIMIT_KV`. Descomente o bloco `[[kv_namespaces]]` e cole o `id` retornado.
+   Sem KV, o Worker usa um `Map` em memória com expiração — o limite passa a valer por isolado, apenas como best-effort.
+5. Envie o segredo compartilhado: `npx wrangler secret put WORKER_SECRET`. Use o mesmo valor configurado na Edge
+   Function `validar-chave`. **Nunca** coloque esse valor em `[vars]`, no repositório ou no painel web.
+6. Publique: `npx wrangler deploy`.
+
+> Se o seu Wrangler der prioridade aos arquivos estáticos, descomente `run_worker_first = ["/v1/*"]` em `[assets]`
+> para garantir que as rotas da API sejam sempre processadas pelo Worker.
+
+Para desenvolvimento local: `npx wrangler dev`. O segredo pode ser passado em `.dev.vars` (arquivo local, não versionado).
+
+## Endpoints
+
+| Rota | Método | Resposta |
+|---|---|---|
+| `/v1/validate` | POST | Repassa o corpo para `validar-chave` e devolve o JSON recebido |
+| `/v1/time` | GET | `{ "utc": "<ISO-8601>" }` |
+| `/v1/health` | GET | `{ "ok": true, "service": "purgex-license" }` |
+| `/v1/*` | OPTIONS | Pré-voo CORS (204) |
+
+Corpo aceito em `/v1/validate`:
+
+```json
+{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.67.0" }
+```
+
+Os três campos são obrigatórios e devem ser strings não vazias. JSON malformado ou campo com tipo inválido recebe
+`400` com `{ "ok": false, "reason": "invalid_request" }`. O texto original do corpo é repassado ao Supabase sem
+reformatação, com os headers `content-type: application/json` e `x-worker-secret: <WORKER_SECRET>`.
+
+Resposta esperada (campos repassados ao app):
+
+```json
+{
+  "ok": true,
+  "reason": "ok",
+  "name": "Cliente",
+  "expiresUtc": "2026-12-26T12:00:00Z",
+  "daysRemaining": 30,
+  "serverUtc": "2026-11-26T12:00:00Z",
+  "offlineTicket": "<ticket assinado>",
+  "usageCount": 1
+}
+```
+
+`reason`: `ok`, `invalid_signature`, `machine_mismatch`, `expired`, `revoked`, `activation_limit`, `rate_limited`.
+Falhas de configuração/redirecionamento usam `service_unavailable` (503) ou `upstream_error` (502), sempre sem
+detalhes internos.
+
+### Limite de uso
+
+No máximo **30 chamadas `/v1/validate` por minuto**, contadas separadamente por IP (header `CF-Connecting-IP`) e por
+`machineId` (armazenado no KV apenas como prefixo de hash SHA-256). Se qualquer uma das duas contagens exceder o limite,
+a resposta é:
+
+```json
+{ "ok": false, "reason": "rate_limited", "serverUtc": "2026-11-26T12:00:00Z" }
+```
+
+As chaves do KV expiram automaticamente após 70 segundos. Nenhuma resposta é cacheada (`cache-control: no-store`).
+
+## Exemplos com curl
+
+Substitua `SEU-WORKER.example.com` pelo domínio do seu Worker. Não cole uma chave real em comandos compartilhados.
+
+```bash
+curl https://SEU-WORKER.example.com/v1/health
+curl https://SEU-WORKER.example.com/v1/time
+
+curl -X POST https://SEU-WORKER.example.com/v1/validate \
+  -H "content-type: application/json" \
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.67.0"}'
+
+# Pré-voo CORS
+curl -i -X OPTIONS https://SEU-WORKER.example.com/v1/validate \
+  -H "origin: https:// SEU-WORKER.example.com" \
+  -H "access-control-request-method: POST"
+```
+
+## Painel do vendedor
+
+Os arquivos em `painel/` são servidos pelo próprio Worker como assets estáticos na raiz do domínio (por exemplo,
+`https://SEU-WORKER.example.com/`). O visual segue o padrão do aplicativo: fundo `#0C0C0C`, cartões `#1A1A1A`,
+texto branco, texto secundário `#A8A8A8`, bordas `#5A5A5A`, fonte `Segoe UI` e o selo `PURGEX` acima do título.
+
+Antes de publicar, edite o topo de `painel/app.js`:
+
+```js
+const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY = 'COLOQUE_AQUI_A_CHAVE_ANON_DO_SUPABASE';
+```
+
+A sessão é mantida em `localStorage` pelo Supabase JS (via CDN ESM). O painel chama:
+
+- `supabase.functions.invoke('emitir-chave', { body: { name, machineId, days } })` — `days: 0` significa perpétua;
+- `supabase.functions.invoke('painel-dados')` — lista de chaves emitidas;
+- `supabase.functions.invoke('administrar', { body: { action: 'revoke', licenseId, keyHash } })` — revogação.
+
+O painel aceita os nomes de campos mais comuns (`code`/`key`, `usage_count`/`usageCount`, `revoked_at`/`revokedAt` etc.).
+Se as Edge Functions usarem nomes diferentes, ajuste apenas os arrays de campos em `painel/app.js`. Erros 401/403 são
+apresentados como "Sua sessão expirou. Entre novamente."; não há `alert()` nem `confirm()` no painel.
+
+**Regra de segurança:** apenas URL e chave anon no navegador. Nunca coloque `service_role`, `WORKER_SECRET` ou a chave
+privada em `painel/app.js`, em `wrangler.toml` ou em qualquer arquivo versionado.

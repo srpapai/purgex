@@ -1,3 +1,11 @@
+## Novidades da v0.67.0
+
+- **Painel de emissão local**: `emitir-chaves.bat` abre uma janela no visual do PURGEX para gerar a chave informando nome do cliente, ID da máquina e prazo, com botão de copiar. A chave privada continua apenas na pasta do vendedor.
+- **Servidor de licenças preparado, não implantado**: `supabase\` traz tabelas, RLS e Edge Functions para emitir, validar, revogar e consultar o painel; `cloudflare-worker\` traz a validação pública com limite de requisições e o painel web de login com a cara do app. Projeto completo em `docs\ARQUITETURA-LICENCIAS.md`.
+- **Uso contado por abertura**: com o servidor configurado, cada inicialização com licença válida incrementa o contador daquela máquina, no máximo uma vez a cada 15 minutos. Sem conexão, um ticket assinado mantém o app aberto por até 7 dias.
+- **Online é opt-in**: sem `license-service.txt` ao lado do executável, o app não faz nenhuma requisição. Assinatura RSA, `TrialDays = 0`, 48 gates, UIA e preferências seguem como na v0.66.0.
+- **Validação**: build com 0 avisos/0 erros, 123 testes de lógica, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.66.0
 
 - **Chave com prazo protegida contra relógio**: o app grava a última data em UTC já vista e nunca a deixa voltar. Atrásar o relógio do Windows não revive uma chave expirada; adiantar também não adianta, porque a data mais alta continua valendo.

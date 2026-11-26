@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0C0C">
+  <title>PURGEX · Painel de licenças</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="heading">
+        <span class="brand-tag">PURGEX</span>
+        <h1>Painel de licenças</h1>
+        <p class="subtitle">Emita chaves, acompanhe o uso e revogue acessos.</p>
+      </div>
+      <button id="logoutBtn" class="button button--ghost" type="button" hidden>SAIR</button>
+    </header>
+
+    <section id="loginCard" class="card">
+      <h2>Entrar</h2>
+      <p class="hint">Acesso reservado ao vendedor.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="grid">
+          <label class="field" for="emailInput">
+            <span>E-mail</span>
+            <input id="emailInput" type="email" autocomplete="username" placeholder="vendedor@exemplo.com" spellcheck="false">
+          </label>
+          <label class="field" for="passwordInput">
+            <span>Senha</span>
+            <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Sua senha">
+          </label>
+        </div>
+
+        <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
+
+        <div class="actions">
+          <button id="loginBtn" class="button button--primary" type="submit">ENTRAR</button>
+          <button id="magicLinkBtn" class="button button--outline" type="button">ENVIAR MAGIC LINK</button>
+        </div>
+      </form>
+    </section>
+
+    <main id="dashboard" hidden>
+      <section class="card">
+        <h2>Emitir chave</h2>
+        <p class="hint">Preencha os dados do cliente. O código gerado aparece uma vez e pode ser copiado abaixo.</p>
+
+        <form id="issueForm" novalidate>
+          <div class="grid">
+            <label class="field" for="nameInput">
+              <span>Nome do cliente</span>
+              <input id="nameInput" type="text" autocomplete="off" placeholder="Nome do cliente">
+            </label>
+            <label class="field" for="machineInput">
+              <span>ID da máquina</span>
+              <input id="machineInput" type="text" autocomplete="off" spellcheck="false" placeholder="PX-0123456789ABCDEF">
+            </label>
+            <label class="field" for="daysInput">
+              <span>Prazo em dias</span>
+              <input id="daysInput" type="number" min="0" step="1" value="30" inputmode="numeric">
+              <small>0 = perpétua</small>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button id="issueBtn" class="button button--primary" type="submit">GERAR CHAVE</button>
+          </div>
+        </form>
+
+        <label class="field" for="generatedKey">
+          <span>Código gerado</span>
+          <textarea id="generatedKey" rows="3" readonly spellcheck="false" placeholder="O código aparecerá aqui"></textarea>
+        </label>
+        <div class="actions actions--right">
+          <button id="copyKeyBtn" class="button button--outline" type="button">COPIAR</button>
+        </div>
+
+        <p id="issueStatus" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Chaves emitidas</h2>
+            <p class="hint">Histórico de chaves, aberturas e situação atual.</p>
+          </div>
+          <button id="refreshBtn" class="button button--ghost button--small" type="button">ATUALIZAR</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Máquina</th>
+                <th>Validade</th>
+                <th>Aberturas</th>
+                <th>Último uso</th>
+                <th>Situação</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="keysBody">
+              <tr><td class="muted" colspan="7">Nenhuma chave carregada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p id="listStatus" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="footer">PURGEX · painel interno de licenças</footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+# Desenho — licenças com Supabase Auth + Cloudflare
+
+**Status: implementado na v0.67.0; implantação pendente das contas e segredos.** Nenhuma tranca, gate, `settings.json`
+ou automação oficial foi alterado. A chave assinada continua sendo a credencial; o servidor entra como uma camada de
+**controle** (revogação, limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
+
+## 1. Objetivo
+
+Vender o PURGEX com prazo, mantendo a experiência atual sempre que possível:
+
+- emitir chave sem digitar comando;
+- revogar uma chave vendida e limitar quantas máquinas ela ativa;
+- usar a hora do servidor contra ajustes do relógio do Windows;
+- continuar abrindo o app sem internet por um período curto e definido;
+- não transformar o PURGEX em telemetria: o único contato externo é o endpoint de licença.
+
+## 2. Princípios
+
+1. **A privada nunca sai do servidor.** Ela não vai para o `.exe`, para o navegador, para o repositório nem para o pacote.
+   Hoje `licenca-privada.xml` está só no PC do vendedor e é ignorado pelo Git; neste modelo ele passa a viver em segredo.
+2. **Compatibilidade.** O formato atual (`base64(JSON n/m/e) . base64(asserção RSA-2048/SHA-256/PKCS#1)`) permanece.
+   Chaves já emitidas continuam valendo offline e também passam pela validação online.
+3. **Offline com prazo, não offline eterno.** O app guarda um "ticket" assinado pelo servidor com data de expiração do
+   acesso offline. Sem conexão, ele usa o ticket; passado o prazo, bloqueia com aviso claro.
+4. **Sem servidor, nada muda.** Sem `license-service.txt`, a validação é a local da v0.66.0. Com servidor e sem conexão,
+   o ticket assinado autoriza até `g`; se ele expirou, o app bloqueia com aviso claro. Sem ticket ainda salvo, vale a
+   validação local — quem nunca usou o serviço não fica trancado fora por uma queda dele.
+5. **Nada de novo no automação.** Nenhum `x:Name`, `Tag`, `AutomationId`, gate, registry ou `settings.json` é alterado
+   por este desenho; as 33 verificações oficiais continuam as mesmas.
+
+## 3. Visão geral
+
+```
+ Vendedor --login(JWT)--> Supabase Edge Function /emitir-chave ---> chave assinada + hash no Postgres
+ Vendedor --login(JWT)--> Supabase Edge Function /administrar ----> revogacao / transferencia
+
+ Cliente --PX-ID--> app PURGEX --HTTPS--> Cloudflare Worker /v1/validate
+                         ^                     |  rate limit + repasse com x-worker-secret
+                         |                     v
+                   ticket assinado <---- Supabase Edge Function /validar-chave
+                                              |  verifica assinatura, DB e hora do servidor
+                                              v
+                                       Postgres (RLS, service_role só no servidor)
+```
+
+- **Supabase Auth**: contas do vendedor (com MFA) e, opcionalmente, login do cliente para consultar suas chaves.
+- **Supabase Postgres**: fonte da verdade de chaves, ativações e revogações, protegida por RLS.
+- **Supabase Edge Functions**: emissão, administração e validação. **A privada existe apenas aqui**, como segredo.
+- **Cloudflare Worker**: endpoint público, rate limit por IP/`PX-ID` e repasse para o Supabase. Não guarda a privada
+  nem escreve no banco.
+- **Turnstile**: protege cadastro de conta e consultas ao painel web. O app não resolve Turnstile; para ele vale
+  rate limit por IP e por `PX-ID`.
+
+O app só fala com o Worker. Se o arquivo `license-service.txt` ao lado do `.exe` não existir, nada é enviado e o
+comportamento continua exatamente o da v0.66.0 (validação local). A URL é opt-in, pelo mesmo padrão de `sem-update.txt`.
+
+## 4. Supabase
+
+### Tabelas (conceituais)
+
+- `profiles` — `user_id` (FK Auth), `display_name`, `role` (`seller` | `customer`), `created_at`.
+- `licenses` — `id`, `key_hash` (SHA-256 da chave, único), `holder_name`, `machine_id`, `expires_utc`,
+  `issued_by`, `issued_at`, `note`, `revoked_at`, `revoked_reason`.
+- `activations` — `license_id` (FK), `machine_id`, `first_seen_utc`, `last_seen_utc`, `last_counted_utc`,
+  `usage_count`, `active`. Chave única em `(license_id, machine_id)`; uma linha por máquina.
+- `audit` — `actor`, `action` (`issue`, `revoke`, `reset_activation`), `license_id`, `detail`, `at`.
+  Sem chave completa nos logs, só prefixo do hash e ID.
+
+### RLS
+
+- Cliente: `SELECT` apenas em `licenses` ligadas ao seu `user_id` (ou nenhuma, se optarmos por login só do vendedor).
+- Cliente: **nenhum** `INSERT/UPDATE/DELETE` direto. Emissão, revogação e ativação só por Edge Function com `service_role`.
+- Vendedor: leitura e escrita nas próprias emissões; ações sensíveis (`revoke`) exigem MFA recente.
+
+### Auth
+
+- Vendedor: e-mail fixo + senha e MFA (TOTP). Sem login por chave de acesso pública.
+- Cliente: magic link, opcional. A ativação em si não depende de login — o `PX-ID` já amarra a máquina.
+
+## 5. Cloudflare Worker
+
+Rotas implementadas, todas HTTPS no domínio próprio:
+
+| Rota | Quem chama | Finalidade |
+|---|---|---|
+| `POST /v1/validate` | app PURGEX | Aplica limite de requisições e repassa para a Edge Function `validar-chave` |
+| `GET /v1/time` | app (somente diagnóstico) | Hora UTC do servidor |
+| `GET /v1/health` | monitoramento | Disponibilidade do serviço |
+
+Emissão, revogação e transferência ficam nas Edge Functions do Supabase (`emitir-chave`, `administrar`,
+`painel-dados`), protegidas por JWT de vendedor. O Worker não escreve no banco e não conhece a privada.
+
+Contrato de validação (exemplo):
+
+```json
+// pedido
+{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.67.0" }
+
+// resposta
+{
+  "ok": true,
+  "reason": "ok",
+  "name": "Cliente",
+  "expiresUtc": "2026-12-26T12:00:00Z",
+  "daysRemaining": 30,
+  "serverUtc": "2026-11-26T12:00:00Z",
+  "offlineTicket": "<base64 de JSON assinado>",
+  "usageCount": 3
+}
+```
+
+`reason`: `ok`, `invalid_signature`, `machine_mismatch`, `expired`, `revoked`, `activation_limit`, `rate_limited`.
+
+**Ticket offline**: JSON assinado com a mesma privada, contendo `m` (`PX-ID`), `e` (validade da chave),
+`t` (hora do servidor) e `g` (limite até quando o acesso offline é aceito, ex.: 7 dias). O app já sabe verificar esse
+formato com a chave pública embutida, então não precisa de nova infraestrutura criptográfica no cliente.
+
+O KV do Cloudflare é usado apenas para o limite de requisições por IP e por `PX-ID`. Revogação e uso são verificados
+a cada chamada na Edge Function, que é a fonte da verdade.
+
+### Contagem de uso
+
+Cada abertura do app com licença válida gera uma chamada a `/v1/validate`. A Edge Function grava `last_seen_utc` sempre
+e incrementa `usage_count` no máximo uma vez a cada 15 minutos por máquina (`now - last_counted_utc >= 15 min`).
+Assim o número representa dias de uso efetivo sem inflar quando o usuário reabre o app várias vezes seguidas.
+Aberturas sem conexão não entram na contagem — o ticket offline autoriza a abertura, mas não gera registro.
+
+## 5.1 Painel web do vendedor
+
+Arquivos em `cloudflare-worker\painel\`, servidos pelo próprio Worker como site estático. Visual idêntico ao app:
+fundo `#0C0C0C`, cartões `#1A1A1A`, texto branco e secundário cinza, fonte `Segoe UI`, selo `PURGEX` acima do título.
+
+- **Login**: e-mail + senha do Supabase Auth e opção de *magic link*. Apenas `SUPABASE_URL` e a chave `anon` aparecem
+  no front-end; `service_role` e segredos ficam fora do navegador.
+- **Emitir chave**: nome do cliente, ID da máquina, dias (0 = perpétua), código gerado e botão copiar.
+- **Chaves emitidas**: cliente, máquina, validade, **aberturas** (`usage_count`), último uso, situação e botão revogar.
+- Sessão expirada mostra mensagem discreta no próprio cartão; não há janelas de alerta do navegador.
+
+## 6. O que mudou no app
+
+(Implementado na v0.67.0, mas inativo até a configuração do servidor.)
+
+- Nova classe de serviço de licença: tenta `POST /v1/validate` com timeout de 4 s; a checagem acontece na abertura,
+  antes da janela principal, sem botão ou gate novo.
+- Ordem na abertura:
+  1. verificação local atual (assinatura + `PX-ID`), como hoje;
+  2. se houver conexão: validar online, salvar o ticket e usar `serverUtc` como hora efetiva;
+  3. se falhar: carregar o ticket salvo, verificar assinatura e usar `max(hora real, última vista, t do ticket)`;
+  4. se passou de `g`: bloquear com "Sem conexão e o prazo de validação offline terminou. Conecte para validar.".
+- Texto discreto na lateral, reaproveitando `LicenseStatusText`: `Válida até 26/12/2026 (faltam 30 dia(s)) · verificada online`.
+  Nada de botão novo, nada de gate novo.
+- **Nenhuma configuração local para estender a graça**: o prazo `g` vem assinado no ticket, então editar `settings.json`
+  não adianta.
+- Testes puros novos para: decodificar ticket, escolher `max` das horas, mensagens de `reason`, expiração da graça.
+- Texto de privacidade no README: o único contato externo envia chave, `PX-ID`, versão e hora da abertura; o servidor
+  registra só o contador de aberturas. Não há telemetria de páginas, ações, arquivos nem hardware além do `PX-ID`.
+
+## 7. Anti-relógio
+
+Hoje (v0.66.0): `license-clock.txt` guarda a maior data UTC vista localmente. Com o servidor:
+
+```
+efetiva = max(hora_real, license-clock.txt, ticket.t)
+```
+
+Como `t` vem dentro do ticket assinado, o usuário não consegue alterá-lo. Apagar os dois arquivos e ficar sem rede
+faz o app bloquear — é a decisão correta. Adiantar o relógio continua sem benefício, porque a chave vence antes.
+
+A emissão nunca usa a hora informada pelo cliente: `expires_utc` é calculado no servidor.
+
+## 8. Fluxos
+
+**Emissão (vendedor):** login com MFA → painel web informa nome, `PX-ID`, dias e observação → Edge Function assina,
+grava só o hash e metadados → mostra o código uma vez → vendedor envia ao cliente.
+
+**Ativação (cliente):** o app mostra o `PX-ID` → o cliente cola a chave → validação local de assinatura → chamada ao
+`/validate` → se `ok`, salvar `license.json` e o ticket.
+
+**Renovação:** emitir nova chave com mais dias e revogar a anterior. Mantém o histórico em `audit`.
+
+**Revogação:** grava `revoked_at` no Postgres. A próxima validação online bloqueia; o ticket offline continua aceito
+até `g` (prazo curto, documentado como limitação).
+
+**Troca de PC:** política padrão de uma ativação ativa. O vendedor usa a Edge Function `administrar` com
+`action: reset_activation` para liberar a anterior.
+
+## 9. Segurança e limites reais
+
+- **Vazamento da privada**: impossibilitado no cliente e no Worker; fica em segredo das Edge Functions. Ainda assim, prever rotação.
+  Rotação exige publicar nova chave pública no app e aceitar as antigas por um tempo; para isso, novas chaves podem
+  levar um campo `k` (id da chave) — o verificador atual ignora campos desconhecidos, então é compatível.
+- **Patch no `.exe`**: qualquer checagem no cliente pode ser burlada. Servidor não resolve isso; o que ele entrega de
+  verdade é revogação, limite de ativações e hora correta. Para revogação "real", o serviço teria que entregar algo
+  útil (por exemplo, as próprias atualizações) — fora deste escopo.
+- **Abuso do endpoint**: rate limit do Cloudflare por IP e por `PX-ID`, Turnstile no cadastro/painel, sem logs de chave
+  completa.
+- **RLS errado** é o risco mais provável: testar com usuário comum antes de publicar. `service_role` apenas no servidor.
+- **Disponibilidade**: se o Worker cair, o app entra no modo offline por até `g` dias. Monitorar `/v1/health`.
+
+## 10. Custos e operação
+
+Supabase e Cloudflare têm planos gratuitos que atendem volume pequeno; domínio próprio é recomendável. Não fixar
+valores ou limites exatos neste documento — confirmar no painel de cada serviço antes de decidir. O vendedor precisa
+de uma conta Supabase, um Worker e um domínio; a chave privada é migrada uma vez e guardada também em backup offline.
+
+## 11. Estado da implementação (v0.67.0)
+
+- **Pronto e versionado:** `supabase\` (schema, RLS, Edge Functions), `cloudflare-worker\` (Worker, config e painel web
+  no visual do app), `converter-chave-servidor.ps1`, `emitir-chaves.ps1/.bat`, `LicenseService.cs`, regras puras e testes.
+- **Não feito aqui:** criar contas, rodar o SQL, converter e subir segredos, deploy das funções e do Worker, apontar
+  domínio. Isso depende das suas credenciais; os READMEs de `supabase\` e `cloudflare-worker\` têm o passo a passo.
+- **Como ativar no app:** depois do deploy, colocar a URL do Worker em `license-service.txt` ao lado de `PurgeX.exe`.
+  Sem esse arquivo, nada muda em relação à v0.66.0.
+
+## 12. Decisões adotadas
+
+- Cliente **não precisa** de login para ativar: basta `PX-ID` + chave. Login é para o painel do vendedor.
+- Graça offline de **7 dias**, assinada no ticket.
+- **1 ativação ativa por chave**, com liberação manual para transferência.
+- Renovação gera chave nova; a antiga pode ser revogada manualmente.
+- Painel local `emitir-chaves.ps1` permanece como fallback de emergência.
+- **Em aberto (depende de você):** conta Supabase, conta Cloudflare, domínio, MFA do vendedor e onde guardar os segredos.
