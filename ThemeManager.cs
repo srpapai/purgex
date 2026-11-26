@@ -21,7 +21,7 @@ public static class ThemeManager
         ("LineStrong", "#3A3A3A", "#8A8A8A"),
         ("Fg", "#F5F5F5", "#111111"),
         ("Muted", "#8C8C8C", "#3F3F3F"),
-        ("Faint", "#4A4A4A", "#5C5C5C"),
+        ("Faint", "#7A7A7A", "#5C5C5C"),
         ("Accent", "#FF5544", "#C52121"),
         ("OnAccent", "#FFFFFF", "#FFFFFF"),
         ("AccentSoft", "#2A1210", "#FBE9E7"),

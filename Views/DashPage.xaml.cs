@@ -74,6 +74,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (IsVisible) ShowEvents();
     }
 
+    /// <summary>Primeiro trecho de um resumo salvo, tolerando registros antigos sem texto.</summary>
+    private static string FirstSummaryPart(string? summary)
+        => string.IsNullOrWhiteSpace(summary) ? "—" : summary.Split('·')[0].Trim();
+
     /// <summary>Eventos já registrados antes desta sessão (resultados de benchmark e verificações salvos).</summary>
     private IEnumerable<DashEvent> SavedEvents()
     {
@@ -93,8 +97,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 "disk" => ("", "Benchmark de disco"),
                 _ => ("", r.Test)
             };
-            string first = r.Summary.Split('·')[0].Trim();
-            string rest = r.Summary.Contains('·') ? r.Summary[(r.Summary.IndexOf('·') + 1)..].Trim() : "";
+            string first = FirstSummaryPart(r.Summary);
+            string rest = string.IsNullOrWhiteSpace(r.Summary)
+                ? ""
+                : r.Summary.Contains('·') ? r.Summary[(r.Summary.IndexOf('·') + 1)..].Trim() : "";
             yield return new DashEvent(icon, title, rest, first, r.Date);
         }
     }
@@ -284,7 +290,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         else { DashScore.Text = "—"; DashScoreDelta.Text = ""; DashScoreSub.Text = "rode o PURGEX BENCH para ter uma nota"; }
 
-        string Last(string test) => Runtime.Settings.BenchRecords.FirstOrDefault(r => r.Test == test)?.Summary.Split('·')[0].Trim() ?? "—";
+        string Last(string test) => Runtime.Settings.BenchRecords.FirstOrDefault(r => r.Test == test) is { } record
+            ? FirstSummaryPart(record.Summary)
+            : "—";
         var single = Runtime.Settings.BenchRuns.FirstOrDefault(r => r.Single != null)?.Single;
         DashScores.ItemsSource = new[]
         {
@@ -317,9 +325,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashChartLabel.Text = $"CPU · {name}";
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
         DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
-        var firstC = data.Select(cpu).FirstOrDefault(v => v != null);
+        // Uma única amostra não é tendência; mostrar "+0" sugeriria uma variação que não existe.
+        var firstC = data.Count >= 2 ? data.Select(cpu).FirstOrDefault(v => v != null) : null;
+        string window = data.Count >= 60 ? $"{data.Count / 60.0:0.#} min" : $"{data.Count} s";
         DashChartDelta.Text = cNow is float a && firstC is float b
-            ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {(range >= 60 ? $"{range / 60} min" : $"{range} s")}"
+            ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {window}"
             : cNow == null && metric != "load" ? "sem leitura da CPU (veja o aviso no menu)" : "coletando…";
         DashChartStats.Text = CoreLogic.RangeStatsText(
             data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
@@ -346,12 +356,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         {
             double v = yMin + (yMax - yMin) * k / 2, y = Y(v);
             DashChart.Children.Add(new Line { X1 = left, X2 = w, Y1 = y, Y2 = y, Stroke = (Brush)FindResource("Line"), StrokeDashArray = new DoubleCollection { 5, 5 } });
-            var lbl = new TextBlock { Text = $"{v:0}{unit.Trim()}", FontSize = 11, Foreground = faint, FontFamily = mono };
+            var lbl = new TextBlock { Text = $"{v:0} {unit.Trim()}", FontSize = 11, Foreground = faint, FontFamily = mono };
             Canvas.SetLeft(lbl, 0); Canvas.SetTop(lbl, y - 8);
             DashChart.Children.Add(lbl);
         }
         // Eixo de tempo
-        string[] xs = { range >= 60 ? $"-{range / 60} min" : $"-{range} s", range >= 120 ? $"-{range / 120} min" : $"-{range / 2} s", "agora" };
+        string[] xs = { $"-{range / 60.0:0.#} min", $"-{range / 120.0:0.#} min", "agora" };
         for (int k = 0; k < 3; k++)
         {
             var t = new TextBlock { Text = xs[k], FontSize = 11, Foreground = faint };

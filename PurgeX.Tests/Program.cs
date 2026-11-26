@@ -1026,6 +1026,12 @@ internal static class Program
             Assert.True(stats.Contains("máx 60"), stats);
             Assert.True(stats.Contains("3 amostras"), stats);
             Assert.True(CoreLogic.RangeStatsText(new double?[] { 40 }, " °C").Contains("coletando"));
+            // Sensores podem entregar NaN/Infinity: não podem corromper o resumo.
+            string sane = CoreLogic.RangeStatsText(new double?[] { 40, double.NaN, 50, double.PositiveInfinity, 60 }, " °C");
+            Assert.True(sane.Contains("mín 40"), sane);
+            Assert.True(sane.Contains("média 50"), sane);
+            Assert.True(sane.Contains("máx 60"), sane);
+            Assert.True(sane.Contains("3 amostras"), sane);
         });
 
         r.Test("Licença: relógio atrasado não volta no tempo", () =>
@@ -1068,6 +1074,14 @@ internal static class Program
             Assert.True(texto.Contains("Cliente"), texto);
             Assert.True(texto.Contains("30/11/2026"), texto);
             Assert.True(texto.Contains("4 dia(s)"), texto);
+        });
+
+        r.Test("Licença: chave no limite da validade não mostra dias positivos", () =>
+        {
+            var agora = new DateTime(2026, 11, 26, 12, 0, 0, DateTimeKind.Utc);
+            string texto = LicenseRules.StatusMessage("Cliente", agora, agora);
+            Assert.True(texto.Contains("vence hoje"), texto);
+            Assert.False(texto.Contains("dia(s)"), texto);
         });
 
         r.Test("Licença: chave perpétua não mostra dias", () =>

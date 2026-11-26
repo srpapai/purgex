@@ -170,7 +170,7 @@ public static class CoreLogic
     /// <summary>Resumo mínimo/médio/máximo de uma série já coletada, para o gráfico.</summary>
     public static string RangeStatsText(IEnumerable<double?> values, string unit)
     {
-        var v = values.Where(x => x.HasValue).Select(x => x!.Value).ToList();
+        var v = values.Where(x => x is double d && double.IsFinite(d)).Select(x => x!.Value).ToList();
         if (v.Count < 2) return "coletando…";
         return $"mín {v.Min():0.#}{unit} · média {v.Average():0.#}{unit} · máx {v.Max():0.#}{unit} · {v.Count} amostras";
     }

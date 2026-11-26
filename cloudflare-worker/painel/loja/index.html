@@ -28,23 +28,23 @@
       <h2>2. Seus dados</h2>
       <p class="hint">O ID da máquina aparece na tela de ativação do PURGEX.</p>
 
-      <form id="checkoutForm" novalidate>
+      <form id="checkoutForm">
         <div class="grid">
           <label class="field" for="nameInput">
             <span>Nome completo</span>
-            <input id="nameInput" type="text" autocomplete="name" placeholder="Nome e sobrenome">
+            <input id="nameInput" type="text" autocomplete="name" placeholder="Nome e sobrenome" required>
           </label>
           <label class="field" for="taxIdInput">
             <span>CPF ou CNPJ</span>
-            <input id="taxIdInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Somente números">
+            <input id="taxIdInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Somente números" required>
           </label>
           <label class="field" for="emailInput">
             <span>E-mail para receber a chave</span>
-            <input id="emailInput" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+            <input id="emailInput" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
           </label>
           <label class="field" for="machineInput">
             <span>ID da máquina</span>
-            <input id="machineInput" type="text" autocomplete="off" spellcheck="false" placeholder="PX-0123456789ABCDEF">
+            <input id="machineInput" type="text" autocomplete="off" spellcheck="false" placeholder="PX-0123456789ABCDEF" required>
           </label>
         </div>
 

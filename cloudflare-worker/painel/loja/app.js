@@ -16,6 +16,7 @@ const pixText = document.getElementById('pixText');
 const pixStatus = document.getElementById('pixStatus');
 
 let requestId = null;
+let requestMachineId = null;
 let reference = null;
 let pollTimer = null;
 
@@ -84,7 +85,12 @@ async function loadPlans() {
       planList.appendChild(label);
     });
   } catch (error) {
-    setStatus(formStatus, describe(error), 'error');
+    // O erro é da lista de planos: mostrar aqui, senão o cartão 1 fica preso em "Carregando…".
+    const message = document.createElement('p');
+    message.className = 'muted';
+    message.textContent = describe(error);
+    planList.replaceChildren(message);
+    payBtn.disabled = true;
   }
 }
 
@@ -132,13 +138,24 @@ form.addEventListener('submit', async (event) => {
 
   payBtn.disabled = true;
   setStatus(formStatus, 'Gerando cobrança…');
-  if (!requestId) {
+  const machineId = document.getElementById('machineInput').value.trim();
+  // O requestId só é reaproveitado para a MESMA máquina: trocar o ID não pode
+  // recuperar uma cobrança emitida para outro computador.
+  if (!requestId || requestMachineId !== machineId) {
     try {
-      requestId = sessionStorage.getItem('purgex-request-id') || crypto.randomUUID();
-      sessionStorage.setItem('purgex-request-id', requestId);
+      const savedId = sessionStorage.getItem('purgex-request-id');
+      const savedMachine = sessionStorage.getItem('purgex-request-machine');
+      if (savedId && savedMachine === machineId) {
+        requestId = savedId;
+      } else {
+        requestId = crypto.randomUUID();
+        sessionStorage.setItem('purgex-request-id', requestId);
+        sessionStorage.setItem('purgex-request-machine', machineId);
+      }
     } catch {
       requestId = crypto.randomUUID();
     }
+    requestMachineId = machineId;
   }
 
   try {
@@ -149,7 +166,7 @@ form.addEventListener('submit', async (event) => {
       name: document.getElementById('nameInput').value,
       taxId: document.getElementById('taxIdInput').value,
       email: document.getElementById('emailInput').value,
-      machineId: document.getElementById('machineInput').value,
+      machineId,
     });
 
     reference = data.reference;

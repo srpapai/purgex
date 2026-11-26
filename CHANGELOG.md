@@ -8,7 +8,10 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Novas Edge Functions `loja-api` e `webhook-pagbank` + tabela `store_orders` com RLS. O webhook confere `x-authenticity-token` e o valor pago antes de emitir.
 - O Worker passa a ter `/v1/loja` com limite próprio, separado das aberturas do app. Nenhuma credencial entra no Worker, no painel ou no repositório.
 - Link discreto **Pague com Pix** na tela de ativação: sem novo `x:Name`, `Tag`, `AutomationId` ou gate; a tranca continua a mesma.
-- **Validação até aqui:** build sem avisos, 125 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+- Polimento do dashboard e da loja: resumo de benchmark tolera registros antigos, contraste do texto discreto no tema escuro, resumo de sensores ignora `NaN`/`Infinity`, rótulos do gráfico sempre em minutos e variação só com duas amostras.
+- Loja: erro ao carregar planos aparece no cartão certo e desabilita o pagamento; campos obrigatórios validados no navegador; `requestId` só é reaproveitado para a mesma máquina.
+- Stress test: dica “0 = sem limite” visível e anti-aliasing “Desligado” em português.
+- **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.68.0
 

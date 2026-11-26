@@ -4,7 +4,9 @@
 - **Emissão automática**: o webhook valida a assinatura do PagBank, confere o valor pago, assina a chave com a mesma privada e dispara o e-mail. Nada de token ou chave privada no Worker, no navegador ou no repositório.
 - **Sem falha aberta**: cobrança duplicada é evitada por `requestId`; pagamento com valor divergente vai para conferência; e-mail falho fica marcado para o vendedor.
 - **Link discreto na ativação**: “Pague com Pix” abre a loja. Nenhum gate, ID de automação, registry ou `settings.json` novo; 33 verificações oficiais intactas.
-- **Validação até aqui:** build com 0 avisos/0 erros, 125 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+- **Dashboard mais legível**: texto discreto com mais contraste no tema escuro, gráfico com rótulos consistentes em minutos e sem “+0 °C” quando há uma só amostra.
+- **Loja mais segura**: sem plano carregado o botão de pagamento fica desativado; os campos são validados antes de chamar o servidor; trocar o ID da máquina gera nova cobrança em vez de reaproveitar a antiga.
+- **Validação até aqui:** build com 0 avisos/0 erros, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.68.0
 
