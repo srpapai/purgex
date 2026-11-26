@@ -29,12 +29,8 @@ public partial class MainWindow
     {
         if (!_settings.AdvancedMode)
         {
-            var r = MessageBox.Show(
-                "Ativar o modo avançado?\n\n" +
-                "Ele libera ações como restaurar configurações, alterar drivers e reservas de COM, aplicar OC, " +
-                "reiniciar na BIOS e rodar testes de carga. Essas ações podem mudar o PC de forma permanente.\n\nContinuar?",
-                "PURGEX · Modo avançado", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
+            var dialog = new AdvancedConfirmWindow { Owner = this };
+            if (dialog.ShowDialog() != true) return;
         }
         // O usuário pode ter chegado aqui depois de uma lista assíncrona criar novos botões.
         ApplyAdvancedMode(!_settings.AdvancedMode, discover: true);

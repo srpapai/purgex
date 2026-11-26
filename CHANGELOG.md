@@ -2,6 +2,13 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.62.0
+
+- **Startup mais rápido**: WMI e GPU em paralelo; LHM dividido entre grupo inicial (CPU/GPU/placa-mãe) e grupo tardio (memória/discos/rede/controladores), sem bloquear a janela. Hardware pronto caiu de ~3,6 s para ~1,8 s.
+- **Confirmação do modo avançado com o tema do app**, com botões Sim/Cancelar nomeados e os mesmos 48 gates.
+- **Setas de menu corrigidas** nos guias de OC e na dica do OpenRGB; varredura de 22 páginas sem controles sem nome, sem estouro horizontal e sem textos de interface em inglês.
+- **Validação**: build sem avisos, 110 testes, 33 verificações UIAutomation, 22 páginas de layout/texto e 7 checagens do diálogo, com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.61.0
 
 - **Gráfico com resumo**: mínimo, média e máximo do período, ao lado da quantidade de amostras, calculados das amostras já em memória.

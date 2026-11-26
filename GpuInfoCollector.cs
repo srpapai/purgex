@@ -84,11 +84,21 @@ public static class GpuInfoCollector
     public static List<GpuInfo> Collect()
     {
         var result = new List<GpuInfo>();
-        var adapters = Dxgi.Enumerate();
-        var nvDevices = Nvml.Devices();
 
-        using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_VideoController");
-        foreach (ManagementObject vc in searcher.Get())
+        // DXGI, NVML e WMI não dependem uns dos outros. Antes eram três esperas seguidas na abertura.
+        List<Dxgi.Adapter> adapters = new();
+        List<(IntPtr Handle, Nvml.PciInfo Pci)> nvDevices = new();
+        List<ManagementObject> controllers = new();
+        Parallel.Invoke(
+            () => adapters = Dxgi.Enumerate(),
+            () => nvDevices = Nvml.Devices(),
+            () =>
+            {
+                using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_VideoController");
+                controllers = searcher.Get().Cast<ManagementObject>().ToList();
+            });
+
+        foreach (ManagementObject vc in controllers)
         {
             try { result.Add(Build(vc, adapters, nvDevices)); }
             catch (Exception ex)

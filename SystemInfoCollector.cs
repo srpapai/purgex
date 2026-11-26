@@ -7,22 +7,28 @@ public static class SystemInfoCollector
 {
     public static List<InfoNode> Collect()
     {
-        var roots = new List<InfoNode>();
-        Safe(roots, "Sistema operacional", CollectOs);
-        Safe(roots, "Placa-mãe e BIOS", CollectBoard);
-        Safe(roots, "Processador", CollectCpu);
-        Safe(roots, "Memória RAM", CollectRam);
-        Safe(roots, "Placa de vídeo", CollectGpu);
-        Safe(roots, "Armazenamento", CollectDisks);
-        return roots;
+        // Cada grupo faz Consultas WMI independentes; rodá-los em paralelo corta a espera da abertura.
+        // O resultado volta na ordem original: a página não muda e um bloco com erro não afeta os outros.
+        (string Title, Action<InfoNode> Fill)[] groups =
+        [
+            ("Sistema operacional", CollectOs),
+            ("Placa-mãe e BIOS", CollectBoard),
+            ("Processador", CollectCpu),
+            ("Memória RAM", CollectRam),
+            ("Placa de vídeo", CollectGpu),
+            ("Armazenamento", CollectDisks),
+        ];
+        var slots = new InfoNode[groups.Length];
+        Parallel.For(0, groups.Length, i => slots[i] = Safe(groups[i].Title, groups[i].Fill));
+        return slots.ToList();
     }
 
-    private static void Safe(List<InfoNode> roots, string title, Action<InfoNode> fill)
+    private static InfoNode Safe(string title, Action<InfoNode> fill)
     {
         var node = new InfoNode { Header = title };
         try { fill(node); }
         catch (Exception ex) { node.Add("Erro ao ler", ex.Message); }
-        roots.Add(node);
+        return node;
     }
 
     private static IEnumerable<ManagementObject> Query(string wql)

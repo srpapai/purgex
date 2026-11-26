@@ -314,7 +314,7 @@ public partial class MainWindow : Window
         {
             try { await _monitor.OpenAsync(); }
             catch (Exception ex) { PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
-            App.Mark("hw: sensores (LHM)");
+            App.Mark($"hw: sensores (LHM {_monitor.OpenMs} ms)");
             _monitor.Refresh();
             UpdateCpuSensorWarning();
             PageSensors.AddCategoryChips();
@@ -341,6 +341,21 @@ public partial class MainWindow : Window
         foreach (string page in _pendingPageInit.ToArray()) EnsurePageReady(page);
         _pendingPageInit.Clear();
         // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
+        if (_currentPage == "PageDiag") PageDiag.Reload();
+        // Memória/discos/rede/controladores entram depois: o dashboard já está pronto e a leitura
+        // não compete com WMI/NVML da abertura. A grade de sensores é atualizada ao terminar.
+        _ = LoadExtendedSensorsAsync();
+    }
+
+    private async Task LoadExtendedSensorsAsync()
+    {
+        try { await _monitor.OpenExtendedAsync(); }
+        catch { return; } // sensores opcionais não podem derrubar a janela
+        App.Mark($"hw: sensores estendidos ({_monitor.ExtendedOpenMs} ms)");
+        _monitor.Refresh();
+        PageSensors.AddMissingCategoryChips();
+        PageSensors.UpdateStatus();
+        // O diagnóstico lista as fontes: se estiver aberto, reflete também o grupo que chegou depois.
         if (_currentPage == "PageDiag") PageDiag.Reload();
     }
 

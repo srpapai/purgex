@@ -7,34 +7,65 @@ namespace PurgeX;
 public sealed class SensorMonitor : IDisposable
 {
     private readonly Computer _computer;
+    private readonly Computer _extended;
     private readonly Dictionary<string, SensorRow> _index = new();
     private volatile bool _open;
+    private volatile bool _extendedOpen;
 
     public ObservableCollection<SensorRow> Rows { get; } = new();
     public bool IsOpen => _open;
+    public bool ExtendedOpen => _extendedOpen;
+    /// <summary>Duração da detecção, para o diagnóstico com --profile.</summary>
+    public long OpenMs { get; private set; }
+    public long ExtendedOpenMs { get; private set; }
 
     public SensorMonitor()
     {
+        // O arranque precisa só de CPU/GPU/placa-mãe. Sensores de memória custam ~2 s quando o app
+        // roda elevado; discos, rede e controladores também são lentos. Todos entram depois,
+        // quando o dashboard já está na tela. A RAM do dashboard vem de Optimizer.MemoryStatus().
         _computer = new Computer
         {
             IsCpuEnabled = true,
             IsGpuEnabled = true,
+            IsMotherboardEnabled = true
+        };
+        _extended = new Computer
+        {
             IsMemoryEnabled = true,
-            IsMotherboardEnabled = true,
             IsStorageEnabled = true,
             IsNetworkEnabled = true,
             IsControllerEnabled = true
         };
     }
 
-    /// <summary>Detecta o hardware (leva de 0,5 a alguns segundos) fora da thread da janela. Até terminar, Refresh não faz nada.</summary>
-    public Task OpenAsync() => Task.Run(() => { _computer.Open(); _open = true; });
+    /// <summary>Detecta CPU/GPU/placa-mãe fora da thread da janela. Até terminar, Refresh não faz nada.</summary>
+    public Task OpenAsync() => Task.Run(() =>
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        _computer.Open();
+        OpenMs = sw.ElapsedMilliseconds;
+        _open = true;
+    });
+
+    /// <summary>Completa com memória, discos, rede e controladores depois da abertura; nunca bloqueia o dashboard.</summary>
+    public Task OpenExtendedAsync() => Task.Run(() =>
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        _extended.Open();
+        ExtendedOpenMs = sw.ElapsedMilliseconds;
+        _extendedOpen = true;
+    });
 
     public void Refresh()
     {
-        if (!_open) return;
-        foreach (var hw in _computer.Hardware)
-            Walk(hw);
+        if (_open)
+            foreach (var hw in _computer.Hardware)
+                Walk(hw);
+        if (_extendedOpen)
+            foreach (var hw in _extended.Hardware)
+                Walk(hw);
+        if (!_open && !_extendedOpen) return;
     }
 
     private void Walk(IHardware hw)
@@ -133,5 +164,6 @@ public sealed class SensorMonitor : IDisposable
     public void Dispose()
     {
         if (_open) _computer.Close();
+        if (_extendedOpen) _extended.Close();
     }
 }

@@ -198,7 +198,7 @@ public partial class IntegPage : UserControl
             else
             {
                 OrgbStatus.Text = "OpenRGB: " + status + " Ele cobre MSI Mystic Light, Gigabyte RGB Fusion, ASUS Aura e outras marcas: abra o OpenRGB e ligue o servidor " +
-                                  "(aba SDK Server ? Start Server), ou use o botão ao lado. Feche antes o MSI Center, o Armoury Crate e o RGB Fusion, que disputam os mesmos controladores.";
+                                  "(aba SDK Server › Start Server), ou use o botão ao lado. Feche antes o MSI Center, o Armoury Crate e o RGB Fusion, que disputam os mesmos controladores.";
             }
             Diag("OpenRGB · " + status);
             foreach (var d in devs) Diag($"  {d.Name} · {d.Detail}");

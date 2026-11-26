@@ -56,6 +56,18 @@ public partial class SensorsPage : UserControl
         RefreshSources();
     }
 
+    /// <summary>Inclui categorias que chegaram depois (discos/rede), sem limpar busca ou seleção do usuário.</summary>
+    public void AddMissingCategoryChips()
+    {
+        if (Monitor is null) return;
+        var existing = new HashSet<string>(
+            CategoryChips.Children.OfType<RadioButton>().Select(r => r.Content?.ToString() ?? ""),
+            StringComparer.OrdinalIgnoreCase);
+        foreach (string category in Monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
+            if (!existing.Contains(category)) AddChip(category, category);
+        RefreshSources();
+    }
+
     public void RefreshSources()
     {
         if (SensorSources == null) return;

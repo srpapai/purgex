@@ -1,3 +1,11 @@
+## Novidades da v0.62.0
+
+- **Abertura mais rápida**: os grupos WMI e as fontes da GPU (DXGI/NVML/WMI) agora são coletados em paralelo, mantendo a ordem das categorias e o tratamento de erro por bloco. O LibreHardwareMonitor foi dividido: CPU/GPU/placa-mãe abrem com a janela; memória, discos, rede e controladores entram logo depois, sem bloquear o dashboard. O hardware fica pronto em ~1,8 s (antes ~3,6 s) e a janela continua aparecendo em ~1 s.
+- **Sensores completos preservados**: a grade passa de 116 para 194 leituras quando o grupo tardio termina, com novos chips de categoria e status atualizados. A RAM do cartão iniciante continua vindo de `Optimizer.MemoryStatus()`, sem depender do sensor tardio.
+- **Caixa de aviso do modo avançado com o tema do app**: a confirmação deixou de ser o `MessageBox` do Windows e passou a ser uma janela própria com `Bg`, `CardBorder`, `Accent` e botões **Sim**/**Cancelar** nomeados na UIA. O caminho de confirmação, os 48 gates e a preferência gravada continuam os mesmos; cancelar não entra no modo avançado.
+- **Textos e enquadramento revisados**: as setas corrompidas nos guias de overclock e na dica do OpenRGB voltaram a ser `›`. Varredura das 22 páginas em `1320x840`: 0 controles sem nome, 0 elementos fora da largura da janela e 0 textos de interface em inglês soltos; o diálogo novo fechou 8/8, com os botões dentro do cartão.
+- **Validação**: build com 0 avisos/0 erros, 110 testes de lógica, 33 verificações UIAutomation, 22 páginas de layout/texto, 7 checagens do diálogo, sondas dedicadas e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.61.0
 
 - **Mínimo, média e máximo no gráfico**: abaixo da legenda CPU/GPU aparece o resumo do período escolhido (1/5/15 min e temperatura/carga/consumo), com a quantidade de amostras. A regra pura `CoreLogic.RangeStatsText` calcula os valores já coletados, sem nova leitura de hardware.
