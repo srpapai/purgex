@@ -11,6 +11,7 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Webhook PagBank: respostas 204 sem corpo do PostgREST não viram mais 500 depois da emissão da chave, o que podia provocar reenvio e emissão duplicada.
 - Mantém tudo o que chegou na v0.69.0: loja `/loja/`, Pix via PagBank, emissão por e-mail e o polimento do lote A.
 - **Sem mudança na tranca:** mesmos 48 gates, `TrialDays = 0`, 33 verificações UIAutomation e privacidade/telemetria em Otimização.
+- Painel web e loja `/loja/` redesenhados: barra superior, hierarquia visual mais clara, cartões com profundidade, planos em destaque, resumo lateral e dúvidas frequentes. Rotas, IDs, chamadas à API e segredos continuam exatamente os mesmos.
 - **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.69.0

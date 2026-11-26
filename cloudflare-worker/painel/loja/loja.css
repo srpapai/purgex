@@ -1,21 +1,69 @@
-/* PURGEX — ajustes da loja, sobre o tema do painel (../styles.css). */
-.heading { max-width: 720px; }
+/* PURGEX — loja pública. Sobre o design system do painel (../styles.css). */
 
+.hero--store { margin-bottom: 26px; }
+.hero--store .subtitle { max-width: 700px; }
+
+.trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 13px;
+}
+
+.trust::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+
+.store-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.store-main > .card:last-child { margin-bottom: 0; }
+.store-aside { position: sticky; top: 88px; }
+
+.store-aside .card { margin-bottom: 16px; }
+.store-aside .card:last-child { margin-bottom: 0; }
+
+/* ---------- Planos ---------- */
 .plans {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .plan {
   position: relative;
+  overflow: hidden;
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 16px;
+  border-radius: 14px;
+  padding: 18px 16px 16px;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
+
+.plan:hover { border-color: #48505C; transform: translateY(-2px); }
 
 .plan input {
   position: absolute;
@@ -29,34 +77,207 @@
 
 .plan:has(input:checked) {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: linear-gradient(180deg, var(--accent-soft), var(--field) 70%);
+  box-shadow: 0 0 0 1px var(--accent-soft), 0 12px 28px rgba(255, 90, 69, 0.12);
 }
 
 .plan:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.plan strong { display: block; font-size: 18px; font-weight: 600; }
-.plan span { color: var(--muted); font-size: 12px; }
+.plan::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: transparent;
+}
 
-.muted { color: var(--muted); }
+.plan:has(input[value="90"])::before {
+  content: "MAIS ESCOLHIDO";
+  inset: 0 auto auto 0;
+  height: auto;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-radius: 0 0 8px 0;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 4px 9px;
+}
 
+.plan::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+
+.plan:has(input:checked)::after {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.plan strong {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 6px 0 8px;
+  text-transform: uppercase;
+}
+
+.plan span {
+  display: block;
+  color: var(--fg);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.plan span::after {
+  content: " por vez";
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ---------- Checkout ---------- */
+.checkout-note {
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 0 18px;
+  padding: 9px 12px;
+}
+
+.form-card .grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+.form-card .actions .button { min-width: 210px; }
+
+/* ---------- Pix ---------- */
 .pix {
   display: grid;
-  grid-template-columns: 216px 1fr;
-  gap: 20px;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 22px;
   align-items: start;
 }
 
 .pix img {
   width: 200px;
   height: 200px;
-  padding: 8px;
-  border-radius: 10px;
-  background: #FFFFFF;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
-.pix-code textarea { min-height: 108px; }
+.pix-code textarea { min-height: 118px; }
+.pix-code .field { margin-bottom: 8px; }
+
+.step-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 15px;
+}
+
+.step { display: flex; gap: 11px; align-items: flex-start; }
+
+.step-num {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.step strong { display: block; font-size: 12px; margin-bottom: 2px; }
+.step span { display: block; color: var(--muted); font-size: 11px; }
+
+.benefit-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.benefit-list li {
+  display: flex;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.benefit-list li::before {
+  content: "✓";
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.benefit-list b { color: var(--fg); font-weight: 600; }
+
+/* ---------- Dúvidas ---------- */
+.faq { padding-bottom: 12px; }
+.faq details { border-bottom: 1px solid var(--line-soft); }
+.faq details:last-child { border-bottom: 0; }
+
+.faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 0;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+
+.faq summary::after {
+  content: "+";
+  float: right;
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.faq details[open] summary::after { content: "−"; }
+
+.faq p {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 0 0 14px;
+  max-width: 780px;
+}
+
+@media (max-width: 900px) {
+  .store-layout { grid-template-columns: 1fr; }
+  .store-aside { position: static; }
+}
 
 @media (max-width: 640px) {
   .pix { grid-template-columns: 1fr; }
   .pix img { margin: 0 auto; }
+  .topnav { display: none; }
+  .form-card .actions .button { min-width: 0; }
 }
