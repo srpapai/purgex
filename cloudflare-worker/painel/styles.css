@@ -372,15 +372,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .button--primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  /* Tom mais escuro do mesma identidade: branco sobre #FF5544 nao atinge 4.5:1. */
+  background: #D93A2B;
+  border-color: #D93A2B;
   box-shadow: 0 8px 22px rgba(255, 85, 68, 0.22);
   color: #fff;
 }
 
 .button--primary:hover:not(:disabled) {
-  background: #FF6A5A;
-  border-color: #FF6A5A;
+  background: #C93124;
+  border-color: #C93124;
 }
 
 .button--outline { border-color: #3B424D; }
@@ -622,7 +623,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   padding: 5px 10px;
 }
 
-.period-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.period-switch button[aria-pressed="true"] { background: #D93A2B; color: #fff; }
 .period-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .mini-bars {
