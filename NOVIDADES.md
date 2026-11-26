@@ -1,7 +1,9 @@
 ## Novidades da v0.70.0
 
 - **Visual mais moderno, mesma estrutura:** fundo, painéis e cartões ganharam mais profundidade; linhas e textos discretos ficaram mais legíveis; cantos de cartões, botões e chips ficaram mais fechados.
-- **Dashboard:** os dois cartões principais ganharam uma sombra suave e os subtítulos são cortados com elipse em vez de invadir o espaço ao lado. Nada de controle novo: os 33 testes oficiais e as 48 gates continuam iguais.
+- **Dashboard:** os cartões ganharam profundidade pela paleta e pelas bordas, e os subtítulos dinâmicos quebram linha em vez de invadir o espaço ao lado. Nada de controle novo: os 33 testes oficiais e as 48 gates continuam iguais.
+- **Ajustes finos:** eventos de “hoje” viram data depois da meia-noite, Enter ativa a chave e um item de saúde que o Windows não deixa ler aparece como “não foi possível consultar” em vez de sumir.
+- **Loja mais confiável:** uma resposta vazia do banco não derruba mais o webhook depois da chave emitida, e a implantação agora termina com falha se algum endpoint não responder.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
 
 ## Novidades da v0.69.0

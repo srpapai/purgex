@@ -40,7 +40,7 @@
                     </Border>
 
                     <TextBlock Text="CHAVE DE ATIVAÇÃO" Style="{StaticResource Label}"/>
-                    <TextBox x:Name="TxtKey" Height="72" AcceptsReturn="True" TextWrapping="Wrap"
+                    <TextBox x:Name="TxtKey" Height="72" AcceptsReturn="False" TextWrapping="Wrap"
                              Tag="Cole aqui a chave recebida" Margin="0,0,0,10"/>
                     <TextBlock x:Name="StatusText" Foreground="{DynamicResource Muted}" FontSize="12"
                                TextWrapping="Wrap" MinHeight="36"/>
@@ -51,7 +51,7 @@
                 <Button x:Name="BtnExit" Style="{StaticResource OutlineButton}" Content="SAIR"
                         Padding="22,9" Click="BtnExit_Click"/>
                 <Button x:Name="BtnActivate" Style="{StaticResource PrimaryButton}" Content="ATIVAR"
-                        Padding="26,9" Margin="8,0,0,0" Click="BtnActivate_Click"/>
+                        Padding="26,9" Margin="8,0,0,0" IsDefault="True" Click="BtnActivate_Click"/>
             </StackPanel>
         </Grid>
     </Border>

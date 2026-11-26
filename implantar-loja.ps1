@@ -56,6 +56,7 @@ $checks = @(
     @{ Url = "$base/loja/"; Method = 'GET'; Name = 'pagina da loja' },
     @{ Url = "$base/v1/loja"; Method = 'POST'; Name = 'planos'; Body = '{"action":"planos"}' }
 )
+$failed = 0
 foreach ($check in $checks) {
     try {
         $params = @{ Uri = $check.Url; Method = $check.Method; TimeoutSec = 20; UseBasicParsing = $true }
@@ -64,7 +65,9 @@ foreach ($check in $checks) {
         Write-Output "OK  $($check.Name): HTTP $([int]$response.StatusCode)"
     } catch {
         Write-Output "FALHA $($check.Name): $($_.Exception.Message)"
+        $failed++
     }
 }
 
+if ($failed -gt 0) { throw "$failed verificacao(oes) falharam; nao considere a implantacao concluida." }
 Write-Output 'IMPLANTAÇÃO CONCLUÍDA. Próximo: teste Pix -> PAID -> chave -> e-mail em sandbox.'

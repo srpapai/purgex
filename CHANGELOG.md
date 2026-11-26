@@ -5,7 +5,10 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 ## Novidades da v0.70.0
 
 - Modernização visual segura: paleta com mais profundidade (`Bg`, `Panel`, `Card`, linhas e textos), cantos levemente mais fechados em cartões, botões e chips e contraste ajustado no texto discreto.
-- Dashboard: sombra suave nos dois cartões principais e subtítulos com elipse quando o texto não cabe. Nenhum controle, `x:Name`, `Tag` ou `AutomationId` novo.
+- Dashboard: profundidade dos cartões pela paleta e pelas bordas (sem `DropShadowEffect`, que custaria renderização no gráfico e deixaria halo no tema claro); subtítulos curtos com elipse e textos dinâmicos quebrando linha. Nenhum controle, `x:Name`, `Tag` ou `AutomationId` novo.
+- Segunda passada: eventos do dashboard passam a mostrar `dd/MM` após a meia-noite, a recomendação é calculada uma vez por ciclo e leituras indisponíveis de saúde aparecem como “não foi possível consultar” em vez de sumir.
+- Ativação com Enter no campo da chave e nome acessível no botão de detalhes do dashboard. Helpers locais gravam tokens de Supabase/Cloudflare mesmo sem o arquivo da loja; `implantar-loja.ps1` termina com falha se algum endpoint não responder.
+- Webhook PagBank: respostas 204 sem corpo do PostgREST não viram mais 500 depois da emissão da chave, o que podia provocar reenvio e emissão duplicada.
 - Mantém tudo o que chegou na v0.69.0: loja `/loja/`, Pix via PagBank, emissão por e-mail e o polimento do lote A.
 - **Sem mudança na tranca:** mesmos 48 gates, `TrialDays = 0`, 33 verificações UIAutomation e privacidade/telemetria em Otimização.
 - **Validação até aqui:** build sem avisos, 126 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.

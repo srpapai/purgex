@@ -8,21 +8,24 @@ param(
 # O valor é lido da area de transferencia, gravado no arquivo LOCAL e nunca exibido.
 $ErrorActionPreference = 'Stop'
 
-$file = Join-Path $env:LOCALAPPDATA 'PurgeX-segredos\pagbank-loja.env'
-if (-not (Test-Path -LiteralPath $file)) { throw "Arquivo ausente: $file" }
-
+$secretsDir = Join-Path $env:LOCALAPPDATA 'PurgeX-segredos'
 $value = (Get-Clipboard -Raw).Trim()
 if ([string]::IsNullOrWhiteSpace($value)) { throw 'Area de transferencia vazia. Copie o valor antes de rodar.' }
 if ($value -match '[\r\n]') { throw 'A area de transferencia contem mais de uma linha.' }
 
-# Tokens de CLI ficam em arquivos proprios, com o mesmo nome usado por implantar-loja.ps1.
+# Tokens de CLI ficam em arquivos proprios e nao dependem da loja:
+# o assistente pode grava-los antes mesmo de existir pagbank-loja.env.
 if ($Name -in @('SUPABASE_TOKEN', 'CLOUDFLARE_TOKEN')) {
+    if (-not (Test-Path -LiteralPath $secretsDir)) { New-Item -ItemType Directory -Path $secretsDir -Force | Out-Null }
     $tokenName = if ($Name -eq 'SUPABASE_TOKEN') { 'supabase-token.txt' } else { 'cloudflare-token.txt' }
-    $tokenFile = Join-Path $env:LOCALAPPDATA ('PurgeX-segredos\' + $tokenName)
+    $tokenFile = Join-Path $secretsDir $tokenName
     [IO.File]::WriteAllText($tokenFile, $value, (New-Object Text.UTF8Encoding($false)))
     Write-Output "OK  $Name gravado no arquivo local. Valor nao exibido."
     return
 }
+
+$file = Join-Path $secretsDir 'pagbank-loja.env'
+if (-not (Test-Path -LiteralPath $file)) { throw "Arquivo ausente: $file" }
 
 if ($Name -like 'PLAN_*_CENTS') {
     $number = 0

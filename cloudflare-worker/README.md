@@ -89,6 +89,10 @@ a resposta é:
 
 As chaves do KV expiram automaticamente após 70 segundos. Nenhuma resposta é cacheada (`cache-control: no-store`).
 
+O contador usa `get` seguido de `put` no KV: é **best-effort**, então rajadas simultâneas podem ultrapassar o limite
+por algumas chamadas. O limite não é a única barreira — a validação da assinatura e as regras da licença continuam
+no Supabase. Para contagem estritamente atômica seria preciso um Durable Object; não há isso hoje.
+
 ## Exemplos com curl
 
 Substitua `SEU-WORKER.example.com` pelo domínio do seu Worker. Não cole uma chave real em comandos compartilhados.
@@ -103,7 +107,7 @@ curl -X POST https://SEU-WORKER.example.com/v1/validate \
 
 # Pré-voo CORS
 curl -i -X OPTIONS https://SEU-WORKER.example.com/v1/validate \
-  -H "origin: https:// SEU-WORKER.example.com" \
+  -H "origin: https://SEU-WORKER.example.com" \
   -H "access-control-request-method: POST"
 ```
 

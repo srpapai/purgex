@@ -41,6 +41,9 @@ export async function db<T = any>(path: string, init: RequestInit = {}): Promise
   headers.set('Content-Type', 'application/json');
   const res = await fetch(`${supabaseUrl}${path}`, { ...init, headers });
   if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error');
+  // PostgREST responde 204 sem corpo quando a escrita usa Prefer: return=minimal.
+  // Tentar res.json() nesse caso gerava 500 depois da emissão da chave e o webhook era reenviado.
+  if (res.status === 204 || !(res.headers.get('content-type') ?? '').includes('application/json')) return [] as T;
   return await res.json() as T;
 }
 

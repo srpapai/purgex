@@ -230,18 +230,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         UpdateDashComponents(mem);
         UpdateDashRings(mem);
         UpdateBeginnerIndicators(mem);
-        UpdateBeginnerRecommendation(mem);
-        if (full)
-        {
-            UpdateDashScores();
-            ShowEvents();
-        }
+        if (full) UpdateDashScores();
+        // Recalcular a lista também nos ciclos curtos: o "hoje" dos eventos vira "dd/MM" após a meia-noite.
+        ShowEvents();
         // Event Log, registry e SetupDi só quando a Visão geral está na tela.
         if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60))
         {
             UpdateDashHealth();
-            UpdateBeginnerRecommendation(mem);
         }
+        // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
+        UpdateBeginnerRecommendation(mem);
     }
 
     private static string F(float? v, string fmt, string unit) => v is float x ? x.ToString(fmt) + unit : "—";
@@ -489,10 +487,20 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
         var gm = Runtime.Tweaks.FirstOrDefault(t => t.Id == "gamemode");
         var dvr = Runtime.Tweaks.FirstOrDefault(t => t.Id == "gamedvr");
-        try { gm?.Refresh(); dvr?.Refresh(); } catch { }
-        if (gm != null) list.Add(Item(gm.IsOn, "Modo de Jogo ligado", "O Windows prioriza o jogo.", "Desligado: ligue em PURGEX OTIMIZA."));
-        if (dvr != null) list.Add(Item(dvr.IsOn, "Gravação em segundo plano desligada", "O Game Bar não grava o tempo todo.",
-                                       "O Game DVR está gravando: custa FPS."));
+        bool tweaksRead = true;
+        try { gm?.Refresh(); dvr?.Refresh(); } catch { tweaksRead = false; }
+        if (gm != null && dvr != null && !tweaksRead)
+        {
+            // Falha de leitura não é um problema do PC: mostrar o item como indisponível, sem gerar alerta.
+            list.Add(new DashCheck("Modo de Jogo ligado", "Não foi possível consultar.", true));
+            list.Add(new DashCheck("Gravação em segundo plano desligada", "Não foi possível consultar.", true));
+        }
+        else
+        {
+            if (gm != null) list.Add(Item(gm.IsOn, "Modo de Jogo ligado", "O Windows prioriza o jogo.", "Desligado: ligue em PURGEX OTIMIZA."));
+            if (dvr != null) list.Add(Item(dvr.IsOn, "Gravação em segundo plano desligada", "O Game Bar não grava o tempo todo.",
+                                           "O Game DVR está gravando: custa FPS."));
+        }
 
         try
         {
@@ -501,7 +509,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             list.Add(Item(stuck == 0, "Portas COM livres", "Nenhum número COM preso.",
                           $"{stuck} números presos por dispositivos antigos."));
         }
-        catch { }
+        catch
+        {
+            list.Add(new DashCheck("Portas COM livres", "Não foi possível consultar.", true));
+        }
 
         _health = list;
         DashHealth.ItemsSource = _health;

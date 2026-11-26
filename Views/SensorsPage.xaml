@@ -12,7 +12,7 @@
             <StackPanel>
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sensores" Style="{StaticResource H1}"/>
-                <TextBlock x:Name="StatusText" Text="Lendo sensores…" Style="{StaticResource Sub}"/>
+                <TextBlock x:Name="StatusText" Text="Lendo sensores…" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
             </StackPanel>
             <TextBox x:Name="SensorSearch" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
                      Tag="Buscar sensor ou hardware…" TextChanged="SensorSearch_Changed"/>
