@@ -134,7 +134,9 @@ supabase functions deploy webhook-pagbank --no-verify-jwt
    com `supabase secrets set --env-file` e publica as duas funções; nenhum valor é exibido.
 4. Para fazer tudo de uma vez (migration + segredos + funções + Worker + verificação dos endpoints), use
    `powershell -ExecutionPolicy Bypass -File .\implantar-loja.ps1`. Ele lê os tokens renovados de
-   `%LOCALAPPDATA%\PurgeX-segredos\supabase-token.txt` e `cloudflare-token.txt` sem exibi-los.
+   `%LOCALAPPDATA%\PurgeX-segredos\supabase-token.txt` e `cloudflare-token.txt` sem exibi-los. Para gravar qualquer um
+   desses valores sem mostrar na tela, copie o valor e use `definir-segredo-local.ps1 -Name NOME` (aceita também
+   `SUPABASE_TOKEN` e `CLOUDFLARE_TOKEN`).
 5. Configure o webhook PagBank para `https://<REF>.supabase.co/functions/v1/webhook-pagbank`. A URL também é enviada
    automaticamente em `notification_urls` da cobrança.
 

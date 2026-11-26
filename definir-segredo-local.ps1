@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('PAGBANK_TOKEN', 'EMAIL_API_KEY', 'EMAIL_FROM', 'PLAN_30_CENTS', 'PLAN_90_CENTS', 'PLAN_365_CENTS')]
+    [ValidateSet('PAGBANK_TOKEN', 'EMAIL_API_KEY', 'EMAIL_FROM', 'PLAN_30_CENTS', 'PLAN_90_CENTS', 'PLAN_365_CENTS', 'SUPABASE_TOKEN', 'CLOUDFLARE_TOKEN')]
     [string]$Name
 )
 
@@ -14,6 +14,15 @@ if (-not (Test-Path -LiteralPath $file)) { throw "Arquivo ausente: $file" }
 $value = (Get-Clipboard -Raw).Trim()
 if ([string]::IsNullOrWhiteSpace($value)) { throw 'Area de transferencia vazia. Copie o valor antes de rodar.' }
 if ($value -match '[\r\n]') { throw 'A area de transferencia contem mais de uma linha.' }
+
+# Tokens de CLI ficam em arquivos proprios, com o mesmo nome usado por implantar-loja.ps1.
+if ($Name -in @('SUPABASE_TOKEN', 'CLOUDFLARE_TOKEN')) {
+    $tokenName = if ($Name -eq 'SUPABASE_TOKEN') { 'supabase-token.txt' } else { 'cloudflare-token.txt' }
+    $tokenFile = Join-Path $env:LOCALAPPDATA ('PurgeX-segredos\' + $tokenName)
+    [IO.File]::WriteAllText($tokenFile, $value, (New-Object Text.UTF8Encoding($false)))
+    Write-Output "OK  $Name gravado no arquivo local. Valor nao exibido."
+    return
+}
 
 if ($Name -like 'PLAN_*_CENTS') {
     $number = 0
