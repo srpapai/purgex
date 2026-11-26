@@ -7,6 +7,14 @@ param(
 # Nada é impresso: valores nunca aparecem no console, no repositório ou em logs.
 $ErrorActionPreference = 'Stop'
 
+# Avisos de stderr dos comandos nativos nao podem virar erro terminante antes de conferir $LASTEXITCODE.
+function Invoke-Quiet([string]$File, [string[]]$Arguments) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $File @Arguments 2>&1 | Out-Null; return $LASTEXITCODE }
+    finally { $ErrorActionPreference = $previous }
+}
+
 $required = @(
     'PAGBANK_TOKEN',
     'EMAIL_API_KEY',
@@ -55,14 +63,14 @@ try {
     $remote = if ($ProjectRef) { @("--remote=$ProjectRef") } else { @() }
     Set-Location -LiteralPath $PSScriptRoot
 
-    & $supabase secrets set --env-file $temp --yes @remote *>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao configurar segredos (exit=$LASTEXITCODE). Verifique o token local do Supabase." }
+    $code = Invoke-Quiet $supabase (@('secrets', 'set', '--env-file', $temp, '--yes') + $remote)
+    if ($code -ne 0) { throw "Falha ao configurar segredos (exit=$code). Verifique o token local do Supabase." }
 
-    & $supabase functions deploy loja-api --no-verify-jwt --use-api --yes @remote *>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao publicar loja-api (exit=$LASTEXITCODE)." }
+    $code = Invoke-Quiet $supabase (@('functions', 'deploy', 'loja-api', '--no-verify-jwt', '--use-api', '--yes') + $remote)
+    if ($code -ne 0) { throw "Falha ao publicar loja-api (exit=$code)." }
 
-    & $supabase functions deploy webhook-pagbank --no-verify-jwt --use-api --yes @remote *>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Falha ao publicar webhook-pagbank (exit=$LASTEXITCODE)." }
+    $code = Invoke-Quiet $supabase (@('functions', 'deploy', 'webhook-pagbank', '--no-verify-jwt', '--use-api', '--yes') + $remote)
+    if ($code -ne 0) { throw "Falha ao publicar webhook-pagbank (exit=$code)." }
 
     Write-Output 'OK  segredos configurados e funcoes da loja publicadas (valores nunca exibidos).'
 }

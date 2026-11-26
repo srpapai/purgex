@@ -17,6 +17,15 @@ $base = 'https://purgex-license.lyon-alvarenga.workers.dev'
 
 function Step([string]$text) { Write-Output "--> $text" }
 
+# Comandos nativos escrevem avisos informativos no stderr. Com $ErrorActionPreference = 'Stop'
+# isso virava erro terminante antes de conferir o codigo de saida. O resultado é decidido por $LASTEXITCODE.
+function Invoke-Quiet([string]$File, [string[]]$Arguments) {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $File @Arguments 2>&1 | Out-Null; return $LASTEXITCODE }
+    finally { $ErrorActionPreference = $previous }
+}
+
 foreach ($file in @($envFile, $supabaseToken, $cfToken, $migration)) {
     if (-not (Test-Path -LiteralPath $file)) { throw "Arquivo ausente: $file" }
 }
@@ -35,18 +44,18 @@ if (-not $env:SUPABASE_ACCESS_TOKEN -or -not $env:CLOUDFLARE_API_TOKEN) {
 $supabase = (Get-Command supabase.cmd -ErrorAction Stop).Source
 
 Step 'Aplicando migration store_orders no Supabase'
-& $supabase db query --file $migration "--remote=$ProjectRef" --yes 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "Falha na migration (exit=$LASTEXITCODE). Confira o token do Supabase." }
+$code = Invoke-Quiet $supabase @('db', 'query', '--file', $migration, "--remote=$ProjectRef", '--yes')
+if ($code -ne 0) { throw "Falha na migration (exit=$code). Confira o token do Supabase." }
 
 Step 'Configurando segredos e publicando loja-api / webhook-pagbank'
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'configurar-loja.ps1') -ProjectRef $ProjectRef
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar as funções da loja.' }
+$code = Invoke-Quiet 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $root 'configurar-loja.ps1'), '-ProjectRef', $ProjectRef)
+if ($code -ne 0) { throw 'Falha ao publicar as funções da loja.' }
 
 Step 'Publicando o Worker com a rota /v1/loja e os assets /loja/'
 Push-Location -LiteralPath (Join-Path $root 'cloudflare-worker')
 try {
-    & npx wrangler deploy
-    if ($LASTEXITCODE -ne 0) { throw "Falha no deploy do Worker (exit=$LASTEXITCODE). Confira o token da Cloudflare." }
+    $code = Invoke-Quiet 'npx.cmd' @('wrangler', 'deploy')
+    if ($code -ne 0) { throw "Falha no deploy do Worker (exit=$code). Confira o token da Cloudflare." }
 }
 finally { Pop-Location }
 
