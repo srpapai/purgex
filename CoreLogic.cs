@@ -111,7 +111,8 @@ public static class CoreLogic
     {
         if (!filtered) return $"{tweaks} ajustes · {apps} programas";
         int total = tweaks + apps;
-        return $"{total} resultado(s)" + (total == 0 ? " · limpe a busca" : "");
+        string label = total == 1 ? "1 resultado" : $"{total} resultados";
+        return label + (total == 0 ? " · limpe a busca" : "");
     }
 
     /// <summary>Recomendação do cartão iniciante com plural correto; pura e testável sem WPF.</summary>

@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.58.2
+
+- **Busca de Otimização nomeada na UIA** para leitores de tela, sem alterar IDs, Tags, chips ou gates.
+- **Plural do contador de filtro** corrigido (“1 resultado” / “N resultados” / “0 resultados · limpe a busca”), com testes atualizados.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda com 27 checagens e auditoria com assinatura válida.
+
 ## Novidades da v0.58.1
 
 - **Plural do aviso de hardware** corrigido no cartão iniciante, com regra pura e teste unitário.

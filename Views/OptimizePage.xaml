@@ -29,6 +29,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBox x:Name="TweakSearch" Width="270" Padding="9,5" FontSize="12"
                                  ToolTip="Buscar ajuste por nome, descrição ou efeito"
+                                 auto:AutomationProperties.Name="Buscar ajuste por nome, descrição ou efeito"
                                  TextChanged="TweakSearch_TextChanged" KeyUp="TweakSearch_KeyUp"/>
                         <Button x:Name="BtnClearFilter" Style="{StaticResource OutlineButton}" Content="LIMPAR"
                                 Padding="10,4" FontSize="11" Margin="8,0,0,0" Click="BtnClearFilter_Click"/>

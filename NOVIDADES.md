@@ -1,3 +1,9 @@
+## Novidades da v0.58.2
+
+- **Campo de busca nomeado na UIA**: o filtro de Otimização agora expõe `AutomationProperties.Name="Buscar ajuste por nome, descrição ou efeito"`. Leitores de tela param de anunciar um campo anônimo; `x:Name`, `Tag`, `AutomationId`, os chips e os 48 gates continuam iguais.
+- **Plural do contador de filtro**: “1 resultado” / “N resultados” / “0 resultados · limpe a busca”. A regra permanece pura em `CoreLogic.TweakFilterStatusText`, com os 3 testes do contador atualizados; nenhum ajuste é lido, escrito ou restaurado pelo filtro.
+- **Validação**: build sem avisos, 106 testes de lógica, 33 verificações UIAutomation, 19 de regressão de UI em 1320×840 e 3440×1440, sonda com 27 checagens e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.58.1
 
 - **Plural correto no cartão iniciante**: com um aviso de hardware o texto passa a dizer “Há **1 aviso** de hardware”; com vários, “Há **N avisos**”. A regra ficou pura em `CoreLogic.BeginnerHardwareWarning`, com teste próprio, sem ler registry ou gravar configuração.

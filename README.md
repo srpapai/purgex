@@ -1,4 +1,4 @@
-﻿# PURGEX — v0.58.1
+﻿# PURGEX — v0.58.2
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
