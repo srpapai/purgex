@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 namespace PurgeX;
 
-/// <summary>Aba PURGEX FERRAMENTAS · Instalar apps: essenciais pós-formatação pelo winget.</summary>
+/// <summary>Aba PURGEX MANUTENÇÃO · Instalar apps: essenciais pós-formatação pelo winget.</summary>
 public partial class AppsPage : UserControl
 {
     private List<InstallableApp>? _installApps;

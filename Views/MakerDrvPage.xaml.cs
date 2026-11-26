@@ -171,7 +171,7 @@ public partial class MakerDrvPage : UserControl
         if (_makerBusy) return;
         if (!AppInstaller.WingetAvailable)
         {
-            MakerIdeResult.Text = "O winget não foi encontrado: abra PURGEX FERRAMENTAS › Instalar apps para ver como resolver, ou baixe a IDE no site.";
+            MakerIdeResult.Text = "O winget não foi encontrado: abra PURGEX MANUTENÇÃO › Instalar apps para ver como resolver, ou baixe a IDE no site.";
             return;
         }
         if (MakerDrivers.IdeRunning)

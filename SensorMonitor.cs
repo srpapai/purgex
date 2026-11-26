@@ -79,9 +79,9 @@ public sealed class SensorMonitor : IDisposable
                 row = new SensorRow
                 {
                     Id = id,
-                    Hardware = hw.Name,
+                    Hardware = hw.Name == "Memory" ? "Memória" : hw.Name,
                     Category = SensorRow.CategoryName(s.SensorType),
-                    Name = s.Name,
+                    Name = s.Name == "Memory" ? "Memória" : s.Name,
                     Type = s.SensorType,
                     HardwareType = hw.HardwareType
                 };

@@ -199,7 +199,6 @@ public partial class MainWindow : Window
         PageUpdate.AddEvent = AddEvent;
         PageUpdate.Toast = (title, msg, icon) => Toast(title, msg, icon);
         PageUpdate.IsRestoringAll = () => _restoringAll;
-        PageUpdate.SetSidebarCheckEnabled = on => BtnCheckUpdate.IsEnabled = on;
         PageUpdate.SetSidebarStatus = msg => UpdateStatus.Text = msg;
         PageUpdate.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; };
         PageUpdate.RestoreAllChanges = () => RestoreAllChangesAsync();
@@ -438,14 +437,6 @@ public partial class MainWindow : Window
         => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-    // ---------------- Atualizações ----------------
-
-    /// <summary>Botão da lateral: abre a página de atualizações e já faz a consulta.</summary>
-    private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
-    {
-        NavUpdate.IsChecked = true;
-        await PageUpdate.CheckForUpdatesAsync(true);
-    }
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
         if (PageSystem == null) return; // disparado durante InitializeComponent

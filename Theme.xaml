@@ -286,6 +286,13 @@
         <Setter Property="Margin" Value="26,18,0,6"/>
     </Style>
 
+    <!-- Subgrupo visual: separa itens dentro da categoria sem criar outro clique -->
+    <Style x:Key="NavSubHeader" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        <Setter Property="Margin" Value="22,10,0,4"/>
+    </Style>
+
     <BooleanToVisibilityConverter x:Key="BoolVis"/>
 
     <!-- Categoria recolhível do menu lateral: clica e mostra/esconde as sub-abas -->

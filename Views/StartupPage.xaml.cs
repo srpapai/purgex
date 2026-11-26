@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace PurgeX;
 
-/// <summary>Aba PURGEX FERRAMENTAS · Inicialização: programas que abrem junto com o Windows.</summary>
+/// <summary>Aba PURGEX MANUTENÇÃO · Inicialização: programas que abrem junto com o Windows.</summary>
 public partial class StartupPage : UserControl
 {
     public StartupPage() => InitializeComponent();

@@ -1,3 +1,13 @@
+## Novidades da v0.64.0
+
+- **Menu reorganizado por intenção**: *Visão geral*, *Diagnóstico* e *Atualizações* continuam no topo; as categorias passam a ser **Sistema** (inventário e leituras), **Jogos** (biblioteca, FPS, gargalo, overlay), **Desempenho** (benchmark, stress, OC), **Manutenção** (otimização, reparos, inicialização, apps), **Limpeza**, e **Hardware** (iluminação, drivers, portas COM, drivers seriais).
+- **Agrupamentos mais naturais**: *Gargalo* voltou para Jogos, ao lado de *FPS estimado*; *Drivers* saiu do genérico “Ferramentas” e agora fica com os dispositivos em Hardware. O antigo “PURGEX FERRAMENTAS” deixou de ser caixa de depósito.
+- **Subcategorias visuais**: dentro das categorias maiores, rótulos curtos guiam o olho sem exigir mais um clique — *Inventário* e *Leituras* em Sistema, *Ajustes e reparos* e *Rotina* em Manutenção, *Iluminação* e *Dispositivos* em Hardware.
+- **Sensor em português**: o rótulo genérico `Memory` do LibreHardwareMonitor passa a aparecer como *Memória* na grade de sensores.
+- **Atualização sem duplicidade**: o botão **VERIFICAR ATUALIZAÇÃO** foi removido do rodapé. A consulta continua em *Atualizações*, no topo do menu; o ponto de versão nova e o texto de status discretos permanecem na lateral.
+- **Sem quebra de automação**: `x:Name`, `Tag`, `AutomationId`, os 48 gates, os textos de privacidade/telemetria em Otimização e as 33 verificações oficiais permanecem intactos; apenas a ordem e o grupo de cada item mudaram.
+- **Validação**: build com 0 avisos/0 erros, 110 testes de lógica, 33 verificações UIAutomation e auditoria com assinatura válida no pacote e no instalado.
+
 ## Novidades da v0.63.0
 
 - **Janela de ativação sem botões vazando**: o conteúdo de `LicenseWindow` ficou rolável e os botões **SAIR** e **ATIVAR** passaram a ocupar uma linha fixa na parte inferior, dentro do cartão. É o mesmo padrão de enquadramento usado no diálogo do modo avançado.

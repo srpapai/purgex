@@ -33,9 +33,6 @@ public partial class UpdatePage : UserControl
     /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
     public Func<bool> IsRestoringAll { get; set; } = () => false;
 
-    /// <summary>Habilita/desabilita o botão de verificação da barra lateral.</summary>
-    public Action<bool> SetSidebarCheckEnabled { get; set; } = _ => { };
-
     /// <summary>Texto de status exibido na barra lateral.</summary>
     public Action<string> SetSidebarStatus { get; set; } = _ => { };
 
@@ -63,7 +60,6 @@ public partial class UpdatePage : UserControl
             UpdateStatusPlaceholder(msg);
             return;
         }
-        SetSidebarCheckEnabled(false);
         BtnUpdateCheck.IsEnabled = false;
         UpdateStatusPlaceholder("Verificando…");
         try
@@ -100,7 +96,6 @@ public partial class UpdatePage : UserControl
         }
         finally
         {
-            SetSidebarCheckEnabled(true);
             BtnUpdateCheck.IsEnabled = true;
         }
     }

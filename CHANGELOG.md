@@ -2,6 +2,15 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.64.0
+
+- **Navegação reorganizada**: Sistema, Jogos, Desempenho, Manutenção, Limpeza e Hardware, com Gargalo em Jogos e Drivers em Hardware.
+- Fim da categoria genérica “Ferramentas”; rótulos, IDs, gates e verificações oficiais preservados.
+- Subcategorias visuais em Sistema, Manutenção e Hardware usando `NavSubHeader`, sem novos botões nem outro nível de clique.
+- Rótulo `Memory` do LibreHardwareMonitor traduzido para *Memória* na grade de sensores.
+- Botão duplicado `VERIFICAR ATUALIZAÇÃO` removido do rodapé; verificação permanece na página Atualizações.
+- **Validação**: build sem avisos, 110 testes, 33 verificações UIAutomation e auditoria com assinatura válida.
+
 ## Novidades da v0.63.0
 
 - **Enquadramento da janela de ativação**: conteúdo rolável e botões SAIR/ATIVAR fixos na linha inferior, dentro do cartão.
