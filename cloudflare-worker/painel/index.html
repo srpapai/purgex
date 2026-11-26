@@ -4,23 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0C0C0C">
+  <meta name="description" content="Painel do vendedor PURGEX: emitir chaves, acompanhar ativações e revogar licenças.">
   <title>PURGEX · Painel de licenças</title>
+  <link rel="icon" href="./assets/app.ico" sizes="any">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="PURGEX, início">
-        <span class="brand-mark">PX</span>
-        <span class="brand-text">PURGEX<small>Licenças</small></span>
+      <a class="brand" href="#top">
+        <img class="brand-logo" src="./assets/logo.png" alt="" width="30" height="30">
+        <span class="brand-text">PURGEX<span class="brand-zero">ZERO</span><small>Licenças</small></span>
       </a>
 
       <nav class="topnav app-only" aria-label="Seções do painel">
-        <a href="#summaryCard">Visão geral</a>
-        <a href="#issueCard">Emitir</a>
-        <a href="#keysCard">Quem comprou</a>
-        <a href="#activeCard">Ativos</a>
-        <a href="#recentCard">Aberturas</a>
+        <a href="#summaryCard" data-view-target="summary" aria-current="page">Visão geral</a>
+        <a href="#issueCard" data-view-target="issue">Emitir</a>
+        <a href="#keysCard" data-view-target="keys">Quem comprou</a>
+        <a href="#activeCard" data-view-target="active">Ativos</a>
+        <a href="#recentCard" data-view-target="recent">Aberturas</a>
       </nav>
 
       <div class="topbar-right">
@@ -37,7 +39,7 @@
         <h1>Painel de licenças</h1>
         <p class="subtitle">Emita chaves, acompanhe o uso e libere ativações em um só lugar.</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><span class="hero-core">PX</span></div>
+      <div class="hero-art" aria-hidden="true"><img class="hero-logo" src="./assets/logo.png" alt="" width="66" height="66"></div>
     </section>
 
     <section id="loginCard" class="card login-card">
@@ -79,7 +81,7 @@
     </section>
 
     <main id="dashboard" hidden>
-      <section class="card" id="summaryCard">
+      <section class="card" id="summaryCard" data-view="summary">
         <div class="card-heading">
           <div>
             <span class="section-kicker">Visão geral</span>
@@ -119,7 +121,7 @@
         <p class="hint hint--tight">"Ativa" significa licença válida e ativação liberada.</p>
       </section>
 
-      <div class="two-col">
+      <div class="two-col" id="issueView" data-view="issue">
         <section class="card" id="issueCard">
           <span class="section-kicker">Emissão manual</span>
           <h2>Emitir chave</h2>
@@ -171,7 +173,7 @@
         </aside>
       </div>
 
-      <section class="card" id="keysCard">
+      <section class="card" id="keysCard" data-view="keys">
         <div class="card-heading">
           <div>
             <span class="section-kicker">Clientes</span>
@@ -209,7 +211,7 @@
         <p id="listStatus" class="status" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="card" id="activeCard">
+      <section class="card" id="activeCard" data-view="active">
         <div class="card-heading">
           <div>
             <span class="section-kicker">Ativações</span>
@@ -238,7 +240,7 @@
         <p id="activeStatus" class="status" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="card" id="recentCard">
+      <section class="card" id="recentCard" data-view="recent">
         <div class="card-heading">
           <div>
             <span class="section-kicker">Tempo real</span>
@@ -269,5 +271,6 @@
   </div>
 
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./ui.js"></script>
 </body>
 </html>
