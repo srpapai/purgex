@@ -7,7 +7,13 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,250,0">
-                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <Grid Margin="0,0,0,6">
+                        <Border Style="{StaticResource IconTile}">
+                            <TextBlock Text="A" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
                     <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
                     <TextBlock Text="Os essenciais depois de formatar o PC · versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
@@ -49,23 +55,50 @@
                                                                          auto:AutomationProperties.Name="{Binding Name}"
                                                                          VerticalAlignment="Top" Margin="0,1,12,0"/>
                                         <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Style="{StaticResource IconTile}" Width="24" Height="24" CornerRadius="7" Margin="0,0,10,0">
+                                                    <TextBlock Text="A" FontFamily="{StaticResource Mono}"
+                                                               FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                             <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="2" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Muted}"
-                                                   VerticalAlignment="Top" Margin="14,3,0,0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value=""/>
+                                        <Border Grid.Column="2" BorderThickness="1" CornerRadius="8" Padding="10,4"
+                                                VerticalAlignment="Top" Margin="14,1,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Installed}" Value="True">
-                                                            <Setter Property="Text" Value="INSTALADO"/>
+                                                            <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                            </Border.Style>
+                                            <TextBlock FontSize="9.5" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value=""/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Installed}" Value="True">
+                                                                <Setter Property="Text" Value="INSTALADO"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

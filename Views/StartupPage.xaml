@@ -7,7 +7,13 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,190,0">
-                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
+                    <Grid Margin="0,0,0,6">
+                        <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}">
+                            <TextBlock Text="S" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
                     <TextBlock Text="Programas que abrem junto com o Windows · desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
@@ -42,9 +48,42 @@
                                                   VerticalAlignment="Top" Margin="0,1,12,0" ToolTip="Ativar / desativar na inicialização"/>
                                         <StackPanel Grid.Column="1">
                                             <Grid>
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,150,0"/>
-                                                <TextBlock Text="{Binding State}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource Muted}"
-                                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,150,0"
+                                                           VerticalAlignment="Center"/>
+                                                <Border BorderThickness="1" CornerRadius="8" Padding="8,3"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource Hover}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding State}" Value="ATIVADO">
+                                                                    <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding State}" Value="ARQUIVO NÃO EXISTE">
+                                                                    <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding State}" FontSize="9.5" FontWeight="Bold">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding State}" Value="ATIVADO">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding State}" Value="ARQUIVO NÃO EXISTE">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
                                             </Grid>
                                             <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                             <TextBlock Text="{Binding Command}" Foreground="{DynamicResource Faint}" FontSize="10.5" TextTrimming="CharacterEllipsis"
