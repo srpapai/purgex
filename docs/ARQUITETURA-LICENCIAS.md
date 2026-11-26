@@ -276,6 +276,10 @@ PagBank --POST webhook (x-authenticity-token)--> webhook-pagbank (Supabase)
   valor igual ao do plano. O código completo nunca é gravado — fica só `key_hash` em `licenses`.
 - **E-mail:** Resend com `EMAIL_API_KEY` e `EMAIL_FROM`. Se o envio falhar, o pedido fica `EMAIL_FAILED`: a chave já
   existe, mas não pode ser reenviada em claro; o vendedor trata manualmente pelo painel.
+- **Validação em sandbox (26/11/2026):** após a rotação do `PAGBANK_TOKEN`, ciclo completo repetido com webhook assinado
+  aceito, chave emitida e pedido `EMAIL_SENT`. No sandbox o PagBank recusa comprador com o mesmo e-mail do merchant
+  (`40002`), enquanto o Resend em modo de teste só entrega ao e-mail da conta — no teste, o e-mail do pedido foi ajustado
+  para o destinatário aceito antes do webhook. Em produção, use um domínio verificado no Resend.
 - **Segredos:** `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM`, `PLAN_*_CENTS` e `LICENSE_PRIVATE_PEM` existem só no
   Supabase. O utilitário `configurar-loja.ps1` lê um arquivo local em `%LOCALAPPDATA%\PurgeX-segredos\` e usa
   `supabase secrets set --env-file`; nada é impresso nem versionado.
