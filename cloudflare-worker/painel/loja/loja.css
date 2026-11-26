@@ -3,6 +3,13 @@
 .hero--store { margin-bottom: 26px; }
 .hero--store .subtitle { max-width: 700px; }
 
+/* Mantém o <img> no lugar original quando embrulhado em <picture>. */
+.logo-picture { display: contents; }
+
+/* Skeleton da lista de planos (a animação .skel-line vem de styles.css). */
+.plan-skeleton { display: grid; gap: 14px; padding: 4px 0; }
+.plan-skeleton .skel-line { height: 46px; border-radius: 12px; }
+
 .turnstile-slot { margin: 16px 0 4px; overflow-x: auto; }
 
 .trust-row {

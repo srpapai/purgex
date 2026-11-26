@@ -8,7 +8,9 @@
  * NUNCA coloque service_role, WORKER_SECRET ou a chave privada neste arquivo.
  * Qualquer segredo de assinatura existe somente nas Edge Functions do Supabase.
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// O SDK do Supabase é carregado sob demanda em init(): o parsing do painel não
+// espera a rede e a página já pinta antes do bundle remoto (code splitting).
+let createClient = null;
 
 const SUPABASE_URL = 'https://glvldfmsbkroeqkeyrac.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Db33ZxwmBh0UilpqlOR8uw_w-9pjfP6';
@@ -77,6 +79,48 @@ const el = {
 };
 
 const SETE_DIAS = 7 * 86400000;
+
+// Formatos e valores derivados são cacheados: a renderização acontece a cada
+// tecla da busca e a cada ordenação, então recriar Intl/Date por linha custava caro.
+const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+const SITUACOES = Object.freeze({
+  active: 'Ativa', ativa: 'Ativa', ok: 'Ativa',
+  revoked: 'Revogada', revogada: 'Revogada',
+  expired: 'Expirada', expirada: 'Expirada',
+  pending: 'Pendente', inactive: 'Inativa', inativa: 'Inativa',
+});
+const cacheDatas = new Map();
+const cacheFormatos = new Map();
+const cacheMinusculas = new Map();
+const cacheLinhas = new WeakMap();
+const LIMITE_CACHE = 4000;
+
+function emCache(map, key, make) {
+  if (map.has(key)) return map.get(key);
+  const value = make();
+  if (map.size >= LIMITE_CACHE) map.clear();
+  map.set(key, value);
+  return value;
+}
+
+function debounce(fn, espera = 140) {
+  let timer = null;
+  return (...args) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      fn(...args);
+    }, espera);
+  };
+}
+
 const state = {
   rows: [],
   activations: [],
@@ -356,54 +400,63 @@ function normalizeRows(data) {
 
 function dateValue(value) {
   if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  return emCache(cacheDatas, String(value), () => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  });
 }
 
 function formatDate(value) {
-  const date = dateValue(value);
-  if (!date) return value ? String(value) : '—';
-  return `${new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  }).format(date)} UTC`;
+  if (!value) return '—';
+  return emCache(cacheFormatos, String(value), () => {
+    const date = dateValue(value);
+    if (!date) return String(value);
+    return `${FORMATADOR_DATA.format(date)} UTC`;
+  });
 }
 
 function formatValidity(row) {
-  const value = pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
+  const value = dadosLinha(row).validade;
   if (!value) return 'Perpétua';
   if (typeof value === 'string' && /perp|infinit|never/i.test(value)) return 'Perpétua';
   return formatDate(value);
 }
 
 function situationLabel(value) {
-  const labels = {
-    active: 'Ativa',
-    ativa: 'Ativa',
-    ok: 'Ativa',
-    revoked: 'Revogada',
-    revogada: 'Revogada',
-    expired: 'Expirada',
-    expirada: 'Expirada',
-    pending: 'Pendente',
-    inactive: 'Inativa',
-    inativa: 'Inativa',
+  const texto = String(value ?? '');
+  return SITUACOES[texto.toLowerCase()] ?? texto;
+}
+
+// Campos derivados são calculados uma vez por objeto (WeakMap não retém linhas
+// antigas após recarregar) e reaproveitados por filtro, ordenação e tabela.
+function dadosLinha(row) {
+  if (!row || typeof row !== 'object') return {};
+  let dados = cacheLinhas.get(row);
+  if (dados) return dados;
+  const status = pick(row, ['status', 'situacao', 'situação']);
+  dados = {
+    nome: pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']),
+    chave: pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']),
+    maquina: pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']),
+    emitida: pick(row, ['issuedAt', 'issued_at', 'emitidaEm']),
+    validade: pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']),
+    uso: Number(pick(row, ['usage_count', 'usageCount', 'aberturas', 'activationsCount'])) || 0,
+    id: pick(row, ['id', 'licenseId', 'license_id']),
+    hashChave: pick(row, ['keyHash', 'key_hash', 'hash']),
+    situacaoFixa: status ? situationLabel(status) : '',
+    revogada: Boolean(pick(row, ['revokedAt', 'revoked_at', 'revogadaEm'])) || row.revoked === true || row.isRevoked === true,
   };
-  return labels[String(value).toLowerCase()] ?? String(value);
+  cacheLinhas.set(row, dados);
+  return dados;
 }
 
 function situationOf(row) {
-  const status = pick(row, ['status', 'situacao', 'situação']);
-  if (status) return situationLabel(status);
-  if (pick(row, ['revokedAt', 'revoked_at', 'revogadaEm'])) return 'Revogada';
-  if (row.revoked === true || row.isRevoked === true) return 'Revogada';
-  const expires = pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
-  if (expires && new Date(expires).getTime() < Date.now()) return 'Expirada';
-  return 'Ativa';
+  const dados = dadosLinha(row);
+  if (dados.situacaoFixa) return dados.situacaoFixa;
+  if (dados.revogada) return 'Revogada';
+  const validade = dados.validade && dateValue(dados.validade);
+  return validade && validade.getTime() < Date.now() ? 'Expirada' : 'Ativa';
 }
 
 function licenseIsLive(row) {
@@ -443,29 +496,33 @@ function badgeClass(situacao) {
   return 'badge badge--warn';
 }
 
+function minusculas(value) {
+  const texto = String(value ?? '');
+  return emCache(cacheMinusculas, texto, () => texto.toLocaleLowerCase('pt-BR'));
+}
+
 function termo() {
-  return String(el.filterInput?.value ?? '').trim().toLocaleLowerCase('pt-BR');
+  return minusculas(el.filterInput?.value ?? '').trim();
 }
 
 function matches(value, needle) {
-  return !needle || String(value ?? '').toLocaleLowerCase('pt-BR').includes(needle);
+  return !needle || minusculas(value).includes(needle);
 }
 
 function expiresWithin(row, days) {
-  const data = dateValue(pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']));
+  const data = dateValue(dadosLinha(row).validade);
   return Boolean(data && data.getTime() <= Date.now() + days * 86400000);
 }
 
 function filteredKeys() {
   const needle = termo();
   return state.rows.filter((row) => {
+    const dados = dadosLinha(row);
     const situacao = situationOf(row);
     if (state.situation === 'Ativa' && situacao !== 'Ativa') return false;
     if (state.situation === 'Revogada' && situacao !== 'Revogada') return false;
     if (state.situation === 'Expirando' && !(situacao === 'Ativa' && expiresWithin(row, 7))) return false;
-    return matches(pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']), needle) ||
-      matches(pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']), needle) ||
-      matches(pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']), needle);
+    return matches(dados.nome, needle) || matches(dados.maquina, needle) || matches(dados.chave, needle);
   });
 }
 
@@ -477,13 +534,14 @@ function filteredActivations() {
 }
 
 function keySortValue(row, key) {
+  const dados = dadosLinha(row);
   switch (key) {
-    case 'name': return pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']);
-    case 'key': return pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']);
-    case 'machine': return pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']);
-    case 'issued': return pick(row, ['issuedAt', 'issued_at', 'emitidaEm']);
-    case 'validity': return pick(row, ['expiresUtc', 'expires_utc', 'expiresAt', 'expires_at', 'validade']);
-    case 'usage': return Number(pick(row, ['usage_count', 'usageCount', 'aberturas', 'activationsCount'])) || 0;
+    case 'name': return dados.nome;
+    case 'key': return dados.chave;
+    case 'machine': return dados.maquina;
+    case 'issued': return dados.emitida;
+    case 'validity': return dados.validade;
+    case 'usage': return dados.uso;
     case 'situation': return situationOf(row);
     default: return null;
   }
@@ -542,6 +600,24 @@ function emptyRow(body, colspan, message) {
   td.textContent = message;
   tr.append(td);
   body.replaceChildren(tr);
+}
+
+// Skeleton substitui o texto "Carregando…" sem criar spinners nem novos IDs.
+function skeletonRows(body, colspan, quantidade = 6) {
+  const fragmento = document.createDocumentFragment();
+  for (let i = 0; i < quantidade; i += 1) {
+    const tr = document.createElement('tr');
+    tr.className = 'skel-row';
+    const td = document.createElement('td');
+    td.colSpan = colspan;
+    const linha = document.createElement('span');
+    linha.className = 'skel-line';
+    linha.style.setProperty('--skel-largura', `${48 + ((i * 17) % 42)}%`);
+    td.append(linha);
+    tr.append(td);
+    fragmento.append(tr);
+  }
+  body.replaceChildren(fragmento);
 }
 
 function utcDay(value) {
@@ -666,25 +742,25 @@ function renderKeys() {
   }
 
   el.keysBody.replaceChildren();
+  const fragmento = document.createDocumentFragment();
   for (const row of rows) {
+    const dados = dadosLinha(row);
     const tr = document.createElement('tr');
-    tr.append(
-      cell(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']),
-      cell(row, ['key_hash_prefix', 'keyHashPrefix', 'hash'], 'mono'),
-      cell(row, ['machineId', 'machine_id', 'maquina', 'máquina'], 'mono'),
-    );
+    const nome = cell(dados, ['nome']);
+    const chave = cell(dados, ['chave'], 'mono');
+    const maquina = cell(dados, ['maquina'], 'mono');
+    tr.append(nome, chave, maquina);
 
     const emitida = document.createElement('td');
-    emitida.textContent = formatDate(pick(row, ['issuedAt', 'issued_at', 'emitidaEm']));
+    emitida.textContent = formatDate(dados.emitida);
     tr.append(emitida);
 
     const validity = document.createElement('td');
     validity.textContent = formatValidity(row);
     tr.append(validity);
 
-    const usage = pick(row, ['usage_count', 'usageCount', 'aberturas', 'activationsCount']);
     const usageCell = document.createElement('td');
-    usageCell.textContent = usage === null ? '0' : String(usage);
+    usageCell.textContent = String(dados.uso);
     tr.append(usageCell);
 
     const situation = situationOf(row);
@@ -698,18 +774,17 @@ function renderKeys() {
     revokeBtn.className = 'button button--danger button--small';
     revokeBtn.textContent = 'REVOGAR';
 
-    const licenseId = pick(row, ['id', 'licenseId', 'license_id']);
-    const keyHash = pick(row, ['keyHash', 'key_hash', 'hash']);
     const revoked = situation === 'Revogada';
-    revokeBtn.disabled = revoked || (!licenseId && !keyHash);
-    if (!revoked && (licenseId || keyHash)) {
-      revokeBtn.addEventListener('click', () => revoke({ licenseId, keyHash }, revokeBtn));
+    revokeBtn.disabled = revoked || (!dados.id && !dados.hashChave);
+    if (!revoked && (dados.id || dados.hashChave)) {
+      revokeBtn.addEventListener('click', () => revoke({ licenseId: dados.id, keyHash: dados.hashChave }, revokeBtn, row));
     }
     actions.append(revokeBtn);
     tr.append(actions);
 
-    el.keysBody.append(tr);
+    fragmento.append(tr);
   }
+  el.keysBody.append(fragmento);
 }
 
 function renderActivations() {
@@ -725,6 +800,7 @@ function renderActivations() {
   }
 
   el.activeBody.replaceChildren();
+  const fragmento = document.createDocumentFragment();
   for (const a of ativacoes) {
     const tr = document.createElement('tr');
     const nome = document.createElement('td');
@@ -765,8 +841,9 @@ function renderActivations() {
     actions.append(liberarBtn);
     tr.append(actions);
 
-    el.activeBody.append(tr);
+    fragmento.append(tr);
   }
+  el.activeBody.append(fragmento);
 }
 
 function renderRecent() {
@@ -781,6 +858,7 @@ function renderRecent() {
   }
 
   el.recentBody.replaceChildren();
+  const fragmento = document.createDocumentFragment();
   for (const a of ativacoes) {
     const tr = document.createElement('tr');
     const nome = document.createElement('td');
@@ -804,15 +882,21 @@ function renderRecent() {
     situacao.append(badge(activationSituation(a)));
     tr.append(situacao);
 
-    el.recentBody.append(tr);
+    fragmento.append(tr);
   }
+  el.recentBody.append(fragmento);
+}
+
+// A busca não altera os indicadores: só as tabelas precisam ser redesenhadas.
+function renderFiltered() {
+  renderKeys();
+  renderActivations();
+  renderRecent();
 }
 
 function renderAll() {
   renderSummary();
-  renderKeys();
-  renderActivations();
-  renderRecent();
+  renderFiltered();
 }
 
 // Exportação feita só no navegador: sai exatamente o que está filtrado na tela.
@@ -881,8 +965,15 @@ let carregando = false;
 async function loadKeys(notice = '') {
   if (carregando) return;
   carregando = true;
+  const primeiroCarregamento = !state.rows.length;
   el.refreshBtn.disabled = true;
   el.refreshTopBtn.disabled = true;
+  el.dashboard.dataset.skeleton = 'true';
+  if (primeiroCarregamento) {
+    skeletonRows(el.keysBody, 8);
+    skeletonRows(el.activeBody, 7);
+    skeletonRows(el.recentBody, 5);
+  }
   setStatus(el.listStatus, 'Carregando dados...');
   try {
     const data = await invoke('painel-dados');
@@ -900,31 +991,53 @@ async function loadKeys(notice = '') {
     );
   } catch (error) {
     handleError(error, el.listStatus, 'Não foi possível carregar os dados.');
+    if (primeiroCarregamento) renderAll();
   } finally {
     carregando = false;
     el.refreshBtn.disabled = false;
     el.refreshTopBtn.disabled = false;
+    delete el.dashboard.dataset.skeleton;
   }
 }
 
-async function revoke(ids, button) {
+async function revoke(ids, button, row) {
   const body = { action: 'revoke' };
   if (ids.licenseId) body.licenseId = ids.licenseId;
   if (ids.keyHash) body.keyHash = ids.keyHash;
 
+  // UI otimista: a linha muda na hora; em caso de erro o valor volta.
+  const anterior = row ? { status: row.status, revokedAt: row.revokedAt } : null;
+  if (row) {
+    row.status = 'revoked';
+    cacheLinhas.delete(row);
+    renderKeys();
+  }
   button.disabled = true;
   setStatus(el.listStatus, 'Revogando chave...');
   try {
     await invoke('administrar', body);
     await loadKeys('Chave revogada.');
   } catch (error) {
+    if (anterior) {
+      if (anterior.status === undefined) delete row.status;
+      else row.status = anterior.status;
+      if (anterior.revokedAt === undefined) delete row.revokedAt;
+      else row.revokedAt = anterior.revokedAt;
+      cacheLinhas.delete(row);
+      renderAll();
+    }
     handleError(error, el.listStatus, 'Não foi possível revogar a chave.');
     button.disabled = false;
   }
 }
 
 async function resetActivation(a, button) {
+  const anterior = a.active;
+  // UI otimista: só o badge e o botão desta linha mudam, sem redesenhar a tabela.
+  a.active = false;
   button.disabled = true;
+  const badgeCell = button.closest('tr')?.children[5];
+  if (badgeCell) badgeCell.replaceChildren(badge(activationSituation(a)));
   setStatus(el.activeStatus, 'Liberando ativação...');
   try {
     await invoke('administrar', {
@@ -934,6 +1047,8 @@ async function resetActivation(a, button) {
     });
     await loadKeys('Ativação liberada. A máquina precisará validar novamente.');
   } catch (error) {
+    a.active = anterior;
+    renderAll();
     handleError(error, el.activeStatus, 'Não foi possível liberar a ativação.');
     button.disabled = false;
   }
@@ -1104,6 +1219,17 @@ async function init() {
     return;
   }
 
+  try {
+    const sdk = await import('https://esm.sh/@supabase/supabase-js@2');
+    createClient = sdk.createClient;
+  } catch (erro) {
+    const aviso = 'Não foi possível carregar a biblioteca de acesso. Recarregue a página.';
+    setStatus(el.loginStatus, aviso, 'error');
+    setStatus(el.issueStatus, aviso, 'error');
+    setStatus(el.listStatus, aviso, 'error');
+    return;
+  }
+
   supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       storage: window.localStorage,
@@ -1127,7 +1253,7 @@ async function init() {
   el.exportActiveBtn.addEventListener('click', exportActive);
   el.exportRecentBtn.addEventListener('click', exportRecent);
   el.refreshTopBtn.addEventListener('click', () => loadKeys());
-  el.filterInput.addEventListener('input', renderAll);
+  el.filterInput.addEventListener('input', debounce(renderFiltered));
   document.querySelectorAll('[data-situation]').forEach((button) => {
     button.addEventListener('click', () => {
       state.situation = button.dataset.situation || '';

@@ -14,7 +14,11 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./">
-        <img class="brand-logo" src="./assets/logo.png" alt="" width="30" height="30">
+        <picture class="logo-picture">
+          <source srcset="./assets/logo.avif" type="image/avif">
+          <source srcset="./assets/logo.webp" type="image/webp">
+          <img class="brand-logo" src="./assets/logo.png" alt="" width="30" height="30" decoding="async" fetchpriority="high">
+        </picture>
         <span class="brand-text">PURGEX<span class="brand-zero">ZERO</span><small>Licenças</small></span>
       </a>
       <nav class="topnav" aria-label="Seções da loja">
@@ -41,7 +45,13 @@
           <span class="trust">Ativação em minutos</span>
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true"><img class="hero-logo" src="./assets/logo.png" alt="" width="66" height="66"></div>
+      <div class="hero-art" aria-hidden="true">
+        <picture class="logo-picture">
+          <source srcset="./assets/logo.avif" type="image/avif">
+          <source srcset="./assets/logo.webp" type="image/webp">
+          <img class="hero-logo" src="./assets/logo.png" alt="" width="66" height="66" decoding="async" fetchpriority="high">
+        </picture>
+      </div>
     </section>
 
     <div class="store-layout">
@@ -50,7 +60,13 @@
           <span class="section-kicker">Passo 1 de 2</span>
           <h2>Escolha o prazo</h2>
           <p class="hint">Os valores vêm da loja. Nenhum dado é enviado antes da cobrança.</p>
-          <div id="planList" class="plans"><p class="muted">Carregando planos…</p></div>
+          <div id="planList" class="plans">
+            <div class="plan-skeleton" role="status" aria-label="Carregando planos…">
+              <span class="skel-line" style="--skel-largura: 78%"></span>
+              <span class="skel-line" style="--skel-largura: 64%"></span>
+              <span class="skel-line" style="--skel-largura: 72%"></span>
+            </div>
+          </div>
         </section>
 
         <section id="formCard" class="card form-card">
@@ -95,7 +111,7 @@
           <p class="hint">Escaneie o QR Code ou copie o código abaixo. A chave chega por e-mail após a confirmação.</p>
 
           <div class="pix">
-            <img id="qrImg" alt="QR Code da cobrança Pix" width="200" height="200">
+            <img id="qrImg" alt="QR Code da cobrança Pix" width="200" height="200" decoding="async" loading="lazy">
             <div class="pix-code">
               <label class="field" for="pixText">
                 <span>Pix copia e cola</span>

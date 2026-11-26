@@ -13,7 +13,11 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">
-        <img class="brand-logo" src="./assets/logo.png" alt="" width="30" height="30">
+        <picture class="logo-picture">
+          <source srcset="./assets/logo.avif" type="image/avif">
+          <source srcset="./assets/logo.webp" type="image/webp">
+          <img class="brand-logo" src="./assets/logo.png" alt="" width="30" height="30" decoding="async" fetchpriority="high">
+        </picture>
         <span class="brand-text">PURGEX<span class="brand-zero">ZERO</span><small>Licenças</small></span>
       </a>
 
@@ -41,13 +45,25 @@
         <h1>Painel de licenças</h1>
         <p class="subtitle">Emita chaves, acompanhe o uso e libere ativações em um só lugar.</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><img class="hero-logo" src="./assets/logo.png" alt="" width="66" height="66"></div>
+      <div class="hero-art" aria-hidden="true">
+        <picture class="logo-picture">
+          <source srcset="./assets/logo.avif" type="image/avif">
+          <source srcset="./assets/logo.webp" type="image/webp">
+          <img class="hero-logo" src="./assets/logo.png" alt="" width="66" height="66" decoding="async" fetchpriority="high">
+        </picture>
+      </div>
     </section>
 
     <main id="loginCard" class="card login-card">
       <div class="login-main">
         <div class="login-brand">
-          <span class="login-brand-mark"><img src="./assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="login-brand-mark">
+            <picture class="logo-picture">
+              <source srcset="./assets/logo.avif" type="image/avif">
+              <source srcset="./assets/logo.webp" type="image/webp">
+              <img src="./assets/logo.png" alt="" width="38" height="38" decoding="async" fetchpriority="high">
+            </picture>
+          </span>
           <span class="login-brand-copy">
             <strong>PURGEX<span class="brand-zero">ZERO</span></strong>
             <small>Área do vendedor</small>
@@ -97,7 +113,13 @@
       </div>
 
       <aside class="login-aside">
-        <span class="login-aside-logo" aria-hidden="true"><img src="./assets/logo.png" alt="" width="150" height="150"></span>
+        <span class="login-aside-logo" aria-hidden="true">
+          <picture class="logo-picture">
+            <source srcset="./assets/logo.avif" type="image/avif">
+            <source srcset="./assets/logo.webp" type="image/webp">
+            <img src="./assets/logo.png" alt="" width="150" height="150" decoding="async" loading="lazy">
+          </picture>
+        </span>
         <span class="section-kicker">Painel ampliado</span>
         <h3>Tudo sob controle</h3>
         <ul class="login-points">

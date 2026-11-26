@@ -156,7 +156,23 @@ async function call(body) {
   return data;
 }
 
+function skeletonPlans() {
+  planList.replaceChildren();
+  const caixa = document.createElement('div');
+  caixa.className = 'plan-skeleton';
+  caixa.setAttribute('role', 'status');
+  caixa.setAttribute('aria-label', 'Carregando planos…');
+  for (const largura of [78, 64, 72]) {
+    const linha = document.createElement('span');
+    linha.className = 'skel-line';
+    linha.style.setProperty('--skel-largura', `${largura}%`);
+    caixa.append(linha);
+  }
+  planList.append(caixa);
+}
+
 async function loadPlans() {
+  skeletonPlans();
   try {
     const data = await call({ action: 'planos' });
     planList.replaceChildren();
@@ -187,7 +203,7 @@ async function loadPlans() {
     message.className = 'muted retry-hint';
     message.textContent = `${describe(error)} Clique para tentar novamente.`;
     message.addEventListener('click', () => {
-      message.textContent = 'Carregando planos…';
+      skeletonPlans();
       loadPlans();
     });
     planList.replaceChildren(message);

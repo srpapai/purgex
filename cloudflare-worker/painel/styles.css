@@ -887,6 +887,60 @@ body:has(#dashboard[hidden]) .app-only { display: none; }
   .topnav a { white-space: nowrap; }
 }
 
+/* ---------- Desempenho ---------- */
+/* Mantém o <img> como item flex do layout original ao usar <picture>. */
+.logo-picture { display: contents; }
+
+/* Virtualização nativa: o navegador ignora layout/pintura das linhas fora da
+   viewport. O DOM, os eventos e a ordenação continuam exatamente os mesmos. */
+tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46px;
+}
+
+/* Skeleton no lugar de texto "—"/"Carregando" enquanto os dados chegam. */
+@keyframes purgex-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+[data-skeleton="true"] .stat > strong,
+[data-skeleton="true"] .overview-value,
+[data-skeleton="true"] .overview-label,
+[data-skeleton="true"] .tile-foot,
+[data-skeleton="true"] .idle-list li,
+[data-skeleton="true"] [data-expiring-list] li {
+  color: transparent;
+  border-radius: 6px;
+  background-image: linear-gradient(100deg, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.04) 70%);
+  background-size: 200% 100%;
+  animation: purgex-shimmer 1.3s linear infinite;
+  min-height: 12px;
+}
+
+[data-skeleton="true"] .stat > strong { min-height: 24px; }
+[data-skeleton="true"] .overview-value { min-height: 26px; }
+
+.skel-line {
+  display: block;
+  width: var(--skel-largura, 70%);
+  height: 10px;
+  border-radius: 6px;
+  background-image: linear-gradient(100deg, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.04) 70%);
+  background-size: 200% 100%;
+  animation: purgex-shimmer 1.3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skeleton="true"] .stat > strong,
+  [data-skeleton="true"] .overview-value,
+  [data-skeleton="true"] .overview-label,
+  [data-skeleton="true"] .tile-foot,
+  [data-skeleton="true"] .idle-list li,
+  [data-skeleton="true"] [data-expiring-list] li,
+  .skel-line { animation: none; }
+}
+
 @media (max-width: 640px) {
   .topbar-inner { width: min(100% - 24px, 1180px); gap: 12px; }
   .shell { width: min(100% - 20px, 1180px); padding-top: 26px; }
