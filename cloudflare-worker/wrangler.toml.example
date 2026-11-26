@@ -21,7 +21,7 @@ class_name = "RateLimiter"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["RateLimiter"]
+new_sqlite_classes = ["RateLimiter"]
 
 # KV é o fallback distribuído quando o DO não está disponível. Crie com:
 #   npx wrangler kv namespace create RATE_LIMIT_KV
