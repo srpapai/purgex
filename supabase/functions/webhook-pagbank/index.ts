@@ -48,7 +48,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     let payload: Json;
     try {
-      payload = await req.json() as Json;
+      // O corpo já foi lido como texto para a assinatura; req.json() o consideraria consumido.
+      payload = JSON.parse(raw) as Json;
     } catch {
       return json({ received: false }, 400);
     }
