@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -298,8 +299,12 @@ public partial class CleanPage : UserControl
     {
         try
         {
+            long freeBefore = ReadyFreeBytes();
             string? error = WindowsCleanup.EmptyRecycleBin();
-            QuickCleanStatus.Text = error == null ? "Lixeira esvaziada." : $"Falhou: {error}";
+            long freeAfter = ReadyFreeBytes();
+            QuickCleanStatus.Text = error == null
+                ? $"Lixeira esvaziada. {DiskDelta(freeBefore, freeAfter)}"
+                : $"Falhou: {error}";
             ChangeJournal.Record(Settings, "Cleanup", "Esvaziar lixeira",
                 error == null ? "Arquivos excluÃ­dos definitivamente" : "Falhou: " + error);
             if (error != null) AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", error);
@@ -318,10 +323,33 @@ public partial class CleanPage : UserControl
         if (r != MessageBoxResult.Yes) return;
         try
         {
+            long freeBefore = ReadyFreeBytes();
             RunCmdQuiet("vssadmin delete shadows /all /quiet");
-            QuickCleanStatus.Text = "Pontos de restauraÃ§Ã£o antigos removidos.";
+            long freeAfter = ReadyFreeBytes();
+            QuickCleanStatus.Text = $"Pontos de restauraÃ§Ã£o antigos removidos. {DiskDelta(freeBefore, freeAfter)}";
         }
         catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
+    }
+
+    /// <summary>Soma o espaco livre das unidades prontas: leitura pura, sem gravar nada.</summary>
+    private static long ReadyFreeBytes()
+    {
+        long total = 0;
+        foreach (var drive in DriveInfo.GetDrives())
+        {
+            if (!drive.IsReady) continue;
+            try { total += drive.TotalFreeSpace; } catch { }
+        }
+        return total;
+    }
+
+    /// <summary>Diferenca real de espaco livre entre duas leituras, sem esconder queda por outras gravacoes.</summary>
+    private static string DiskDelta(long before, long after)
+    {
+        long delta = after - before;
+        long abs = delta == long.MinValue ? long.MaxValue : Math.Abs(delta);
+        string rotulo = delta >= 0 ? "liberados" : "a mais em uso";
+        return $"disco: {DriveCard.Fmt(before)} -> {DriveCard.Fmt(after)} ({DriveCard.Fmt(abs)} {rotulo})";
     }
 
     private static void RunCmdQuiet(string cmd)
@@ -358,11 +386,14 @@ public partial class CleanPage : UserControl
         BtnCleanCleanup.Content = "LIMPANDOâ€¦";
         CleanupStatus.Text = "Limpandoâ€¦";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
+        long freeBefore = ReadyFreeBytes();
         var result = await WindowsCleanup.CleanAsync(sel, progress);
+        long freeAfter = ReadyFreeBytes();
         BtnCleanCleanup.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
         long freedMb = result.FreedBytes / 1048576;
         CleanupStatus.Text = $"Liberados: {freedMb:N0} MB Â· {result.Errors} erro(s). " + string.Join(" ", result.Messages);
+        CleanupStatus.Text += $" \u00B7 {DiskDelta(freeBefore, freeAfter)}";
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
         ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
             $"{sel.Count} item(ns) Â· {freedMb:N0} MB liberados Â· {result.Errors} erro(s)");

@@ -103,11 +103,26 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 : r.Summary.Contains('·') ? r.Summary[(r.Summary.IndexOf('·') + 1)..].Trim() : "";
             yield return new DashEvent(icon, title, rest, first, r.Date);
         }
+        // Avisos de hardware ja enviados ao evento ao vivo tambem ficam no settings.json.
+        // Reaproveita o mesmo registro para a linha do tempo sem criar controle, gate ou gravacao nova.
+        foreach (var a in Runtime.Settings.AlertHistory)
+            yield return new DashEvent("!", "ALERTA DE HARDWARE", a.Kind, a.Message, a.When);
     }
+
+    /// <summary>Evita mostrar duas vezes o mesmo aviso: o ao vivo e o salvo no settings.json.</summary>
+    private static bool SameEvent(DashEvent a, DashEvent b)
+        => a.Icon == b.Icon && a.Title == b.Title && a.Detail == b.Detail && a.Value == b.Value
+           && Math.Abs((a.At - b.At).TotalSeconds) <= 2;
 
     private void ShowEvents()
     {
-        var list = _events.Concat(SavedEvents()).OrderByDescending(e => e.At).Take(4).ToList();
+        var list = new List<DashEvent>();
+        foreach (var e in _events.Concat(SavedEvents()).OrderByDescending(x => x.At))
+        {
+            if (list.Any(x => SameEvent(x, e))) continue;
+            list.Add(e);
+            if (list.Count == 4) break;
+        }
         DashEvents.ItemsSource = list;
         DashEventsEmpty.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
