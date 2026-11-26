@@ -171,7 +171,9 @@ async function createCharge(body: Json): Promise<Response> {
 
 async function orderStatus(body: Json): Promise<Response> {
   const reference = onlyText(body.reference, 80);
-  if (!reference) throw new HttpError(400, 'invalid_request');
+  if (!reference || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reference)) {
+    throw new HttpError(400, 'invalid_request');
+  }
   const rows = await db<Array<Json>>(
     `/rest/v1/store_orders?select=status,plan_days,paid_at,email_sent_at,qr_text,qr_png_url&reference_id=eq.${encodeURIComponent(reference)}&limit=1`,
   );

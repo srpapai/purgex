@@ -92,9 +92,9 @@ function readBody(raw) {
     return null;
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  if (typeof body.code !== 'string' || !body.code.trim()) return null;
-  if (typeof body.machineId !== 'string' || !body.machineId.trim()) return null;
-  if (typeof body.appVersion !== 'string' || !body.appVersion.trim()) return null;
+  if (typeof body.code !== 'string' || !body.code.trim() || body.code.length > 4096) return null;
+  if (typeof body.machineId !== 'string' || !body.machineId.trim() || body.machineId.length > 128) return null;
+  if (typeof body.appVersion !== 'string' || !body.appVersion.trim() || body.appVersion.length > 128) return null;
   return body;
 }
 
@@ -200,17 +200,22 @@ async function verifyTurnstile(env, token, ip) {
   const secret = env && env.TURNSTILE_SECRET;
   if (typeof secret !== 'string' || !secret) return true;
   if (typeof token !== 'string' || !token.trim()) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const form = new URLSearchParams({ secret, response: token.trim() });
     if (ip && ip !== 'unknown') form.set('remoteip', ip);
     const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       body: form,
+      signal: controller.signal,
     });
     const result = await response.json();
     return response.ok && Boolean(result && result.success === true);
   } catch {
     return false; // desafio habilitado => falha fechada
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -362,6 +367,7 @@ export default {
       if (!shape || typeof shape !== 'object' || Array.isArray(shape) || typeof shape.action !== 'string') {
         return badRequest();
       }
+      if (!['planos', 'criar', 'status'].includes(shape.action)) return badRequest();
 
       if (
         shape.action === 'criar' &&
