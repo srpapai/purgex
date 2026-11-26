@@ -1153,6 +1153,39 @@ internal static class Program
             Assert.True(texto.Contains("3 dia(s)"), texto);
         });
 
+        r.Test("Suporte: relatório sanitiza máquina, perfil, chave e link", () =>
+        {
+            string report = SupportReport.Build("0.70.0", "Windows", "PageClean", "nenhuma nesta sessão",
+                "falha em PX-1234: https://site.invalid/a C:\\Users\\Maria\\arquivo.txt");
+            Assert.True(report.Contains("Versão: 0.70.0"), report);
+            Assert.True(report.Contains("[identificador]"), report);
+            Assert.True(report.Contains("[link]"), report);
+            Assert.True(report.Contains("[perfil]"), report);
+            Assert.True(!report.Contains("Maria"), report);
+        });
+
+        r.Test("Suporte: quadros de stack trace são descartados", () =>
+        {
+            string report = SupportReport.Build("0.70.0", "Windows", "PageDash", "PageRepair",
+                "não foi possível ler\nat PurgeX.Foo(Bar)\ndetalhe curto");
+            Assert.True(!report.Contains("PurgeX.Foo"), report);
+            Assert.True(report.Contains("não foi possível ler detalhe curto"), report);
+        });
+
+        r.Test("Suporte: resultado longo é limitado", () =>
+        {
+            string report = SupportReport.Build("0.70.0", "Windows", "PageDash", "nenhuma nesta sessão",
+                new string('x', 400));
+            Assert.True(report.Length < 500, report.Length.ToString());
+            Assert.True(report.Contains("..."), report);
+        });
+
+        r.Test("Suporte: sem resultado aparece texto neutro", () =>
+        {
+            string report = SupportReport.Build("0.70.0", "Windows", "PageDash", "nenhuma nesta sessão", "");
+            Assert.True(report.Contains("Último resultado: nenhum nesta sessão"), report);
+        });
+
         return r.Finish();
     }
 }

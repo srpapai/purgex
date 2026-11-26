@@ -160,7 +160,7 @@ public partial class MainWindow
     {
         if (_syncingRail) return;
         if (sender is not RadioButton rail || rail.Tag is not string page) return;
-        _currentPage = page;
+        SetCurrentPage(page);
 
         // O botão da barra só espelha o botão original: título, grupo e carregamento de dados
         // continuam em Nav_Checked, que também recolhe o menu.

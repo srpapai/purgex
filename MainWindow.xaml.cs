@@ -94,8 +94,9 @@ public partial class MainWindow : Window
         if (!double.IsNaN(top)) Top = top;
     }
 
-    public MainWindow(string? startPage = null, string? licenseNote = null)
+    public MainWindow(string? startPage = null, string? licenseNote = null, bool showFirstRunGuide = false)
     {
+        _showFirstRunGuide = showFirstRunGuide;
         InitializeComponent();
         FitToWorkArea(); // 1320x840 nÃ£o cabe em notebook 1366x768: sem isto a barra ficava cortada
         App.Mark("ctor: XAML + paginas");
@@ -200,7 +201,11 @@ public partial class MainWindow : Window
         PageUpdate.AddEvent = AddEvent;
         PageUpdate.Toast = (title, msg, icon) => Toast(title, msg, icon);
         PageUpdate.IsRestoringAll = () => _restoringAll;
-        PageUpdate.SetSidebarStatus = msg => UpdateStatus.Text = msg;
+        PageUpdate.SetSidebarStatus = msg =>
+        {
+            UpdateStatus.Text = msg;
+            SupportReportContext.LastResult = msg ?? "";
+        };
         PageUpdate.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; };
         PageUpdate.RestoreAllChanges = () => RestoreAllChangesAsync();
         PageUpdate.RefreshUpdatePage();
@@ -210,7 +215,7 @@ public partial class MainWindow : Window
         if (page == "PageDash")
         {
             ShowPage(page);
-            _currentPage = page;
+            SetCurrentPage(page);
             SyncRailSelection(page);
         }
         else if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
@@ -222,7 +227,7 @@ public partial class MainWindow : Window
         {
             ShowPage(page);
             LoadPageData(page);
-            _currentPage = page;
+            SetCurrentPage(page);
             SyncRailSelection(page);
         }
 
@@ -246,6 +251,7 @@ public partial class MainWindow : Window
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
                                                 DateTime.UtcNow))
                 _ = PageUpdate.CheckForUpdatesAsync(false);
+            ShowFirstRunGuideOnce();
         };
 
         // A limpeza automÃ¡tica de memÃ³ria pertence Ã  pÃ¡gina Limpeza, mas o timer deve iniciar no arranque.
@@ -463,7 +469,7 @@ public partial class MainWindow : Window
         LoadPageData(page);
 
         // O menu se recolhe assim que uma aÃ§Ã£o da esquerda Ã© escolhida.
-        _currentPage = page;
+        SetCurrentPage(page);
         SyncRailSelection(page);
         CancelSidebarHover();
         RecordPageVisit(page);
@@ -545,7 +551,7 @@ public partial class MainWindow : Window
         }
         ShowPage(page);
         LoadPageData(page);
-        _currentPage = page;
+        SetCurrentPage(page);
         SyncRailSelection(page);
         RecordPageVisit(page);
     }
@@ -629,7 +635,7 @@ public partial class MainWindow : Window
         }
         ShowPage(page);
         LoadPageData(page);
-        _currentPage = page;
+        SetCurrentPage(page);
         SyncRailSelection(page);
     }
 

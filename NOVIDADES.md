@@ -20,6 +20,8 @@
 - **Planilha do painel:** botões “Exportar CSV” nos cartões de clientes, máquinas ativas e últimas aberturas. Exporta justamente o que está filtrado na tela, prontinho para abrir no Excel.
 - **Ajuda antes de clicar:** botões que apagam ou restauram coisas no app agora mostram um aviso ao passar o mouse, explicando o que muda e se dá para desfazer.
 - **Mais fácil de navegar:** campos de busca, chave de API e sliders de iluminação e energia agora “falam” o que fazem para leitores de tela, com a unidade certa. Nada de novo na tranca ou na privacidade.
+- **Primeiros passos:** na primeira abertura, três avisos curtos explicam licença, atualização e limpeza segura. Não gravam nada e nem aparecem nos testes automáticos.
+- **Relatório para suporte:** um botão novo na barra de título copia um resumo curto e sem dados pessoais — versão, Windows, onde você estava e último resultado. Nada é enviado, nada é salvo, e o texto sai sem nome do PC, caminhos, IDs ou links.
 - **Continua igual por dentro:** loja com Pix, validação de licença, tranca, titular, feed padrão e privacidade em Otimização.
 
 ## Novidades da v0.69.0

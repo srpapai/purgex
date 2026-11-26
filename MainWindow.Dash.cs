@@ -22,5 +22,13 @@ public partial class MainWindow
     }
 
     private void AddEvent(string icon, string title, string detail, string value)
-        => PageDash.AddEvent(icon, title, detail, value);
+    {
+        // Só memória: o relatório de suporte mostra o último resultado sem ler arquivos.
+        if (icon == "!")
+        {
+            SupportReportContext.LastResult = string.IsNullOrWhiteSpace(detail) ? title : detail;
+            SupportReportContext.LastErrorPage = _currentPage ?? "—";
+        }
+        PageDash.AddEvent(icon, title, detail, value);
+    }
 }

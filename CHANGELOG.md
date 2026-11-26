@@ -32,8 +32,10 @@ Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 - Painel: botões **EXPORTAR CSV** em “Quem comprou”, “Quem está ativo” e “Últimas aberturas”. Saem exatamente as linhas filtradas, com BOM UTF-8, `;` como separador e proteção contra fórmula no Excel. Nenhuma API nova: tudo é feito no navegador.
 - App: tooltips explicativos em ações com risco (limpar selecionados, esvaziar lixeira, reiniciar Explorer, remover pontos de restauração, restaurar/limpar histórico e desfazer última ação). Sem controle, `x:Name`, `Tag`, `AutomationId`, gate ou gravador de estado novo.
 - App: passada de acessibilidade com `AutomationProperties.Name` nos 9 controles focáveis que ainda não tinham nome — buscas de jogo/sensor, chave de API, argumentos extras e os cinco sliders de iluminação/energia. Leitor de tela agora anuncia a função e a unidade; nenhum ID, gate ou evento mudou.
-- Nenhuma mudança mexeu na tranca: 48 gates, `TrialDays = 0`, IDs, registry e privacidade permanecem intactos; tooltips e nomes acessíveis são apenas texto de ajuda.
-- **Validação até aqui:** build 0 avisos/0 erros, 126 testes de lógica, 33 verificações UIAutomation (com tooltips e nomes novos), sintaxe JS e IDs conferidos. A auditoria final com assinatura entra na publicação.
+- App: guia de primeiros passos em três avisos curtos (licença já verificada, atualização opcional e limpeza segura). Só aparece na abertura normal de uma instalação nova; `--page=`, `--screenshot=` e `--profile` são ignorados. Não grava `settings.json`, registry, `TweakBackup` nem arquivo próprio — o estado vive só na memória do processo.
+- App: botão na barra de título **Copiar relatório de suporte sanitizado**. Junta versão, Windows, página atual e último resultado em memória e copia para a área de transferência; nada é enviado nem arquivo é gravado. O formatador remove nome da máquina, caminhos de perfil, IDs `PX-...`, UUIDs, URLs e quadros de stack trace, e limita o texto a 160 caracteres.
+- Nenhuma mudança mexeu na tranca: 48 gates, `TrialDays = 0`, IDs, registry e privacidade permanecem intactos; tooltips, nomes acessíveis, guia e relatório são apenas texto na tela/área de transferência.
+- **Validação até aqui:** build 0 avisos/0 erros, 130 testes de lógica (4 novos de sanitização), 33 verificações UIAutomation oficiais e sonda própria do botão de suporte. A auditoria final com assinatura entra na publicação.
 
 ## Novidades da v0.69.0
 
