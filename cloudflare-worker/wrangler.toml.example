@@ -24,6 +24,8 @@ directory = "./painel"
 [vars]
 # URL completa da Edge Function que valida a chave (implementada no Supabase).
 SUPABASE_VALIDATE_URL = "https://<SEU-PROJETO>.supabase.co/functions/v1/validar-chave"
+# URL da Edge Function da loja (planos, cobrança Pix e status do pedido).
+SUPABASE_LOJA_URL = "https://<SEU-PROJETO>.supabase.co/functions/v1/loja-api"
 
 # WORKER_SECRET NÃO deve ficar em [vars] nem neste arquivo.
 # Configure como segredo (não aparece em logs nem no painel do Cloudflare):

@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.69.0
+
+- Loja pública em `/loja/` com planos de **30/90/365 dias**, cobrança Pix via PagBank (sandbox primeiro) e entrega automática da chave por e-mail.
+- Novas Edge Functions `loja-api` e `webhook-pagbank` + tabela `store_orders` com RLS. O webhook confere `x-authenticity-token` e o valor pago antes de emitir.
+- O Worker passa a ter `/v1/loja` com limite próprio, separado das aberturas do app. Nenhuma credencial entra no Worker, no painel ou no repositório.
+- Link discreto **Pague com Pix** na tela de ativação: sem novo `x:Name`, `Tag`, `AutomationId` ou gate; a tranca continua a mesma.
+- **Validação até aqui:** build sem avisos, 125 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+
 ## Novidades da v0.68.0
 
 - Correção de segurança na validação online: resposta `429`/`5xx`, JSON inválido ou recusa do servidor passam a bloquear o app. Antes, qualquer falha não-2xx era tratada como offline e podia liberar a graça.

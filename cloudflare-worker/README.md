@@ -43,6 +43,7 @@ Para desenvolvimento local: `npx wrangler dev`. O segredo pode ser passado em `.
 | Rota | Método | Resposta |
 |---|---|---|
 | `/v1/validate` | POST | Repassa o corpo para `validar-chave` e devolve o JSON recebido |
+| `/v1/loja` | POST | Repassa planos, cobrança Pix e status para `loja-api` (limite próprio de 12/min) |
 | `/v1/time` | GET | `{ "utc": "<ISO-8601>" }` |
 | `/v1/health` | GET | `{ "ok": true, "service": "purgex-license" }` |
 | `/v1/*` | OPTIONS | Pré-voo CORS (204) |
@@ -98,7 +99,7 @@ curl https://SEU-WORKER.example.com/v1/time
 
 curl -X POST https://SEU-WORKER.example.com/v1/validate \
   -H "content-type: application/json" \
-  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.68.0"}'
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.69.0"}'
 
 # Pré-voo CORS
 curl -i -X OPTIONS https://SEU-WORKER.example.com/v1/validate \
@@ -146,3 +147,21 @@ apresentados como "Sua sessão expirou. Entre novamente."; não há `alert()` ne
 
 **Regra de segurança:** apenas URL e chave anon no navegador. Nunca coloque `service_role`, `WORKER_SECRET` ou a chave
 privada em `painel/app.js`, em `wrangler.toml` ou em qualquer arquivo versionado.
+
+## Loja pública (`/loja/`)
+
+Os arquivos em `painel/loja/` são servidos como assets estáticos em `/loja/`. A página pede os planos, cria a cobrança
+Pix e acompanha o status do pedido sempre por `/v1/loja` — não fala com o Supabase diretamente e não contém nenhuma
+credencial. O Worker exige `SUPABASE_LOJA_URL` em `[vars]` e usa o mesmo `WORKER_SECRET` das outras rotas.
+
+Corpos aceitos:
+
+```json
+{ "action": "planos" }
+{ "action": "criar", "requestId": "<uuid>", "plan": "30", "name": "...", "taxId": "...", "email": "...", "machineId": "PX-..." }
+{ "action": "status", "reference": "<uuid do pedido>" }
+```
+
+A resposta de `criar` traz o QR Code (`qrText` e `qrPngUrl`) e o `reference` do pedido; a chave **nunca** volta para a
+página — ela é enviada por e-mail pelo webhook do PagBank. Limite: 12 chamadas por minuto por IP, em bucket separado
+do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seção 13.

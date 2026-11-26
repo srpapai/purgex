@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 
 namespace PurgeX;
@@ -5,6 +6,7 @@ namespace PurgeX;
 /// <summary>Tela de ativação exibida antes do app principal quando não há licença válida.</summary>
 public partial class LicenseWindow : Window
 {
+    private const string StoreUrl = "https://purgex-license.lyon-alvarenga.workers.dev/loja/";
     private readonly string _machineId;
 
     public LicenseWindow(string? reason = null)
@@ -15,6 +17,12 @@ public partial class LicenseWindow : Window
         StatusText.Text = string.IsNullOrWhiteSpace(reason)
             ? "Sem chave o PURGEX não abre. O ID acima identifica somente este computador."
             : reason + " Envie o ID acima para receber a chave.";
+    }
+
+    private void StoreLink_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo(StoreUrl) { UseShellExecute = true }); }
+        catch (Exception ex) { StatusText.Text = "Não foi possível abrir a loja: " + ex.Message; }
     }
 
     private void BtnCopyId_Click(object sender, RoutedEventArgs e)

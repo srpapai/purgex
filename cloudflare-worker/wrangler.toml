@@ -19,3 +19,4 @@ id = "bdea2b0fb66945fa9fb51f727575ed75"
 
 [vars]
 SUPABASE_VALIDATE_URL = "https://glvldfmsbkroeqkeyrac.supabase.co/functions/v1/validar-chave"
+SUPABASE_LOJA_URL = "https://glvldfmsbkroeqkeyrac.supabase.co/functions/v1/loja-api"

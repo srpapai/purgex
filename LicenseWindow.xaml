@@ -14,7 +14,14 @@
                 <StackPanel>
                     <TextBlock Text="PURGEX" Style="{StaticResource H1}"/>
                     <TextBlock Text="Ativação necessária. Envie o ID desta máquina para receber a chave de uso."
-                               Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,18"/>
+                               Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,2"/>
+                    <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,0,18">
+                        <Run Text="Quer comprar? "/>
+                        <Hyperlink Click="StoreLink_Click" TextDecorations="None" Foreground="{DynamicResource Accent}">
+                            <Run Text="Pague com Pix"/>
+                        </Hyperlink>
+                        <Run Text=" e receba a chave por e-mail."/>
+                    </TextBlock>
 
                     <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
                         <StackPanel>

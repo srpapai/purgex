@@ -1,6 +1,6 @@
 # Desenho — licenças com Supabase Auth + Cloudflare
 
-**Status: implementado, implantado em 26/11/2026 e endurecido na v0.68.0.** Nenhuma tranca, gate, `settings.json` ou
+**Status: implementado, implantado em 26/11/2026, endurecido na v0.68.0 e com loja PagBank/Pix na v0.69.0.** Nenhuma tranca, gate, `settings.json` ou
 automação oficial foi alterado. A chave assinada continua sendo a credencial; o servidor entra como uma camada de
 **controle** (revogação, limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
 A v0.68.0 separa "servidor respondeu não" de "servidor não respondeu": só o segundo caso usa o ticket offline.
@@ -102,7 +102,7 @@ Contrato de validação (exemplo):
 
 ```json
 // pedido
-{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.68.0" }
+{ "code": "<base64>.<base64>", "machineId": "PX-0123456789ABCDEF", "appVersion": "0.69.0" }
 
 // resposta
 {
@@ -236,7 +236,40 @@ de uma conta Supabase, um Worker e um domínio; a chave privada é migrada uma v
 - **1 ativação ativa por chave**, com liberação manual para transferência.
 - Renovação gera chave nova; a antiga pode ser revogada manualmente.
 - Painel local `emitir-chaves.ps1` permanece como fallback de emergência.
-- **Venda:** provider escolhido é **PagBank**, com **Pix** como meio de pagamento. A integração ainda não foi feita;
-  será acrescentada depois da v0.68.0, sem alterar gates nem a tranca do app.
+- **Venda:** provider escolhido é **PagBank**, com **Pix** como meio de pagamento. A loja e o webhook foram acrescentados
+  na v0.69.0, sem alterar gates nem a tranca do app.
 - **Em aberto (depende de você):** MFA do vendedor, domínio próprio e credenciais do PagBank guardadas em arquivo local
   (nunca no repositório, no Worker, no painel ou no chat).
+
+## 13. Loja PagBank + Pix (v0.69.0)
+
+### Fluxo
+
+```
+Cliente --> /loja/ (assets do Worker) --> POST /v1/loja --> loja-api (Supabase)
+                                                             | cria pedido PIX no PagBank
+                                                             v
+                                                       store_orders (RLS, service_role)
+PagBank --POST webhook (x-authenticity-token)--> webhook-pagbank (Supabase)
+                                                             | assina chave com LICENSE_PRIVATE_PEM
+                                                             v
+                                                  licenses + e-mail (Resend) ao cliente
+```
+
+- **Planos:** 30, 90 e 365 dias. Preços em centavos vêm dos segredos `PLAN_30_CENTS`, `PLAN_90_CENTS` e
+  `PLAN_365_CENTS`; a página só recebe os valores já convertidos pela `loja-api`.
+- **Ambiente:** `PAGBANK_BASE_URL` assume `https://sandbox.api.pagseguro.com`. Para produção, trocar o segredo e o token;
+  nenhum arquivo versionado muda.
+- **Dados coletados:** nome, CPF/CNPJ, e-mail e `PX-ID`. CPF/CNPJ não é gravado no banco; e-mail é guardado apenas para
+  a entrega da chave. O QR Code e o código Copia e Cola ficam em `store_orders` para o cliente recuperar o pedido.
+- **Idempotência:** a página gera um `requestId`; repetir o envio devolve a mesma cobrança, nunca uma segunda.
+- **Webhook:** assinatura `SHA-256(token + payload cru)` comparada com `x-authenticity-token`. Só aceita `PAID` com o
+  valor igual ao do plano. O código completo nunca é gravado — fica só `key_hash` em `licenses`.
+- **E-mail:** Resend com `EMAIL_API_KEY` e `EMAIL_FROM`. Se o envio falhar, o pedido fica `EMAIL_FAILED`: a chave já
+  existe, mas não pode ser reenviada em claro; o vendedor trata manualmente pelo painel.
+- **Segredos:** `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM`, `PLAN_*_CENTS` e `LICENSE_PRIVATE_PEM` existem só no
+  Supabase. O utilitário `configurar-loja.ps1` lê um arquivo local em `%LOCALAPPDATA%\PurgeX-segredos\` e usa
+  `supabase secrets set --env-file`; nada é impresso nem versionado.
+- **Limite:** `/v1/loja` aceita 12 requisições por minuto por IP no KV do Worker, separado do limite de 30/min do app.
+- **App:** link discreto “Pague com Pix” na tela de ativação aponta para `/loja/`. Sem `x:Name`, `Tag`, `AutomationId`,
+  gate, registry ou `settings.json` novo.

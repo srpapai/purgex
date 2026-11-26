@@ -1,0 +1,182 @@
+// PURGEX — loja pública. Toda chamada passa pelo Worker (/v1/loja).
+// Nenhuma chave, segredo ou URL do Supabase aparece neste arquivo.
+
+const ENDPOINT = '/v1/loja';
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const planCard = document.getElementById('planCard');
+const planList = document.getElementById('planList');
+const formCard = document.getElementById('formCard');
+const form = document.getElementById('checkoutForm');
+const formStatus = document.getElementById('formStatus');
+const payBtn = document.getElementById('payBtn');
+const pixCard = document.getElementById('pixCard');
+const qrImg = document.getElementById('qrImg');
+const pixText = document.getElementById('pixText');
+const pixStatus = document.getElementById('pixStatus');
+
+let requestId = null;
+let reference = null;
+let pollTimer = null;
+
+const reasons = {
+  invalid_request: 'Confira os dados informados.',
+  invalid_customer: 'Nome, CPF/CNPJ, e-mail ou ID da máquina inválidos.',
+  invalid_plan: 'Escolha um dos planos disponíveis.',
+  rate_limited: 'Muitas tentativas em pouco tempo. Aguarde um minuto.',
+  payment_unavailable: 'A cobrança não pôde ser criada agora. Tente novamente em instantes.',
+  service_unavailable: 'A loja está temporariamente indisponível.',
+  upstream_error: 'A loja está temporariamente indisponível.',
+  server_misconfigured: 'A loja ainda não foi configurada pelo vendedor.',
+};
+
+function setStatus(element, text, kind = '') {
+  element.textContent = text;
+  element.className = `status${kind ? ` ${kind}` : ''}`;
+}
+
+function describe(error) {
+  return reasons[error.reason] || 'Não foi possível concluir. Tente novamente.';
+}
+
+async function call(body) {
+  let response;
+  try {
+    response = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw { reason: 'service_unavailable' };
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw { reason: 'upstream_error' };
+  }
+  if (!response.ok || !data || data.ok !== true) throw data || { reason: 'upstream_error' };
+  return data;
+}
+
+async function loadPlans() {
+  try {
+    const data = await call({ action: 'planos' });
+    planList.replaceChildren();
+    data.plans.forEach((plan, index) => {
+      const label = document.createElement('label');
+      label.className = 'plan';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'plan';
+      radio.value = plan.code;
+      radio.checked = index === 0;
+
+      const days = document.createElement('strong');
+      days.textContent = `${plan.days} dias`;
+
+      const price = document.createElement('span');
+      price.textContent = money.format(plan.priceCents / 100);
+
+      label.append(radio, days, price);
+      planList.appendChild(label);
+    });
+  } catch (error) {
+    setStatus(formStatus, describe(error), 'error');
+  }
+}
+
+const statusText = {
+  WAITING: 'Aguardando pagamento…',
+  PAID: 'Pagamento confirmado. Emitindo a chave…',
+  ISSUED: 'Chave emitida. Enviando por e-mail…',
+  EMAIL_SENT: 'Pronto! A chave foi enviada para o e-mail informado.',
+  EMAIL_FAILED: 'A chave foi emitida, mas o e-mail falhou. Entre em contato com o vendedor.',
+  REVIEW: 'Pagamento em conferência. Aguarde contato.',
+  DECLINED: 'Pagamento recusado pelo PagBank.',
+  CANCELED: 'A cobrança expirou. Gere outra se ainda quiser a licença.',
+};
+
+function watchOrder() {
+  let attempts = 0;
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    attempts += 1;
+    if (attempts > 150) {
+      clearInterval(pollTimer);
+      setStatus(pixStatus, 'Esta página parou de acompanhar o pedido. O e-mail ainda será enviado após o pagamento.');
+      return;
+    }
+    try {
+      const data = await call({ action: 'status', reference });
+      const done = ['EMAIL_SENT', 'EMAIL_FAILED', 'REVIEW', 'DECLINED', 'CANCELED'].includes(data.status);
+      const kind = data.status === 'EMAIL_SENT' ? 'ok'
+        : ['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status) ? 'error' : '';
+      setStatus(pixStatus, statusText[data.status] || 'Atualizando…', kind);
+      if (done) clearInterval(pollTimer);
+    } catch {
+      // Falha de rede não muda o estado: tenta de novo no próximo intervalo.
+    }
+  }, 8000);
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const plan = document.querySelector('input[name="plan"]:checked')?.value;
+  if (!plan) {
+    setStatus(formStatus, 'Escolha um dos prazos acima.', 'error');
+    return;
+  }
+
+  payBtn.disabled = true;
+  setStatus(formStatus, 'Gerando cobrança…');
+  if (!requestId) {
+    try {
+      requestId = sessionStorage.getItem('purgex-request-id') || crypto.randomUUID();
+      sessionStorage.setItem('purgex-request-id', requestId);
+    } catch {
+      requestId = crypto.randomUUID();
+    }
+  }
+
+  try {
+    const data = await call({
+      action: 'criar',
+      requestId,
+      plan,
+      name: document.getElementById('nameInput').value,
+      taxId: document.getElementById('taxIdInput').value,
+      email: document.getElementById('emailInput').value,
+      machineId: document.getElementById('machineInput').value,
+    });
+
+    reference = data.reference;
+    qrImg.src = data.qrPngUrl || '';
+    qrImg.hidden = !data.qrPngUrl;
+    pixText.value = data.qrText || '';
+    planCard.hidden = true;
+    formCard.hidden = true;
+    pixCard.hidden = false;
+    setStatus(pixStatus, data.reused && data.status !== 'WAITING'
+      ? (statusText[data.status] || 'Pedido anterior recuperado.')
+      : 'Aguardando pagamento…');
+    watchOrder();
+  } catch (error) {
+    setStatus(formStatus, describe(error), 'error');
+    payBtn.disabled = false;
+  }
+});
+
+document.getElementById('copyPixBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(pixText.value);
+    setStatus(pixStatus, 'Código Pix copiado.');
+  } catch {
+    pixText.select();
+    setStatus(pixStatus, 'Selecione e copie o código acima.');
+  }
+});
+
+loadPlans();

@@ -1,0 +1,62 @@
+/* PURGEX — ajustes da loja, sobre o tema do painel (../styles.css). */
+.heading { max-width: 720px; }
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.plan {
+  position: relative;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.plan input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.plan:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.plan:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plan strong { display: block; font-size: 18px; font-weight: 600; }
+.plan span { color: var(--muted); font-size: 12px; }
+
+.muted { color: var(--muted); }
+
+.pix {
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.pix img {
+  width: 200px;
+  height: 200px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.pix-code textarea { min-height: 108px; }
+
+@media (max-width: 640px) {
+  .pix { grid-template-columns: 1fr; }
+  .pix img { margin: 0 auto; }
+}

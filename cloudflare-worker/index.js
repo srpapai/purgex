@@ -12,6 +12,7 @@
  */
 
 const LIMIT_PER_MINUTE = 30;
+const LOJA_LIMIT_PER_MINUTE = 12; // loja pública tem limite próprio, separado do /v1/validate
 const WINDOW_MS = 60_000;
 const KV_TTL_SECONDS = 70; // cobre a janela com folga para relógios com pequeno desvio
 const MAX_BODY_CHARS = 64 * 1024;
@@ -98,7 +99,7 @@ function pruneMemory(now) {
   }
 }
 
-function memoryTake(key) {
+function memoryTake(key, limit) {
   const now = Date.now();
   if (memoryBuckets.size > 5000) pruneMemory(now);
   const current = memoryBuckets.get(key);
@@ -106,12 +107,12 @@ function memoryTake(key) {
     memoryBuckets.set(key, { count: 1, expiresAt: now + WINDOW_MS });
     return true;
   }
-  if (current.count >= LIMIT_PER_MINUTE) return false;
+  if (current.count >= limit) return false;
   current.count += 1;
   return true;
 }
 
-async function kvTake(kv, key) {
+async function kvTake(kv, key, limit) {
   const now = Date.now();
   const windowStart = Math.floor(now / WINDOW_MS) * WINDOW_MS;
   const stored = await kv.get(key, 'json');
@@ -121,25 +122,25 @@ async function kvTake(kv, key) {
     stored.windowStart === windowStart &&
     Number.isFinite(stored.count);
   const count = valid ? stored.count : 0;
-  if (count >= LIMIT_PER_MINUTE) return false;
+  if (count >= limit) return false;
   await kv.put(key, JSON.stringify({ windowStart, count: count + 1 }), {
     expirationTtl: KV_TTL_SECONDS,
   });
   return true;
 }
 
-async function takeBucket(env, kind, id) {
+async function takeBucket(env, kind, id, limit = LIMIT_PER_MINUTE) {
   const key = `purgex:rl:${kind}:${id}`;
   const kv = env && env.RATE_LIMIT_KV;
   if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
     try {
-      return await kvTake(kv, key);
+      return await kvTake(kv, key, limit);
     } catch {
       // KV indisponível: degrade para o contador em memória desta isolado.
-      return memoryTake(key);
+      return memoryTake(key, limit);
     }
   }
-  return memoryTake(key);
+  return memoryTake(key, limit);
 }
 
 /** Não guarda o PX-ID em claro no KV: usa só um prefixo do hash SHA-256. */
@@ -165,8 +166,13 @@ async function enforceRateLimit(env, ip, machineId) {
   return byIp && byMachine;
 }
 
-async function callSupabase(rawBody, env) {
-  const response = await fetch(env.SUPABASE_VALIDATE_URL, {
+/** Limite separado para a loja pública: não consome a cota das aberturas do app. */
+async function enforceLojaRateLimit(env, ip) {
+  return takeBucket(env, 'loja', ip, LOJA_LIMIT_PER_MINUTE);
+}
+
+async function callSupabase(rawBody, env, url = env.SUPABASE_VALIDATE_URL) {
+  const response = await fetch(url, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -242,6 +248,46 @@ export default {
 
       try {
         return await callSupabase(rawBody, env);
+      } catch {
+        return json(upstreamError(), 502);
+      }
+    }
+
+    if (pathname === '/v1/loja') {
+      if (request.method !== 'POST') return methodNotAllowed('POST, OPTIONS');
+
+      if (
+        !isHttpUrl(env && env.SUPABASE_LOJA_URL) ||
+        typeof (env && env.WORKER_SECRET) !== 'string' ||
+        !env.WORKER_SECRET
+      ) {
+        return json({ ok: false, reason: 'service_unavailable', serverUtc: utcNow() }, 503);
+      }
+
+      let rawBody;
+      try {
+        rawBody = await request.text();
+      } catch {
+        return badRequest();
+      }
+      if (!rawBody || rawBody.length > MAX_BODY_CHARS) return badRequest();
+
+      let shape;
+      try {
+        shape = JSON.parse(rawBody);
+      } catch {
+        return badRequest();
+      }
+      if (!shape || typeof shape !== 'object' || Array.isArray(shape) || typeof shape.action !== 'string') {
+        return badRequest();
+      }
+
+      if (!(await enforceLojaRateLimit(env, clientIp(request)))) {
+        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
+      }
+
+      try {
+        return await callSupabase(rawBody, env, env.SUPABASE_LOJA_URL);
       } catch {
         return json(upstreamError(), 502);
       }

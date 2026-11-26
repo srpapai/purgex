@@ -1,6 +1,6 @@
 # PURGEX — licenças no Supabase
 
-Esta pasta contém a parte de servidor do sistema de licenças: schema Postgres, quatro Edge Functions e o guia de operação.
+Esta pasta contém a parte de servidor do sistema de licenças: schema Postgres, seis Edge Functions e o guia de operação.
 **Nada aqui altera o aplicativo.** A tranca local continua igual; o servidor apenas assina, revoga, limita ativações e fornece a hora confiável.
 
 > ⚠️ **A chave privada nunca vai para o repositório, para o `.exe`, para o navegador nem para o pacote distribuído.**
@@ -118,7 +118,25 @@ supabase functions deploy validar-chave --no-verify-jwt
 supabase functions deploy emitir-chave
 supabase functions deploy administrar
 supabase functions deploy painel-dados
+
+# Loja PagBank (sem JWT: loja-api exige x-worker-secret; webhook exige x-authenticity-token)
+supabase functions deploy loja-api --no-verify-jwt
+supabase functions deploy webhook-pagbank --no-verify-jwt
 ```
+
+### Loja PagBank + Pix
+
+1. Aplique `migrations\20261127000000_pagbank_loja.sql` no SQL Editor (cria `store_orders` com RLS).
+2. Copie `pagbank-loja.env.example` para `%LOCALAPPDATA%\PurgeX-segredos\pagbank-loja.env` e preencha **localmente**:
+   `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM` e os três `PLAN_*_CENTS`. Para produção, troque também
+   `PAGBANK_BASE_URL`. Nunca cole esses valores no chat nem os salve no repositório.
+3. Na raiz do repositório, rode `powershell -ExecutionPolicy Bypass -File .\configurar-loja.ps1`. Ele envia os segredos
+   com `supabase secrets set --env-file` e publica as duas funções; nenhum valor é exibido.
+4. Configure o webhook PagBank para `https://<REF>.supabase.co/functions/v1/webhook-pagbank`. A URL também é enviada
+   automaticamente em `notification_urls` da cobrança.
+
+`_shared\loja.ts` concentra assinatura da chave, leitura de planos, acesso ao banco e envio de e-mail. Ele não é uma
+Edge Function e nunca é servido ao navegador.
 
 Para testar localmente:
 
@@ -145,7 +163,7 @@ curl -X POST "https://<REF>.supabase.co/functions/v1/emitir-chave" `
 ```powershell
 curl -X POST "https://<REF>.supabase.co/functions/v1/validar-chave" `
   -H "x-worker-secret: <WORKER_SECRET>" -H "Content-Type: application/json" `
-  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.68.0"}'
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.69.0"}'
 ```
 
 Resposta de sucesso:

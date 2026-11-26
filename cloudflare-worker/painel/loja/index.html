@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0C0C0C">
+  <title>PURGEX · licença com Pix</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./loja.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="heading">
+        <span class="brand-tag">PURGEX</span>
+        <h1>Comprar licença</h1>
+        <p class="subtitle">Pague com Pix. A chave é enviada por e-mail assim que o pagamento é confirmado.</p>
+      </div>
+    </header>
+
+    <section id="planCard" class="card">
+      <h2>1. Escolha o prazo</h2>
+      <p class="hint">Os valores vêm da loja. Nenhum dado é enviado antes da cobrança.</p>
+      <div id="planList" class="plans"><p class="muted">Carregando planos…</p></div>
+    </section>
+
+    <section id="formCard" class="card">
+      <h2>2. Seus dados</h2>
+      <p class="hint">O ID da máquina aparece na tela de ativação do PURGEX.</p>
+
+      <form id="checkoutForm" novalidate>
+        <div class="grid">
+          <label class="field" for="nameInput">
+            <span>Nome completo</span>
+            <input id="nameInput" type="text" autocomplete="name" placeholder="Nome e sobrenome">
+          </label>
+          <label class="field" for="taxIdInput">
+            <span>CPF ou CNPJ</span>
+            <input id="taxIdInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Somente números">
+          </label>
+          <label class="field" for="emailInput">
+            <span>E-mail para receber a chave</span>
+            <input id="emailInput" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+          </label>
+          <label class="field" for="machineInput">
+            <span>ID da máquina</span>
+            <input id="machineInput" type="text" autocomplete="off" spellcheck="false" placeholder="PX-0123456789ABCDEF">
+          </label>
+        </div>
+
+        <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+
+        <div class="actions">
+          <button id="payBtn" class="button button--primary" type="submit">GERAR COBRANÇA PIX</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="pixCard" class="card" hidden>
+      <h2>3. Pague com Pix</h2>
+      <p class="hint">Escaneie o QR Code ou copie o código abaixo. A chave chega por e-mail após a confirmação.</p>
+
+      <div class="pix">
+        <img id="qrImg" alt="QR Code da cobrança Pix" width="200" height="200">
+        <div class="pix-code">
+          <label class="field" for="pixText">
+            <span>Pix copia e cola</span>
+            <textarea id="pixText" rows="4" readonly spellcheck="false"></textarea>
+          </label>
+          <div class="actions">
+            <button id="copyPixBtn" class="button button--outline" type="button">COPIAR CÓDIGO</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="pixStatus" class="status" role="status" aria-live="polite">Aguardando pagamento…</p>
+      <p class="hint">Você pode fechar esta página: o pagamento é confirmado pelo banco e a chave é enviada automaticamente.</p>
+    </section>
+
+    <footer class="footer">PURGEX · pagamento processado pelo PagBank via Pix</footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

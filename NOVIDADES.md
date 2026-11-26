@@ -1,3 +1,11 @@
+## Novidades da v0.69.0
+
+- **Compra com Pix**: a loja em `/loja/` mostra 30/90/365 dias, gera a cobrança no PagBank (sandbox) e envia a chave por e-mail depois do pagamento.
+- **Emissão automática**: o webhook valida a assinatura do PagBank, confere o valor pago, assina a chave com a mesma privada e dispara o e-mail. Nada de token ou chave privada no Worker, no navegador ou no repositório.
+- **Sem falha aberta**: cobrança duplicada é evitada por `requestId`; pagamento com valor divergente vai para conferência; e-mail falho fica marcado para o vendedor.
+- **Link discreto na ativação**: “Pague com Pix” abre a loja. Nenhum gate, ID de automação, registry ou `settings.json` novo; 33 verificações oficiais intactas.
+- **Validação até aqui:** build com 0 avisos/0 erros, 125 testes de lógica, 33 verificações UIAutomation e sondas próprias. A auditoria final com assinatura entra na publicação.
+
 ## Novidades da v0.68.0
 
 - **Servidor manda, offline só quando não há servidor**: `429`, `503`, `502` e JSON inválido agora bloqueiam com aviso claro. Antes eles eram confundidos com "sem conexão" e podiam liberar a graça de 7 dias.
