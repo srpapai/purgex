@@ -2,6 +2,14 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.71.0
+
+- Tema **glassmorphism** nos dois modos: fundo com gradiente e luz vermelha difusa, superfícies translúcidas com borda clara e cantos arredondados, acento vermelho unificado (`red-500`/`red-600`) no escuro e no claro.
+- Menu lateral em vidro fosco, com item ativo em branco sólido e texto/ícone vermelho, e barra estreita branca na borda direita com atalhos para recolher o menu, alternar tema e copiar o relatório de suporte sanitizado.
+- Gráfico da Visão geral passa a usar o vermelho do tema na área e na linha de CPU, mantendo a leitura em cinza para GPU.
+- Controle reutilizável `GlassySidebar` (com modelos e conversores) adicionado ao fonte; não é instanciado na janela principal e não cria gates, IDs removidos, registry, `settings.json` ou telemetria.
+- Validação: build com 0 avisos/0 erros, 130 testes de lógica, 33 verificações UIAutomation no build Release e no executável publicado (21 páginas, filtros, menu, modo avançado), e pacote assinado localmente com `CN=Srpapai`, `sem-update.txt` e `SHA256.txt` conferido.
+
 ## Novidades da v0.70.0
 
 - Painel web: o filtro **TODO** do gráfico passou a funcionar (o valor `0` era trocado por 30), erros de 2FA e de saída aparecem em área visível, recargas simultâneas foram evitadas, e “Quem comprou” ganhou filtros rápidos por situação e ordenação por coluna. “Expiram em 7 dias” agora lista as primeiras licenças, e os rótulos do gráfico e das ativações dizem exatamente o dado mostrado. Nenhuma rota, chamada à API ou segredo mudou.

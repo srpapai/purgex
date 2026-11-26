@@ -1,3 +1,11 @@
+## Novidades da v0.71.0
+
+- **Vidro fosco de verdade:** o fundo agora tem gradiente com um brilho vermelho difuso, e painéis e cartões ficaram translúcidos, com borda clara e cantos arredondados. O vermelho é o mesmo no modo escuro e no claro.
+- **Menu lateral em vidro:** o item ativo virou branco sólido com texto e ícone vermelhos. Na borda direita do menu aberto apareceu uma barra branca fina com atalhos para recolher, trocar o tema e copiar o relatório de suporte sanitizado.
+- **Gráfico combinado com o tema:** a área e a linha de CPU na Visão geral agora usam o vermelho do app; a GPU continua em cinza para não confundir as duas leituras.
+- **Continua seguro por dentro:** mesmos 48 gates, 33 verificações oficiais, titular `Srpapai`, `TrialDays = 0`, loja com Pix e privacidade em Otimizacao. Nada novo é gravado ou enviado.
+- **Validado antes de sair:** build sem avisos e sem erros, 130 testes de lógica, 33 verificações UIAutomation passaram no build Release e no executável publicado, e o instalador sai assinado como `CN=Srpapai` com `SHA256.txt` conferido.
+
 ## Novidades da v0.70.0
 
 - **Visual mais moderno, mesma estrutura:** fundo, painéis e cartões ganharam mais profundidade; linhas e textos discretos ficaram mais legíveis; cantos de cartões, botões e chips ficaram mais fechados.
