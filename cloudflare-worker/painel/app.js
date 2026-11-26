@@ -3,15 +3,15 @@
  *
  * Configure apenas estas duas constantes antes de publicar:
  *   - SUPABASE_URL: URL do projeto Supabase;
- *   - SUPABASE_ANON_KEY: chave anon (pública).
+ *   - SUPABASE_ANON_KEY: chave pública (anon/publishable) do Supabase.
  *
  * NUNCA coloque service_role, WORKER_SECRET ou a chave privada neste arquivo.
  * Qualquer segredo de assinatura existe somente nas Edge Functions do Supabase.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'COLOQUE_AQUI_A_CHAVE_ANON_DO_SUPABASE';
+const SUPABASE_URL = 'https://glvldfmsbkroeqkeyrac.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Db33ZxwmBh0UilpqlOR8uw_w-9pjfP6';
 
 const SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.';
 const configurado =
@@ -28,6 +28,7 @@ const el = {
   loginStatus: document.getElementById('loginStatus'),
   issueStatus: document.getElementById('issueStatus'),
   listStatus: document.getElementById('listStatus'),
+  activeStatus: document.getElementById('activeStatus'),
   email: document.getElementById('emailInput'),
   password: document.getElementById('passwordInput'),
   name: document.getElementById('nameInput'),
@@ -35,12 +36,23 @@ const el = {
   days: document.getElementById('daysInput'),
   generatedKey: document.getElementById('generatedKey'),
   keysBody: document.getElementById('keysBody'),
+  activeBody: document.getElementById('activeBody'),
+  recentBody: document.getElementById('recentBody'),
+  filterInput: document.getElementById('filterInput'),
+  statKeys: document.getElementById('statKeys'),
+  statActive: document.getElementById('statActive'),
+  statMachines: document.getElementById('statMachines'),
+  statOpens: document.getElementById('statOpens'),
+  statLast: document.getElementById('statLast'),
   loginBtn: document.getElementById('loginBtn'),
   magicLinkBtn: document.getElementById('magicLinkBtn'),
   issueBtn: document.getElementById('issueBtn'),
   copyKeyBtn: document.getElementById('copyKeyBtn'),
   refreshBtn: document.getElementById('refreshBtn'),
+  refreshTopBtn: document.getElementById('refreshTopBtn'),
 };
+
+const state = { rows: [], activations: [] };
 
 function setStatus(node, message, kind = '') {
   node.textContent = message || '';
@@ -142,7 +154,7 @@ function normalizeRows(data) {
   }
 
   // A Edge Function devolve as ativações dentro de cada licença. Achatar os
-  // contadores aqui deixa a tabela mostrar aberturas e último uso de verdade.
+  // contadores aqui deixa as tabelas mostrarem aberturas e último uso de verdade.
   return rows.map((row) => {
     const ativacoes = Array.isArray(row?.activations) ? row.activations : [];
     if (!ativacoes.length) return row;
@@ -161,10 +173,15 @@ function normalizeRows(data) {
   });
 }
 
-function formatDate(value) {
-  if (!value) return '—';
+function dateValue(value) {
+  if (!value) return null;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+  const date = dateValue(value);
+  if (!date) return value ? String(value) : '—';
   return `${new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -192,6 +209,8 @@ function situationLabel(value) {
     expired: 'Expirada',
     expirada: 'Expirada',
     pending: 'Pendente',
+    inactive: 'Inativa',
+    inativa: 'Inativa',
   };
   return labels[String(value).toLowerCase()] ?? String(value);
 }
@@ -206,6 +225,67 @@ function situationOf(row) {
   return 'Ativa';
 }
 
+function licenseIsLive(row) {
+  return situationOf(row) === 'Ativa';
+}
+
+function flattenActivations(rows) {
+  return rows.flatMap((row) => {
+    const ativacoes = Array.isArray(row?.activations) ? row.activations : [];
+    return ativacoes.map((a) => ({
+      license_id: pick(row, ['id', 'licenseId', 'license_id']),
+      key_hash_prefix: pick(row, ['key_hash_prefix', 'keyHashPrefix']),
+      holder_name: pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']),
+      machine_id: pick(a, ['machine_id', 'machineId', 'maquina', 'máquina']),
+      usage_count: Number(pick(a, ['usage_count', 'usageCount', 'aberturas'])) || 0,
+      first_seen_utc: pick(a, ['first_seen_utc', 'firstSeenUtc']),
+      last_seen_utc: pick(a, ['last_seen_utc', 'lastSeenUtc']),
+      last_counted_utc: pick(a, ['last_counted_utc', 'lastCountedUtc']),
+      active: a?.active !== false,
+      row,
+    }));
+  });
+}
+
+function activationSituation(a) {
+  const situacao = situationOf(a.row);
+  if (situacao !== 'Ativa') return situacao;
+  if (!a.active) return 'Inativa';
+  const visto = dateValue(a.last_seen_utc);
+  if (visto && Date.now() - visto.getTime() < 24 * 60 * 60 * 1000) return 'Ativa hoje';
+  return 'Ativa';
+}
+
+function badgeClass(situacao) {
+  if (situacao === 'Ativa' || situacao === 'Ativa hoje') return 'badge badge--ok';
+  if (situacao === 'Inativa') return 'badge badge--off';
+  return 'badge badge--warn';
+}
+
+function termo() {
+  return String(el.filterInput?.value ?? '').trim().toLocaleLowerCase('pt-BR');
+}
+
+function matches(value, needle) {
+  return !needle || String(value ?? '').toLocaleLowerCase('pt-BR').includes(needle);
+}
+
+function filteredKeys() {
+  const needle = termo();
+  return state.rows.filter((row) =>
+    matches(pick(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']), needle) ||
+    matches(pick(row, ['machineId', 'machine_id', 'maquina', 'máquina']), needle) ||
+    matches(pick(row, ['key_hash_prefix', 'keyHashPrefix', 'hash']), needle),
+  );
+}
+
+function filteredActivations() {
+  const needle = termo();
+  return state.activations.filter((a) =>
+    matches(a.holder_name, needle) || matches(a.machine_id, needle) || matches(a.key_hash_prefix, needle),
+  );
+}
+
 function cell(row, keys, className = '') {
   const td = document.createElement('td');
   const value = pick(row, keys);
@@ -214,26 +294,59 @@ function cell(row, keys, className = '') {
   return td;
 }
 
-function renderKeys(rows) {
-  el.keysBody.replaceChildren();
+function badge(situacao) {
+  const span = document.createElement('span');
+  span.className = badgeClass(situacao);
+  span.textContent = situacao;
+  return span;
+}
 
+function emptyRow(body, colspan, message) {
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+  td.colSpan = colspan;
+  td.className = 'muted';
+  td.textContent = message;
+  tr.append(td);
+  body.replaceChildren(tr);
+}
+
+function renderSummary() {
+  const rows = state.rows;
+  const ativos = rows.filter(licenseIsLive);
+  const maquinas = state.activations.filter((a) => a.active && licenseIsLive(a.row)).length;
+  const aberturas = state.activations.reduce((total, a) => total + a.usage_count, 0);
+  const vistos = state.activations
+    .map((a) => a.last_seen_utc)
+    .filter(Boolean)
+    .sort();
+
+  el.statKeys.textContent = String(rows.length);
+  el.statActive.textContent = String(ativos.length);
+  el.statMachines.textContent = String(maquinas);
+  el.statOpens.textContent = String(aberturas);
+  el.statLast.textContent = formatDate(vistos[vistos.length - 1] ?? null);
+}
+
+function renderKeys() {
+  const rows = filteredKeys();
   if (!rows.length) {
-    const tr = document.createElement('tr');
-    const td = document.createElement('td');
-    td.colSpan = 7;
-    td.className = 'muted';
-    td.textContent = 'Nenhuma chave emitida ainda.';
-    tr.append(td);
-    el.keysBody.append(tr);
+    emptyRow(el.keysBody, 8, state.rows.length ? 'Nenhuma chave corresponde à busca.' : 'Nenhuma chave emitida ainda.');
     return;
   }
 
+  el.keysBody.replaceChildren();
   for (const row of rows) {
     const tr = document.createElement('tr');
     tr.append(
       cell(row, ['name', 'holderName', 'holder_name', 'cliente', 'customer']),
+      cell(row, ['key_hash_prefix', 'keyHashPrefix', 'hash'], 'mono'),
       cell(row, ['machineId', 'machine_id', 'maquina', 'máquina'], 'mono'),
     );
+
+    const emitida = document.createElement('td');
+    emitida.textContent = formatDate(pick(row, ['issuedAt', 'issued_at', 'emitidaEm']));
+    tr.append(emitida);
 
     const validity = document.createElement('td');
     validity.textContent = formatValidity(row);
@@ -244,25 +357,9 @@ function renderKeys(rows) {
     usageCell.textContent = usage === null ? '0' : String(usage);
     tr.append(usageCell);
 
-    const lastUsed = document.createElement('td');
-    lastUsed.textContent = formatDate(
-      pick(row, [
-        'lastUsedUtc',
-        'last_used_utc',
-        'lastSeenUtc',
-        'last_seen_utc',
-        'ultimoUso',
-        'últimoUso',
-      ]),
-    );
-    tr.append(lastUsed);
-
     const situation = situationOf(row);
     const situationCell = document.createElement('td');
-    const badge = document.createElement('span');
-    badge.className = `badge${situation === 'Ativa' ? ' badge--ok' : ' badge--warn'}`;
-    badge.textContent = situation;
-    situationCell.append(badge);
+    situationCell.append(badge(situation));
     tr.append(situationCell);
 
     const actions = document.createElement('td');
@@ -285,19 +382,129 @@ function renderKeys(rows) {
   }
 }
 
+function renderActivations() {
+  const ativacoes = filteredActivations()
+    .slice()
+    .sort((a, b) => String(b.last_seen_utc ?? '').localeCompare(String(a.last_seen_utc ?? '')));
+
+  if (!ativacoes.length) {
+    emptyRow(
+      el.activeBody,
+      7,
+      state.activations.length ? 'Nenhuma ativação corresponde à busca.' : 'Nenhuma ativação registrada.',
+    );
+    return;
+  }
+
+  el.activeBody.replaceChildren();
+  for (const a of ativacoes) {
+    const tr = document.createElement('tr');
+    const nome = document.createElement('td');
+    nome.textContent = a.holder_name ?? '—';
+    tr.append(nome);
+
+    const maquina = document.createElement('td');
+    maquina.className = 'mono';
+    maquina.textContent = a.machine_id ?? '—';
+    tr.append(maquina);
+
+    const primeira = document.createElement('td');
+    primeira.textContent = formatDate(a.first_seen_utc);
+    tr.append(primeira);
+
+    const ultima = document.createElement('td');
+    ultima.textContent = formatDate(a.last_seen_utc);
+    tr.append(ultima);
+
+    const aberturas = document.createElement('td');
+    aberturas.textContent = String(a.usage_count);
+    tr.append(aberturas);
+
+    const situacao = activationSituation(a);
+    const situacaoCell = document.createElement('td');
+    situacaoCell.append(badge(situacao));
+    tr.append(situacaoCell);
+
+    const actions = document.createElement('td');
+    const liberarBtn = document.createElement('button');
+    liberarBtn.type = 'button';
+    liberarBtn.className = 'button button--outline button--small';
+    liberarBtn.textContent = 'LIBERAR';
+    liberarBtn.disabled = !a.active || !a.license_id;
+    if (a.active && a.license_id) {
+      liberarBtn.addEventListener('click', () => resetActivation(a, liberarBtn));
+    }
+    actions.append(liberarBtn);
+    tr.append(actions);
+
+    el.activeBody.append(tr);
+  }
+}
+
+function renderRecent() {
+  const ativacoes = state.activations
+    .slice()
+    .sort((a, b) => String(b.last_seen_utc ?? '').localeCompare(String(a.last_seen_utc ?? '')))
+    .slice(0, 10);
+
+  if (!ativacoes.length) {
+    emptyRow(el.recentBody, 5, 'Nenhuma abertura registrada.');
+    return;
+  }
+
+  el.recentBody.replaceChildren();
+  for (const a of ativacoes) {
+    const tr = document.createElement('tr');
+    const nome = document.createElement('td');
+    nome.textContent = a.holder_name ?? '—';
+    tr.append(nome);
+
+    const maquina = document.createElement('td');
+    maquina.className = 'mono';
+    maquina.textContent = a.machine_id ?? '—';
+    tr.append(maquina);
+
+    const quando = document.createElement('td');
+    quando.textContent = formatDate(a.last_seen_utc);
+    tr.append(quando);
+
+    const aberturas = document.createElement('td');
+    aberturas.textContent = String(a.usage_count);
+    tr.append(aberturas);
+
+    const situacao = document.createElement('td');
+    situacao.append(badge(activationSituation(a)));
+    tr.append(situacao);
+
+    el.recentBody.append(tr);
+  }
+}
+
+function renderAll() {
+  renderSummary();
+  renderKeys();
+  renderActivations();
+  renderRecent();
+}
+
 async function loadKeys(notice = '') {
-  setStatus(el.listStatus, 'Carregando chaves...');
+  setStatus(el.listStatus, 'Carregando dados...');
   try {
     const data = await invoke('painel-dados');
-    const rows = normalizeRows(data);
-    renderKeys(rows);
+    state.rows = normalizeRows(data);
+    state.activations = flattenActivations(state.rows);
+    renderAll();
     setStatus(
       el.listStatus,
-      notice || (rows.length ? '' : 'Nenhuma chave emitida ainda.'),
+      notice || (state.rows.length ? '' : 'Nenhuma chave emitida ainda.'),
       notice ? 'ok' : '',
     );
+    setStatus(
+      el.activeStatus,
+      state.activations.length ? '' : 'Nenhuma ativação registrada ainda.',
+    );
   } catch (error) {
-    handleError(error, el.listStatus, 'Não foi possível carregar as chaves.');
+    handleError(error, el.listStatus, 'Não foi possível carregar os dados.');
   }
 }
 
@@ -313,6 +520,22 @@ async function revoke(ids, button) {
     await loadKeys('Chave revogada.');
   } catch (error) {
     handleError(error, el.listStatus, 'Não foi possível revogar a chave.');
+    button.disabled = false;
+  }
+}
+
+async function resetActivation(a, button) {
+  button.disabled = true;
+  setStatus(el.activeStatus, 'Liberando ativação...');
+  try {
+    await invoke('administrar', {
+      action: 'reset_activation',
+      licenseId: a.license_id,
+      machineId: a.machine_id,
+    });
+    await loadKeys('Ativação liberada. A máquina precisará validar novamente.');
+  } catch (error) {
+    handleError(error, el.activeStatus, 'Não foi possível liberar a ativação.');
     button.disabled = false;
   }
 }
@@ -412,6 +635,20 @@ async function copyKey() {
 let supabase = null;
 let ultimaCarga = false;
 
+function clearData() {
+  state.rows = [];
+  state.activations = [];
+  el.generatedKey.value = '';
+  emptyRow(el.keysBody, 8, 'Nenhuma chave carregada.');
+  emptyRow(el.activeBody, 7, 'Nenhuma ativação carregada.');
+  emptyRow(el.recentBody, 5, 'Nenhuma abertura carregada.');
+  el.statKeys.textContent = '—';
+  el.statActive.textContent = '—';
+  el.statMachines.textContent = '—';
+  el.statOpens.textContent = '—';
+  el.statLast.textContent = '—';
+}
+
 function applySession(session) {
   const autenticado = Boolean(session);
   showView(session);
@@ -421,8 +658,7 @@ function applySession(session) {
   }
   if (!autenticado) {
     ultimaCarga = false;
-    el.generatedKey.value = '';
-    el.keysBody.replaceChildren();
+    clearData();
   }
 }
 
@@ -462,6 +698,8 @@ async function init() {
   el.magicLinkBtn.addEventListener('click', sendMagicLink);
   el.copyKeyBtn.addEventListener('click', copyKey);
   el.refreshBtn.addEventListener('click', () => loadKeys());
+  el.refreshTopBtn.addEventListener('click', () => loadKeys());
+  el.filterInput.addEventListener('input', renderAll);
   el.logoutBtn.addEventListener('click', signOut);
 
   supabase.auth.onAuthStateChange((_event, session) => {

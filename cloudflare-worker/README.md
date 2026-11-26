@@ -1,5 +1,7 @@
 # PURGEX — Worker de licenças e painel do vendedor
 
+Implantação atual: `https://purgex-license.lyon-alvarenga.workers.dev` (painel na raiz, API em `/v1/*`).
+
 Esta pasta contém a camada pública de licenças do PURGEX:
 
 - `index.js` — Cloudflare Worker (ES module): recebe a validação do app, aplica rate limit e repassa para o Supabase.
@@ -21,12 +23,12 @@ o `service_role` também fica apenas no servidor. O front-end usa exclusivamente
 ## Deploy
 
 1. Instale o Wrangler (se ainda não tiver): `npm install -g wrangler`.
-2. Copie o exemplo: `cp wrangler.toml.example wrangler.toml`.
-3. Em `wrangler.toml`, ajuste `name` se quiser e confirme `SUPABASE_VALIDATE_URL` apontando para
+2. Use o `wrangler.toml` desta pasta (ele já aponta para o projeto implantado) ou copie `wrangler.toml.example` para
+   um projeto novo.
+3. Confirme `SUPABASE_VALIDATE_URL` apontando para
    `https://<SEU-PROJETO>.supabase.co/functions/v1/validar-chave`.
-4. Crie o namespace do KV (opcional, mas recomendado):
-   `npx wrangler kv namespace create RATE_LIMIT_KV`. Descomente o bloco `[[kv_namespaces]]` e cole o `id` retornado.
-   Sem KV, o Worker usa um `Map` em memória com expiração — o limite passa a valer por isolado, apenas como best-effort.
+4. O namespace `RATE_LIMIT_KV` já está configurado. Para um projeto novo, crie com
+   `npx wrangler kv namespace create RATE_LIMIT_KV` e cole o `id` retornado. Sem KV, o limite vale por isolado apenas.
 5. Envie o segredo compartilhado: `npx wrangler secret put WORKER_SECRET`. Use o mesmo valor configurado na Edge
    Function `validar-chave`. **Nunca** coloque esse valor em `[vars]`, no repositório ou no painel web.
 6. Publique: `npx wrangler deploy`.
@@ -120,8 +122,23 @@ const SUPABASE_ANON_KEY = 'COLOQUE_AQUI_A_CHAVE_ANON_DO_SUPABASE';
 A sessão é mantida em `localStorage` pelo Supabase JS (via CDN ESM). O painel chama:
 
 - `supabase.functions.invoke('emitir-chave', { body: { name, machineId, days } })` — `days: 0` significa perpétua;
-- `supabase.functions.invoke('painel-dados')` — lista de chaves emitidas;
-- `supabase.functions.invoke('administrar', { body: { action: 'revoke', licenseId, keyHash } })` — revogação.
+- `supabase.functions.invoke('painel-dados')` — chaves, ativações e contadores;
+- `supabase.functions.invoke('administrar', { body: { action: 'revoke', licenseId, keyHash } })` — revogação;
+- `supabase.functions.invoke('administrar', { body: { action: 'reset_activation', licenseId, machineId } })` — libera a máquina.
+
+### Monitoramento
+
+Além da emissão, o painel mostra:
+
+- **Visão geral**: chaves emitidas, chaves ativas, máquinas ativas, aberturas registradas e última abertura;
+- **Quem comprou**: cliente, prefixo da chave, máquina, data de emissão, validade, aberturas e situação;
+- **Quem está ativo**: uma linha por máquina, com primeira ativação, última abertura, contador e botão **LIBERAR**;
+- **Últimas aberturas**: as 10 validações mais recentes;
+- **Busca**: filtra cliente, máquina ou prefixo da chave nas duas tabelas principais.
+
+"Ativa" quer dizer licença válida e ativação liberada; `Ativa hoje` marca ativação com abertura nas últimas 24 horas.
+O app só valida na abertura, então o painel não tem presença em tempo real. Nenhum dado de uso de páginas, arquivos ou
+hardware é enviado — apenas o contador de aberturas já usado pela tranca.
 
 O painel aceita os nomes de campos mais comuns (`code`/`key`, `usage_count`/`usageCount`, `revoked_at`/`revokedAt` etc.).
 Se as Edge Functions usarem nomes diferentes, ajuste apenas os arrays de campos em `painel/app.js`. Erros 401/403 são

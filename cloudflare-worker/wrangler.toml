@@ -1,0 +1,21 @@
+# PURGEX — configuração de produção do Worker.
+# Sem segredos: WORKER_SECRET é configurado com `wrangler secret put`.
+
+name = "purgex-license"
+account_id = "8a0011e40a3f6a3cf29462bce5276f25"
+main = "index.js"
+compatibility_date = "2026-11-26"
+
+# O painel do vendedor é servido como arquivo estático a partir de ./painel.
+# As rotas /v1/* continuam sendo processadas pelo Worker.
+[assets]
+directory = "./painel"
+run_worker_first = ["/v1/*"]
+
+# Rate limit distribuído entre isolados.
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "bdea2b0fb66945fa9fb51f727575ed75"
+
+[vars]
+SUPABASE_VALIDATE_URL = "https://glvldfmsbkroeqkeyrac.supabase.co/functions/v1/validar-chave"

@@ -1,8 +1,13 @@
 # Desenho — licenças com Supabase Auth + Cloudflare
 
-**Status: implementado na v0.67.0; implantação pendente das contas e segredos.** Nenhuma tranca, gate, `settings.json`
-ou automação oficial foi alterado. A chave assinada continua sendo a credencial; o servidor entra como uma camada de
-**controle** (revogação, limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
+**Status: implementado e implantado em 26/11/2026.** Nenhuma tranca, gate, `settings.json` ou automação oficial foi
+alterado. A chave assinada continua sendo a credencial; o servidor entra como uma camada de **controle** (revogação,
+limite de ativações, contagem de aberturas e hora confiável), não como substituto da assinatura.
+
+**Implantação atual:** projeto Supabase `Otimizador Papai` (`glvldfmsbkroeqkeyrac`), 4 Edge Functions publicadas,
+segredos configurados, Worker Cloudflare em `https://purgex-license.lyon-alvarenga.workers.dev` com KV de rate limit.
+O modo online está ligado pelo arquivo `license-service.txt` ao lado do `PurgeX.exe`; sem esse arquivo o app volta a se
+comportar exatamente como a v0.66.0.
 
 ## 1. Objetivo
 
@@ -43,13 +48,14 @@ Vender o PURGEX com prazo, mantendo a experiência atual sempre que possível:
                                        Postgres (RLS, service_role só no servidor)
 ```
 
-- **Supabase Auth**: contas do vendedor (com MFA) e, opcionalmente, login do cliente para consultar suas chaves.
+- **Supabase Auth**: conta do vendedor. O backend verifica `profiles.role = 'seller'`; MFA é recomendado no painel, mas
+  ainda não é exigido pelas Edge Functions nesta versão.
 - **Supabase Postgres**: fonte da verdade de chaves, ativações e revogações, protegida por RLS.
 - **Supabase Edge Functions**: emissão, administração e validação. **A privada existe apenas aqui**, como segredo.
 - **Cloudflare Worker**: endpoint público, rate limit por IP/`PX-ID` e repasse para o Supabase. Não guarda a privada
   nem escreve no banco.
-- **Turnstile**: protege cadastro de conta e consultas ao painel web. O app não resolve Turnstile; para ele vale
-  rate limit por IP e por `PX-ID`.
+- **Turnstile**: não implementado nesta versão. A proteção pública é o rate limit do Worker por IP e por `PX-ID`,
+  somado ao login do Supabase Auth no painel.
 
 O app só fala com o Worker. Se o arquivo `license-service.txt` ao lado do `.exe` não existir, nada é enviado e o
 comportamento continua exatamente o da v0.66.0 (validação local). A URL é opt-in, pelo mesmo padrão de `sem-update.txt`.
@@ -70,7 +76,8 @@ comportamento continua exatamente o da v0.66.0 (validação local). A URL é opt
 
 - Cliente: `SELECT` apenas em `licenses` ligadas ao seu `user_id` (ou nenhuma, se optarmos por login só do vendedor).
 - Cliente: **nenhum** `INSERT/UPDATE/DELETE` direto. Emissão, revogação e ativação só por Edge Function com `service_role`.
-- Vendedor: leitura e escrita nas próprias emissões; ações sensíveis (`revoke`) exigem MFA recente.
+- Vendedor: leitura e escrita nas próprias emissões; ações sensíveis (`revoke`, `reset_activation`) exigem
+  `role = 'seller'`. Verificação de MFA recente ainda não é feita no backend.
 
 ### Auth
 

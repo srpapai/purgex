@@ -44,6 +44,24 @@
     </section>
 
     <main id="dashboard" hidden>
+      <section class="card" id="summaryCard">
+        <div class="card-heading">
+          <div>
+            <h2>Visão geral</h2>
+            <p class="hint">Números do seu projeto. Atualizados a cada carga.</p>
+          </div>
+          <button id="refreshTopBtn" class="button button--ghost button--small" type="button">ATUALIZAR</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Chaves emitidas</span><strong id="statKeys">—</strong></div>
+          <div class="stat"><span>Chaves ativas</span><strong id="statActive">—</strong></div>
+          <div class="stat"><span>Máquinas ativas</span><strong id="statMachines">—</strong></div>
+          <div class="stat"><span>Aberturas registradas</span><strong id="statOpens">—</strong></div>
+          <div class="stat stat--wide"><span>Última abertura</span><strong id="statLast">—</strong></div>
+        </div>
+        <p class="hint hint--tight">"Ativa" significa licença válida e ativação liberada. A abertura só é contada quando o app valida a chave.</p>
+      </section>
+
       <section class="card">
         <h2>Emitir chave</h2>
         <p class="hint">Preencha os dados do cliente. O código gerado aparece uma vez e pode ser copiado abaixo.</p>
@@ -84,32 +102,91 @@
       <section class="card">
         <div class="card-heading">
           <div>
-            <h2>Chaves emitidas</h2>
-            <p class="hint">Histórico de chaves, aberturas e situação atual.</p>
+            <h2>Quem comprou</h2>
+            <p class="hint">Cada linha é uma chave emitida. O código completo nunca aparece aqui.</p>
           </div>
           <button id="refreshBtn" class="button button--ghost button--small" type="button">ATUALIZAR</button>
         </div>
+
+        <label class="field filter" for="filterInput">
+          <span>Buscar cliente, máquina ou chave</span>
+          <input id="filterInput" type="search" autocomplete="off" placeholder="Ex.: Maria ou PX-0123">
+        </label>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Cliente</th>
+                <th>Chave</th>
                 <th>Máquina</th>
+                <th>Emitida em</th>
                 <th>Validade</th>
                 <th>Aberturas</th>
-                <th>Último uso</th>
                 <th>Situação</th>
                 <th><span class="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody id="keysBody">
-              <tr><td class="muted" colspan="7">Nenhuma chave carregada.</td></tr>
+              <tr><td class="muted" colspan="8">Nenhuma chave carregada.</td></tr>
             </tbody>
           </table>
         </div>
 
         <p id="listStatus" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Quem está ativo</h2>
+            <p class="hint">Ativações por máquina. "Última abertura" é a última vez que o app validou a chave.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Máquina</th>
+                <th>Primeira ativação</th>
+                <th>Última abertura</th>
+                <th>Aberturas</th>
+                <th>Situação</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="activeBody">
+              <tr><td class="muted" colspan="7">Nenhuma ativação registrada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="activeStatus" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Últimas aberturas</h2>
+            <p class="hint">As 10 validações mais recentes, para acompanhar o uso em tempo real.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Máquina</th>
+                <th>Quando</th>
+                <th>Aberturas</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="recentBody">
+              <tr><td class="muted" colspan="5">Nenhuma abertura registrada.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
 

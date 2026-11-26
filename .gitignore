@@ -27,5 +27,10 @@ licenca-privada.xml
 # Configuracao local do servidor de licencas (opt-in, nunca versionada)
 license-service.txt
 
+# Cache/estado local das CLIs (nao versionar)
+.wrangler/
+supabase/.temp/
+.dev.vars
+
 # Drivers seriais embutidos (PURGEX MAKER): as DLLs fazem parte dos pacotes assinados
 !Drivers/**
