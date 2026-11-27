@@ -179,7 +179,7 @@ curl -X POST "https://<REF>.supabase.co/functions/v1/emitir-chave" `
 ```powershell
 curl -X POST "https://<REF>.supabase.co/functions/v1/validar-chave" `
   -H "x-worker-secret: <WORKER_SECRET>" -H "Content-Type: application/json" `
-  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.72.0"}'
+  -d '{"code":"<base64>.<base64>","machineId":"PX-0123456789ABCDEF","appVersion":"0.73.0"}'
 ```
 
 Resposta de sucesso:

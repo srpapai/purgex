@@ -1,3 +1,9 @@
+## Novidades da v0.73.0
+
+- **Só tema escuro:** o modo claro e o botão de alternar tema foram removidos. O visual de vidro fosco e vermelho continua o mesmo.
+- **Nada muda na sua licença:** 48 gates, `TrialDays = 0`, titular `Srpapai` e 33 verificações UIAutomation intactos. Nenhum dado novo é gravado ou enviado.
+- **Validado:** build limpo, 130 testes de lógica, 33/33 UIA nas 22 páginas e varredura de pixels sem região branca grande.
+
 ## Novidades da v0.72.0
 
 - **Fim das manchas brancas:** o item ativo do menu e a barra de atalhos agora usam vidro translúcido que acompanha o tema, em vez de branco sólido.

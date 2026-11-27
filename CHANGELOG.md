@@ -2,6 +2,13 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.73.0
+
+- Modo claro removido: o app agora tem apenas o tema escuro e não oferece mais botão para alternar tema. A logo permanece a escura em toda a sessão.
+- A configuração antiga `LightTheme` deixou de ser lida; `settings.json` existente continua válido e nenhum valor novo é gravado.
+- Tranca preservada: 48 gates, `TrialDays = 0`, titular `Srpapai` e 33 verificações UIAutomation. Build com 0 avisos/0 erros e 130 testes de lógica.
+- Pacote assinado localmente com `CN=Srpapai`, `sem-update.txt` e `SHA256.txt` conferido.
+
 ## Novidades da v0.72.0
 
 - Correção visual: o item ativo do menu e a barra lateral de atalhos deixaram de usar branco sólido e passaram a usar vidro translúcido gerenciado pelo tema, nos modos escuro e claro. Nenhum controle, ID ou ação mudou.

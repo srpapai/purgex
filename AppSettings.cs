@@ -138,7 +138,6 @@ public sealed class AppSettings
     public DateTime? FirstRunUtc { get; set; }
 
     // Aparência
-    public bool LightTheme { get; set; }
     /// <summary>Conteúdo centralizado numa largura confortável em telas largas/maximizadas.</summary>
     public bool FramedContent { get; set; } = true;
     /// <summary>Listas de ajustes mostram só o título e o interruptor, sem descrição/efeito/status.</summary>

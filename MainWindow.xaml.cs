@@ -121,8 +121,7 @@ public partial class MainWindow : Window
         var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
         LicenseStatusText.Text = licenseNote ?? "";
-        ThemeManager.Apply(_settings.LightTheme);
-        UpdateThemeButton();
+        ThemeManager.Apply();
         // Sensores primeiro: a navegaÃ§Ã£o inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
