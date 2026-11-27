@@ -1,9 +1,3 @@
-## Novidades da v0.74.0
-
-- **Fim do quadrado dentro do arredondado:** foco, hover e seleção não criam retângulo quadrado sobre botões, chips, menu e cartões arredondados.
-- **Cantos internos alinhados:** bordas e recortes seguem o raio externo. Nada muda em IDs, controles ou ações.
-- **Validado:** build limpo, 130 testes, 33/33 UIA e varredura de pixels sem região branca grande.
-
 ## Novidades da v0.73.0
 
 - **Só tema escuro:** o modo claro e o botão de alternar tema foram removidos. O visual de vidro fosco e vermelho continua o mesmo.
