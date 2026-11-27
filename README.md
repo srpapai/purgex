@@ -1,4 +1,4 @@
-﻿# PURGEX — v0.71.0
+﻿# PURGEX — v0.72.0
 
 > **Distribuição:** não há download público nem release automática. O pacote é gerado localmente por
 > `publicar-para-mim.bat`; o código-fonte fica no repositório privado
@@ -106,8 +106,8 @@ entra no repositório, no Worker ou no pacote do cliente.
 - **Prazo do ticket:** é o menor entre 7 dias e a validade da chave; configurar `settings.json` não estende esse prazo.
 
 ### Obter a versão mais recente
-A versão atual está em `PurgeX.csproj` (`0.71.0`). O código e o histórico ficam em `srpapai/purgex`, mas não há release
-automática por push: rode `publicar-para-mim.bat` e use o conteúdo de `..\PurgeX-para-mim\PurgeX-v0.71.0\`. Cada pacote
+A versão atual está em `PurgeX.csproj` (`0.72.0`). O código e o histórico ficam em `srpapai/purgex`, mas não há release
+automática por push: rode `publicar-para-mim.bat` e use o conteúdo de `..\PurgeX-para-mim\PurgeX-v0.72.0\`. Cada pacote
 traz `sem-update.txt`, `leia-me.txt`, os scripts de instalação e `SHA256.txt` conferido depois da assinatura.
 
 ### Instalar, desinstalar e atualizar

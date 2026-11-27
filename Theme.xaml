@@ -77,9 +77,11 @@
     <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/> <!-- border-white/15 -->
     <SolidColorBrush x:Key="SidebarHover" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="SidebarCategory" Color="#EF4444"/> <!-- caixa alta + vermelho red-500 -->
-    <!-- Item selecionado: BRANCO sólido + texto/ícone vermelho (red-600), rounded-xl -->
-    <SolidColorBrush x:Key="SidebarActiveBg" Color="#FFFFFF"/>
+    <!-- Item selecionado: vidro branco sutil + texto/ícone vermelho (red-600), rounded-xl -->
+    <SolidColorBrush x:Key="SidebarActiveBg" Color="#33FFFFFF"/>
     <SolidColorBrush x:Key="SidebarActiveFg" Color="#DC2626"/>
+    <!-- Barra de ações da lateral: vidro, nunca branco sólido -->
+    <SolidColorBrush x:Key="SidebarRailBg" Color="#1AFFFFFF"/>
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>

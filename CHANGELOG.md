@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.72.0
+
+- Correção visual: o item ativo do menu e a barra lateral de atalhos deixaram de usar branco sólido e passaram a usar vidro translúcido gerenciado pelo tema, nos modos escuro e claro. Nenhum controle, ID ou ação mudou.
+- Validação: build com 0 avisos/0 erros, 130 testes de lógica, 33 verificações UIAutomation nas 22 páginas incluindo o menu expandido, e varredura de pixels sem região branca grande em nenhuma tela.
+- Tranca preservada: mesmos 48 gates, `TrialDays = 0`, titular `Srpapai` e 33 verificações UIA; nenhum gate, registry, `settings.json` ou telemetria novo. Pacote assinado localmente com `CN=Srpapai`, `sem-update.txt` e `SHA256.txt`.
+
 ## Novidades da v0.71.0
 
 - Tema **glassmorphism** nos dois modos: fundo com gradiente e luz vermelha difusa, superfícies translúcidas com borda clara e cantos arredondados, acento vermelho unificado (`red-500`/`red-600`) no escuro e no claro.

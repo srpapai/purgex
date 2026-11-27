@@ -172,11 +172,11 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Barra vertical estreita em BRANCO sólido na extremidade direita do menu expandido:
+                    <!-- Barra vertical estreita de VIDRO na extremidade direita do menu expandido:
                          botão de recolher menu (ícone vermelho) + ícones de ação rápida.
                          Visível só quando expandido; não remove nenhum controle nem muda nenhuma ação. -->
                     <Border DockPanel.Dock="Right" x:Name="SidebarRailRight" Width="36"
-                            Background="#FFFFFF" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1,0,0,0"
+                            Background="{DynamicResource SidebarRailBg}" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1,0,0,0"
                             CornerRadius="0,20,20,0"
                             Visibility="{Binding Visibility, ElementName=NavScroll}">
                         <StackPanel VerticalAlignment="Top" Margin="0,8,0,0">

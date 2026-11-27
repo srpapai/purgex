@@ -9,7 +9,7 @@ namespace PurgeX;
 /// (translúcido + borda branca sutil + cantos arredondados). Acento vermelho (#EF4444 / #DC2626) nos dois modos.
 /// Modo ESCURO (light=false, padrão): vidro escuro translúcido + texto branco.
 /// Modo CLARO (light=true): vidro claro translúcido + texto escuro, mantendo o mesmo layout e vermelho.
-/// Barra lateral flutuante de vidro; item ativo BRANCO sólido + texto/ícone vermelho (#DC2626).
+/// Barra lateral flutuante de vidro; item ativo com vidro branco sutil + texto/ícone vermelho (#DC2626).
 /// Troca entre modos substituindo os pincéis da paleta (Theme.xaml); o XAML usa DynamicResource,
 /// então a troca vale na hora, sem recarregar janelas. Overlay e aviso de dispositivo ficam sempre escuros
 /// (aparecem sobre jogos). Apenas visual: nenhuma chave removida, nenhuma lógica alterada.
@@ -70,6 +70,8 @@ public static class ThemeManager
         ("Fg", D_Fg, L_Fg),
         ("Muted", D_Muted, L_Muted),
         ("Faint", D_Faint, L_Faint),
+        ("SidebarActiveBg", "#33FFFFFF", "#FFFFFF"),
+        ("SidebarRailBg", "#1AFFFFFF", "#1A0F172A"),
         ("Accent", Accent, Accent),
         ("OnAccent", "#FFFFFF", "#FFFFFF"),
         ("AccentSoft", D_AccentSoft, L_AccentSoft),

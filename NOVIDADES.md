@@ -1,3 +1,9 @@
+## Novidades da v0.72.0
+
+- **Fim das manchas brancas:** o item ativo do menu e a barra de atalhos agora usam vidro translúcido que acompanha o tema, em vez de branco sólido.
+- **Mesma tranca:** 48 gates, `TrialDays = 0`, titular `Srpapai` e 33 verificações UIAutomation intactos. Nada novo em registry, `settings.json` ou telemetria.
+- **Validado de novo:** build limpo, 130 testes, 33/33 UIA nas 22 páginas e nenhuma região branca grande na varredura das telas, inclusive com o menu aberto.
+
 ## Novidades da v0.71.0
 
 - **Vidro fosco de verdade:** o fundo agora tem gradiente com um brilho vermelho difuso, e painéis e cartões ficaram translúcidos, com borda clara e cantos arredondados. O vermelho é o mesmo no modo escuro e no claro.
