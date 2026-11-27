@@ -1,8 +1,3 @@
-## Novidades da v0.75.0
-
-- **Todos redondos de verdade:** recorte arredondado real em cartões, botões, chips, menu e listas; sem quadrado de foco nem canto interno sobressaindo.
-- **Sem quebra visual:** `ClipToBounds` retangular foi substituído por recorte com `CornerRadius`. Nada muda em controles, IDs ou ações.
-
 ## Novidades da v0.74.0
 
 - **Fim do quadrado dentro do arredondado:** foco, hover e seleção não criam retângulo quadrado sobre botões, chips, menu e cartões arredondados.

@@ -2,12 +2,6 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
-## Novidades da v0.75.0
-
-- Recorte arredondado real (`RoundedClip`) em cartões, botões, chips, menu e listas; `ClipToBounds` sozinho não arredonda no WPF.
-- `FocusVisualStyle` desativado também em `CheckBox`, `TextBox`, `PasswordBox`, `ComboBox`, `ListBox`, `ListBoxItem`, `ListNavItem`, `PlainItem` e `ListNavItem`.
-- Nenhum controle, ID, gate ou ação removido. Build com 0 avisos/0 erros e 130 testes.
-
 ## Novidades da v0.74.0
 
 - Correção visual: `NavItem`, `Chip`, `PrimaryButton`, `OutlineButton`, `RailQuick`, `CaptionButton`, `IndicatorButton`, `SectionExpander`, `CardBorder` e `NavGroup` deixam de desenhar retângulo de foco quadrado dentro de cantos arredondados.
