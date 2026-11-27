@@ -143,6 +143,7 @@
         <Setter Property="CornerRadius" Value="24"/>
         <Setter Property="Padding" Value="20"/>
         <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="local:RoundedClip.Enabled" Value="True"/>
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.06" Color="#0F172A"/>
@@ -178,7 +179,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Expander">
                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="24" ClipToBounds="True">
+                            BorderThickness="1" CornerRadius="24" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <StackPanel>
                             <ToggleButton x:Name="Header" Padding="20,14" Cursor="Hand"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
@@ -237,7 +238,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"
-                            ClipToBounds="True">
+                            ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -267,7 +268,7 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"
-                            ClipToBounds="True">
+                            ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -297,7 +298,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="12" Padding="12,10" ClipToBounds="True">
+                            BorderThickness="1" CornerRadius="12" Padding="12,10" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Border>
@@ -343,7 +344,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0" ClipToBounds="True">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -369,7 +370,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" ClipToBounds="True">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -412,7 +413,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True">
+                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <Grid>
                             <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center"/>
                         </Grid>
@@ -497,7 +498,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True">
+                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <Grid>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
@@ -562,7 +563,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="b" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="10"
-                            Padding="13,5" Background="Transparent" ClipToBounds="True">
+                            Padding="13,5" Background="Transparent" ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -586,6 +587,7 @@
 
     <!-- ===== CheckBox como interruptor ===== -->
     <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -621,6 +623,7 @@
 
     <!-- ===== TextBox (Tag = placeholder): fundo claro, borda sutil, vermelho ao focar ===== -->
     <Style TargetType="TextBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -659,6 +662,7 @@
 
     <!-- ===== PasswordBox (mesmo visual do TextBox) ===== -->
     <Style TargetType="PasswordBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -741,6 +745,7 @@
 
     <!-- ===== ComboBox (caixas de selecao) ===== -->
     <Style TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -819,6 +824,7 @@
 
     <!-- ===== ListBox ===== -->
     <Style TargetType="ListBox">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -826,6 +832,7 @@
     </Style>
 
     <Style x:Key="PlainItem" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
@@ -836,12 +843,14 @@
     </Style>
 
     <Style x:Key="ListNavItem" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="b" Background="Transparent" Padding="14,10" CornerRadius="10" Margin="0,0,0,2">
+                    <Border x:Name="b" Background="Transparent" Padding="14,10" CornerRadius="10" Margin="0,0,0,2"
+                            ClipToBounds="True" local:RoundedClip.Enabled="True">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
