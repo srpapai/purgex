@@ -142,6 +142,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="24"/>
         <Setter Property="Padding" Value="20"/>
+        <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.06" Color="#0F172A"/>
@@ -170,19 +171,21 @@
 
     <!-- ===== Seção colapsável (usada no Otimizador para não virar parede de botões) ===== -->
     <Style x:Key="SectionExpander" TargetType="Expander">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="Margin" Value="0,0,0,14"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Expander">
                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="24">
+                            BorderThickness="1" CornerRadius="24" ClipToBounds="True">
                         <StackPanel>
                             <ToggleButton x:Name="Header" Padding="20,14" Cursor="Hand"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="hb" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                        <Border x:Name="hb" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                        CornerRadius="24,24,0,0">
                                             <Grid>
                                                 <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                                                 <TextBlock x:Name="Sign" Text="+" FontFamily="{StaticResource Mono}" FontSize="16"
@@ -203,7 +206,7 @@
                                 <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource Label}" Margin="0"/>
                             </ToggleButton>
                             <Border x:Name="ContentBorder" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
-                                    Padding="20" Visibility="Collapsed">
+                                    Padding="20" CornerRadius="0,0,24,24" Visibility="Collapsed">
                                 <ContentPresenter/>
                             </Border>
                         </StackPanel>
@@ -220,6 +223,7 @@
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource AccentButton}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentButton}"/>
@@ -232,7 +236,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"
+                            ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -261,7 +266,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}"
+                            ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -283,6 +289,7 @@
 
     <!-- Indicador clicável do dashboard: visual do cartão interno, com realce vermelho no hover. -->
     <Style x:Key="IndicatorButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Stretch"/>
@@ -290,7 +297,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
-                            BorderThickness="1" CornerRadius="12" Padding="12,10">
+                            BorderThickness="1" CornerRadius="12" Padding="12,10" ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Border>
@@ -321,8 +328,9 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Botão de ação rápida na barra direita branca da barra lateral (ícone vermelho) -->
+    <!-- Botão de ação rápida na barra direita de vidro da barra lateral (ícone vermelho) -->
     <Style x:Key="RailQuick" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Width" Value="32"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -335,7 +343,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="0" ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -352,6 +360,7 @@
     </Style>
 
     <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Width" Value="46"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
@@ -360,7 +369,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -392,8 +401,9 @@
         </Setter>
     </Style>
 
-    <!-- ===== Navegação lateral (barra escura): item selecionado = vermelho sólido + texto/ícone branco, rounded-xl ===== -->
+    <!-- ===== Navegação lateral: item selecionado = vidro sutil + texto/ícone vermelho, rounded-xl; sem quadrado de foco ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -402,7 +412,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
+                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True">
                         <Grid>
                             <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center"/>
                         </Grid>
@@ -487,7 +497,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12">
+                    <Border x:Name="bg" Background="Transparent" Height="38" CornerRadius="12" ClipToBounds="True">
                         <Grid>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
@@ -543,6 +553,7 @@
 
     <!-- ===== Chips (filtros / opções) ===== -->
     <Style x:Key="Chip" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -551,7 +562,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="b" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="10"
-                            Padding="13,5" Background="Transparent">
+                            Padding="13,5" Background="Transparent" ClipToBounds="True">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>

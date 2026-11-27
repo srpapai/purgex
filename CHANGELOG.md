@@ -2,6 +2,12 @@
 
 Todas as mudanças antigas ficam aqui. A versão atual está no topo.
 
+## Novidades da v0.74.0
+
+- Correção visual: `NavItem`, `Chip`, `PrimaryButton`, `OutlineButton`, `RailQuick`, `CaptionButton`, `IndicatorButton`, `SectionExpander`, `CardBorder` e `NavGroup` deixam de desenhar retângulo de foco quadrado dentro de cantos arredondados.
+- Cantos internos ajustados para acompanhar o arredondamento externo; `ClipToBounds` impede fundo/filhos de cobrirem cantos.
+- Nada muda em controles, IDs, tranca ou ações. Build com 0 avisos/0 erros e 130 testes de lógica.
+
 ## Novidades da v0.73.0
 
 - Modo claro removido: o app agora tem apenas o tema escuro e não oferece mais botão para alternar tema. A logo permanece a escura em toda a sessão.
