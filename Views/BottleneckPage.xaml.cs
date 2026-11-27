@@ -31,8 +31,8 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
 
         var (ratio, text) = BottleneckAnalyzer.Balance(Runtime.GpuIdx, Runtime.CpuIdx);
         _balanceRatio = ratio;
-        BnCpuName.Text = $"CPU · {GameCatalog.ShortCpuName(Runtime.CpuName)}";
-        BnGpuName.Text = $"GPU · {GameCatalog.ShortGpuName(Runtime.GpuName)}";
+        BnCpuName.Text = $"CPU \u00B7 {GameCatalog.ShortCpuName(Runtime.CpuName)}";
+        BnGpuName.Text = $"GPU \u00B7 {GameCatalog.ShortGpuName(Runtime.GpuName)}";
         BnBalanceText.Text = text;
 
     }
@@ -60,7 +60,7 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
             BnLiveTitle.Text = BottleneckAnalyzer.Title(lim);
             BnLiveAdvice.Text = BottleneckAnalyzer.Advice(lim);
             BnLiveGame.Text = frames != null
-                ? $"{frames.ProcessName} · {frames.Fps:0} FPS · 1% low {frames.Low1Fps:0}"
+                ? $"{frames.ProcessName} \u00B7 {frames.Fps:0} FPS \u00B7 1% low {frames.Low1Fps:0}"
                 : "Nenhum jogo em primeiro plano (o FPS aparece quando o jogo estiver na tela)";
             bool alert = lim is Limiter.Cpu or Limiter.Vram or Limiter.Ram or Limiter.Thermal;
             BnLiveCard.Background = alert ? Fg : Card;
@@ -84,7 +84,7 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
         {
             _bnSession.Add(s);
             var el = DateTime.Now - _bnSession.Start;
-            BnSessionStatus.Text = $"Coletando… {el:m\\:ss} de {_bnSession.Duration:m\\:ss} · {_bnSession.Count} amostras · " +
+            BnSessionStatus.Text = $"Coletando… {el:m\\:ss} de {_bnSession.Duration:m\\:ss} \u00B7 {_bnSession.Count} amostras \u00B7 " +
                                    (frames != null ? $"jogo detectado: {frames.ProcessName}" : "abra o jogo agora");
             if (_bnSession.Done) FinishBottleneckSession();
         }
@@ -128,7 +128,7 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
         if (sess.Avg(x => x.CpuMaxCore) is double k) parts.Add($"núcleo mais ocupado {k:0} %");
         if (sess.Max(x => x.VramPct) is double v) parts.Add($"VRAM máx. {v:0} %");
         if (sess.Max(x => x.GpuTemp) is double gt) parts.Add($"GPU máx. {gt:0} °C");
-        BnResultSummary.Text = string.Join(" · ", parts);
+        BnResultSummary.Text = string.Join(" \u00B7 ", parts);
         BnDistribution.ItemsSource = sess.Distribution()
             .Select(d => new MeterItem($"{BottleneckAnalyzer.Title(d.Limiter)} — % do tempo", $"{d.Pct:0} %", d.Pct / 100)).ToList();
         BnResultAdvice.Text = BottleneckAnalyzer.Advice(main);

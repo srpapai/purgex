@@ -65,8 +65,8 @@ public static class OcCheck
                 {
                     string text;
                     try { text = rec.FormatDescription() ?? ""; } catch { text = ""; }
-                    last = $"{rec.TimeCreated:dd/MM HH:mm} · {rec.ProviderName} {rec.Id}"
-                         + (text.Length > 0 ? " · " + text.Split('\n')[0].Trim() : "");
+                    last = $"{rec.TimeCreated:dd/MM HH:mm} \u00B7 {rec.ProviderName} {rec.Id}"
+                         + (text.Length > 0 ? " \u00B7 " + text.Split('\n')[0].Trim() : "");
                 }
                 n++;
             }

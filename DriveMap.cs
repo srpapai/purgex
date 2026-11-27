@@ -20,8 +20,8 @@ public sealed class DriveCard
     public double UsedFraction => Total > 0 ? (double)(Total - Free) / Total : 0;
     public string UsedPercent => $"{UsedFraction:P0}";
     public string Title => string.IsNullOrWhiteSpace(Label) ? Letter : $"{Letter}  {Label}";
-    public string Sizes => $"{Fmt(Total - Free)} usados · {Fmt(Free)} livres de {Fmt(Total)}";
-    public string Meta => string.Join(" · ", new[] { Kind, FileSystem, Disk }.Where(s => !string.IsNullOrEmpty(s)));
+    public string Sizes => $"{Fmt(Total - Free)} usados \u00B7 {Fmt(Free)} livres de {Fmt(Total)}";
+    public string Meta => string.Join(" \u00B7 ", new[] { Kind, FileSystem, Disk }.Where(s => !string.IsNullOrEmpty(s)));
 
     /// <summary>Arco do anel (parte usada), em um quadrado de 84×84 com traço centrado no raio 36.</summary>
     public Geometry UsedArc => Arc(UsedFraction, 42, 42, 36);

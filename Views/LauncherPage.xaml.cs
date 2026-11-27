@@ -11,7 +11,7 @@ public partial class LauncherPage : UserControl
 {
     public LauncherPage() => InitializeComponent();
 
-    /// <summary>ConfiguraÃ§Ãµes compartilhadas com a janela (perfis por jogo e jogos adicionados Ã  mÃ£o).</summary>
+    /// <summary>Configurações compartilhadas com a janela (perfis por jogo e jogos adicionados à mão).</summary>
     public AppSettings Settings { get; set; } = null!;
 
     /// <summary>Grava o perfil pendente e cancela o acompanhamento do jogo ao fechar a janela.</summary>
@@ -37,8 +37,8 @@ public partial class LauncherPage : UserControl
         ("Pular intro (-novid)", "-novid", null), ("Prioridade alta (-high)", "-high", null), ("Sem limite de FPS (+fps_max 0)", "+fps_max 0", null),
         ("Sem joystick (-nojoy)", "-nojoy", null), ("Abrir console (-console)", "-console", null),
         ("Programas de terceiros (-allow_third_party_software)", "-allow_third_party_software",
-         "CS2: libera programas que o modo confiÃ¡vel bloqueia, como a captura de jogo do OBS, ReShade e alguns overlays.\n" +
-         "AtenÃ§Ã£o: a Valve diz que usar esta opÃ§Ã£o pode reduzir o seu Fator de ConfianÃ§a (Trust Factor) no matchmaking."),
+         "CS2: libera programas que o modo confiável bloqueia, como a captura de jogo do OBS, ReShade e alguns overlays.\n" +
+         "Atenção: a Valve diz que usar esta opção pode reduzir o seu Fator de Confiança (Trust Factor) no matchmaking."),
     };
 
     public void Init()
@@ -69,7 +69,7 @@ public partial class LauncherPage : UserControl
     private async Task ScanGamesAsync()
     {
         BtnScanGames.IsEnabled = false;
-        LGameCount.Text = "Procurando seus jogosâ€¦";
+        LGameCount.Text = "Procurando seus jogos…";
         try
         {
             var custom = Settings.CustomGames.ToList();
@@ -77,8 +77,8 @@ public partial class LauncherPage : UserControl
             ApplyGameFilter();
             var byStore = _libGames.GroupBy(g => g.Store).Select(x => $"{x.Key} {x.Count()}");
             LGameCount.Text = _libGames.Count == 0
-                ? "Nenhum jogo encontrado. Use + ADICIONAR .EXE para incluir um Ã  mÃ£o."
-                : $"{_libGames.Count} jogos Â· {string.Join(" Â· ", byStore)}";
+                ? "Nenhum jogo encontrado. Use + ADICIONAR .EXE para incluir um à mão."
+                : $"{_libGames.Count} jogos \u00B7 {string.Join(" \u00B7 ", byStore)}";
         }
         catch (Exception ex) { LGameCount.Text = "Falhou: " + ex.Message; }
         finally { BtnScanGames.IsEnabled = true; }
@@ -135,7 +135,7 @@ public partial class LauncherPage : UserControl
         _lLoading = true;
         _lp = p;
         LTitle.Text = g.Name;
-        LSub.Text = $"{g.Store} Â· {g.InstallDir}";
+        LSub.Text = $"{g.Store} \u00B7 {g.InstallDir}";
         SetChip(LPriorityPanel, p.Priority);
         LChkPlan.IsChecked = p.HighPerfPlan;
         LChkGpu.IsChecked = p.GpuHigh;
@@ -148,12 +148,12 @@ public partial class LauncherPage : UserControl
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = p.Helpers;
         LSteamBox.Visibility = g.IsSteam ? Visibility.Visible : Visibility.Collapsed;
-        LSteamNow.Text = g.IsSteam ? "OpÃ§Ãµes atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)") : "";
+        LSteamNow.Text = g.IsSteam ? "Opções atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)") : "";
         LGfxNote.Text = g.IsSteam
-            ? "Os argumentos sÃ³ passam a valer na Steam depois de APLICAR NAS OPÃ‡Ã•ES DA STEAM (a Steam Ã© fechada nessa hora). Depois, o JOGAR abre pela Steam normalmente."
+            ? "Os argumentos só passam a valer na Steam depois de APLICAR NAS OPÇÕES DA STEAM (a Steam é fechada nessa hora). Depois, o JOGAR abre pela Steam normalmente."
             : g.LaunchUri != null
-                ? "Esta loja abre o jogo por um atalho que nÃ£o aceita argumentos: use as opÃ§Ãµes de inicializaÃ§Ã£o da prÃ³pria loja. Desempenho e programas auxiliares funcionam normalmente."
-                : "Os argumentos sÃ£o enviados direto ao .exe quando vocÃª clica em JOGAR.";
+                ? "Esta loja abre o jogo por um atalho que não aceita argumentos: use as opções de inicialização da própria loja. Desempenho e programas auxiliares funcionam normalmente."
+                : "Os argumentos são enviados direto ao .exe quando você clica em JOGAR.";
         LStatus.Text = "";
         _lLoading = false;
         UpdateLauncherPreview();
@@ -165,17 +165,17 @@ public partial class LauncherPage : UserControl
         string? exe = p.ExePath ?? g.ExePath;
         if (exe == null)
         {
-            LExeText.Text = "Procurando o executÃ¡velâ€¦";
+            LExeText.Text = "Procurando o executável…";
             if (!_exeGuess.TryGetValue(g.Key, out exe))
             {
                 string dir = g.InstallDir, name = g.Name;
                 exe = await Task.Run(() => GameLauncher.FindMainExe(dir, name));
                 _exeGuess[g.Key] = exe;
             }
-            if (_lg != g) return; // o usuÃ¡rio jÃ¡ trocou de jogo
-            LExeText.Text = exe != null ? $"ExecutÃ¡vel (detectado, confirme): {exe}" : "ExecutÃ¡vel nÃ£o identificado. Ele Ã© descoberto ao jogar, ou escolha manualmente.";
+            if (_lg != g) return; // o usuário já trocou de jogo
+            LExeText.Text = exe != null ? $"Executável (detectado, confirme): {exe}" : "Executável não identificado. Ele é descoberto ao jogar, ou escolha manualmente.";
         }
-        else LExeText.Text = "ExecutÃ¡vel: " + exe;
+        else LExeText.Text = "Executável: " + exe;
     }
 
     private void SaveProfileFromControls()
@@ -190,11 +190,11 @@ public partial class LauncherPage : UserControl
         _lp.Hz = int.TryParse(CheckedTag(LHzPanel), out int hz) ? hz : 0;
         _lp.Style = CheckedTag(LStylePanel) ?? "source";
         _lp.Extra = LExtra.Text.Trim();
-        QueueProfileSave(); // digitar argumentos nÃ£o pode regravar settings.json a cada tecla
+        QueueProfileSave(); // digitar argumentos não pode regravar settings.json a cada tecla
         UpdateLauncherPreview();
     }
 
-    /// <summary>Agrupa alteraÃ§Ãµes do perfil numa Ãºnica gravaÃ§Ã£o, 400 ms apÃ³s a Ãºltima tecla.</summary>
+    /// <summary>Agrupa alterações do perfil numa única gravação, 400 ms após a última tecla.</summary>
     private void QueueProfileSave()
     {
         _profileSavePending = true;
@@ -232,7 +232,7 @@ public partial class LauncherPage : UserControl
         LChkFso.IsChecked = true;
         _lLoading = false;
         SaveProfileFromControls();
-        LStatus.Text = "Perfil para mais FPS ligado: prioridade alta, Alto desempenho, GPU dedicada e sem otimizaÃ§Ãµes de tela cheia.";
+        LStatus.Text = "Perfil para mais FPS ligado: prioridade alta, Alto desempenho, GPU dedicada e sem otimizações de tela cheia.";
     }
 
     private async void BtnPickExe_Click(object sender, RoutedEventArgs e)
@@ -271,7 +271,7 @@ public partial class LauncherPage : UserControl
         LHelpers.ItemsSource = _lp.Helpers;
     }
 
-    // ---------------- Steam: opÃ§Ãµes de inicializaÃ§Ã£o ----------------
+    // ---------------- Steam: opções de inicialização ----------------
 
     private async void BtnSteamApply_Click(object sender, RoutedEventArgs e)
     {
@@ -284,16 +284,16 @@ public partial class LauncherPage : UserControl
             if (SteamInfo.IsRunning)
             {
                 var ask = ThemedDialog.Show(Window.GetWindow(this),
-                    "A Steam precisa ser fechada para gravar as opÃ§Ãµes de inicializaÃ§Ã£o (senÃ£o ela as sobrescreve ao sair).\n\n" +
-                    "Fechar a Steam agora? Jogos abertos serÃ£o encerrados. Feito um backup do arquivo antes de alterar.",
-                    "PURGEX JOGOS Â· Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    "A Steam precisa ser fechada para gravar as opções de inicialização (senão ela as sobrescreve ao sair).\n\n" +
+                    "Fechar a Steam agora? Jogos abertos serão encerrados. Feito um backup do arquivo antes de alterar.",
+                    "PURGEX JOGOS \u00B7 Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (ask != MessageBoxResult.Yes) return;
-                LStatus.Text = "Fechando a Steamâ€¦";
-                if (!await SteamInfo.ShutdownAsync()) { LStatus.Text = "A Steam nÃ£o fechou. Feche-a manualmente e tente de novo."; return; }
+                LStatus.Text = "Fechando a Steam…";
+                if (!await SteamInfo.ShutdownAsync()) { LStatus.Text = "A Steam não fechou. Feche-a manualmente e tente de novo."; return; }
             }
             string? err = await Task.Run(() => SteamInfo.SetLaunchOptions(g.Id, opts));
-            LStatus.Text = err ?? (opts.Length > 0 ? $"OpÃ§Ãµes gravadas na Steam: {opts}. Clique em JOGAR (a Steam abre sozinha)." : "OpÃ§Ãµes da Steam limpas para este jogo.");
-            LSteamNow.Text = "OpÃ§Ãµes atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)");
+            LStatus.Text = err ?? (opts.Length > 0 ? $"Opções gravadas na Steam: {opts}. Clique em JOGAR (a Steam abre sozinha)." : "Opções da Steam limpas para este jogo.");
+            LSteamNow.Text = "Opções atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)");
         }
         finally { BtnSteamApply.IsEnabled = true; }
     }
@@ -319,7 +319,7 @@ public partial class LauncherPage : UserControl
                     {
                         p.ExePath = exe;
                         try { Settings.Save(); } catch { }
-                        if (_lg == g) LExeText.Text = "ExecutÃ¡vel: " + exe;
+                        if (_lg == g) LExeText.Text = "Executável: " + exe;
                     }
                 })),
                 _launchCts.Token);

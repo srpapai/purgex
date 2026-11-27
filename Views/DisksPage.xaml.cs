@@ -31,8 +31,8 @@ public partial class DisksPage : UserControl
             DiskHealthStatus.Text = cards.Count == 0
                 ? "Nenhum disco encontrado."
                 : bad == 0
-                    ? $"{cards.Count} disco(s) · nenhum problema encontrado · lido às {DateTime.Now:HH:mm:ss}"
-                    : $"{cards.Count} disco(s) · {bad} precisa(m) de atenção · lido às {DateTime.Now:HH:mm:ss}";
+                    ? $"{cards.Count} disco(s) \u00B7 nenhum problema encontrado \u00B7 lido às {DateTime.Now:HH:mm:ss}"
+                    : $"{cards.Count} disco(s) \u00B7 {bad} precisa(m) de atenção \u00B7 lido às {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex) { DiskHealthStatus.Text = "Falhou: " + ex.Message; }
         finally

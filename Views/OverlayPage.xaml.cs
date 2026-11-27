@@ -112,8 +112,8 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private void UpdateOverlayStatus(FrameStats? f)
     {
         if (Runtime.Frames.Error != null) OvStatus.Text = $"Detecção de FPS indisponível: {Runtime.Frames.Error}";
-        else if (f != null) OvStatus.Text = $"Ativa · {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) · 1% low {f.Low1Fps:0}";
-        else OvStatus.Text = "Ativa · aguardando um jogo em primeiro plano";
+        else if (f != null) OvStatus.Text = $"Ativa \u00B7 {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) \u00B7 1% low {f.Low1Fps:0}";
+        else OvStatus.Text = "Ativa \u00B7 aguardando um jogo em primeiro plano";
     }
 
     private HashSet<string>? _ovShow;

@@ -15,7 +15,7 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
                     </Grid>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Programas que abrem junto com o Windows · desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Programas que abrem junto com o Windows &#183; desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupScan_Click"/>

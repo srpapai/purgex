@@ -11,8 +11,8 @@ using System.Windows.Threading;
 namespace PurgeX;
 
 /// <summary>
-/// Aba OTIMIZA. As listas de ajustes continuam pertencendo Ã  janela (o dashboard e
-/// "Restaurar tudo" tambÃ©m as usam); aqui elas apenas sÃ£o injetadas como as mesmas instÃ¢ncias.
+/// Aba OTIMIZA. As listas de ajustes continuam pertencendo à janela (o dashboard e
+/// "Restaurar tudo" também as usam); aqui elas apenas são injetadas como as mesmas instâncias.
 /// </summary>
 public partial class OptimizePage : UserControl
 {
@@ -20,7 +20,7 @@ public partial class OptimizePage : UserControl
     private bool _optInit;
     private string _tweakCategory = "Todas";
 
-    /// <summary>Colunas das trÃªs listas de ajustes, recalculadas quando a pÃ¡gina muda de largura.</summary>
+    /// <summary>Colunas das três listas de ajustes, recalculadas quando a página muda de largura.</summary>
     public static readonly DependencyProperty TweakColumnsProperty = DependencyProperty.Register(
         nameof(TweakColumns), typeof(int), typeof(OptimizePage), new PropertyMetadata(1));
 
@@ -43,16 +43,16 @@ public partial class OptimizePage : UserControl
     public IReadOnlyList<Tweak> SystemTweaks { get; set; } = Array.Empty<Tweak>();
     public IReadOnlyList<Tweak> PrivacyTweaks { get; set; } = Array.Empty<Tweak>();
 
-    /// <summary>Evento local da janela (histÃ³rico/toast).</summary>
+    /// <summary>Evento local da janela (histórico/toast).</summary>
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
 
-    /// <summary>Atualiza o histÃ³rico global depois de registrar uma aÃ§Ã£o.</summary>
+    /// <summary>Atualiza o histórico global depois de registrar uma ação.</summary>
     public Action RefreshChangeHistory { get; set; } = () => { };
 
     /// <summary>Chama RestoreAllTweaksCore na janela, mantendo o acoplamento com MainWindow.Changes.cs.</summary>
     public Action<IEnumerable<Tweak>> RestoreTweaks { get; set; } = _ => { };
 
-    /// <summary>Carrega a pÃ¡gina quando ela Ã© aberta (os ajustes do Windows sÃ³ na primeira vez).</summary>
+    /// <summary>Carrega a página quando ela é aberta (os ajustes do Windows só na primeira vez).</summary>
     public void Init()
     {
         App.Mark("opt: inicio");
@@ -60,7 +60,7 @@ public partial class OptimizePage : UserControl
         {
             _optInit = true;
             foreach (var t in GameTweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"NÃ£o foi possÃ­vel ler: {ex.Message}"; }
+                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
         }
         App.Mark("opt: ajustes de jogos");
 
@@ -70,14 +70,14 @@ public partial class OptimizePage : UserControl
 
         if (OptSystemTweaks != null && OptSystemTweaks.ItemsSource == null)
         {
-            // DISM Ã© caro: consulta todos os recursos de uma vez, em paralelo, antes de ler os ajustes.
+            // DISM é caro: consulta todos os recursos de uma vez, em paralelo, antes de ler os ajustes.
             App.Mark("opt: recursos DISM em paralelo");
             WindowsTweaks.RefreshFeatureStates(SystemTweaks);
             App.Mark("opt: recursos DISM prontos");
             foreach (var t in SystemTweaks)
             {
                 App.Mark("opt: tweak " + t.Id);
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"NÃ£o foi possÃ­vel ler: {ex.Message}"; }
+                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
             }
         }
         App.Mark("opt: ajustes de sistema");
@@ -85,14 +85,14 @@ public partial class OptimizePage : UserControl
         if (OptPrivacyTweaks != null && OptPrivacyTweaks.ItemsSource == null)
         {
             foreach (var t in PrivacyTweaks)
-                try { t.Refresh(); } catch (Exception ex) { t.Status = $"NÃ£o foi possÃ­vel ler: {ex.Message}"; }
+                try { t.Refresh(); } catch (Exception ex) { t.Status = $"Não foi possível ler: {ex.Message}"; }
         }
         App.Mark("opt: privacidade");
 
         RefreshActionHistory();
         App.Mark("opt: historico");
 
-        // As listas sÃ£o associadas uma Ãºnica vez; o filtro atua na CollectionView, sem
+        // As listas são associadas uma única vez; o filtro atua na CollectionView, sem
         // trocar ItemsSource (isso preserva os containers, o UIA e o foco dos ajustes).
         OptTweaks.ItemsSource = GameTweaks;
         if (OptSystemTweaks is not null) OptSystemTweaks.ItemsSource = SystemTweaks;
@@ -101,13 +101,13 @@ public partial class OptimizePage : UserControl
         ApplyFilter();
     }
 
-    /// <summary>Exporta tÃ­tulo, ID, estado e backup dos ajustes. Somente leitura: nÃ£o toca registry nem backup.</summary>
+    /// <summary>Exporta título, ID, estado e backup dos ajustes. Somente leitura: não toca registry nem backup.</summary>
     private async void BtnExportTweakReport_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Exportar relatÃ³rio de ajustes (somente leitura)",
-            Filter = "RelatÃ³rio HTML (*.html)|*.html|Dados JSON (*.json)|*.json",
+            Title = "Exportar relatório de ajustes (somente leitura)",
+            Filter = "Relatório HTML (*.html)|*.html|Dados JSON (*.json)|*.json",
             DefaultExt = ".html",
             FileName = $"PURGEX-ajustes-{DateTime.Now:yyyyMMdd-HHmm}"
         };
@@ -115,7 +115,7 @@ public partial class OptimizePage : UserControl
         bool json = string.Equals(Path.GetExtension(dlg.FileName), ".json", StringComparison.OrdinalIgnoreCase);
 
         BtnExportTweakReport.IsEnabled = false;
-        BtnExportTweakReport.Content = "GERANDOâ€¦";
+        BtnExportTweakReport.Content = "GERANDO…";
         try
         {
             var backup = new Dictionary<string, string?>(Settings.TweakBackup, StringComparer.OrdinalIgnoreCase);
@@ -127,21 +127,21 @@ public partial class OptimizePage : UserControl
             };
             string text = json ? ReportBuilder.Json(data) : ReportBuilder.HtmlTweaks(data);
             await File.WriteAllTextAsync(dlg.FileName, text, new UTF8Encoding(true));
-            AddEvent("?", "PURGEX", "RelatÃ³rio de ajustes", $"Salvo em {dlg.FileName}");
+            AddEvent("?", "PURGEX", "Relatório de ajustes", $"Salvo em {dlg.FileName}");
         }
         catch (Exception ex)
         {
-            ThemedDialog.Show(Window.GetWindow(this), "NÃ£o foi possÃ­vel gerar o relatÃ³rio:\n" + ex.Message,
+            ThemedDialog.Show(Window.GetWindow(this), "Não foi possível gerar o relatório:\n" + ex.Message,
                 "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
-            BtnExportTweakReport.Content = "EXPORTAR RELATÃ“RIO DE AJUSTES";
+            BtnExportTweakReport.Content = "EXPORTAR RELATÓRIO DE AJUSTES";
             BtnExportTweakReport.IsEnabled = true;
         }
     }
 
-    /// <summary>Alterna sÃ³ a densidade visual: nenhum ajuste Ã© lido, escrito ou restaurado aqui.</summary>
+    /// <summary>Alterna só a densidade visual: nenhum ajuste é lido, escrito ou restaurado aqui.</summary>
     private void BtnCompact_Click(object sender, RoutedEventArgs e)
     {
         Settings.CompactTweaks = !Settings.CompactTweaks;
@@ -154,14 +154,14 @@ public partial class OptimizePage : UserControl
         if (BtnCompact == null) return;
         bool compact = Settings?.CompactTweaks == true;
         BtnCompact.Content = compact ? "DETALHADO" : "COMPACTO";
-        BtnCompact.ToolTip = compact ? "Mostrar descriÃ§Ã£o, efeito e status" : "Ocultar descriÃ§Ãµes e colocar mais colunas";
+        BtnCompact.ToolTip = compact ? "Mostrar descrição, efeito e status" : "Ocultar descrições e colocar mais colunas";
         UpdateColumns();
     }
 
     private void UpdateColumns()
         => TweakColumns = CoreLogic.TweakColumnsForWidth(ActualWidth, Settings?.CompactTweaks == true);
 
-    // ---------------- Filtro rÃ¡pido: apenas visual da lista ----------------
+    // ---------------- Filtro rápido: apenas visual da lista ----------------
 
     private void TweakSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 
@@ -230,7 +230,7 @@ public partial class OptimizePage : UserControl
     private static int ViewCount(ItemsControl list)
         => list.ItemsSource is null ? 0 : CollectionViewSource.GetDefaultView(list.ItemsSource).Cast<object>().Count();
 
-    /// <summary>Filtra as quatro listas e esconde os cartÃµes vazios. Nenhum valor Ã© lido ou escrito aqui.</summary>
+    /// <summary>Filtra as quatro listas e esconde os cartões vazios. Nenhum valor é lido ou escrito aqui.</summary>
     private void ApplyFilter()
     {
         if (TweakSearch == null || OptTweaks == null) return;
@@ -319,7 +319,7 @@ public partial class OptimizePage : UserControl
         var (total, avail) = Optimizer.MemoryStatus();
         if (total == 0) return;
         double used = total - avail;
-        OptRamText.Text = $"{used / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB Â· {used / total:P0}";
+        OptRamText.Text = $"{used / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB \u00B7 {used / total:P0}";
         OptRamBar.ScaleX = used / total;
     }
 
@@ -330,10 +330,10 @@ public partial class OptimizePage : UserControl
         ApplyFilter();
     }
 
-    /// <summary>Usado por RestoreAllTweaksCore e pelo undo: reapresenta as trÃªs listas na interface.</summary>
+    /// <summary>Usado por RestoreAllTweaksCore e pelo undo: reapresenta as três listas na interface.</summary>
     public void RefreshTweakLists() => ApplyFilter();
 
-    /// <summary>Guarda o estado anterior dos ajustes antes de uma aÃ§Ã£o, para permitir desfazer sÃ³ ela.</summary>
+    /// <summary>Guarda o estado anterior dos ajustes antes de uma ação, para permitir desfazer só ela.</summary>
     public void RecordAction(string name, IEnumerable<Tweak> tweaks)
     {
         var list = tweaks.DistinctBy(t => t.Id).ToList();
@@ -367,11 +367,11 @@ public partial class OptimizePage : UserControl
     {
         if (ActionHistoryList == null) return;
         var items = Settings.ActionHistory.AsEnumerable().Reverse()
-            .Select(a => $"{a.When:dd/MM HH:mm} Â· {a.Name}").ToList();
+            .Select(a => $"{a.When:dd/MM HH:mm} \u00B7 {a.Name}").ToList();
         ActionHistoryList.ItemsSource = items;
         BtnUndoLastAction.IsEnabled = items.Count > 0;
         BtnClearHistory.IsEnabled = items.Count > 0;
-        if (items.Count == 0) HistoryStatus.Text = "Nenhuma aÃ§Ã£o registrada.";
+        if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada.";
     }
 
     private void BtnClearHistory_Click(object sender, RoutedEventArgs e)
@@ -379,7 +379,7 @@ public partial class OptimizePage : UserControl
         Settings.ActionHistory.Clear();
         Settings.Save();
         RefreshActionHistory();
-        HistoryStatus.Text = "HistÃ³rico limpo. Os ajustes atuais nÃ£o foram alterados.";
+        HistoryStatus.Text = "Histórico limpo. Os ajustes atuais não foram alterados.";
     }
 
     private void BtnUndoLastAction_Click(object sender, RoutedEventArgs e)
@@ -400,36 +400,36 @@ public partial class OptimizePage : UserControl
                 catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
             }
 
-            // O backup original volta a ser o que era antes da aÃ§Ã£o desfeita.
+            // O backup original volta a ser o que era antes da ação desfeita.
             Settings.TweakBackup = new Dictionary<string, string?>(last.Backup);
             Settings.ActionHistory.RemoveAt(Settings.ActionHistory.Count - 1);
             Settings.Save();
             RefreshTweakLists();
             RefreshActionHistory();
             HistoryStatus.Text = failed.Count == 0
-                ? $"AÃ§Ã£o \"{last.Name}\" desfeita."
-                : $"AÃ§Ã£o \"{last.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
-            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer aÃ§Ã£o", last.Name);
+                ? $"Ação \"{last.Name}\" desfeita."
+                : $"Ação \"{last.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
+            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer ação", last.Name);
         }
         catch (Exception ex)
         {
             HistoryStatus.Text = $"Falhou: {ex.Message}";
-            AddEvent("!", "PURGEX", "Desfazer aÃ§Ã£o", ex.Message);
+            AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
         }
     }
 
     // ---------------- Presets ----------------
 
-    /// <summary>ConfirmaÃ§Ã£o de impacto: mostra exatamente o que serÃ¡ mudado antes de aplicar.</summary>
+    /// <summary>Confirmação de impacto: mostra exatamente o que será mudado antes de aplicar.</summary>
     private static bool ConfirmImpact(string presetName, IEnumerable<Tweak> tweaks, string note)
     {
         var items = tweaks.Select(t => t.Title + (t.NeedsRestart ? " (requer reiniciar)" : "")).ToList();
         string msg = CoreLogic.BuildImpactMessage(presetName, items, note);
-        return ThemedDialog.Show(msg, "PURGEX - confirmaÃ§Ã£o de impacto",
+        return ThemedDialog.Show(msg, "PURGEX - confirmação de impacto",
                                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
-    /// <summary>Aplica os ajustes e devolve as falhas, para nÃ£o mostrar "aplicado" quando algo deu errado.</summary>
+    /// <summary>Aplica os ajustes e devolve as falhas, para não mostrar "aplicado" quando algo deu errado.</summary>
     private IReadOnlyList<string> ApplyPreset(IEnumerable<Tweak> tweaks, string? actionName = null)
     {
         var list = tweaks.ToList();
@@ -459,24 +459,24 @@ public partial class OptimizePage : UserControl
     }
 
     /// <summary>
-    /// Preset do modo iniciante: uma confirmaÃ§Ã£o mostra todos os ajustes antes da escrita.
-    /// SÃ³ entram IDs curados e reversÃ­veis â€” nunca HAGS, energia, BIOS, rede ou seguranÃ§a.
-    /// Devolve o texto de status para o dashboard exibir; nada Ã© escrito se o usuÃ¡rio cancelar.
+    /// Preset do modo iniciante: uma confirmação mostra todos os ajustes antes da escrita.
+    /// Só entram IDs curados e reversíveis — nunca HAGS, energia, BIOS, rede ou segurança.
+    /// Devolve o texto de status para o dashboard exibir; nada é escrito se o usuário cancelar.
     /// </summary>
     public string ApplyBeginnerPreset()
     {
         var problems = CoreLogic.BeginnerPresetProblems(CoreLogic.OptimizationAdditions);
-        if (problems.Count > 0) return "Preset indisponÃ­vel: " + string.Join(" | ", problems);
+        if (problems.Count > 0) return "Preset indisponível: " + string.Join(" | ", problems);
 
         var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
             .GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var tweaks = CoreLogic.BeginnerPresetIds
             .Where(all.ContainsKey).Select(id => all[id]).ToList();
-        if (tweaks.Count == 0) return "Nenhum ajuste seguro disponÃ­vel.";
+        if (tweaks.Count == 0) return "Nenhum ajuste seguro disponível.";
 
         if (!ConfirmImpact("Iniciante", tweaks,
-                "Somente ajustes do usuÃ¡rio, reversÃ­veis. Nada de BIOS, drivers, energia (HAGS/powercfg), rede ou seguranÃ§a."))
+                "Somente ajustes do usuário, reversíveis. Nada de BIOS, drivers, energia (HAGS/powercfg), rede ou segurança."))
             return "Cancelado.";
 
         var failed = ApplyPreset(tweaks, "Preset iniciante");
@@ -491,27 +491,27 @@ public partial class OptimizePage : UserControl
 
     private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)
     {
-        // "MÃ¡ximo desempenho" Ã© o Ãºnico preset que mexe em hibernaÃ§Ã£o e CompactOS.
+        // "Máximo desempenho" é o único preset que mexe em hibernação e CompactOS.
         var tweaks = GameTweaks.ToList();
-        if (!ConfirmImpact("MÃ¡ximo desempenho", tweaks,
-                           "Inclui desativar a hibernaÃ§Ã£o (libera hiberfil.sys) e compactar o sistema (CompactOS).")) return;
+        if (!ConfirmImpact("Máximo desempenho", tweaks,
+                           "Inclui desativar a hibernação (libera hiberfil.sys) e compactar o sistema (CompactOS).")) return;
         try
         {
-            var failed = ApplyPreset(tweaks, "MÃ¡ximo desempenho");
-            PresetStatus.Text = failed.Count == 0 ? "Preset \"MÃ¡ximo desempenho\" aplicado." : "";
-            ReportFailures(failed, PresetStatus, "\"MÃ¡ximo desempenho\"");
-            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "MÃ¡ximo desempenho");
+            var failed = ApplyPreset(tweaks, "Máximo desempenho");
+            PresetStatus.Text = failed.Count == 0 ? "Preset \"Máximo desempenho\" aplicado." : "";
+            ReportFailures(failed, PresetStatus, "\"Máximo desempenho\"");
+            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Máximo desempenho");
         }
         catch (Exception ex) { PresetStatus.Text = $"Falhou: {ex.Message}"; }
     }
 
     private void BtnBattery_Click(object sender, RoutedEventArgs e)
     {
-        // visualfx estÃ¡ entre os ajustes de sistema; backgroundapps, entre os de jogos.
+        // visualfx está entre os ajustes de sistema; backgroundapps, entre os de jogos.
         var tweaks = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
                                 .Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
         if (!ConfirmImpact("Economia de bateria", tweaks,
-                           "NÃ£o desativa hibernaÃ§Ã£o, CompactOS nem recursos de seguranÃ§a.")) return;
+                           "Não desativa hibernação, CompactOS nem recursos de segurança.")) return;
         try
         {
             var failed = ApplyPreset(tweaks, "Economia de bateria");
@@ -524,12 +524,12 @@ public partial class OptimizePage : UserControl
 
     private async void BtnGameOpt_Click(object sender, RoutedEventArgs e)
     {
-        // MantÃ©m sÃ³ os ajustes voltados a jogos: hibernaÃ§Ã£o e CompactOS ficam no "MÃ¡ximo desempenho".
+        // Mantém só os ajustes voltados a jogos: hibernação e CompactOS ficam no "Máximo desempenho".
         var tweaks = GameTweaks.Where(t => CoreLogic.IsGameSafeTweak(t.Id)).ToList();
         if (!ConfirmImpact("Otimizar para jogos", tweaks,
-                           "TambÃ©m limpa a memÃ³ria e fecha os programas marcados. NÃ£o mexe em hibernaÃ§Ã£o nem CompactOS.")) return;
+                           "Também limpa a memória e fecha os programas marcados. Não mexe em hibernação nem CompactOS.")) return;
         BtnGameOpt.IsEnabled = false;
-        BtnGameOpt.Content = "OTIMIZANDOâ€¦";
+        BtnGameOpt.Content = "OTIMIZANDO…";
         GameOptStatus.Text = "";
         try
         {
@@ -537,10 +537,10 @@ public partial class OptimizePage : UserControl
             var toClose = _apps.Where(a => a.Selected).ToList();
             var closed = await Task.Run(() => Optimizer.CloseApps(toClose));
             var mem = await Task.Run(Optimizer.CleanMemory);
-            GameOptStatus.Text = $"MemÃ³ria liberada: {mem.FreedBytes / 1048576.0:N0} MB Â· " +
-                                 (mem.StandbyPurged ? "memÃ³ria em espera limpa" : "memÃ³ria em espera nÃ£o limpa") + ".";
+            GameOptStatus.Text = $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB \u00B7 " +
+                                 (mem.StandbyPurged ? "memória em espera limpa" : "memória em espera não limpa") + ".";
             if (closed.Closed.Count > 0) GameOptStatus.Text += $" Fechados: {string.Join(", ", closed.Closed)}.";
-            if (closed.NotClosed.Count > 0) GameOptStatus.Text += $" NÃ£o fecharam: {string.Join(", ", closed.NotClosed)}.";
+            if (closed.NotClosed.Count > 0) GameOptStatus.Text += $" Não fecharam: {string.Join(", ", closed.NotClosed)}.";
             if (!string.IsNullOrWhiteSpace(mem.StandbyError)) GameOptStatus.Text += $" Aviso: {mem.StandbyError}.";
             ReportFailures(failed, GameOptStatus, "\"Otimizar para jogos\"");
             RefreshApps();
@@ -562,28 +562,28 @@ public partial class OptimizePage : UserControl
     {
         var toClose = _apps.Where(a => a.Selected).ToList();
         string list = toClose.Count == 0 ? "nenhum programa marcado"
-                                         : string.Join("\n", toClose.Select(a => $"  â€¢ {a.Title}"));
+                                         : string.Join("\n", toClose.Select(a => $"  • {a.Title}"));
         var r = ThemedDialog.Show("O PURGEX OTIMIZA vai:\n\n" +
-                                "1. Limpar a memÃ³ria em espera e enxugar a RAM dos programas.\n" +
+                                "1. Limpar a memória em espera e enxugar a RAM dos programas.\n" +
                                 $"2. Fechar os programas marcados:\n{list}\n\n" +
                                 "Salve o que estiver aberto nesses programas antes. Continuar?",
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
 
         BtnOptimize.IsEnabled = false;
-        BtnOptimize.Content = "OTIMIZANDOâ€¦";
+        BtnOptimize.Content = "OTIMIZANDO…";
         OptResult.Text = "";
         var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
-        var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memÃ³ria liberada por eles tambÃ©m
+        var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memória liberada por eles também
         BtnOptimize.IsEnabled = true;
         BtnOptimize.Content = "PURGEX OTIMIZA";
 
-        var parts = new List<string> { $"MemÃ³ria liberada: {mem.FreedBytes / 1048576.0:N0} MB" };
-        parts.Add(mem.StandbyPurged ? "memÃ³ria em espera limpa" : $"memÃ³ria em espera nÃ£o limpa ({mem.StandbyError})");
+        var parts = new List<string> { $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB" };
+        parts.Add(mem.StandbyPurged ? "memória em espera limpa" : $"memória em espera não limpa ({mem.StandbyError})");
         if (closeResult.Closed.Count > 0) parts.Add($"fechados: {string.Join(", ", closeResult.Closed)}");
         if (closeResult.NotClosed.Count > 0)
-            parts.Add($"nÃ£o fecharam (podem ter algo nÃ£o salvo ou pedir confirmaÃ§Ã£o): {string.Join(", ", closeResult.NotClosed)}");
-        OptResult.Text = string.Join(" Â· ", parts) + ".";
+            parts.Add($"não fecharam (podem ter algo não salvo ou pedir confirmação): {string.Join(", ", closeResult.NotClosed)}");
+        OptResult.Text = string.Join(" \u00B7 ", parts) + ".";
         RefreshApps();
         UpdateRamStatus();
     }
@@ -600,14 +600,14 @@ public partial class OptimizePage : UserControl
             t.Refresh();
             t.Status = t.IsOn == turnOn
                 ? (turnOn ? "Aplicado." : "Desligado.") + (t.NeedsRestart ? " Reinicie o PC para valer." : "")
-                : "O Windows nÃ£o aceitou a mudanÃ§a (pode exigir administrador).";
+                : "O Windows não aceitou a mudança (pode exigir administrador).";
         }
         catch (Exception ex)
         {
             t.Refresh();
             t.Status = $"Falhou: {ex.Message}";
         }
-        box.IsChecked = t.IsOn; // o binding Ã© sÃ³ leitura: volta ao estado real
+        box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
     }
 
     private void BtnRestoreTweaks_Click(object sender, RoutedEventArgs e)
@@ -618,7 +618,7 @@ public partial class OptimizePage : UserControl
                             MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var r = ThemedDialog.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterÃ¡-los?",
+        var r = ThemedDialog.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToList();

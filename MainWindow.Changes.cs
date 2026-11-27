@@ -4,8 +4,8 @@ using System.Windows.Controls;
 namespace PurgeX;
 
 /// <summary>
-/// "Restaurar tudo" da janela: conhece todas as pÃ¡ginas e reaproveita os mecanismos
-/// de restauraÃ§Ã£o que o app jÃ¡ tinha. O histÃ³rico em si vive na aba AtualizaÃ§Ãµes.
+/// "Restaurar tudo" da janela: conhece todas as páginas e reaproveita os mecanismos
+/// de restauração que o app já tinha. O histórico em si vive na aba Atualizações.
 /// </summary>
 public partial class MainWindow
 {
@@ -16,11 +16,11 @@ public partial class MainWindow
         if (_restoringAll || _settings.Changes.Count == 0) { PageUpdate.RefreshChangeHistory(); return; }
         var r = ThemedDialog.Show(
             "Restaurar tudo que o PURGEX alterou neste PC?\n\n" +
-            "â€¢ Ajustes do Windows, inicializaÃ§Ã£o, nÃºmeros COM e drivers seriais voltam ao estado anterior.\n" +
-            "â€¢ Arquivos apagados, apps instalados e overclock na BIOS nÃ£o podem ser desfeitos por aqui.\n" +
-            "â€¢ O overclock de GPU feito pela aba OC some quando o PC reinicia.\n\n" +
+            "• Ajustes do Windows, inicialização, números COM e drivers seriais voltam ao estado anterior.\n" +
+            "• Arquivos apagados, apps instalados e overclock na BIOS não podem ser desfeitos por aqui.\n" +
+            "• O overclock de GPU feito pela aba OC some quando o PC reinicia.\n\n" +
             "Continuar?",
-            "PURGEX Â· Restaurar tudo", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            "PURGEX \u00B7 Restaurar tudo", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return;
 
         _restoringAll = true;
@@ -45,7 +45,7 @@ public partial class MainWindow
                     try { StartupManager.Restore(b); _settings.StartupRemoved.Remove(b); }
                     catch (Exception ex) { failedStartup.Add($"{b.Name}: {ex.Message}"); }
                 }
-                lines.Add("InicializaÃ§Ã£o: " + (failedStartup.Count == 0 ? $"{removed.Count} devolvido(s)." : "falhas: " + string.Join(" | ", failedStartup)));
+                lines.Add("Inicialização: " + (failedStartup.Count == 0 ? $"{removed.Count} devolvido(s)." : "falhas: " + string.Join(" | ", failedStartup)));
                 PageStartup.Scan();
             }
 
@@ -55,10 +55,10 @@ public partial class MainWindow
                 {
                     UsbCleaner.RestoreComDb(_settings.ComDbBackup);
                     _settings.ComDbBackup = null;
-                    lines.Add("NÃºmeros COM: reservas originais devolvidas.");
+                    lines.Add("Números COM: reservas originais devolvidas.");
                     PageMakerPorts.Reload();
                 }
-                catch (Exception ex) { lines.Add("NÃºmeros COM: falha â€” " + ex.Message); }
+                catch (Exception ex) { lines.Add("Números COM: falha — " + ex.Message); }
             }
 
             if (MakerDrivers.HasBackups && RequireAdmin())
@@ -70,13 +70,13 @@ public partial class MainWindow
                     PageMakerDrv.RefreshDevices();
                     await PageMakerDrv.RefreshPackagesAsync();
                 }
-                catch (Exception ex) { lines.Add("Drivers seriais: falha â€” " + ex.Message); }
+                catch (Exception ex) { lines.Add("Drivers seriais: falha — " + ex.Message); }
             }
 
             if (_settings.Changes.Any(c => c.Kind == "Oc"))
-                lines.Add("OC: reinicie o PC ou use o botÃ£o da aba OC para voltar ao padrÃ£o.");
+                lines.Add("OC: reinicie o PC ou use o botão da aba OC para voltar ao padrão.");
             if (_settings.Changes.Any(c => c.Kind is "Cleanup" or "Usb" or "App"))
-                lines.Add("Limpezas, dispositivos removidos e apps instalados sÃ£o permanentes.");
+                lines.Add("Limpezas, dispositivos removidos e apps instalados são permanentes.");
         }
         catch (Exception ex)
         {
@@ -90,11 +90,11 @@ public partial class MainWindow
             _settings.Save();
             PageUpdate.RefreshChangeHistory();
             PageUpdate.SetChangeStatus(string.Join(" ", lines));
-            AddEvent("?", "PURGEX", "Restaurar tudo", string.Join(" Â· ", lines.Take(2)));
+            AddEvent("?", "PURGEX", "Restaurar tudo", string.Join(" \u00B7 ", lines.Take(2)));
         }
     }
 
-    /// <summary>RestauraÃ§Ã£o dos tweaks usada tanto pelo botÃ£o antigo quanto por "Restaurar tudo".</summary>
+    /// <summary>Restauração dos tweaks usada tanto pelo botão antigo quanto por "Restaurar tudo".</summary>
     private IReadOnlyList<string> RestoreAllTweaksCore(IEnumerable<Tweak> tweaks, string actionName, bool showMessages)
     {
         var all = tweaks.DistinctBy(t => t.Id).ToList();
@@ -115,10 +115,10 @@ public partial class MainWindow
             if (failed.Count > 0)
             {
                 AddEvent("!", "PURGEX", actionName, string.Join(" | ", failed));
-                ThemedDialog.Show("Alguns ajustes nÃ£o voltaram ao original:\n\n" + string.Join("\n", failed),
+                ThemedDialog.Show("Alguns ajustes não voltaram ao original:\n\n" + string.Join("\n", failed),
                                 "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else if (restart) ThemedDialog.Show("Alguns ajustes sÃ³ voltam ao original depois de reiniciar o PC.", "PURGEX OTIMIZA");
+            else if (restart) ThemedDialog.Show("Alguns ajustes só voltam ao original depois de reiniciar o PC.", "PURGEX OTIMIZA");
         }
         return failed;
     }

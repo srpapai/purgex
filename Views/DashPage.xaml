@@ -111,7 +111,7 @@
                                 <StackPanel>
                                     <Grid>
                                         <StackPanel>
-                                            <TextBlock x:Name="DashChartLabel" Text="CPU · TEMPERATURA" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                            <TextBlock x:Name="DashChartLabel" Text="CPU &#183; TEMPERATURA" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashChartDelta" Foreground="{DynamicResource Muted}" FontSize="12"/>
                                             <TextBlock x:Name="DashChartValue" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" Margin="0,6,0,0"/>
                                         </StackPanel>
@@ -151,13 +151,13 @@
                                     <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="RODAR BENCHMARK" Margin="0,14,0,0"
                                             Padding="20,13" Click="DashBench_Click"/>
                                     <StackPanel>
-                                        <TextBlock Text="DESEMPENHO · PURGEX BENCH" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="DESEMPENHO &#183; PURGEX BENCH" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                                         <Grid>
                                             <TextBlock x:Name="DashScore" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}"/>
                                             <TextBlock x:Name="DashScoreDelta" Foreground="{DynamicResource Muted}" FontSize="12"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock x:Name="DashScoreSub" Text="multi-core · nenhum teste ainda" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="DashScoreSub" Text="multi-core &#183; nenhum teste ainda" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,0"/>
                                         <Border Height="1" Background="{DynamicResource Line}" Margin="0,16"/>
                                         <ItemsControl x:Name="DashScores" ItemTemplate="{StaticResource KeyValueRow}"/>
                                         <!-- Caixa interna, como o widget de troca da referência -->

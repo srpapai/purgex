@@ -42,7 +42,7 @@ public partial class DiagPage : UserControl
         {
             var items = await Task.Run(() => CollectDiagnostics(Monitor));
             DiagList.ItemsSource = items;
-            DiagSub.Text = $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
+            DiagSub.Text = $"{items.Count} verificações \u00B7 {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
         {
@@ -71,7 +71,7 @@ public partial class DiagPage : UserControl
                   : "Abra o PURGEX aceitando o pedido de administrador para liberar todas as áreas."));
 
         // Sensores
-        string lhm = monitor.IsOpen ? $"ativo · {monitor.Rows.Count} leituras" : "iniciando…";
+        string lhm = monitor.IsOpen ? $"ativo \u00B7 {monitor.Rows.Count} leituras" : "iniciando…";
         list.Add(new("Sensores", "LibreHardwareMonitor", lhm,
             "CPU, placa-mãe, memória, discos e rede. Ventoinhas e tensões dependem do que a placa expõe."));
 
@@ -87,7 +87,7 @@ public partial class DiagPage : UserControl
 
         // Vídeo
         bool nvml = Nvml.Available;
-        list.Add(new("Vídeo", "NVML", nvml ? $"disponível · {Nvml.Devices().Count} GPU" : "sem driver NVIDIA",
+        list.Add(new("Vídeo", "NVML", nvml ? $"disponível \u00B7 {Nvml.Devices().Count} GPU" : "sem driver NVIDIA",
             nvml ? $"Driver NVIDIA {Nvml.DriverVersion() ?? "—"}. Habilita detalhes e ajustes temporários de energia/clock."
                  : "GPU AMD/Intel não usam NVML; os ajustes de OC por driver não se aplicam."));
 
@@ -99,7 +99,7 @@ public partial class DiagPage : UserControl
         try
         {
             var errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
-            list.Add(new("Confiabilidade", "Erros de hardware", $"{errors.Whea} WHEA · {errors.GpuResets} resets",
+            list.Add(new("Confiabilidade", "Erros de hardware", $"{errors.Whea} WHEA \u00B7 {errors.GpuResets} resets",
                 errors.Error ?? "Contagem dos últimos 7 dias no registro de eventos do Windows."));
         }
         catch (Exception ex)

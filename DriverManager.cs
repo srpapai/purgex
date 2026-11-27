@@ -361,7 +361,7 @@ public static class DriverManager
                 await dst.WriteAsync(buf.AsMemory(0, r), ct);
                 done += r;
                 double mb = done / 1048576.0, speed = mb / Math.Max(0.1, sw.Elapsed.TotalSeconds);
-                progress($"Baixando… {mb:F0} de {(total > 0 ? (total / 1048576.0).ToString("F0") : "?")} MB · {speed:F1} MB/s",
+                progress($"Baixando… {mb:F0} de {(total > 0 ? (total / 1048576.0).ToString("F0") : "?")} MB \u00B7 {speed:F1} MB/s",
                          total > 0 ? (double)done / total : 0);
             }
         }

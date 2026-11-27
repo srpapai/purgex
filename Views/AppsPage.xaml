@@ -15,7 +15,7 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
                     </Grid>
                     <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Os essenciais depois de formatar o PC · versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Os essenciais depois de formatar o PC &#183; versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnAppsInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR SELECIONADOS" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" local:AdvancedGate.IsGated="True" Click="BtnAppsInstall_Click"/>

@@ -40,7 +40,7 @@ public partial class GamesPage : UserControl
         _gpuName = gpus.Count > 0 ? gpus[0].Name : "";
         _gpuIdx = GameCatalog.GpuPerf(_gpuName) ?? 50;
         _cpuIdx = GameCatalog.CpuPerf(_cpuName) ?? 80;
-        GamesSub.Text = $"FPS esperado no seu PC · {GameCatalog.ShortGpuName(_gpuName)} · {GameCatalog.ShortCpuName(_cpuName)}";
+        GamesSub.Text = $"FPS esperado no seu PC \u00B7 {GameCatalog.ShortGpuName(_gpuName)} \u00B7 {GameCatalog.ShortCpuName(_cpuName)}";
 
         _fpsApi.ApiKey = settings.HowManyFpsKey;
         if (_fpsApi.Configured) ApiKeyBox.Password = settings.HowManyFpsKey;
@@ -120,33 +120,36 @@ public partial class GamesPage : UserControl
     private async Task FetchGamesAsync(string res, string up, CancellationToken ct)
     {
         string cpu = GameCatalog.ShortCpuName(_cpuName), gpu = GameCatalog.ShortGpuName(_gpuName);
-        int ok = 0;
+        bool fatal = false;
         try
         {
-            foreach (var row in _gameRows)
+            // Requisições independentes em paralelo; cache/flush continuam no cliente.
+            var results = await Task.WhenAll(_gameRows.Select(async row =>
             {
-                if (ct.IsCancellationRequested) return;
+                if (ct.IsCancellationRequested) return false;
                 try
                 {
                     var r = await _fpsApi.GetAsync(cpu, gpu, row.Name, res, up, ct);
                     row.Set(r.AvgFps, r.Min1Fps, "HOWMANYFPS", "");
-                    ok++;
+                    return true;
                 }
-                catch (OperationCanceledException) { return; }
+                catch (OperationCanceledException) { return false; }
                 catch (Exception ex)
                 {
                     row.Set(row.Fps, 0, "ESTIMATIVA", $"API: {ex.Message}");
                     if (ex.Message.Contains("chave") || ex.Message.Contains("cota"))
                     {
+                        fatal = true;
                         GameSourceText.Text = $"A API recusou a consulta ({ex.Message}). Mostrando a estimativa local.";
-                        return; // não adianta insistir nos outros jogos
                     }
+                    return false;
                 }
-            }
+            }));
+            int ok = results.Count(r => r);
+            if (!ct.IsCancellationRequested && !fatal)
+                GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
         }
         finally { _fpsApi.Flush(); }
-        if (!ct.IsCancellationRequested)
-            GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
     }
 
     private static string? CheckedTag(Panel panel)

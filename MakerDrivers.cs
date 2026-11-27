@@ -19,9 +19,9 @@ public sealed class SerialDeviceRow
     public string Verdict { get; init; } = "";
     public string Advice { get; init; } = "";
     public bool Ok { get; init; }
-    public string Driver { get; init; } = "";       // "FTDI 2.12.28.0 · oem12.inf"
+    public string Driver { get; init; } = "";       // "FTDI 2.12.28.0 \u00B7 oem12.inf"
     public string? Inf { get; init; }               // oemXX.inf em uso
-    public string Detail => string.Join(" · ", new[] { Device.Port, Chip?.Name ?? Device.Maker, $"VID {Device.Vid} PID {Device.Pid}" }
+    public string Detail => string.Join(" \u00B7 ", new[] { Device.Port, Chip?.Name ?? Device.Maker, $"VID {Device.Vid} PID {Device.Pid}" }
                                                   .Where(s => !string.IsNullOrEmpty(s)));
     public string State => Ok ? "FUNCIONANDO" : "COM PROBLEMA";
 }
@@ -34,8 +34,8 @@ public sealed class BundledDriver
     public string Date { get; init; } = "";
     public string Files { get; init; } = "";
     public bool Installed { get; init; }
-    public string Title => Version.EndsWith("pacotes") ? $"{Chip.Name} · {Version}" : $"{Chip.Name} · versão {Version}";
-    public string Detail => $"{Files} · {Date}";
+    public string Title => Version.EndsWith("pacotes") ? $"{Chip.Name} \u00B7 {Version}" : $"{Chip.Name} \u00B7 versão {Version}";
+    public string Detail => $"{Files} \u00B7 {Date}";
     public string State => Installed ? "JÁ INSTALADO" : "";
 }
 
@@ -49,12 +49,12 @@ public sealed class SerialDriverPackage
     public string Date { get; init; } = "";
     public SerialChip Chip { get; init; } = null!;
     public bool InUse { get; set; }
-    public string Title => $"{Chip.Name} · {Provider} {Version}";
-    public string Detail => $"{OriginalName} → {PublishedName} · {Date}" + (InUse ? " · EM USO" : "");
+    public string Title => $"{Chip.Name} \u00B7 {Provider} {Version}";
+    public string Detail => $"{OriginalName} → {PublishedName} \u00B7 {Date}" + (InUse ? " \u00B7 EM USO" : "");
 }
 
 /// <summary>
-/// PURGEX MAKER · drivers de CH340, CP210x, FTDI, Prolific e Arduino: diagnóstico pelo código de problema do Gerenciador de
+/// PURGEX MAKER \u00B7 drivers de CH340, CP210x, FTDI, Prolific e Arduino: diagnóstico pelo código de problema do Gerenciador de
 /// Dispositivos, reinstalação do dispositivo, remoção de versões do driver (com backup) e instalação dos drivers oficiais embutidos no app.
 /// Tudo via pnputil e SetupAPI, que já vêm no Windows. Requer administrador.
 /// </summary>
@@ -94,7 +94,7 @@ public static class MakerDrivers
             rows.Add(new SerialDeviceRow
             {
                 Device = d, Chip = chip, Ok = ok, Verdict = verdict, Advice = advice, Inf = inf,
-                Driver = inf == null ? "sem driver" : $"{provider} {version} · {inf}".Trim(),
+                Driver = inf == null ? "sem driver" : $"{provider} {version} \u00B7 {inf}".Trim(),
             });
         }
         return rows;

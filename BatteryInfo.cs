@@ -117,7 +117,7 @@ public static class BatteryInfo
             cards.Add(new DiskHealthCard
             {
                 Title = count > 1 ? $"Bateria {i + 1}" : "Bateria",
-                Meta = (S(st, "ManufactureName") ?? "") + (pct != null ? $" · {pct}% de carga" : ""),
+                Meta = (S(st, "ManufactureName") ?? "") + (pct != null ? $" \u00B7 {pct}% de carga" : ""),
                 Verdict = verdict, Label = label,
                 Reasons = string.Join(" ", reasons),
                 Metrics = m,
@@ -135,7 +135,7 @@ public static class BatteryInfo
         if (plan != null) em.Add(new("Plano de energia", plan));
         if (sensors != null)
             foreach (var s in sensors.Where(x => x.Type == SensorType.Power && x.RawValue.GetValueOrDefault() > 0).Take(6))
-                em.Add(new($"{s.Hardware} · {s.Name}", s.Value));
+                em.Add(new($"{s.Hardware} \u00B7 {s.Name}", s.Value));
         string advice = plan != null && !plan.Contains("alto", StringComparison.OrdinalIgnoreCase) && !plan.Contains("high", StringComparison.OrdinalIgnoreCase)
             && !plan.Contains("máximo", StringComparison.OrdinalIgnoreCase) && !plan.Contains("ultimate", StringComparison.OrdinalIgnoreCase)
             ? " Para jogos e benchmarks, o plano Alto desempenho (aba PURGEX OTIMIZA) evita que o PC diminua o clock." : "";

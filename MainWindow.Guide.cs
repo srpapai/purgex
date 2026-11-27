@@ -17,19 +17,19 @@ public partial class MainWindow
         _guideShownThisSession = true;
 
         ThemedDialog.Show(this,
-            "1/3 · Licença — a tranca já foi verificada antes da janela abrir. " +
+            "1/3 \u00B7 Licença — a tranca já foi verificada antes da janela abrir. " +
             "Este guia não altera chave nem grava nada.",
-            "PURGEX · Primeiros passos", MessageBoxButton.OK, MessageBoxImage.Information);
+            "PURGEX \u00B7 Primeiros passos", MessageBoxButton.OK, MessageBoxImage.Information);
 
         ThemedDialog.Show(this,
-            "2/3 · Atualizações — abra a aba Atualizações e use VERIFICAR AGORA se quiser. " +
+            "2/3 \u00B7 Atualizações — abra a aba Atualizações e use VERIFICAR AGORA se quiser. " +
             "A consulta é opcional e nunca baixa nada sozinha.",
-            "PURGEX · Primeiros passos", MessageBoxButton.OK, MessageBoxImage.Information);
+            "PURGEX \u00B7 Primeiros passos", MessageBoxButton.OK, MessageBoxImage.Information);
 
         var answer = ThemedDialog.Show(this,
-            "3/3 · Limpeza segura — a aba Limpeza mostra o que pode ser liberado antes de qualquer ação. " +
+            "3/3 \u00B7 Limpeza segura — a aba Limpeza mostra o que pode ser liberado antes de qualquer ação. " +
             "Deseja abrir Limpeza agora?",
-            "PURGEX · Primeiros passos", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "PURGEX \u00B7 Primeiros passos", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
         if (answer == MessageBoxResult.Yes) NavigateToPage("PageClean");
     }

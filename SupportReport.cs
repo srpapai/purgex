@@ -29,7 +29,7 @@ internal static class SupportReport
                                string lastErrorPage, string lastResult)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("PURGEX · RELATÓRIO DE SUPORTE (sanitizado)");
+        sb.AppendLine("PURGEX \u00B7 RELATÓRIO DE SUPORTE (sanitizado)");
         sb.AppendLine("Versão: " + Short(version, 40));
         sb.AppendLine("Windows: " + Short(windows, 80));
         sb.AppendLine("Página atual: " + Short(currentPage, 60));

@@ -1,7 +1,7 @@
 <Window x:Class="PurgeX.AdvancedConfirmWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PURGEX · Modo avançado" Width="560" Height="360" ResizeMode="NoResize"
+        Title="PURGEX &#183; Modo avançado" Width="560" Height="360" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource Bg}">
     <Border Style="{StaticResource CardBorder}" Margin="18" Padding="22">

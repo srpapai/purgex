@@ -136,7 +136,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20">
                             <StackPanel>
-                                <TextBlock Text="VALE · CENA DE JOGO" Style="{StaticResource Label}"/>
+                                <TextBlock Text="VALE &#183; CENA DE JOGO" Style="{StaticResource Label}"/>
                                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}">
                                     Sobrevoo de um vale com terreno gerado por ruído fractal (~500 mil triângulos), 40 mil árvores
                                     por instancing, sombras em tempo real (mapa 4096² com bordas suaves), água com ondas, neblina,
@@ -206,7 +206,7 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="CIDADE DE OBJETOS · RAY TRACING POR HARDWARE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="CIDADE DE OBJETOS &#183; RAY TRACING POR HARDWARE" Style="{StaticResource Label}"/>
                                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}">
                                             Direct3D 12 com DXR 1.1: usa os núcleos de ray tracing da placa (RTX 20 ou mais nova, Radeon RX 6000
                                             ou mais nova, Intel Arc). 4 mil objetos em materiais fosco, metal e espelho; por pixel, path tracing com
@@ -243,7 +243,7 @@
                                         </TextBlock>
                                         <TextBlock Text="REFERÊNCIA MEDIDA" Style="{StaticResource Label}" Margin="0,14,0,4"/>
                                         <TextBlock TextWrapping="Wrap" FontSize="12">
-                                            AMD Radeon RX 9070 · Alta 1440p · modo Padrão: 878 pts (87,8 FPS, 1% low 77), variação 0,5%.
+                                            AMD Radeon RX 9070 &#183; Alta 1440p &#183; modo Padrão: 878 pts (87,8 FPS, 1% low 77), variação 0,5%.
                                         </TextBlock>
                                     </StackPanel>
                                 </Border>
@@ -266,7 +266,7 @@
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtPreset" Content="Extrema" Tag="extrema"/>
                                         </WrapPanel>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
-                                            Normal: 2 amostras e 2 rebatidas por pixel · Alta: 4 e 3 · Extrema: 8 e 4.
+                                            Normal: 2 amostras e 2 rebatidas por pixel &#183; Alta: 4 e 3 &#183; Extrema: 8 e 4.
                                         </TextBlock>
                                         <TextBlock Text="MODO" Style="{StaticResource Label}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="RtModePanel">

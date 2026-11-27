@@ -76,15 +76,15 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     /// <summary>Primeiro trecho de um resumo salvo, tolerando registros antigos sem texto.</summary>
     private static string FirstSummaryPart(string? summary)
-        => string.IsNullOrWhiteSpace(summary) ? "—" : summary.Split('·')[0].Trim();
+        => string.IsNullOrWhiteSpace(summary) ? "—" : summary.Split('\u00B7')[0].Trim();
 
     /// <summary>Eventos já registrados antes desta sessão (resultados de benchmark e verificações salvos).</summary>
     private IEnumerable<DashEvent> SavedEvents()
     {
         foreach (var r in Runtime.Settings.BenchRuns)
         {
-            if (r.Multi is double m) yield return new DashEvent("", "PURGEX BENCH", "Render · multi-core", $"{m:N0} pts", r.Date);
-            else if (r.Single is double s) yield return new DashEvent("", "PURGEX BENCH", "Render · single-core", $"{s:N0} pts", r.Date);
+            if (r.Multi is double m) yield return new DashEvent("", "PURGEX BENCH", "Render \u00B7 multi-core", $"{m:N0} pts", r.Date);
+            else if (r.Single is double s) yield return new DashEvent("", "PURGEX BENCH", "Render \u00B7 single-core", $"{s:N0} pts", r.Date);
         }
         foreach (var r in Runtime.Settings.BenchRecords)
         {
@@ -100,7 +100,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             string first = FirstSummaryPart(r.Summary);
             string rest = string.IsNullOrWhiteSpace(r.Summary)
                 ? ""
-                : r.Summary.Contains('·') ? r.Summary[(r.Summary.IndexOf('·') + 1)..].Trim() : "";
+                : r.Summary.Contains('\u00B7') ? r.Summary[(r.Summary.IndexOf('\u00B7') + 1)..].Trim() : "";
             yield return new DashEvent(icon, title, rest, first, r.Date);
         }
         // Avisos de hardware ja enviados ao evento ao vivo tambem ficam no settings.json.
@@ -293,7 +293,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (runs.Count > 0)
         {
             DashScore.Text = $"{runs[0].Multi:N0}";
-            DashScoreSub.Text = $"pts · render multi-core · {runs[0].Date:dd/MM HH:mm}";
+            DashScoreSub.Text = $"pts \u00B7 render multi-core \u00B7 {runs[0].Date:dd/MM HH:mm}";
             if (runs.Count > 1)
             {
                 double d = runs[0].Multi!.Value - runs[1].Multi!.Value;
@@ -335,7 +335,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
         // Cabeçalho: valor atual grande + variação no período (como o par e a cotação da referência).
         float? cNow = data.Count > 0 ? cpu(data[^1]) : null, gNow = data.Count > 0 ? gpu(data[^1]) : null;
-        DashChartLabel.Text = $"CPU · {name}";
+        DashChartLabel.Text = $"CPU \u00B7 {name}";
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
         DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
         // Uma única amostra não é tendência; mostrar "+0" sugeriria uma variação que não existe.
@@ -438,7 +438,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         var c0 = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
 
         DashMemHero.Text = total > 0 ? $"{(total - avail) / 1073741824.0:0.0} GB" : "—";
-        DashMemSub.Text = total > 0 ? $"de RAM em uso · {total / 1073741824.0:0} GB instalados" : "";
+        DashMemSub.Text = total > 0 ? $"de RAM em uso \u00B7 {total / 1073741824.0:0} GB instalados" : "";
 
         Brush fg = (Brush)FindResource("Fg"), muted = (Brush)FindResource("Muted"), faint = (Brush)FindResource("Faint");
         var rings = new List<(double Frac, Brush Brush, string Label)> { (ram, fg, "RAM") };
@@ -499,7 +499,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         list.Add(Item(errs.Error == null && errs.Total == 0, "Sem erros de hardware",
                       "Nenhum WHEA ou reinício do driver de vídeo em 7 dias.",
                       errs.Error != null ? "Não foi possível ler o registro do Windows."
-                                         : $"{errs.Whea} WHEA · {errs.GpuResets} reinícios do driver em 7 dias."));
+                                         : $"{errs.Whea} WHEA \u00B7 {errs.GpuResets} reinícios do driver em 7 dias."));
 
         var gm = Runtime.Tweaks.FirstOrDefault(t => t.Id == "gamemode");
         var dvr = Runtime.Tweaks.FirstOrDefault(t => t.Id == "gamedvr");

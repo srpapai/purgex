@@ -25,7 +25,7 @@
                 </Grid>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
                 <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
-                <TextBlock Text="Enter confirma a ferramenta selecionada · R desfaz a última correção · Esc cancela."
+                <TextBlock Text="Enter confirma a ferramenta selecionada &#183; R desfaz a última correção &#183; Esc cancela."
                            Style="{StaticResource Hint}"/>
             </StackPanel>
             <TextBlock x:Name="UndoSummary" Text="Nada para desfazer." Foreground="{DynamicResource Muted}"

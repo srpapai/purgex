@@ -147,6 +147,22 @@ public sealed class AppSettings
     /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>
     public bool AdvancedMode { get; set; }
 
+    // Mascote de IA (monitoramento local)
+    public bool MascotEnabled { get; set; } = true;
+    public double? MascotLeft { get; set; }
+    public double? MascotTop { get; set; }
+    public string MascotAvatar { get; set; } = "🤖";
+    public string MascotAccent { get; set; } = "#EF4444";
+    public double MascotScale { get; set; } = 1.0;
+    public double MascotOpacity { get; set; } = 1.0;
+    public string MascotCorner { get; set; } = "BR"; // TL, TR, BL, BR
+    public double MascotAnimSpeed { get; set; } = 1.0;
+    public string MascotMood { get; set; } = "good"; // good (claro) | evil (escuro)
+    public bool MascotVoiceEnabled { get; set; }
+    public bool MascotReminderEnabled { get; set; } = true;
+    public int MascotReminderMinutes { get; set; } = 45;
+    public string MascotReminderText { get; set; } = "Hora de uma pausa e beber água!";
+
     // Overlay
     public string OverlayCorner { get; set; } = "TL";
     public double OverlayScale { get; set; } = 1.0;

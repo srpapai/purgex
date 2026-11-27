@@ -21,7 +21,7 @@ public sealed class UsbDevice : INotifyPropertyChanged
     public uint? Problem { get; init; }
     /// <summary>Chave do driver em HKLM\SYSTEM\CurrentControlSet\Control\Class (ex.: {guid}\0003).</summary>
     public string? DriverKey { get; init; }
-    public string Detail => string.Join(" · ", new[] { Port, Maker, Class }.Where(s => !string.IsNullOrEmpty(s)));
+    public string Detail => string.Join(" \u00B7 ", new[] { Port, Maker, Class }.Where(s => !string.IsNullOrEmpty(s)));
 
     private bool _selected;
     public bool Selected { get => _selected; set { _selected = value; PropertyChanged?.Invoke(this, new(nameof(Selected))); } }

@@ -20,7 +20,7 @@ public static class NetworkTest
         public double LossPct => Sent == 0 ? 0 : 100.0 * Lost / Sent;
         public bool Answered => Sent - Lost > 0;
         public string Text => !Answered ? "não responde"
-            : $"média {Avg:0.#} ms · mín {Min:0.#} · máx {Max:0.#} · jitter {Jitter:0.#} ms · perda {LossPct:0.#}%";
+            : $"média {Avg:0.#} ms \u00B7 mín {Min:0.#} \u00B7 máx {Max:0.#} \u00B7 jitter {Jitter:0.#} ms \u00B7 perda {LossPct:0.#}%";
     }
 
     private static PingStat Stat(string name, string address, List<double> rtts, int sent)
@@ -149,7 +149,7 @@ public static class NetworkTest
         progress("Medindo latência e perda de pacotes (˜ 7 s)…", 0.08);
         var targets = new (string Name, IPAddress Addr)[]
         {
-            ("Roteador", gw), ("Internet · Cloudflare", IPAddress.Parse("1.1.1.1")), ("Internet · Google", IPAddress.Parse("8.8.8.8")),
+            ("Roteador", gw), ("Internet \u00B7 Cloudflare", IPAddress.Parse("1.1.1.1")), ("Internet \u00B7 Google", IPAddress.Parse("8.8.8.8")),
         };
         var pings = await Task.WhenAll(targets.Select(async t =>
         {
@@ -228,14 +228,14 @@ public static class NetworkTest
         m.Add(new("Download", down != null ? $"{down:0.#} Mbps" : "—"));
         m.Add(new("Upload", up != null ? $"{up:0.#} Mbps" : "—"));
         if (loadedMs != null) m.Add(new("Latência sob carga", $"{loadedMs:0} ms (durante o download)"));
-        m.Add(new("Adaptador", $"{nic.Name} · {AdapterType(nic.NetworkInterfaceType)} · link {link}"));
+        m.Add(new("Adaptador", $"{nic.Name} \u00B7 {AdapterType(nic.NetworkInterfaceType)} \u00B7 link {link}"));
         m.Add(new("IP / Gateway / DNS", $"{ip} / {gw} / {dns}"));
 
         progress("Concluído", 1);
         return new() { new DiskHealthCard
         {
             Title = "Diagnóstico de rede",
-            Meta = $"{AdapterType(nic.NetworkInterfaceType)} · testado às {DateTime.Now:HH:mm:ss}",
+            Meta = $"{AdapterType(nic.NetworkInterfaceType)} \u00B7 testado às {DateTime.Now:HH:mm:ss}",
             Verdict = verdict, Label = label, Reasons = reasons, Metrics = m,
         } };
     }

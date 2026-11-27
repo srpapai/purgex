@@ -37,7 +37,7 @@ public sealed class GpuInfo
             {
                 _livePowerW = pw / 1000f;
                 if (Nvml.PowerLimitMw(h) is uint lim && lim > 0)
-                    list.Add(new("Consumo / limite", $"{pw / 1000.0:0.0} W · {100.0 * pw / lim:0} %"));
+                    list.Add(new("Consumo / limite", $"{pw / 1000.0:0.0} W \u00B7 {100.0 * pw / lim:0} %"));
             }
             if (Nvml.Util(h) is Nvml.Utilization u) list.Add(new("Controlador de memória", $"{u.Memory} %"));
             if (Nvml.EncoderUtil(h) is uint enc) list.Add(new("Encoder (NVENC)", $"{enc} %"));
@@ -147,7 +147,7 @@ public static class GpuInfoCollector
         id.Add("Arquitetura", spec?.Arch ?? "—");
         id.Add("Revisão", rev.Length > 0 ? rev : "—");
         id.Add("Fabricante da placa", subVen.Length > 0 ? GpuSpecDb.SubvendorName(subVen) : "—");
-        id.Add("Device ID", $"{ven} {dev} · {subVen} {subDev}".Trim(' ', '·'));
+        id.Add("Device ID", $"{ven} {dev} \u00B7 {subVen} {subDev}".Trim(' ', '\u00B7'));
         id.Add("Processo", spec?.Process ?? "—");
         id.Add("Área do die", spec != null ? $"{spec.DieMm2} mm²" : "—");
         id.Add("Transistores", spec != null ? $"{spec.TransistorsBi:0.#} bilhões" : "—");
@@ -283,11 +283,11 @@ public static class GpuInfoCollector
         if (File.Exists(Path.Combine(Environment.SystemDirectory, "vulkan-1.dll"))) apis.Add("Vulkan");
         if (fl != null) { apis.Add("DirectCompute"); apis.Add("DirectML"); }
         if (ven == "10DE") apis.Add("PhysX");
-        tech.Add("APIs", apis.Count > 0 ? string.Join(" · ", apis) : "—");
+        tech.Add("APIs", apis.Count > 0 ? string.Join(" \u00B7 ", apis) : "—");
         if (spec != null && GpuSpecDb.ArchFeatures.TryGetValue(spec.Arch, out var feats)) tech.Add("Recursos da arquitetura", feats);
 
         string memLabel = spec?.MemType.StartsWith("GDDR") == true ? spec.MemType : "";
-        gpu.Subtitle = string.Join("  ·  ", new[]
+        gpu.Subtitle = string.Join("  \u00B7  ", new[]
         {
             spec?.Chip, spec?.Arch, spec?.Process,
             vram >= 1UL << 30 && !igpu ? $"{Math.Ceiling(vram / (double)(1UL << 30) - 0.15):0} GB {memLabel}".Trim() : null,
@@ -367,7 +367,7 @@ public static class GpuInfoCollector
                 string signer = d["Signer"]?.ToString() ?? "";
                 if (!signed) return "Não assinado";
                 return signer.Contains("Windows Hardware Compatibility", StringComparison.OrdinalIgnoreCase)
-                    ? "WHQL (Microsoft)" : $"Assinado · {signer}";
+                    ? "WHQL (Microsoft)" : $"Assinado \u00B7 {signer}";
             }
         }
         catch { }

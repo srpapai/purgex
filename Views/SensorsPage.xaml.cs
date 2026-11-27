@@ -39,7 +39,7 @@ public partial class SensorsPage : UserControl
     /// <summary>Texto de status escrito pelo timer da janela.</summary>
     public void UpdateStatus()
     {
-        if (Monitor is { IsOpen: true }) StatusText.Text = $"{Monitor.Rows.Count} sensores · atualizado {DateTime.Now:HH:mm:ss}";
+        if (Monitor is { IsOpen: true }) StatusText.Text = $"{Monitor.Rows.Count} sensores \u00B7 atualizado {DateTime.Now:HH:mm:ss}";
     }
 
     /// <summary>Chips de categoria, criados depois que o monitor termina de abrir.</summary>
@@ -73,7 +73,7 @@ public partial class SensorsPage : UserControl
         if (SensorSources == null) return;
         SensorSources.Children.Clear();
 
-        string lhm = Monitor is { IsOpen: true } ? $"ativo · {Monitor.Rows.Count} leituras" : "iniciando…";
+        string lhm = Monitor is { IsOpen: true } ? $"ativo \u00B7 {Monitor.Rows.Count} leituras" : "iniciando…";
         AddSourceChip("LibreHardwareMonitor", lhm, "CPU, placa-mãe, memória, discos e rede");
 
         string pawn = SensorMonitor.IsPawnIOInstalled ? "instalado" : "não instalado";

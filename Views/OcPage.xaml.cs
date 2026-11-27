@@ -43,13 +43,13 @@ private bool _ocInitialized;
 
     public void Init()
     {
-        if (_ocInitialized) return; // os chips de clock sÃ£o criados uma Ãºnica vez
+        if (_ocInitialized) return; // os chips de clock são criados uma única vez
         _ocInitialized = true;
         nint ocGpu = OcGpu;
-        OcGpuTitle.Text = ((Runtime.Gpus.Count > 0) ? ("GPU Â· " + GameCatalog.ShortGpuName(Runtime.Gpus[0].Name).ToUpperInvariant()) : "GPU");
+        OcGpuTitle.Text = ((Runtime.Gpus.Count > 0) ? ("GPU \u00B7 " + GameCatalog.ShortGpuName(Runtime.Gpus[0].Name).ToUpperInvariant()) : "GPU");
         if (ocGpu == IntPtr.Zero)
         {
-            OcGpuState.Text = "Ajustes disponÃ­veis sÃ³ para placas NVIDIA (via driver oficial).";
+            OcGpuState.Text = "Ajustes disponíveis só para placas NVIDIA (via driver oficial).";
             Slider ocPower = OcPower;
             bool isEnabled = (BtnOcApply.IsEnabled = false);
             ocPower.IsEnabled = isEnabled;
@@ -71,9 +71,9 @@ private bool _ocInitialized;
             }
             uint valueOrDefault3 = Nvml.MaxClock(ocGpu, 0).GetValueOrDefault(3000u);
             Chip("Sem teto", null, on: true);
-            Chip($"Leve Â· {valueOrDefault3 - 300} MHz", valueOrDefault3 - 300, on: false);
-            Chip($"Equilibrado Â· {valueOrDefault3 - 500} MHz", valueOrDefault3 - 500, on: false);
-            Chip($"EconÃ´mico Â· {valueOrDefault3 - 800} MHz", valueOrDefault3 - 800, on: false);
+            Chip($"Leve \u00B7 {valueOrDefault3 - 300} MHz", valueOrDefault3 - 300, on: false);
+            Chip($"Equilibrado \u00B7 {valueOrDefault3 - 500} MHz", valueOrDefault3 - 500, on: false);
+            Chip($"Econômico \u00B7 {valueOrDefault3 - 800} MHz", valueOrDefault3 - 800, on: false);
             UpdateOcGpuState();
         }
         BuildOcGuide();
@@ -110,7 +110,7 @@ private bool _ocInitialized;
             }
             else
             {
-                obj = "â€”";
+                obj = "—";
             }
             string value = (string)obj;
             num = Nvml.PowerDefaultMw(ocGpu);
@@ -122,11 +122,11 @@ private bool _ocInitialized;
             }
             else
             {
-                obj2 = "â€”";
+                obj2 = "—";
             }
             string value2 = (string)obj2;
             TextBlock ocGpuState = OcGpuState;
-            string obj3 = $"Limite de energia atual {value} (padrÃ£o {value2}) Â· teto de clock: ";
+            string obj3 = $"Limite de energia atual {value} (padrão {value2}) \u00B7 teto de clock: ";
             num = _ocClockCap;
             object obj4;
             if (num.HasValue)
@@ -147,9 +147,9 @@ private bool _ocInitialized;
             }
             else
             {
-                obj5 = "â€”";
+                obj5 = "—";
             }
-            ocGpuState.Text = obj3 + (string?)obj4 + " Â· clock mÃ¡ximo atual: " + (string?)obj5;
+            ocGpuState.Text = obj3 + (string?)obj4 + " \u00B7 clock máximo atual: " + (string?)obj5;
         }
     }
 
@@ -173,7 +173,7 @@ private bool _ocInitialized;
         uint? previousClock = _ocClockCap;
         int code = Nvml.SetPowerLimitMw(ocGpu, (uint)(OcPower.Value * 1000.0));
         string? text = Nvml.Explain(code);
-        list.Add((text != null) ? ("Energia: nÃ£o aplicado (" + text + ").") : $"Energia: {OcPower.Value:0} W aplicado.");
+        list.Add((text != null) ? ("Energia: não aplicado (" + text + ").") : $"Energia: {OcPower.Value:0} W aplicado.");
         uint? ocPendingCap = _ocPendingCap;
         int code2;
         if (ocPendingCap.HasValue)
@@ -188,7 +188,7 @@ private bool _ocInitialized;
         string? text2 = Nvml.Explain(code2);
         if (text2 != null)
         {
-            list.Add("Teto de clock: nÃ£o aplicado (" + text2 + ").");
+            list.Add("Teto de clock: não aplicado (" + text2 + ").");
         }
         else
         {
@@ -208,7 +208,7 @@ private bool _ocInitialized;
         }
         OcGpuResult.Text = string.Join(" ", list) + " Rode o verificador para confirmar a estabilidade.";
         ChangeJournal.Record(Runtime.Settings, "Oc", "Ajuste de GPU (NVML)",
-            $"energia {previousMw / 1000.0:0} â†’ {OcPower.Value:0} W Â· clock {previousClock?.ToString() ?? "sem teto"} â†’ {_ocClockCap?.ToString() ?? "sem teto"}",
+            $"energia {previousMw / 1000.0:0} → {OcPower.Value:0} W \u00B7 clock {previousClock?.ToString() ?? "sem teto"} → {_ocClockCap?.ToString() ?? "sem teto"}",
             "RebootOrOcReset");
         UpdateOcGpuState();
     }
@@ -249,16 +249,16 @@ private bool _ocInitialized;
         }
         TextBlock ocGpuResult = OcGpuResult;
         string? text = Nvml.Explain(code) ?? Nvml.Explain(num3);
-        ocGpuResult.Text = ((text != null) ? ("RestauraÃ§Ã£o parcial: " + text + ".") : "GPU de volta ao padrÃ£o de fÃ¡brica.");
-        ChangeJournal.Record(Runtime.Settings, "Oc", "Restaurar GPU ao padrÃ£o",
-            text != null ? "RestauraÃ§Ã£o parcial: " + text : "Energia e clocks de volta ao padrÃ£o");
+        ocGpuResult.Text = ((text != null) ? ("Restauração parcial: " + text + ".") : "GPU de volta ao padrão de fábrica.");
+        ChangeJournal.Record(Runtime.Settings, "Oc", "Restaurar GPU ao padrão",
+            text != null ? "Restauração parcial: " + text : "Energia e clocks de volta ao padrão");
         UpdateOcGpuState();
     }
 
     private void UpdateRecentErrors()
     {
         HardwareErrors hardwareErrors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7.0));
-        OcRecentErrors.Text = ((hardwareErrors.Error != null) ? ("NÃ£o foi possÃ­vel ler o registro: " + hardwareErrors.Error) : ((hardwareErrors.Total == 0) ? "Nenhum erro de hardware nem reinÃ­cio do driver de vÃ­deo nos Ãºltimos 7 dias." : $"Ãšltimos 7 dias: {hardwareErrors.Whea} erros WHEA Â· {hardwareErrors.GpuResets} reinÃ­cios do driver de vÃ­deo.\nÃšltimo: {hardwareErrors.LastDetail}"));
+        OcRecentErrors.Text = ((hardwareErrors.Error != null) ? ("Não foi possível ler o registro: " + hardwareErrors.Error) : ((hardwareErrors.Total == 0) ? "Nenhum erro de hardware nem reinício do driver de vídeo nos últimos 7 dias." : $"Últimos 7 dias: {hardwareErrors.Whea} erros WHEA \u00B7 {hardwareErrors.GpuResets} reinícios do driver de vídeo.\nÚltimo: {hardwareErrors.LastDetail}"));
     }
 
     private void UpdateOcHistory()
@@ -285,7 +285,7 @@ private bool _ocInitialized;
         flag = ((text == "gpu" || text == "both") ? true : false);
         bool gpu = flag;
         TimeSpan duration = TimeSpan.FromMinutes(int.Parse(CheckedTag(OcDurPanel) ?? "15"));
-        string label = ((OcLabel.Text.Trim().Length > 0) ? OcLabel.Text.Trim() : "sem descriÃ§Ã£o");
+        string label = ((OcLabel.Text.Trim().Length > 0) ? OcLabel.Text.Trim() : "sem descrição");
         _ocCts = new CancellationTokenSource();
         CancellationToken ct = _ocCts.Token;
         _ocRunning = true;
@@ -311,7 +311,7 @@ private bool _ocInitialized;
         {
             if (cpu)
             {
-                OcStatus.Text = "Medindo a nota da CPU (render multi-core)â€¦";
+                OcStatus.Text = "Medindo a nota da CPU (render multi-core)…";
                 BenchResult benchResult = await Task.Run(() => Runtime.Bench.Run(Environment.ProcessorCount, TimeSpan.Zero, ct), ct);
                 if (!ct.IsCancellationRequested)
                 {
@@ -320,7 +320,7 @@ private bool _ocInitialized;
             }
             if (gpu && !ct.IsCancellationRequested)
             {
-                OcStatus.Text = "Medindo a nota da GPU (cena de jogo, 30 s)â€¦";
+                OcStatus.Text = "Medindo a nota da GPU (cena de jogo, 30 s)…";
                 GpuGameBench gb = new GpuGameBench
                 {
                     Duration = TimeSpan.FromSeconds(30.0),
@@ -410,20 +410,20 @@ private bool _ocInitialized;
                         nGpuW++;
                     }
                     OcProgress.ScaleX = sw.Elapsed / duration;
-                    OcStatus.Text = $"Stress {((cpu && gpu) ? "CPU + RAM + GPU" : (cpu ? "CPU + RAM" : "GPU"))} Â· {sw.Elapsed:mm\\:ss} de {duration:mm\\:ss} Â· mÃ¡x. CPU {((maxCpu > 0f) ? $"{maxCpu:0} Â°C" : "â€”")} Â· mÃ¡x. GPU {((maxGpu > 0f) ? $"{maxGpu:0} Â°C" : "â€”")}";
+                    OcStatus.Text = $"Stress {((cpu && gpu) ? "CPU + RAM + GPU" : (cpu ? "CPU + RAM" : "GPU"))} \u00B7 {sw.Elapsed:mm\\:ss} de {duration:mm\\:ss} \u00B7 máx. CPU {((maxCpu > 0f) ? $"{maxCpu:0} °C" : "—")} \u00B7 máx. GPU {((maxGpu > 0f) ? $"{maxGpu:0} °C" : "—")}";
                     if (cpu && cpuTemperature >= 95f)
                     {
-                        fail = $"CPU chegou a {cpuTemperature:0} Â°C (limite de seguranÃ§a 95 Â°C)";
+                        fail = $"CPU chegou a {cpuTemperature:0} °C (limite de segurança 95 °C)";
                         break;
                     }
                     if (gpu && num >= 88f)
                     {
-                        fail = $"GPU chegou a {num:0} Â°C (limite de seguranÃ§a 88 Â°C)";
+                        fail = $"GPU chegou a {num:0} °C (limite de segurança 88 °C)";
                         break;
                     }
                     if (cpu && stress.MemoryErrors > 0)
                     {
-                        fail = $"{stress.MemoryErrors} erros de memÃ³ria (RAM/EXPO instÃ¡vel)";
+                        fail = $"{stress.MemoryErrors} erros de memória (RAM/EXPO instável)";
                         break;
                     }
                     if (gpu && !burn.Running)
@@ -436,7 +436,7 @@ private bool _ocInitialized;
                         HardwareErrors hardwareErrors = OcCheck.ErrorsSince(start);
                         if (hardwareErrors.Total > 0)
                         {
-                            fail = $"o Windows registrou {hardwareErrors.Whea} erros WHEA e {hardwareErrors.GpuResets} reinÃ­cios do driver de vÃ­deo";
+                            fail = $"o Windows registrou {hardwareErrors.Whea} erros WHEA e {hardwareErrors.GpuResets} reinícios do driver de vídeo";
                             break;
                         }
                     }
@@ -453,7 +453,7 @@ private bool _ocInitialized;
             Runtime.GpuBenchActive = false;
         }
         _ocRunning = false;
-        BtnOcCheck.Content = "INICIAR VERIFICAÃ‡ÃƒO";
+        BtnOcCheck.Content = "INICIAR VERIFICAÇÃO";
         BtnOcCheck.Style = (Style)FindResource("PrimaryButton");
         StackPanel ocTargetPanel2 = OcTargetPanel;
         flag = (OcDurPanel.IsEnabled = true);
@@ -461,17 +461,17 @@ private bool _ocInitialized;
         OcProgress.ScaleX = 0.0;
         if (ct.IsCancellationRequested && fail == null)
         {
-            OcStatus.Text = "VerificaÃ§Ã£o cancelada.";
+            OcStatus.Text = "Verificação cancelada.";
             return;
         }
         HardwareErrors hardwareErrors2 = OcCheck.ErrorsSince(start);
         if (fail == null && hardwareErrors2.Total > 0)
         {
-            fail = $"o Windows registrou {hardwareErrors2.Whea} erros WHEA e {hardwareErrors2.GpuResets} reinÃ­cios do driver de vÃ­deo";
+            fail = $"o Windows registrou {hardwareErrors2.Whea} erros WHEA e {hardwareErrors2.GpuResets} reinícios do driver de vídeo";
         }
         bool flag4 = fail == null;
-        OcStatus.Text = $"ConcluÃ­do em {DateTime.Now - start:mm\\:ss}.";
-        OcVerdict.Text = (flag4 ? "ESTÃVEL" : "INSTÃVEL");
+        OcStatus.Text = $"Concluído em {DateTime.Now - start:mm\\:ss}.";
+        OcVerdict.Text = (flag4 ? "ESTÁVEL" : "INSTÁVEL");
         OcVerdictWhy.Text = (flag4 ? $"Nenhum erro em {duration.TotalMinutes:0} min de stress. Para Curve Optimizer, use o PC normalmente por um dia e confira os erros recentes." : ("Motivo: " + fail + ". Volte um passo no ajuste e teste de novo."));
         OcVerdictCard.Background = (flag4 ? Card : Fg);
         TextBlock ocVerdict = OcVerdict;
@@ -479,7 +479,7 @@ private bool _ocInitialized;
         ocVerdict.Foreground = foreground;
         List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>
         {
-            new KeyValuePair<string, string>("ConfiguraÃ§Ã£o", label)
+            new KeyValuePair<string, string>("Configuração", label)
         };
         if (cpuScore.HasValue)
         {
@@ -493,28 +493,28 @@ private bool _ocInitialized;
         }
         if (maxCpu > 0f)
         {
-            list.Add(new KeyValuePair<string, string>("Temp. mÃ¡x. CPU", $"{maxCpu:0} Â°C"));
+            list.Add(new KeyValuePair<string, string>("Temp. máx. CPU", $"{maxCpu:0} °C"));
         }
         if (maxGpu > 0f)
         {
-            list.Add(new KeyValuePair<string, string>("Temp. mÃ¡x. GPU", $"{maxGpu:0} Â°C"));
+            list.Add(new KeyValuePair<string, string>("Temp. máx. GPU", $"{maxGpu:0} °C"));
         }
         if (nCpuW > 0)
         {
-            list.Add(new KeyValuePair<string, string>("Consumo mÃ©dio CPU", $"{sumCpuW / (double)nCpuW:0} W"));
+            list.Add(new KeyValuePair<string, string>("Consumo médio CPU", $"{sumCpuW / (double)nCpuW:0} W"));
         }
         if (nGpuW > 0)
         {
-            list.Add(new KeyValuePair<string, string>("Consumo mÃ©dio GPU", $"{sumGpuW / (double)nGpuW:0} W"));
+            list.Add(new KeyValuePair<string, string>("Consumo médio GPU", $"{sumGpuW / (double)nGpuW:0} W"));
         }
-        list.Add(new KeyValuePair<string, string>("Erros WHEA / resets de vÃ­deo", $"{hardwareErrors2.Whea} / {hardwareErrors2.GpuResets}"));
+        list.Add(new KeyValuePair<string, string>("Erros WHEA / resets de vídeo", $"{hardwareErrors2.Whea} / {hardwareErrors2.GpuResets}"));
         OcResult.ItemsSource = list;
         OcResult.Foreground = (flag4 ? Fg : Ink);
         OcVerdictCard.Visibility = Visibility.Visible;
         string?[] obj = new string?[5]
         {
-            flag4 ? "estÃ¡vel" : "INSTÃVEL",
-            " Â· ",
+            flag4 ? "estável" : "INSTÁVEL",
+            " \u00B7 ",
             label,
             null,
             null
@@ -523,7 +523,7 @@ private bool _ocInitialized;
         if (cpuScore.HasValue)
         {
             double valueOrDefault5 = cpuScore.GetValueOrDefault();
-            obj2 = $" Â· CPU {valueOrDefault5:N0}";
+            obj2 = $" \u00B7 CPU {valueOrDefault5:N0}";
         }
         else
         {
@@ -534,7 +534,7 @@ private bool _ocInitialized;
         if (gpuScore.HasValue)
         {
             double valueOrDefault6 = gpuScore.GetValueOrDefault();
-            obj3 = $" Â· GPU {valueOrDefault6:N0}";
+            obj3 = $" \u00B7 GPU {valueOrDefault6:N0}";
         }
         else
         {
@@ -550,7 +550,7 @@ private bool _ocInitialized;
         UpdateRecentErrors();
     }
 
-    /// <summary>Analisa o PC e preenche a lista de sugestÃµes. NÃ£o escreve nada em registro, BIOS ou hardware.</summary>
+    /// <summary>Analisa o PC e preenche a lista de sugestões. Não escreve nada em registro, BIOS ou hardware.</summary>
     private void BtnOcAnalyze_Click(object sender, RoutedEventArgs e)
     {
         OcAnalyzeStatus.Text = "Lendo hardware...";
@@ -561,15 +561,15 @@ private bool _ocInitialized;
             OcAdvice.ItemsSource = _ocAdvice;
             BtnOcCopyAdvice.IsEnabled = _ocAdvice.Count > 0;
             OcAnalyzeStatus.Text = _ocAdvice.Count == 0
-                ? "Nenhuma recomendaÃ§Ã£o."
-                : $"{_ocAdvice.Count} recomendaÃ§Ã£o(Ãµes) para este PC Â· {DateTime.Now:HH:mm:ss} Â· nada foi aplicado.";
+                ? "Nenhuma recomendação."
+                : $"{_ocAdvice.Count} recomendação(ões) para este PC \u00B7 {DateTime.Now:HH:mm:ss} \u00B7 nada foi aplicado.";
         }
         catch (Exception ex)
         {
             _ocAdvice = new List<OcAdvice>();
             OcAdvice.ItemsSource = _ocAdvice;
             BtnOcCopyAdvice.IsEnabled = false;
-            OcAnalyzeStatus.Text = "NÃ£o foi possÃ­vel analisar: " + ex.Message;
+            OcAnalyzeStatus.Text = "Não foi possível analisar: " + ex.Message;
         }
     }
 
@@ -583,14 +583,14 @@ private bool _ocInitialized;
         }
         catch (Exception ex)
         {
-            OcAnalyzeStatus.Text = "NÃ£o foi possÃ­vel copiar: " + ex.Message;
+            OcAnalyzeStatus.Text = "Não foi possível copiar: " + ex.Message;
         }
     }
 
     private void BtnOcBios_Click(object sender, RoutedEventArgs e)
     {
         var answer = ThemedDialog.Show(
-            "O PC vai reiniciar e abrir a BIOS/UEFI para vocÃª aplicar os passos mostrados acima. " +
+            "O PC vai reiniciar e abrir a BIOS/UEFI para você aplicar os passos mostrados acima. " +
             "Salve seu trabalho antes. Continuar?",
             "PURGEX OC", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
@@ -604,7 +604,7 @@ private bool _ocInitialized;
                 RedirectStandardError = true
             };
             using var proc = Process.Start(psi);
-            if (proc == null) throw new InvalidOperationException("O Windows nÃ£o iniciou o comando de reinÃ­cio.");
+            if (proc == null) throw new InvalidOperationException("O Windows não iniciou o comando de reinício.");
             string error = proc.StandardError.ReadToEnd();
             if (!proc.WaitForExit(2000)) proc.Kill();
             if (proc.ExitCode != 0 && !string.IsNullOrWhiteSpace(error))
@@ -613,7 +613,7 @@ private bool _ocInitialized;
         }
         catch (Exception ex)
         {
-            OcAnalyzeStatus.Text = "NÃ£o foi possÃ­vel abrir a BIOS: " + ex.Message +
+            OcAnalyzeStatus.Text = "Não foi possível abrir a BIOS: " + ex.Message +
                                    " (este recurso exige UEFI; nesse caso entre na BIOS com a tecla Del/F2 ao ligar).";
         }
     }
@@ -721,33 +721,33 @@ private bool _ocInitialized;
         string text = GameCatalog.ShortCpuName(Runtime.CpuName);
         bool num = Runtime.CpuName.Contains("Ryzen", StringComparison.OrdinalIgnoreCase);
         string text2 = ((flag ? "Gigabyte" : (item.Split(' ').FirstOrDefault() ?? "")) + " " + item2).Trim();
-        OcGuideTitle.Text = "GUIA: OVERCLOCK NA BIOS Â· " + text2.ToUpperInvariant() + " Â· " + text.ToUpperInvariant();
-        OcGuideIntro.Text = "FaÃ§a uma mudanÃ§a por vez e rode o verificador depois de cada uma. Os menus podem mudar um pouco com a versÃ£o da BIOS. Valores sÃ£o pontos de partida seguros, nÃ£o garantia: cada chip Ã© diferente.";
-        string text3 = (flag ? "Tweaker â€º Advanced CPU Settings â€º Precision Boost Overdrive  (ou Settings â€º AMD Overclocking)" : (flag2 ? "Advanced â€º AMD Overclocking â€º Precision Boost Overdrive  (ou AI Tweaker â€º PBO)" : (flag3 ? "OC â€º Advanced CPU Configuration â€º AMD Overclocking â€º Precision Boost Overdrive" : "Advanced â€º AMD Overclocking â€º Precision Boost Overdrive")));
-        string where = (flag ? "Tweaker â€º Extreme Memory Profile (X.M.P.) â€º EXPO1" : (flag2 ? "AI Tweaker â€º Ai Overclock Tuner â€º EXPO I" : (flag3 ? "OC â€º A-XMP/EXPO â€º Profile 1" : "procure EXPO / XMP no menu de memÃ³ria")));
+        OcGuideTitle.Text = "GUIA: OVERCLOCK NA BIOS \u00B7 " + text2.ToUpperInvariant() + " \u00B7 " + text.ToUpperInvariant();
+        OcGuideIntro.Text = "Faça uma mudança por vez e rode o verificador depois de cada uma. Os menus podem mudar um pouco com a versão da BIOS. Valores são pontos de partida seguros, não garantia: cada chip é diferente.";
+        string text3 = (flag ? "Tweaker › Advanced CPU Settings › Precision Boost Overdrive  (ou Settings › AMD Overclocking)" : (flag2 ? "Advanced › AMD Overclocking › Precision Boost Overdrive  (ou AI Tweaker › PBO)" : (flag3 ? "OC › Advanced CPU Configuration › AMD Overclocking › Precision Boost Overdrive" : "Advanced › AMD Overclocking › Precision Boost Overdrive")));
+        string where = (flag ? "Tweaker › Extreme Memory Profile (X.M.P.) › EXPO1" : (flag2 ? "AI Tweaker › Ai Overclock Tuner › EXPO I" : (flag3 ? "OC › A-XMP/EXPO › Profile 1" : "procure EXPO / XMP no menu de memória")));
         List<GuideStep> list = new List<GuideStep>
         {
-            new GuideStep("0", "Antes de comeÃ§ar", flag ? "Save & Exit â€º Save Profiles" : "Save & Exit â€º Save Profile", "Salve o perfil atual da BIOS. Se o PC nÃ£o ligar depois de um ajuste, espere 3 tentativas (muitas placas voltam sozinhas) ou limpe a CMOS (jumper CLR_CMOS na placa ou tirando a bateria por 1 minuto)."),
-            new GuideStep("1", "Ative o perfil da memÃ³ria (EXPO)", where, "Ã‰ o maior ganho em jogos para a maioria dos PCs: a RAM sai do padrÃ£o lento e vai para a velocidade da etiqueta. Teste: verificador \"CPU + RAM\" por 15 min (o teste de RAM acusa erro se o perfil nÃ£o for estÃ¡vel).")
+            new GuideStep("0", "Antes de começar", flag ? "Save & Exit › Save Profiles" : "Save & Exit › Save Profile", "Salve o perfil atual da BIOS. Se o PC não ligar depois de um ajuste, espere 3 tentativas (muitas placas voltam sozinhas) ou limpe a CMOS (jumper CLR_CMOS na placa ou tirando a bateria por 1 minuto)."),
+            new GuideStep("1", "Ative o perfil da memória (EXPO)", where, "É o maior ganho em jogos para a maioria dos PCs: a RAM sai do padrão lento e vai para a velocidade da etiqueta. Teste: verificador \"CPU + RAM\" por 15 min (o teste de RAM acusa erro se o perfil não for estável).")
         };
         if (num)
         {
-            list.Add(new GuideStep("2", "Precision Boost Overdrive (PBO)", text3, "Precision Boost Overdrive â€º Advanced. PBO Limits â€º Motherboard. Isso libera os limites de energia para o boost durar mais. Teste com o verificador."));
-            list.Add(new GuideStep("3", "Curve Optimizer (undervolt da CPU)", text3 + " â€º Curve Optimizer", "All Cores â€º Negative â€º 10. Teste. Se passar, tente 15, 20, 25â€¦ atÃ© falhar; volte 5 a partir de onde falhou. No " + text + " costuma ficar entre -15 e -30. Instabilidade de Curve Optimizer aparece muito em uso leve: use o PC normalmente por um dia e veja \"Erros de hardware recentes\" aqui â€” erro WHEA = volte um passo."));
-            list.Add(new GuideStep("4", "Max CPU Boost Clock Override (opcional)", text3, "Depois do Curve Optimizer estÃ¡vel: +100 MHz, teste; depois +200 MHz. Ganho pequeno; pode exigir reduzir o Curve Optimizer."));
-            list.Add(new GuideStep("5", "Alternativa fria: Eco Mode", text3 + " â€º Eco Mode", "Em vez de mais desempenho: limita a CPU a 65 W (ou 105 W). Perde ~5â€“10% em tarefas pesadas multi-core, quase nada em jogos, e roda bem mais frio e silencioso."));
+            list.Add(new GuideStep("2", "Precision Boost Overdrive (PBO)", text3, "Precision Boost Overdrive › Advanced. PBO Limits › Motherboard. Isso libera os limites de energia para o boost durar mais. Teste com o verificador."));
+            list.Add(new GuideStep("3", "Curve Optimizer (undervolt da CPU)", text3 + " › Curve Optimizer", "All Cores › Negative › 10. Teste. Se passar, tente 15, 20, 25… até falhar; volte 5 a partir de onde falhou. No " + text + " costuma ficar entre -15 e -30. Instabilidade de Curve Optimizer aparece muito em uso leve: use o PC normalmente por um dia e veja \"Erros de hardware recentes\" aqui — erro WHEA = volte um passo."));
+            list.Add(new GuideStep("4", "Max CPU Boost Clock Override (opcional)", text3, "Depois do Curve Optimizer estável: +100 MHz, teste; depois +200 MHz. Ganho pequeno; pode exigir reduzir o Curve Optimizer."));
+            list.Add(new GuideStep("5", "Alternativa fria: Eco Mode", text3 + " › Eco Mode", "Em vez de mais desempenho: limita a CPU a 65 W (ou 105 W). Perde ~5–10% em tarefas pesadas multi-core, quase nada em jogos, e roda bem mais frio e silencioso."));
         }
         else
         {
-            list.Add(new GuideStep("2", "Processador Intel", "Tweaker / Ai Tweaker / OC â€º CPU", "Para Intel, prefira undervolt (offset negativo de tensÃ£o) e limites de energia (PL1/PL2) em vez de aumentar multiplicadores. Teste cada passo com o verificador."));
+            list.Add(new GuideStep("2", "Processador Intel", "Tweaker / Ai Tweaker / OC › CPU", "Para Intel, prefira undervolt (offset negativo de tensão) e limites de energia (PL1/PL2) em vez de aumentar multiplicadores. Teste cada passo com o verificador."));
         }
         OcGuide.ItemsSource = list;
     }
 
-    /// <summary>RecomendaÃ§Ãµes analisadas, usadas tambÃ©m pelo relatÃ³rio exportÃ¡vel.</summary>
+    /// <summary>Recomendações analisadas, usadas também pelo relatório exportável.</summary>
     public IReadOnlyList<OcAdvice> Advice => _ocAdvice;
 
-    /// <summary>Atualiza leituras rÃ¡pidas ao abrir a aba (registry fica sÃ³ no botÃ£o analisar).</summary>
+    /// <summary>Atualiza leituras rápidas ao abrir a aba (registry fica só no botão analisar).</summary>
     public void Refresh()
     {
         UpdateOcGpuState();

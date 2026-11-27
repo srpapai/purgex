@@ -7,8 +7,8 @@ using System.Windows.Controls;
 namespace PurgeX;
 
 /// <summary>
-/// Aba ATUALIZAÃ‡Ã•ES: versÃ£o, canal, avisos de hardware e histÃ³rico de alteraÃ§Ãµes.
-/// A consulta Ã  release Ã© somente leitura: nada Ã© baixado nem executado automaticamente.
+/// Aba ATUALIZAÇÕES: versão, canal, avisos de hardware e histórico de alterações.
+/// A consulta à release é somente leitura: nada é baixado nem executado automaticamente.
 /// </summary>
 public partial class UpdatePage : UserControl
 {
@@ -16,12 +16,12 @@ public partial class UpdatePage : UserControl
     private CoreLogic.LocalUpdatePackage? _localPackage;
     private bool _refreshingUpdateUi;
     private DateTime _lastAlertCheck = DateTime.MinValue;
-    // CadÃªncia dos alertas fica em memÃ³ria: gravar settings.json a cada 10 s nÃ£o era necessÃ¡rio.
+    // Cadência dos alertas fica em memória: gravar settings.json a cada 10 s não era necessário.
     private DateTime? _lastWheaCheck;
 
     public UpdatePage() => InitializeComponent();
 
-    /// <summary>ConfiguraÃ§Ãµes compartilhadas com a janela.</summary>
+    /// <summary>Configurações compartilhadas com a janela.</summary>
     public AppSettings Settings { get; set; } = null!;
 
     /// <summary>Sensor de CPU usado pelo alerta de temperatura.</summary>
@@ -30,38 +30,38 @@ public partial class UpdatePage : UserControl
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
     public Action<string, string, string> Toast { get; set; } = (_, _, _) => { };
 
-    /// <summary>"Restaurar tudo" estÃ¡ em andamento na janela; os botÃµes do histÃ³rico sÃ£o desativados.</summary>
+    /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
     public Func<bool> IsRestoringAll { get; set; } = () => false;
 
     /// <summary>Texto de status exibido na barra lateral.</summary>
     public Action<string> SetSidebarStatus { get; set; } = _ => { };
 
-    /// <summary>Mostra/esconde os pontinhos de versÃ£o nova na lateral.</summary>
+    /// <summary>Mostra/esconde os pontinhos de versão nova na lateral.</summary>
     public Action<Visibility> SetUpdateDots { get; set; } = _ => { };
 
-    /// <summary>RestauraÃ§Ã£o completa pertence Ã  janela (ela conhece todas as pÃ¡ginas).</summary>
+    /// <summary>Restauração completa pertence à janela (ela conhece todas as páginas).</summary>
     public Func<Task> RestoreAllChanges { get; set; } = () => Task.CompletedTask;
 
     private static string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
 
-    /// <summary>Chamado ao abrir a aba (o construtor sÃ³ pinta versÃ£o/canal e os pontinhos).</summary>
+    /// <summary>Chamado ao abrir a aba (o construtor só pinta versão/canal e os pontinhos).</summary>
     public void Init()
     {
         RefreshUpdatePage();
         RefreshChangeHistory();
     }
 
-    /// <summary>Consulta a release; nunca baixa nem executa nada. SÃ³ avisa e abre o site se o usuÃ¡rio pedir.</summary>
+    /// <summary>Consulta a release; nunca baixa nem executa nada. Só avisa e abre o site se o usuário pedir.</summary>
     public async Task CheckForUpdatesAsync(bool manual)
     {
         if (string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl))
         {
-            string msg = "VerificaÃ§Ã£o de atualizaÃ§Ã£o desativada nesta instalaÃ§Ã£o.";
+            string msg = "Verificação de atualização desativada nesta instalação.";
             UpdateStatusPlaceholder(msg);
             return;
         }
         BtnUpdateCheck.IsEnabled = false;
-        UpdateStatusPlaceholder("Verificandoâ€¦");
+        UpdateStatusPlaceholder("Verificando…");
         try
         {
             var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
@@ -70,25 +70,25 @@ public partial class UpdatePage : UserControl
             Settings.Save();
             if (info == null)
             {
-                UpdateStatusPlaceholder("NÃ£o foi possÃ­vel ler a versÃ£o publicada.");
+                UpdateStatusPlaceholder("Não foi possível ler a versão publicada.");
                 return;
             }
             _lastUpdateUrl = info.Url;
             bool newer = CoreLogic.IsNewerVersion(CurrentVersion, info.Tag);
             if (newer)
             {
-                string msg = $"Nova versÃ£o {info.Tag} disponÃ­vel (vocÃª tem v{CurrentVersion}).";
+                string msg = $"Nova versão {info.Tag} disponível (você tem v{CurrentVersion}).";
                 UpdateStatusPlaceholder(msg);
                 UpdResult.Text = msg + " Clique em ABRIR SITE para baixar.";
                 if (Settings.UpdateNotify && !manual)
-                    Toast("AtualizaÃ§Ã£o disponÃ­vel", msg + " Abra AtualizaÃ§Ãµes para saber mais.", "\uE895");
+                    Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
             }
-            else UpdateStatusPlaceholder($"VocÃª jÃ¡ tem a versÃ£o mais recente ({info.Tag}).");
+            else UpdateStatusPlaceholder($"Você já tem a versão mais recente ({info.Tag}).");
             RefreshUpdatePage();
         }
         catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            UpdateStatusPlaceholder("Canal de atualizaÃ§Ã£o nÃ£o encontrado (404). Confira o endereÃ§o em CANAL DE ATUALIZAÃ‡ÃƒO.");
+            UpdateStatusPlaceholder("Canal de atualização não encontrado (404). Confira o endereço em CANAL DE ATUALIZAÇÃO.");
         }
         catch (Exception ex)
         {
@@ -100,7 +100,7 @@ public partial class UpdatePage : UserControl
         }
     }
 
-    /// <summary>MantÃ©m o texto da barra lateral e o resultado da pÃ¡gina em sincronia.</summary>
+    /// <summary>Mantém o texto da barra lateral e o resultado da página em sincronia.</summary>
     private void UpdateStatusPlaceholder(string msg)
     {
         SetSidebarStatus(msg);
@@ -114,7 +114,7 @@ public partial class UpdatePage : UserControl
         string url = _lastUpdateUrl ?? Settings.UpdateFeedUrl ?? UpdateChecker.ReleasesUrl;
         if (string.IsNullOrWhiteSpace(url)) url = UpdateChecker.ReleasesUrl;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { UpdResult.Text = "NÃ£o foi possÃ­vel abrir o site: " + ex.Message; }
+        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; }
     }
 
     public void RefreshUpdatePage()
@@ -124,7 +124,7 @@ public partial class UpdatePage : UserControl
         try
         {
             UpdCurrent.Text = "v" + CurrentVersion;
-            UpdLatest.Text = string.IsNullOrWhiteSpace(Settings.LastUpdateTag) ? "â€”" : Settings.LastUpdateTag;
+            UpdLatest.Text = string.IsNullOrWhiteSpace(Settings.LastUpdateTag) ? "—" : Settings.LastUpdateTag;
             UpdLastCheck.Text = Settings.LastUpdateCheckUtc is DateTime t
                 ? t.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "nunca";
             ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
@@ -140,9 +140,9 @@ public partial class UpdatePage : UserControl
             BtnLocalInstall.IsEnabled = false;
             bool enabled = !string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl);
             UpdFeed.Text = "Canal: " + (enabled ? Settings.UpdateFeedUrl : "(desativado)");
-            UpdFeedHint.Text = !enabled ? "Sem canal: a verificaÃ§Ã£o estÃ¡ desativada."
-                : Settings.UpdateFeedConfigured ? "Canal escolhido por vocÃª nesta instalaÃ§Ã£o."
-                : "Canal padrÃ£o deste build.";
+            UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
+                : Settings.UpdateFeedConfigured ? "Canal escolhido por você nesta instalação."
+                : "Canal padrão deste build.";
             Visibility dot = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag)
                 ? Visibility.Visible : Visibility.Collapsed;
             SetUpdateDots(dot);
@@ -152,7 +152,7 @@ public partial class UpdatePage : UserControl
 
     private void UpdatePref_Changed(object sender, RoutedEventArgs e)
     {
-        // O XAML dispara Checked/Unchecked durante InitializeComponent, antes da injeÃ§Ã£o.
+        // O XAML dispara Checked/Unchecked durante InitializeComponent, antes da injeção.
         if (Settings is null || _refreshingUpdateUi) return;
         Settings.AutoCheckUpdates = ChkAutoUpdate.IsChecked == true;
         Settings.UpdateNotify = ChkUpdateNotify.IsChecked == true;
@@ -178,7 +178,7 @@ public partial class UpdatePage : UserControl
         Settings.Save();
         RefreshUpdatePage();
         UpdResult.Text = string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl)
-            ? "VerificaÃ§Ã£o desativada." : "Canal salvo. Clique em VERIFICAR AGORA para testar.";
+            ? "Verificação desativada." : "Canal salvo. Clique em VERIFICAR AGORA para testar.";
     }
 
     private void BtnOfficialFeed_Click(object sender, RoutedEventArgs e)
@@ -197,8 +197,8 @@ public partial class UpdatePage : UserControl
         _localPackage = null;
         BtnLocalInstall.IsEnabled = false;
         UpdLocalStatus.Text = Settings.EnableLocalUpdates
-            ? "OpÃ§Ã£o ativada. Clique em PROCURAR PACOTE LOCAL."
-            : "OpÃ§Ã£o desativada.";
+            ? "Opção ativada. Clique em PROCURAR PACOTE LOCAL."
+            : "Opção desativada.";
     }
 
     private void BtnLocalRootSave_Click(object sender, RoutedEventArgs e)
@@ -216,11 +216,11 @@ public partial class UpdatePage : UserControl
     {
         if (!Settings.EnableLocalUpdates)
         {
-            UpdLocalStatus.Text = "Ative a opÃ§Ã£o 'Ativar pacote local' antes de procurar.";
+            UpdLocalStatus.Text = "Ative a opção 'Ativar pacote local' antes de procurar.";
             return;
         }
         BtnLocalScan.IsEnabled = false;
-        BtnLocalScan.Content = "PROCURANDOâ€¦";
+        BtnLocalScan.Content = "PROCURANDO…";
         try
         {
             var result = await Task.Run(() =>
@@ -248,11 +248,11 @@ public partial class UpdatePage : UserControl
             ? LocalUpdateService.DefaultRootHint : Path.GetFullPath(Settings.LocalPackagesRoot);
         if (!Directory.Exists(root))
         {
-            UpdLocalStatus.Text = "Pasta nÃ£o encontrada: " + root;
+            UpdLocalStatus.Text = "Pasta não encontrada: " + root;
             return;
         }
         try { LocalUpdateService.OpenInExplorer(root); }
-        catch (Exception ex) { UpdLocalStatus.Text = "NÃ£o foi possÃ­vel abrir a pasta: " + ex.Message; }
+        catch (Exception ex) { UpdLocalStatus.Text = "Não foi possível abrir a pasta: " + ex.Message; }
     }
 
     private void BtnLocalInstall_Click(object sender, RoutedEventArgs e)
@@ -260,18 +260,18 @@ public partial class UpdatePage : UserControl
         if (_localPackage is null) return;
         string question = $"Instalar o pacote local v{_localPackage.Tag}?\n\n" +
             "O instalador vai pedir administrador e fechar o PURGEX.\n" +
-            "O SHA-256 do executÃ¡vel jÃ¡ foi conferido.";
-        if (ThemedDialog.Show(Window.GetWindow(this), question, "PURGEX Â· Pacote local", MessageBoxButton.YesNo,
+            "O SHA-256 do executável já foi conferido.";
+        if (ThemedDialog.Show(Window.GetWindow(this), question, "PURGEX \u00B7 Pacote local", MessageBoxButton.YesNo,
                             MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { LocalUpdateService.StartInstaller(_localPackage); }
         catch (Exception ex)
         {
-            ThemedDialog.Show(Window.GetWindow(this), "NÃ£o foi possÃ­vel iniciar o instalador:\n" + ex.Message,
-                "PURGEX Â· Pacote local", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedDialog.Show(Window.GetWindow(this), "Não foi possível iniciar o instalador:\n" + ex.Message,
+                "PURGEX \u00B7 Pacote local", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
-    // ---------------- histÃ³rico ----------------
+    // ---------------- histórico ----------------
 
     public void RefreshChangeHistory()
     {
@@ -280,30 +280,30 @@ public partial class UpdatePage : UserControl
         ChangeHistoryList.ItemsSource = items;
         BtnRestoreAllChanges.IsEnabled = items.Count > 0 && !IsRestoringAll();
         BtnClearChangeHistory.IsEnabled = items.Count > 0;
-        if (items.Count == 0) ChangeStatus.Text = "Nenhuma alteraÃ§Ã£o registrada.";
+        if (items.Count == 0) ChangeStatus.Text = "Nenhuma alteração registrada.";
     }
 
     private void BtnClearChangeHistory_Click(object sender, RoutedEventArgs e)
     {
-        var r = ThemedDialog.Show("Limpar o histÃ³rico do PURGEX? Os ajustes atuais e os backups para restauraÃ§Ã£o nÃ£o sÃ£o alterados.",
+        var r = ThemedDialog.Show("Limpar o histórico do PURGEX? Os ajustes atuais e os backups para restauração não são alterados.",
                                 "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         Settings.Changes.Clear();
         Settings.Save();
         RefreshChangeHistory();
-        ChangeStatus.Text = "HistÃ³rico limpo. Nada foi restaurado.";
+        ChangeStatus.Text = "Histórico limpo. Nada foi restaurado.";
     }
 
     private async void BtnRestoreAllChanges_Click(object sender, RoutedEventArgs e) => await RestoreAllChanges();
 
-    /// <summary>Usado por "Restaurar tudo" na janela para escrever o resultado na pÃ¡gina.</summary>
+    /// <summary>Usado por "Restaurar tudo" na janela para escrever o resultado na página.</summary>
     public void SetChangeStatus(string text) => ChangeStatus.Text = text;
 
-    // ---------------- preferÃªncias de alerta ----------------
+    // ---------------- preferências de alerta ----------------
 
     private void AlertPref_Changed(object sender, RoutedEventArgs e)
     {
-        // RefreshUpdatePage() tambÃ©m muda IsChecked: nÃ£o pode regravar settings.json sÃ³ por abrir a pÃ¡gina.
+        // RefreshUpdatePage() também muda IsChecked: não pode regravar settings.json só por abrir a página.
         if (Settings is null || _refreshingUpdateUi) return;
         Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
         Settings.Save();
@@ -343,16 +343,16 @@ public partial class UpdatePage : UserControl
             var lines = new List<(string Kind, string Message, string Value)>();
 
             if (errors.Total > 0 && (Settings.LastWheaAlertUtc == null || (now - Settings.LastWheaAlertUtc.Value).TotalMinutes > 10))
-                lines.Add(("WHEA", $"{errors.Whea} erro(s) WHEA e {errors.GpuResets} reinÃ­cio(s) do driver de vÃ­deo desde a Ãºltima verificaÃ§Ã£o.",
+                lines.Add(("WHEA", $"{errors.Whea} erro(s) WHEA e {errors.GpuResets} reinício(s) do driver de vídeo desde a última verificação.",
                            errors.LastDetail ?? ""));
 
             if (temp is float t && t >= Settings.TempAlertC && (Settings.LastTempAlertUtc == null || (now - Settings.LastTempAlertUtc.Value).TotalMinutes > 10))
-                lines.Add(("Temperatura", $"CPU em {t:0} Â°C (limite {Settings.TempAlertC} Â°C).", $"{t:0} Â°C"));
+                lines.Add(("Temperatura", $"CPU em {t:0} °C (limite {Settings.TempAlertC} °C).", $"{t:0} °C"));
 
             if (lines.Count == 0)
             {
                 _lastWheaCheck = now;
-                return; // sem alerta: nada mudou no settings.json, nÃ£o hÃ¡ por que regravÃ¡-lo
+                return; // sem alerta: nada mudou no settings.json, não há por que regravá-lo
             }
 
             string text = string.Join("\n", lines.Select(l => l.Message));

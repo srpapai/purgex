@@ -78,7 +78,7 @@ public static class DiskSurfaceScan
                     if (sw.Elapsed.TotalMilliseconds > SlowMs) slow++;
                     double done = scanned / (double)Math.Max(1, full ? total : total / 10);
                     double mbs = scanned / 1048576.0 / Math.Max(0.1, clock.Elapsed.TotalSeconds);
-                    progress($"Lendo {letter} · {off / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB · {mbs:0} MB/s · {badSectors} setores ruins · {slow} leituras lentas",
+                    progress($"Lendo {letter} \u00B7 {off / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB \u00B7 {mbs:0} MB/s \u00B7 {badSectors} setores ruins \u00B7 {slow} leituras lentas",
                              Math.Min(1, done));
                 }
             }

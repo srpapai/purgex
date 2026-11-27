@@ -8,7 +8,7 @@
                 <StackPanel Margin="0,0,190,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Driver" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Verifique, baixe e instale drivers · NVIDIA e AMD automáticos, fabricantes pela página oficial" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Verifique, baixe e instale drivers &#183; NVIDIA e AMD automáticos, fabricantes pela página oficial" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click"/>
@@ -38,7 +38,7 @@
                                     <TextBlock Text="{Binding GpuName}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                     <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0">
                                         <Run Text="Instalado: "/><Run Text="{Binding Installed, Mode=OneWay}"/>
-                                        <Run Text="  ·  Mais recente: "/><Run Text="{Binding Latest, Mode=OneWay}"/>
+                                        <Run Text="  &#183;  Mais recente: "/><Run Text="{Binding Latest, Mode=OneWay}"/>
                                     </TextBlock>
                                     <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
@@ -105,11 +105,11 @@
                                     <StackPanel>
                                         <TextBlock Text="{Binding Device}" TextWrapping="Wrap"/>
                                         <TextBlock Foreground="{DynamicResource Muted}" FontSize="11">
-                                            <Run Text="{Binding Class, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Vendor, Mode=OneWay}"/>
+                                            <Run Text="{Binding Class, Mode=OneWay}"/><Run Text=" &#183; "/><Run Text="{Binding Vendor, Mode=OneWay}"/>
                                         </TextBlock>
                                     </StackPanel>
                                     <TextBlock Grid.Column="1" Foreground="{DynamicResource Muted}" FontSize="11" TextAlignment="Right" Margin="12,0,0,0">
-                                        <Run Text="{Binding Version, Mode=OneWay}"/><LineBreak/><Run Text="{Binding Date, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SignedText, Mode=OneWay}"/>
+                                        <Run Text="{Binding Version, Mode=OneWay}"/><LineBreak/><Run Text="{Binding Date, Mode=OneWay}"/><Run Text=" &#183; "/><Run Text="{Binding SignedText, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
                             </DataTemplate>

@@ -266,7 +266,7 @@ public static class DiskHealth
         {
             Index = r.Index,
             Title = r.Model,
-            Meta = string.Join(" · ", meta),
+            Meta = string.Join(" \u00B7 ", meta),
             Serial = r.Serial,
             Verdict = isUsb && !anyData ? DiskVerdict.Unknown : v,
             Reasons = string.Join(" ", reasons),

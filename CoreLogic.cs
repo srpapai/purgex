@@ -109,10 +109,10 @@ public static class CoreLogic
     /// <summary>Texto do contador do filtro rápido, puro para poder ser testado sem WPF.</summary>
     public static string TweakFilterStatusText(int tweaks, int apps, bool filtered)
     {
-        if (!filtered) return $"{tweaks} ajustes · {apps} programas";
+        if (!filtered) return $"{tweaks} ajustes \u00B7 {apps} programas";
         int total = tweaks + apps;
         string label = total == 1 ? "1 resultado" : $"{total} resultados";
-        return label + (total == 0 ? " · limpe a busca" : "");
+        return label + (total == 0 ? " \u00B7 limpe a busca" : "");
     }
 
     /// <summary>Recomendação do cartão iniciante com plural correto; pura e testável sem WPF.</summary>
@@ -172,7 +172,7 @@ public static class CoreLogic
     {
         var v = values.Where(x => x is double d && double.IsFinite(d)).Select(x => x!.Value).ToList();
         if (v.Count < 2) return "coletando…";
-        return $"mín {v.Min():0.#}{unit} · média {v.Average():0.#}{unit} · máx {v.Max():0.#}{unit} · {v.Count} amostras";
+        return $"mín {v.Min():0.#}{unit} \u00B7 média {v.Average():0.#}{unit} \u00B7 máx {v.Max():0.#}{unit} \u00B7 {v.Count} amostras";
     }
 
     /// <summary>Remove acentos e caixa para a busca: "Alternancia" encontra "Alternância".</summary>
@@ -674,10 +674,10 @@ public static class CoreLogic
     /// <summary>Linha do histórico persistido (lógica pura para poder ser testada sem WPF).</summary>
     public static string ChangeLine(DateTime when, string name, string detail, bool hasUndo)
     {
-        string text = $"{when:dd/MM HH:mm} · {(string.IsNullOrWhiteSpace(name) ? "Alteração" : name)}";
+        string text = $"{when:dd/MM HH:mm} \u00B7 {(string.IsNullOrWhiteSpace(name) ? "Alteração" : name)}";
         string trimmed = (detail ?? "").Trim();
-        if (trimmed.Length > 0) text += " · " + (trimmed.Length > 90 ? trimmed[..90] + "…" : trimmed);
-        if (!hasUndo) text += " · sem desfazer automático";
+        if (trimmed.Length > 0) text += " \u00B7 " + (trimmed.Length > 90 ? trimmed[..90] + "…" : trimmed);
+        if (!hasUndo) text += " \u00B7 sem desfazer automático";
         return text;
     }
 }

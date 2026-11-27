@@ -9,7 +9,7 @@ using LibreHardwareMonitor.Hardware;
 
 namespace PurgeX;
 
-/// <summary>Item da lista de dispositivos de iluminaÃ§Ã£o (caixa de seleÃ§Ã£o + nome).</summary>
+/// <summary>Item da lista de dispositivos de iluminação (caixa de seleção + nome).</summary>
 public sealed class LightDeviceVm
 {
     public LightDevice Device { get; init; } = null!;
@@ -19,8 +19,8 @@ public sealed class LightDeviceVm
 }
 
 /// <summary>
-/// Aba PURGEX INTEGRAÃ‡ÃƒO: controle de iluminaÃ§Ã£o e efeitos. Pontes: Corsair iCUE (SDK), OpenRGB (MSI Mystic Light, Gigabyte RGB Fusion,
-/// ASUS Aura e outras marcas) e Razer Chroma. Todos os dispositivos aparecem numa lista sÃ³ e recebem o mesmo efeito.
+/// Aba PURGEX INTEGRAÇÃO: controle de iluminação e efeitos. Pontes: Corsair iCUE (SDK), OpenRGB (MSI Mystic Light, Gigabyte RGB Fusion,
+/// ASUS Aura e outras marcas) e Razer Chroma. Todos os dispositivos aparecem numa lista só e recebem o mesmo efeito.
 /// </summary>
 public partial class IntegPage : UserControl
 {
@@ -46,7 +46,7 @@ public partial class IntegPage : UserControl
     private readonly Dictionary<string, int> _lightErrByDevice = new();
     private readonly Queue<string> _diag = new();
 
-    /// <summary>Linha do painel de diagnÃ³stico da aba (Ãºltimas 80 linhas).</summary>
+    /// <summary>Linha do painel de diagnóstico da aba (últimas 80 linhas).</summary>
     private void Diag(string line)
     {
         _diag.Enqueue($"{DateTime.Now:HH:mm:ss}  {line}");
@@ -95,7 +95,7 @@ public partial class IntegPage : UserControl
         return new ControlTemplate(typeof(Button)) { VisualTree = border };
     }
 
-    // ---------------- ConexÃµes ----------------
+    // ---------------- Conexões ----------------
 
     private async Task ConnectAllAsync()
     {
@@ -118,8 +118,8 @@ public partial class IntegPage : UserControl
             .Select(d => new LightDeviceVm { Device = d, Selected = !keep.Contains(d.Key) }).ToList();
         LightDevices.ItemsSource = _lightVms;
         LightDevicesHint.Text = _lightVms.Count == 0
-            ? "Nenhum dispositivo encontrado ainda. Conecte pelo menos uma integraÃ§Ã£o acima."
-            : $"{_lightVms.Count} dispositivo(s), {_lightVms.Sum(v => v.Device.LedCount)} LEDs no total. Desmarque o que nÃ£o quer controlar.";
+            ? "Nenhum dispositivo encontrado ainda. Conecte pelo menos uma integração acima."
+            : $"{_lightVms.Count} dispositivo(s), {_lightVms.Sum(v => v.Device.LedCount)} LEDs no total. Desmarque o que não quer controlar.";
     }
 
     private async Task ConnectCorsairAsync()
@@ -140,14 +140,14 @@ public partial class IntegPage : UserControl
             BtnLightSdk.Visibility = dllProblem != null ? Visibility.Visible : Visibility.Collapsed;
             if (dllProblem != null)
             {
-                LightStatus.Text = "O SDK da Corsair (iCUESDK.x64_2019.dll) ainda nÃ£o estÃ¡ instalado. Clique em BAIXAR O SDK DA CORSAIR: "
-                                   + "o programa baixa sÃ³ essa DLL do repositÃ³rio oficial da Corsair e a instala para vocÃª.";
+                LightStatus.Text = "O SDK da Corsair (iCUESDK.x64_2019.dll) ainda não está instalado. Clique em BAIXAR O SDK DA CORSAIR: "
+                                   + "o programa baixa só essa DLL do repositório oficial da Corsair e a instala para você.";
                 return;
             }
 
             if (_cue.State != 6)
             {
-                LightStatus.Text = "Conectando ao iCUEâ€¦";
+                LightStatus.Text = "Conectando ao iCUE…";
                 var tcs = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
                 void OnState(int s) { if (s == 6 || s == 3 || s == 4) tcs.TrySetResult(s); }
                 _cue.StateChanged += OnState;
@@ -157,8 +157,8 @@ public partial class IntegPage : UserControl
                 _cue.StateChanged -= OnState;
                 if (_cue.State != 6)
                 {
-                    LightStatus.Text = "NÃ£o consegui conectar ao iCUE (" + (err != 0 ? CorsairSdk.ErrorText(err) : CorsairSdk.StateText(_cue.State)) + "). " +
-                        "Abra o iCUE, vÃ¡ em ConfiguraÃ§Ãµes e ative o SDK (Enable SDK). Se o iCUE estiver em outra conta do Windows ou com permissÃ£o maior que a do PurgeX, a conexÃ£o tambÃ©m falha.";
+                    LightStatus.Text = "Não consegui conectar ao iCUE (" + (err != 0 ? CorsairSdk.ErrorText(err) : CorsairSdk.StateText(_cue.State)) + "). " +
+                        "Abra o iCUE, vá em Configurações e ative o SDK (Enable SDK). Se o iCUE estiver em outra conta do Windows ou com permissão maior que a do PurgeX, a conexão também falha.";
                     return;
                 }
             }
@@ -168,17 +168,17 @@ public partial class IntegPage : UserControl
             if (prob != null) { LightStatus.Text = prob; return; }
             _devsByBackend[_corsair.Name] = _corsair.Wrap(devs);
 
-            Diag($"iCUE Â· DLL: {_cue.LoadedFrom} Â· sessÃ£o: {CorsairSdk.StateText(_cue.State)} Â· {devs.Count} dispositivo(s)");
+            Diag($"iCUE \u00B7 DLL: {_cue.LoadedFrom} \u00B7 sessão: {CorsairSdk.StateText(_cue.State)} \u00B7 {devs.Count} dispositivo(s)");
             foreach (var d in devs)
             {
-                string idShort = d.Id.Length > 14 ? d.Id[..14] + "â€¦" : d.Id;
+                string idShort = d.Id.Length > 14 ? d.Id[..14] + "…" : d.Id;
                 string first = d.LedCount > 0 ? $"LED[0]=#{d.LedIds[0]} x={d.LedX[0]:0.00}" : "sem LEDs lidos";
-                first += " Â· " + d.LedReadInfo;
-                Diag($"  {d.TypeName} \"{d.Model}\" id={idShort} leds(ficha)={d.InfoLedCount} leds(posiÃ§Ãµes)={d.LedCount} canais={d.ChannelCount} {first}");
+                first += " \u00B7 " + d.LedReadInfo;
+                Diag($"  {d.TypeName} \"{d.Model}\" id={idShort} leds(ficha)={d.InfoLedCount} leds(posições)={d.LedCount} canais={d.ChannelCount} {first}");
             }
             LightStatus.Text = devs.Count == 0
                 ? "Conectado ao iCUE, mas nenhum dispositivo foi listado. Confira se o iCUE LINK System Hub aparece no iCUE."
-                : $"Conectado ao iCUE Â· {devs.Count} dispositivo(s), {devs.Sum(d => d.LedCount)} LEDs.";
+                : $"Conectado ao iCUE \u00B7 {devs.Count} dispositivo(s), {devs.Sum(d => d.LedCount)} LEDs.";
         }
         catch (Exception ex) { LightStatus.Text = "Falhou: " + ex.Message; }
     }
@@ -198,10 +198,10 @@ public partial class IntegPage : UserControl
             else
             {
                 OrgbStatus.Text = "OpenRGB: " + status + " Ele cobre MSI Mystic Light, Gigabyte RGB Fusion, ASUS Aura e outras marcas: abra o OpenRGB e ligue o servidor " +
-                                  "(aba SDK Server â€º Start Server), ou use o botÃ£o ao lado. Feche antes o MSI Center, o Armoury Crate e o RGB Fusion, que disputam os mesmos controladores.";
+                                  "(aba SDK Server › Start Server), ou use o botão ao lado. Feche antes o MSI Center, o Armoury Crate e o RGB Fusion, que disputam os mesmos controladores.";
             }
-            Diag("OpenRGB Â· " + status);
-            foreach (var d in devs) Diag($"  {d.Name} Â· {d.Detail}");
+            Diag("OpenRGB \u00B7 " + status);
+            foreach (var d in devs) Diag($"  {d.Name} \u00B7 {d.Detail}");
         }
         catch (Exception ex) { OrgbStatus.Text = "OpenRGB: falhou: " + ex.Message; }
     }
@@ -216,7 +216,7 @@ public partial class IntegPage : UserControl
             var (devs, status) = await _razer.ConnectAsync();
             if (devs.Count > 0) _devsByBackend[_razer.Name] = devs;
             RazerStatus.Text = "Razer Chroma: " + status;
-            Diag("Razer Chroma Â· " + status);
+            Diag("Razer Chroma \u00B7 " + status);
         }
         catch (Exception ex) { RazerStatus.Text = "Razer Chroma: falhou: " + ex.Message; }
     }
@@ -269,11 +269,11 @@ public partial class IntegPage : UserControl
         try
         {
             Process.Start(new ProcessStartInfo(exe, "--server --startminimized") { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! });
-            OrgbStatus.Text = "OpenRGB: abrindo o servidorâ€¦";
+            OrgbStatus.Text = "OpenRGB: abrindo o servidor…";
             await Task.Delay(4000);
             await ConnectAllAsync();
         }
-        catch (Exception ex) { OrgbStatus.Text = "OpenRGB: nÃ£o consegui abrir: " + ex.Message; }
+        catch (Exception ex) { OrgbStatus.Text = "OpenRGB: não consegui abrir: " + ex.Message; }
     }
 
     private async void BtnLightSdk_Click(object sender, RoutedEventArgs e)
@@ -282,7 +282,7 @@ public partial class IntegPage : UserControl
         var ok = ThemedDialog.Show(Window.GetWindow(this),
             "O PURGEX vai baixar o SDK oficial da Corsair (github.com/CorsairOfficial/cue-sdk), extrair somente o arquivo " +
             "iCUESDK.x64_2019.dll para a pasta\n" + CorsairSdkInstaller.TargetPath + "\ne conferir a assinatura digital dele.\n\nContinuar?",
-            "PURGEX Â· SDK da Corsair", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "PURGEX \u00B7 SDK da Corsair", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ok != MessageBoxResult.Yes) return;
 
         _lightBusy = true;
@@ -294,7 +294,7 @@ public partial class IntegPage : UserControl
             LightStatus.Text = msg;
             BtnLightSdk.Visibility = Visibility.Collapsed;
         }
-        catch (Exception ex) { LightStatus.Text = "NÃ£o foi possÃ­vel instalar o SDK: " + ex.Message; return; }
+        catch (Exception ex) { LightStatus.Text = "Não foi possível instalar o SDK: " + ex.Message; return; }
         finally
         {
             _lightBusy = false;
@@ -318,7 +318,7 @@ public partial class IntegPage : UserControl
         if (_cue != null && _cue.State == 6 && sel.Any(v => v.Device.Backend == _corsair))
         {
             int pr = _cue.SetLayerPriority(255);
-            Diag($"iCUE Â· prioridade da camada 255: {(pr == -1 ? "funÃ§Ã£o ausente nesta versÃ£o do SDK" : CorsairSdk.ErrorText(pr))} Â· modo {(exclusive ? "exclusivo" : "compartilhado")}");
+            Diag($"iCUE \u00B7 prioridade da camada 255: {(pr == -1 ? "função ausente nesta versão do SDK" : CorsairSdk.ErrorText(pr))} \u00B7 modo {(exclusive ? "exclusivo" : "compartilhado")}");
         }
         _lightErrByDevice.Clear();
         foreach (var v in sel)
@@ -400,7 +400,7 @@ public partial class IntegPage : UserControl
         return (r.FirstOrDefault(x => x.Name.Contains("Core")) ?? r.FirstOrDefault())?.RawValue;
     }
 
-    /// <summary>Valor ao vivo que dirige o efeito (temperatura ou carga), jÃ¡ suavizado. Null se o sensor nÃ£o responde.</summary>
+    /// <summary>Valor ao vivo que dirige o efeito (temperatura ou carga), já suavizado. Null se o sensor não responde.</summary>
     private float? LiveValue()
     {
         float? raw = _effect switch
@@ -426,12 +426,12 @@ public partial class IntegPage : UserControl
         if (_effect is "cpu" or "gpu" or "load")
         {
             float? v = LiveValue();
-            if (v == null) { LightLive.Text = "Sensor indisponÃ­vel."; live = (0, 0, 40); }
+            if (v == null) { LightLive.Text = "Sensor indisponível."; live = (0, 0, 40); }
             else
             {
                 double hue;
                 if (_effect == "load") { hue = 120 * (1 - Math.Clamp(v.Value / 100.0, 0, 1)); LightLive.Text = $"CPU {v:0}% de carga"; }
-                else { hue = 240 * (1 - Math.Clamp((v.Value - 35) / 50.0, 0, 1)); LightLive.Text = $"{(_effect == "cpu" ? "CPU" : "GPU")} {v:0} Â°C"; }
+                else { hue = 240 * (1 - Math.Clamp((v.Value - 35) / 50.0, 0, 1)); LightLive.Text = $"{(_effect == "cpu" ? "CPU" : "GPU")} {v:0} °C"; }
                 live = Hsv(hue, 1, 1);
             }
         }
@@ -474,7 +474,7 @@ public partial class IntegPage : UserControl
                 cols[i] = ((byte)(c.R * bright), (byte)(c.G * bright), (byte)(c.B * bright));
             }
 
-            // sÃ³ reenvia se mudou (ou a cada 2 s, para o fabricante nÃ£o retomar as luzes)
+            // só reenvia se mudou (ou a cada 2 s, para o fabricante não retomar as luzes)
             if (have && now - last.At < 2000 && last.Colors.AsSpan().SequenceEqual(cols)) continue;
             int err = d.Backend.Send(d, cols);
             _lightLast[d.Key] = (cols, now);

@@ -201,7 +201,7 @@ public static class GameLauncher
                     game.PriorityClass = p.Priority switch { "high" => ProcessPriorityClass.High, "above" => ProcessPriorityClass.AboveNormal, _ => ProcessPriorityClass.Normal };
                 }
                 catch { }
-                status($"{g.Name} em execução" + (p.Priority != "normal" ? $" · prioridade {(p.Priority == "high" ? "alta" : "acima do normal")}" : "") + ".");
+                status($"{g.Name} em execução" + (p.Priority != "normal" ? $" \u00B7 prioridade {(p.Priority == "high" ? "alta" : "acima do normal")}" : "") + ".");
                 try { await game.WaitForExitAsync(ct); } catch (OperationCanceledException) { throw; } catch { }
                 game.Dispose();
                 game = null;

@@ -67,7 +67,7 @@
                             <Border Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,16,0,0" Padding="0,14,0,0">
                                 <WrapPanel x:Name="GpuOptions" IsEnabled="False">
                                     <StackPanel Margin="0,0,24,0">
-                                        <TextBlock Text="GPU · RESOLUÇÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="GPU &#183; RESOLUÇÃO" Style="{StaticResource Label}"/>
                                         <StackPanel x:Name="GpuResPanel" Orientation="Horizontal">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GpuRes" Content="720p" Tag="1280x720" Margin="0,0,6,0"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GpuRes" Content="1080p" Tag="1920x1080" Margin="0,0,6,0" IsChecked="True"/>

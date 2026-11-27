@@ -89,7 +89,7 @@ public static class Optimizer
             string title = name, detail;
             try { title = procs[0].MainModule?.FileVersionInfo.FileDescription is { Length: > 0 } d ? d : name; } catch { }
             detail = suggested ? SuggestedApps[name] : hasWindow ? "Programa aberto" : "";
-            if (procs.Count > 1) detail += $" · {procs.Count} processos";
+            if (procs.Count > 1) detail += $" \u00B7 {procs.Count} processos";
             long mem = procs.Sum(p => { try { return p.WorkingSet64; } catch { return 0L; } });
 
             result.Add(new BackgroundApp

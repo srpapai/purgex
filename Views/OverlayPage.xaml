@@ -62,9 +62,9 @@
 
                             <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvRefreshPanel">
-                                <RadioButton x:Name="OvRefreshFast" Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Rápida · 250 ms" Tag="250" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Padrão · 500 ms" Tag="500" Margin="0,0,6,0" Checked="OvOption_Changed"/>
-                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Economia · 1 s" Tag="1000" Checked="OvOption_Changed"/>
+                                <RadioButton x:Name="OvRefreshFast" Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Rápida &#183; 250 ms" Tag="250" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Padrão &#183; 500 ms" Tag="500" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Economia &#183; 1 s" Tag="1000" Checked="OvOption_Changed"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>

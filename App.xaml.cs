@@ -9,10 +9,10 @@ namespace PurgeX;
 
 public partial class App : Application
 {
-    // Uma Ãºnica instÃ¢ncia: abrir o PURGEX de novo sÃ³ traz a janela que jÃ¡ estÃ¡ aberta para a frente.
+    // Uma única instância: abrir o PURGEX de novo só traz a janela que já está aberta para a frente.
     private static Mutex? _single;
 
-    // DiagnÃ³stico opcional: --profile grava marcos de inicializaÃ§Ã£o em %TEMP%\purgex-profile.txt.
+    // Diagnóstico opcional: --profile grava marcos de inicialização em %TEMP%\purgex-profile.txt.
     public static bool Profile;
     public static readonly System.Diagnostics.Stopwatch ProfileClock = System.Diagnostics.Stopwatch.StartNew();
 
@@ -30,8 +30,8 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        // Handlers async void nÃ£o tÃªm quem capture a exceÃ§Ã£o. Registramos e mostramos aviso em vez de
-        // deixar a falha sumir em silÃªncio (ou derrubar o processo sem explicaÃ§Ã£o).
+        // Handlers async void não têm quem capture a exceção. Registramos e mostramos aviso em vez de
+        // deixar a falha sumir em silêncio (ou derrubar o processo sem explicação).
         DispatcherUnhandledException += (_, args) =>
         {
             SupportReportContext.LastErrorPage = SupportReportContext.CurrentPage;
@@ -57,7 +57,7 @@ public partial class App : Application
 
         bool first;
         try { _single = new Mutex(true, @"Local\PurgeX.SingleInstance", out first); }
-        catch (UnauthorizedAccessException) { first = false; } // criado por outra instÃ¢ncia com outro nÃ­vel de permissÃ£o
+        catch (UnauthorizedAccessException) { first = false; } // criado por outra instância com outro nível de permissão
 
         if (!first)
         {
@@ -72,8 +72,8 @@ public partial class App : Application
         }
         base.OnStartup(e);
 
-        // --page=PageOptimize abre direto numa pÃ¡gina (usado nos testes de UI e na captura de tela).
-        // Lido antes da licenÃ§a para que --profile tambÃ©m meÃ§a WMI/EULA, sem nenhum efeito colateral.
+        // --page=PageOptimize abre direto numa página (usado nos testes de UI e na captura de tela).
+        // Lido antes da licença para que --profile também meça WMI/EULA, sem nenhum efeito colateral.
         string? startPage = null, screenshot = null;
         (double Width, double Height)? windowSize = null;
         foreach (string arg in e.Args)
@@ -90,7 +90,7 @@ public partial class App : Application
             Mark("app: inicio");
         }
 
-        // Tranca: sem licenÃ§a vÃ¡lida, sÃ³ a janela de ativaÃ§Ã£o aparece e o app nÃ£o abre.
+        // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
         Mark("licenca: inicio");
         var license = Licensing.StatusOnline();
         if (!license.Ok)
@@ -108,7 +108,7 @@ public partial class App : Application
 
         var window = new MainWindow(startPage, license.Message,
                                     screenshot == null && startPage == null && !Profile);
-        // SÃ³ os testes de layout usam isto: aplicado depois do FitToWorkArea para simular um monitor
+        // Só os testes de layout usam isto: aplicado depois do FitToWorkArea para simular um monitor
         // maior que o real, sem alterar o comportamento normal da janela.
         if (windowSize.HasValue)
         {

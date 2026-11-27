@@ -74,14 +74,14 @@ public void Init()
         {
             if (mode is "mt" or "both")
             {
-                _benchPhase = $"Multi-core · {threads} threads";
+                _benchPhase = $"Multi-core \u00B7 {threads} threads";
                 _benchPhaseStart = DateTime.Now;
                 var r = await Task.Run(() => Runtime.Bench.Run(threads, minDuration, ct), ct);
                 if (!ct.IsCancellationRequested) { mt = r.Score; BenchMt.Text = $"{r.Score:N0}"; }
             }
             if (!ct.IsCancellationRequested && mode is "st" or "both")
             {
-                _benchPhase = "Single-core · 1 thread";
+                _benchPhase = "Single-core \u00B7 1 thread";
                 _benchPhaseStart = DateTime.Now;
                 var r = await Task.Run(() => Runtime.Bench.Run(1, minDuration, ct), ct);
                 if (!ct.IsCancellationRequested) { st = r.Score; BenchSt.Text = $"{r.Score:N0}"; }
@@ -139,8 +139,8 @@ public void Init()
             BenchProgress.ScaleX = frac;
             // Tempo restante da passada atual, pela velocidade até agora (só depois de 3% para não oscilar).
             var phaseElapsed = DateTime.Now - _benchPhaseStart;
-            string eta = frac >= 0.03 ? $" · faltam ~{TimeSpan.FromSeconds(phaseElapsed.TotalSeconds * (1 - frac) / frac):m\\:ss}" : "";
-            BenchStatus.Text = $"{_benchPhase} · {frac:P0}{eta}";
+            string eta = frac >= 0.03 ? $" \u00B7 faltam ~{TimeSpan.FromSeconds(phaseElapsed.TotalSeconds * (1 - frac) / frac):m\\:ss}" : "";
+            BenchStatus.Text = $"{_benchPhase} \u00B7 {frac:P0}{eta}";
             BenchElapsed.Text = (DateTime.Now - _benchStart).ToString(@"mm\:ss");
         }
         else BenchProgress.ScaleX = 0;
@@ -168,7 +168,7 @@ public void Init()
         double bestMt = runs.Max(r => r.Multi) ?? 1, bestSt = runs.Max(r => r.Single) ?? 1;
         BenchHistory.ItemsSource = runs.Select(r =>
         {
-            string label = $"{r.Date:dd/MM HH:mm}{(r.Sustained ? " · 10 min" : "")}";
+            string label = $"{r.Date:dd/MM HH:mm}{(r.Sustained ? " \u00B7 10 min" : "")}";
             string value = $"{(r.Multi is double m ? $"{m:N0}" : "—")} / {(r.Single is double s ? $"{s:N0}" : "—")}";
             double frac = r.Multi is double mm ? mm / bestMt : r.Single is double ss ? ss / bestSt : 0;
             return new MeterItem(label, value, frac);
@@ -202,6 +202,8 @@ public void Init()
     private void SaveBenchRecord(string test, double score, string summary)
     {
         Runtime.AddEvent("", "Benchmark concluído", summary, "");
+        var mw = Application.Current.Windows.OfType<PurgeX.MainWindow>().FirstOrDefault();
+        mw?.MascotCelebrate("Benchmark concluído! " + summary);
         // Mantém os 10 mais recentes de cada teste, com a mesma regra usada pelo histórico de OC.
         Runtime.Settings.BenchRecords = Retention.CapBenchRecords(
             Runtime.Settings.BenchRecords.Prepend(new BenchRecord(DateTime.Now, test, score, summary)),
@@ -254,7 +256,7 @@ public void Init()
         {
             GbFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
             GbProgress.ScaleX = bench.Progress;
-            GbStatus.Text = $"Rodando · {size[0]}x{size[1]} · {bench.Progress:P0}";
+            GbStatus.Text = $"Rodando \u00B7 {size[0]}x{size[1]} \u00B7 {bench.Progress:P0}";
         }, Dispatcher);
         timer.Start();
         Runtime.GpuBenchActive = true;
@@ -285,7 +287,7 @@ public void Init()
             GbStatus.Text = bench.Cancelled ? "Cancelado" : $"Falhou: {bench.Error}";
             return;
         }
-        GbStatus.Text = $"Concluído · {r.Adapter}";
+        GbStatus.Text = $"Concluído \u00B7 {r.Adapter}";
         GbResult.ItemsSource = new[]
         {
             new KeyValuePair<string, string>("Nota", $"{r.Score:N0} pts"),
@@ -294,7 +296,7 @@ public void Init()
             new KeyValuePair<string, string>("Resolução", $"{r.Width}x{r.Height}"),
             new KeyValuePair<string, string>("Frames", $"{r.Frames:N0}"),
         };
-        SaveBenchRecord("gpu", r.Score, $"{r.Score:N0} pts · {r.AvgFps:0} FPS · {r.Height}p");
+        SaveBenchRecord("gpu", r.Score, $"{r.Score:N0} pts \u00B7 {r.AvgFps:0} FPS \u00B7 {r.Height}p");
     }
 
     // ----- Simulação de jogo (CPU) -----
@@ -320,7 +322,7 @@ public void Init()
         {
             DrawSim(sim);
             SimProgress.ScaleX = sim.Progress;
-            if (sim.FramesDone > 0) SimStatus.Text = $"Simulando · {sim.Progress:P0}";
+            if (sim.FramesDone > 0) SimStatus.Text = $"Simulando \u00B7 {sim.Progress:P0}";
             SimFpsNow.Text = sim.CurrentFps > 0 ? $"{sim.CurrentFps:0} FPS" : "";
         }, Dispatcher);
         timer.Start();
@@ -333,7 +335,7 @@ public void Init()
         SimFpsNow.Text = "";
         if (cancelled) { SimStatus.Text = "Cancelado"; return; }
 
-        SimStatus.Text = $"Concluído · {r.Frames:N0} frames em {r.Seconds:0} s";
+        SimStatus.Text = $"Concluído \u00B7 {r.Frames:N0} frames em {r.Seconds:0} s";
         SimResult.ItemsSource = new[]
         {
             new KeyValuePair<string, string>("FPS médio (nota)", $"{r.AvgFps:0}"),
@@ -342,7 +344,7 @@ public void Init()
             new KeyValuePair<string, string>("Física + IA (paralelo)", $"{r.ParallelMs:0.00} ms/frame"),
             new KeyValuePair<string, string>("Unidades", $"{GameSimBench.Entities:N0}"),
         };
-        SaveBenchRecord("sim", r.Score, $"{r.AvgFps:0} FPS · 1% low {r.Low1Fps:0}");
+        SaveBenchRecord("sim", r.Score, $"{r.AvgFps:0} FPS \u00B7 1% low {r.Low1Fps:0}");
     }
 
     /// <summary>Vista de cima da batalha: time A em branco, time B em cinza.</summary>
@@ -396,16 +398,16 @@ public void Init()
             Show();
 
             var load = await Task.Run(() => MemoryBench.MeasureLoading((phase, f) => progress = (phase, 0.35 + f * 0.6), ct));
-            rows.Add(new MemRow($"SSD {load.Drive} · leitura sequencial", $"{load.SeqReadMBs:N0} MB/s", "Pacote de 512 MB, sem cache do Windows."));
+            rows.Add(new MemRow($"SSD {load.Drive} \u00B7 leitura sequencial", $"{load.SeqReadMBs:N0} MB/s", "Pacote de 512 MB, sem cache do Windows."));
             rows.Add(new MemRow("Assets pequenos", $"{load.FilesPerSec:N0} arq/s",
                                 $"Mil arquivos de 64 KB com 8 threads ({load.SmallFilesMBs:N0} MB/s), como engines modernas."));
             rows.Add(new MemRow("Carregamento do mapa", $"{load.MapLoadSeconds:0.00} s", "Pacote + assets: quanto menor, mais rápido o jogo carrega."));
             Show();
 
-            MemStatus.Text = "Concluído · arquivos de teste apagados";
+            MemStatus.Text = "Concluído \u00B7 arquivos de teste apagados";
             // Nota para a barra do histórico: mais rápido = maior (inverso da latência × velocidade de carga).
             SaveBenchRecord("mem", 1000 / lat + 10 / load.MapLoadSeconds,
-                            $"{lat:0} ns · {bw.Read:0} GB/s · mapa {load.MapLoadSeconds:0.00} s");
+                            $"{lat:0} ns \u00B7 {bw.Read:0} GB/s \u00B7 mapa {load.MapLoadSeconds:0.00} s");
         }
         catch (OperationCanceledException) { MemStatus.Text = "Cancelado (arquivos de teste apagados)"; }
         catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
@@ -457,7 +459,7 @@ public void Init()
             RtFpsNow.Text = bench.CurrentFps > 0 ? $"{bench.CurrentFps:0}" : "—";
             RtPhase.Text = bench.Phase.Length > 0 ? bench.Phase : "—";
             RtProgress.ScaleX = bench.Progress;
-            RtStatus.Text = $"Rodando · {size[0]}x{size[1]} · {PresetName(preset)} · {bench.Progress:P0}";
+            RtStatus.Text = $"Rodando \u00B7 {size[0]}x{size[1]} \u00B7 {PresetName(preset)} \u00B7 {bench.Progress:P0}";
         }, Dispatcher);
         timer.Start();
 
@@ -488,7 +490,7 @@ public void Init()
             return;
         }
         string driver = await Task.Run(() => DriverVersionOf(r.Adapter));
-        RtStatus.Text = $"Concluído · {r.Adapter}" + (driver.Length > 0 ? $" · driver {driver}" : "");
+        RtStatus.Text = $"Concluído \u00B7 {r.Adapter}" + (driver.Length > 0 ? $" \u00B7 driver {driver}" : "");
         RtVerdict.Text = r.Reliable
             ? $"✔ Resultado confiável: as 3 passadas variaram só {r.VariationPct:0.0}%."
             : $"⚠ Variação de {r.VariationPct:0.0}% entre as passadas (acima de 3%). Algo atrapalhou: programa em segundo plano, " +
@@ -500,13 +502,13 @@ public void Init()
             new("1% low (mediana)", $"{r.MedianLow1:0.0}"),
             new("Variação entre passadas", $"{r.VariationPct:0.0}%"),
             new("Raios por segundo (estimado)", $"{r.GigaRaysPerSec:0.0} bilhões"),
-            new("preset · resolução", $"{PresetName(r.Preset)} · {r.Width}x{r.Height}"),
+            new("preset \u00B7 resolução", $"{PresetName(r.Preset)} \u00B7 {r.Width}x{r.Height}"),
         };
         for (int i = 0; i < r.Passes.Count; i++)
-            rows.Add(new($"Passada {i + 1}", $"{r.Passes[i].AvgFps:0.0} FPS · 1% low {r.Passes[i].Low1Fps:0.0}"));
+            rows.Add(new($"Passada {i + 1}", $"{r.Passes[i].AvgFps:0.0} FPS \u00B7 1% low {r.Passes[i].Low1Fps:0.0}"));
         RtResult.ItemsSource = rows;
         SaveBenchRecord($"rt:{r.Preset}:{r.Height}",
-                        r.Score, $"{r.Score:N0} pts · {r.MedianFps:0} FPS · {PresetName(r.Preset)} {r.Height}p" + (r.Reliable ? "" : " · instável"));
+                        r.Score, $"{r.Score:N0} pts \u00B7 {r.MedianFps:0} FPS \u00B7 {PresetName(r.Preset)} {r.Height}p" + (r.Reliable ? "" : " \u00B7 instável"));
     }
 
     private static string DriverVersionOf(string adapter)
@@ -586,9 +588,9 @@ public void Init()
                 new("Leitura 4 KB aleatória (8 em paralelo)", $"{r.ReadIopsQ8:N0} IOPS", "Várias leituras ao mesmo tempo, como ao abrir muitos programas."),
             };
             DiskResult.ItemsSource = rows;
-            DiskStatus.Text = $"Concluído em {r.Drive} · arquivo de teste ({r.FileMb} MB) apagado";
+            DiskStatus.Text = $"Concluído em {r.Drive} \u00B7 arquivo de teste ({r.FileMb} MB) apagado";
             SaveBenchRecord("disk", r.Score,
-                $"{r.Drive} · {r.SeqReadMBs:N0}/{r.SeqWriteMBs:N0} MB/s · 4K {r.ReadIopsQ1 / 1000:0.#}k IOPS");
+                $"{r.Drive} \u00B7 {r.SeqReadMBs:N0}/{r.SeqWriteMBs:N0} MB/s \u00B7 4K {r.ReadIopsQ1 / 1000:0.#}k IOPS");
         }
         catch (OperationCanceledException) { DiskStatus.Text = "Cancelado (arquivo de teste apagado)"; }
         catch (Exception ex)
@@ -651,7 +653,7 @@ public void Init()
                 new("Velocidade média", $"{r.AvgMBs:N0} MB/s", "Quedas fortes no meio da varredura indicam região com problema."),
             };
             DiskResult.ItemsSource = rows;
-            DiskStatus.Text = (r.Cancelled ? "Cancelado" : "Concluído") + $" em {r.Drive} · {verdict}";
+            DiskStatus.Text = (r.Cancelled ? "Cancelado" : "Concluído") + $" em {r.Drive} \u00B7 {verdict}";
         }
         catch (OperationCanceledException) { DiskStatus.Text = "Cancelado."; }
         catch (Exception ex)

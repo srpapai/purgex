@@ -28,7 +28,7 @@ public partial class EnergyPage : UserControl
             var cards = await Task.Run(() => BatteryInfo.Read(sensors));
             EnergyCards.ItemsSource = cards;
             bool hasBattery = cards.Count > 1;
-            EnergyStatus.Text = (hasBattery ? "Bateria detectada" : "Nenhuma bateria (PC de mesa)") + $" · lido às {DateTime.Now:HH:mm:ss}";
+            EnergyStatus.Text = (hasBattery ? "Bateria detectada" : "Nenhuma bateria (PC de mesa)") + $" \u00B7 lido às {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex) { EnergyStatus.Text = "Falhou: " + ex.Message; }
         finally

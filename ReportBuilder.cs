@@ -50,7 +50,7 @@ public static class ReportBuilder
     /// <summary>Projeta um ajuste sem ler registry nem mudar o backup: usa só dados já carregados na interface.</summary>
     public static ReportTweak FromTweak(Tweak t, IReadOnlyDictionary<string, string?> backup)
     {
-        string? b = string.Join(" · ", CoreLogic.TweakBackupKeysFor(t.Id, backup.Keys)
+        string? b = string.Join(" \u00B7 ", CoreLogic.TweakBackupKeysFor(t.Id, backup.Keys)
             .Select(k => $"{k} = {CoreLogic.FormatBackupValue(backup[k])}"));
         return new ReportTweak(t.Category ?? "", t.Title, t.Id, t.IsOn ? "Ligado" : "Desligado",
             string.IsNullOrWhiteSpace(t.Status) ? null : t.Status,
@@ -108,12 +108,12 @@ public static class ReportBuilder
     {
         var sb = new StringBuilder(64 * 1024);
         sb.Append("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
-        sb.Append($"<title>PURGEX · Relatório · {E(d.Machine)}</title><style>{Css}</style></head><body><div class=\"wrap\">");
+        sb.Append($"<title>PURGEX \u00B7 Relatório \u00B7 {E(d.Machine)}</title><style>{Css}</style></head><body><div class=\"wrap\">");
 
         sb.Append("<header>");
         if (!string.IsNullOrEmpty(d.LogoBase64)) sb.Append($"<img class=\"logo\" alt=\"\" src=\"data:image/png;base64,{d.LogoBase64}\">");
-        sb.Append($"<div><h1>PURGEX</h1><p class=\"sub\">Relatório de hardware · {E(d.Machine)} · {d.Date:dd/MM/yyyy HH:mm}");
-        if (d.AppVersion.Length > 0) sb.Append($" · v{E(d.AppVersion)}");
+        sb.Append($"<div><h1>PURGEX</h1><p class=\"sub\">Relatório de hardware \u00B7 {E(d.Machine)} \u00B7 {d.Date:dd/MM/yyyy HH:mm}");
+        if (d.AppVersion.Length > 0) sb.Append($" \u00B7 v{E(d.AppVersion)}");
         sb.Append("</p></div></header>");
         sb.Append("<p class=\"note\">Números de série foram omitidos deste relatório.</p>");
 
@@ -131,7 +131,7 @@ public static class ReportBuilder
 
         foreach (var g in d.Gpus)
         {
-            sb.Append($"<section><h2>Placa de vídeo · {E(g.Name)}</h2>");
+            sb.Append($"<section><h2>Placa de vídeo \u00B7 {E(g.Name)}</h2>");
             if (g.Subtitle.Length > 0) sb.Append($"<p class=\"muted\">{E(g.Subtitle)}</p>");
             foreach (var s in g.Sections) { sb.Append($"<div class=\"card\"><h3>{E(s.Name)}</h3>"); Tree(sb, s.Children, 0); sb.Append("</div>"); }
             sb.Append("</section>");
@@ -162,7 +162,7 @@ public static class ReportBuilder
         {
             sb.Append("<section><h2>Histórico de alterações</h2><div class=\"card\"><table><tr><th>Data</th><th>Tipo</th><th>O que mudou</th><th>Como voltar</th></tr>");
             foreach (var c in d.Changes.AsEnumerable().Reverse())
-                sb.Append($"<tr><td class=\"muted\">{c.Date:dd/MM HH:mm}</td><td>{E(c.Kind)}</td><td>{E(c.Name)}{(c.Detail.Length > 0 ? " · " + E(c.Detail) : "")}</td><td>{E(c.CanUndo)}</td></tr>");
+                sb.Append($"<tr><td class=\"muted\">{c.Date:dd/MM HH:mm}</td><td>{E(c.Kind)}</td><td>{E(c.Name)}{(c.Detail.Length > 0 ? " \u00B7 " + E(c.Detail) : "")}</td><td>{E(c.CanUndo)}</td></tr>");
             sb.Append("</table></div></section>");
         }
 
@@ -198,10 +198,10 @@ public static class ReportBuilder
     {
         var sb = new StringBuilder(32 * 1024);
         sb.Append("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
-        sb.Append($"<title>PURGEX · Ajustes · {E(d.Machine)}</title><style>{Css}</style></head><body><div class=\"wrap\">");
+        sb.Append($"<title>PURGEX \u00B7 Ajustes \u00B7 {E(d.Machine)}</title><style>{Css}</style></head><body><div class=\"wrap\">");
         sb.Append("<header><div><h1>PURGEX</h1>");
-        sb.Append($"<p class=\"sub\">Relatório de ajustes · {E(d.Machine)} · {d.Date:dd/MM/yyyy HH:mm}");
-        if (d.AppVersion.Length > 0) sb.Append($" · v{E(d.AppVersion)}");
+        sb.Append($"<p class=\"sub\">Relatório de ajustes \u00B7 {E(d.Machine)} \u00B7 {d.Date:dd/MM/yyyy HH:mm}");
+        if (d.AppVersion.Length > 0) sb.Append($" \u00B7 v{E(d.AppVersion)}");
         sb.Append("</p></div></header>");
         sb.Append("<section><h2>Ajustes do Windows (somente leitura)</h2><div class=\"card\"><table>");
         sb.Append("<tr><th>Categoria</th><th>Ajuste</th><th>ID</th><th>Valor atual</th><th>Status</th><th>Backup original</th></tr>");
@@ -224,7 +224,7 @@ public static class ReportBuilder
         {
             if (n.Children != null)
             {
-                sb.Append($"<tr><td colspan=\"2\" class=\"grp\">{E(n.Name)}{(n.Value != null ? " · " + E(n.Value) : "")}</td></tr><tr><td colspan=\"2\" class=\"inner\">");
+                sb.Append($"<tr><td colspan=\"2\" class=\"grp\">{E(n.Name)}{(n.Value != null ? " \u00B7 " + E(n.Value) : "")}</td></tr><tr><td colspan=\"2\" class=\"inner\">");
                 Tree(sb, n.Children, depth + 1);
                 sb.Append("</td></tr>");
             }

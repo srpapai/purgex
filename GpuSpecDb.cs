@@ -62,12 +62,12 @@ public static class GpuSpecDb
     /// <summary>Recursos por arquitetura, para a linha "Tecnologias".</summary>
     public static readonly Dictionary<string, string> ArchFeatures = new()
     {
-        ["Blackwell"] = "DLSS 4 (Multi Frame Generation) · Ray Tracing 4ª ger. · Tensor 5ª ger. · Reflex 2 · NVENC 9ª ger.",
-        ["Ada Lovelace"] = "DLSS 3 (Frame Generation) · Ray Tracing 3ª ger. · Tensor 4ª ger. · Reflex · NVENC AV1",
-        ["Ampere"] = "DLSS 2 · Ray Tracing 2ª ger. · Tensor 3ª ger. · Reflex · Resizable BAR",
-        ["RDNA 4"] = "FSR 4 · Ray Accelerators 3ª ger. · AI Accelerators · Anti-Lag 2 · AV1",
-        ["RDNA 3"] = "FSR 3 · Ray Accelerators 2ª ger. · AI Accelerators · AV1",
-        ["RDNA 2"] = "FSR · Ray Accelerators 1ª ger.",
+        ["Blackwell"] = "DLSS 4 (Multi Frame Generation) \u00B7 Ray Tracing 4ª ger. \u00B7 Tensor 5ª ger. \u00B7 Reflex 2 \u00B7 NVENC 9ª ger.",
+        ["Ada Lovelace"] = "DLSS 3 (Frame Generation) \u00B7 Ray Tracing 3ª ger. \u00B7 Tensor 4ª ger. \u00B7 Reflex \u00B7 NVENC AV1",
+        ["Ampere"] = "DLSS 2 \u00B7 Ray Tracing 2ª ger. \u00B7 Tensor 3ª ger. \u00B7 Reflex \u00B7 Resizable BAR",
+        ["RDNA 4"] = "FSR 4 \u00B7 Ray Accelerators 3ª ger. \u00B7 AI Accelerators \u00B7 Anti-Lag 2 \u00B7 AV1",
+        ["RDNA 3"] = "FSR 3 \u00B7 Ray Accelerators 2ª ger. \u00B7 AI Accelerators \u00B7 AV1",
+        ["RDNA 2"] = "FSR \u00B7 Ray Accelerators 1ª ger.",
     };
 
     public static GpuSpec? Find(string vendorId, string deviceId, string name)

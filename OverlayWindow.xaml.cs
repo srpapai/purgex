@@ -123,7 +123,7 @@ public partial class OverlayWindow : Window
         var foot = new List<string>();
         if (show.Contains("game") && f != null) foot.Add(f.ProcessName);
         if (extra != null) foot.Add(extra);
-        OGame.Text = string.Join("  ·  ", foot);
+        OGame.Text = string.Join("  \u00B7  ", foot);
         OGame.Visibility = V(foot.Count > 0);
 
         ORows.ItemsSource = lines;

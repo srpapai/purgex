@@ -203,7 +203,7 @@ public static class RepairLogic
         var lines = new List<string>();
         foreach (var s in snapshot.Services ?? new())
             lines.Add(IsSafeServiceName(s.Name) && IsKnownStartType(s.StartType)
-                ? $"Serviço {s.Name}: {StartLabel(s.StartType)} · {StatusLabel(s.Status)} → " +
+                ? $"Serviço {s.Name}: {StartLabel(s.StartType)} \u00B7 {StatusLabel(s.Status)} → " +
                   $"sc config start={StartTypeToSc(s.StartType)}, {(s.Status == "RUNNING" ? "iniciar" : "manter parado")}"
                 : $"Serviço {s.Name}: inválido no registro — será ignorado e removido");
         foreach (var a in snapshot.Adapters ?? new())

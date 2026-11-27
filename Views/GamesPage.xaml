@@ -18,6 +18,7 @@
             </StackPanel>
             <TextBox x:Name="GameSearch" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
                      Tag="Buscar jogo…" TextChanged="GameSearch_Changed"
+                     BorderThickness="0" Background="Transparent" Padding="8,7"
                      auto:AutomationProperties.Name="Buscar jogo"/>
         </Grid>
 

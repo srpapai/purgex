@@ -10,6 +10,8 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using WinForms = System.Windows.Forms;
+using Drawing = System.Drawing;
 using System.Windows.Threading;
 using LibreHardwareMonitor.Hardware;
 
@@ -22,24 +24,24 @@ public partial class MainWindow : Window
     private readonly StressTester _stress;
     private readonly DispatcherTimer _timer;
 
-    // Troca de pÃ¡gina: dados caros nÃ£o sÃ£o refeitos ao alternar rapidamente entre abas.
+    // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
     private const double PageCacheSeconds = 15;
-    // PÃ¡ginas abertas antes do hardware ficar pronto sÃ£o inicializadas assim que a coleta termina.
+    // Páginas abertas antes do hardware ficar pronto são inicializadas assim que a coleta termina.
     private readonly HashSet<string> _pendingPageInit = new(StringComparer.OrdinalIgnoreCase);
     private bool _hardwareReady;
-    // HistÃ³rico de navegaÃ§Ã£o: voltar e avanÃ§ar (botÃµes laterais do mouse ou setas na barra).
+    // Histórico de navegação: voltar e avançar (botões laterais do mouse ou setas na barra).
     private readonly List<string> _pageHistory = new();
     private int _historyIndex = -1;
     private bool _restoringHistory;
-    // DiagnÃ³stico de sensores consulta registry + identidade do usuÃ¡rio: no mÃ¡ximo a cada 10 s.
+    // Diagnóstico de sensores consulta registry + identidade do usuário: no máximo a cada 10 s.
     private DateTime _cpuSensorCheckedAt = DateTime.MinValue;
 
-    // Placa de vÃ­deo
+    // Placa de vídeo
     private List<GpuInfo> _gpus { get => _perf.Gpus; set => _perf.Gpus = value; }
 
 
-    // Jogos (a pÃ¡gina mantÃ©m os dados de FPS; a janela reusa nome/Ã­ndices do hardware)
+    // Jogos (a página mantém os dados de FPS; a janela reusa nome/índices do hardware)
     private readonly AppSettings _settings = AppSettings.Load();
     private string _cpuName { get => _perf.CpuName; set => _perf.CpuName = value; }
     private string _gpuName { get => _perf.GpuName; set => _perf.GpuName = value; }
@@ -49,18 +51,19 @@ public partial class MainWindow : Window
     // Gargalo + overlay
     private readonly FrameMonitor _frames;
     private const int HotkeyId = 0x5245; // "RE"
+    private const int HotkeyIdKrats = 0x4B52; // "KR"
 
     // PURGEX BENCH
     private readonly BenchRenderer _bench;
     private CancellationTokenSource? _benchCts { get => _perf.BenchCts; set => _perf.BenchCts = value; }
 
     // PURGEX OTIMIZA / LIMPEZA
-    // As listas ficam na janela: dashboard e "Restaurar tudo" tambÃ©m as usam. Os controles recebem as mesmas instÃ¢ncias.
-    // Uma Ãºnica leitura das definiÃ§Ãµes: antes eram trÃªs chamadas idÃªnticas no arranque.
+    // As listas ficam na janela: dashboard e "Restaurar tudo" também as usam. Os controles recebem as mesmas instâncias.
+    // Uma única leitura das definições: antes eram três chamadas idênticas no arranque.
     private static readonly List<Tweak> TweakDefinitions = WindowsTweaks.All();
-    private readonly List<Tweak> _tweaks = TweakDefinitions.Where(t => t.Category == "Jogos").ToList(); // sÃ³ as definiÃ§Ãµes; o estado Ã© lido ao abrir a pÃ¡gina
+    private readonly List<Tweak> _tweaks = TweakDefinitions.Where(t => t.Category == "Jogos").ToList(); // só as definições; o estado é lido ao abrir a página
     private readonly List<Tweak> _cleanTweaks = TweakDefinitions.Where(t => t.Category == "Limpeza").ToList();
-    // Ajustes de sistema/desempenho (visualfx, serviÃ§os, recursos legados) ficam em OtimizaÃ§Ã£o, mas fora dos presets.
+    // Ajustes de sistema/desempenho (visualfx, serviços, recursos legados) ficam em Otimização, mas fora dos presets.
     private readonly List<Tweak> _systemTweaks = TweakDefinitions.Where(t => t.Category == "Sistema").ToList();
 
     // Stress de GPU (estilo FurMark)
@@ -80,7 +83,7 @@ public partial class MainWindow : Window
     private Brush Muted => (Brush)FindResource("Muted");
     private Brush Card => (Brush)FindResource("Card");
 
-    /// <summary>Ajusta o tamanho inicial Ã  Ã¡rea Ãºtil do monitor e centraliza nela.</summary>
+    /// <summary>Ajusta o tamanho inicial à área útil do monitor e centraliza nela.</summary>
     private void FitToWorkArea()
     {
         var work = SystemParameters.WorkArea;
@@ -98,7 +101,7 @@ public partial class MainWindow : Window
     {
         _showFirstRunGuide = showFirstRunGuide;
         InitializeComponent();
-        FitToWorkArea(); // 1320x840 nÃ£o cabe em notebook 1366x768: sem isto a barra ficava cortada
+        FitToWorkArea(); // 1320x840 não cabe em notebook 1366x768: sem isto a barra ficava cortada
         App.Mark("ctor: XAML + paginas");
         BuildNavRail();
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
@@ -106,8 +109,8 @@ public partial class MainWindow : Window
         ApplyContentFrame();
         ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
         App.Mark("ctor: navegacao + gates");
-        // PadrÃµes do build: sem-update.txt desativa; update-feed.txt aponta para outro repositÃ³rio.
-        // A escolha feita pelo usuÃ¡rio na pÃ¡gina AtualizaÃ§Ãµes sempre vence esses padrÃµes.
+        // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
+        // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;
         bool privateBuild = File.Exists(System.IO.Path.Combine(baseDir, "sem-update.txt"));
         string? buildFeed = null;
@@ -122,9 +125,56 @@ public partial class MainWindow : Window
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
         LicenseStatusText.Text = licenseNote ?? "";
         ThemeManager.Apply();
-        // Sensores primeiro: a navegaÃ§Ã£o inicial pode disparar LoadPageData, que usa _monitor.Rows.
+        // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
+        _mascot = new MascotWindow(_monitor);
+        if (_settings.MascotLeft.HasValue) _mascot.Left = _settings.MascotLeft.Value;
+        if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
+        if (_settings.MascotEnabled) _mascot.Show();
+        _mascot.Settings = _settings;
+        _mascot.ApplyAction = key =>
+        {
+            try
+            {
+                switch (key)
+                {
+                    case "highperf":
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powercfg.exe", "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
+                        { CreateNoWindow = true, UseShellExecute = false });
+                        return "Plano Alto desempenho ativado.";
+                    case "clean":
+                        NavigateToPage("PageClean");
+                        return "Abrindo Limpeza para liberar RAM/espaço.";
+                    case "sensors":
+                        NavigateToPage("PageSensors");
+                        return "Abrindo Sensores.";
+                    default:
+                        NavigateToPage("PageOptimize");
+                        return "Abrindo Otimização.";
+                }
+            }
+            catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
+        };
+        // Bandeja do sistema
+        try
+        {
+            _tray = new WinForms.NotifyIcon
+            {
+                Icon = new Drawing.Icon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")),
+                Text = "PURGEX",
+                Visible = true
+            };
+            var menu = new WinForms.ContextMenuStrip();
+            menu.Items.Add("Mostrar PURGEX", null, (_, _) => { Show(); Activate(); WindowState = WindowState.Normal; });
+            menu.Items.Add("Mostrar mascote", null, (_, _) => { if (_mascot != null) { _mascot.Show(); _mascot.Update(); } });
+            menu.Items.Add("Ocultar mascote", null, (_, _) => { _mascot?.Hide(); });
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add("Sair", null, (_, _) => ExitApplication());
+            _tray.ContextMenuStrip = menu;
+            _tray.DoubleClick += (_, _) => { Show(); Activate(); WindowState = WindowState.Normal; };
+        }
+        catch { }
         _frames = new FrameMonitor();
         _bench = new BenchRenderer();
         _stress = new StressTester();
@@ -182,7 +232,7 @@ public partial class MainWindow : Window
         };
         PageSystem.RefreshDrives = RefreshDrives;
         PageSystem.ReportButton.Click += BtnReport_Click;
-        PageSystem.Status = "Lendo informaÃ§Ãµes do sistemaâ€¦";
+        PageSystem.Status = "Lendo informações do sistema…";
         PageInteg.Monitor = _monitor;
 
         PageDash.Runtime = _perf;
@@ -208,7 +258,7 @@ public partial class MainWindow : Window
         PageUpdate.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; };
         PageUpdate.RestoreAllChanges = () => RestoreAllChangesAsync();
         PageUpdate.RefreshUpdatePage();
-        PageSensors.Status = "Detectando o hardwareâ€¦";
+        PageSensors.Status = "Detectando o hardware…";
 
         string page = string.IsNullOrWhiteSpace(startPage) ? "PageDash" : startPage;
         if (page == "PageDash")
@@ -219,7 +269,7 @@ public partial class MainWindow : Window
         }
         else if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
         {
-            // Marcar o RadioButton dispara Nav_Checked: visibilidade, tÃ­tulo, grupo da sidebar e dados da pÃ¡gina.
+            // Marcar o RadioButton dispara Nav_Checked: visibilidade, título, grupo da sidebar e dados da página.
             nav.IsChecked = true;
         }
         else
@@ -233,19 +283,19 @@ public partial class MainWindow : Window
         App.Mark("ctor: pagina inicial");
         SnapshotUsb();
         RefreshDrives();
-        if (page == "PageDash") TitlePage.Text = "VisÃ£o geral";
+        if (page == "PageDash") TitlePage.Text = "Visão geral";
         RecordPageVisit(page);
-        // UpdateDashboard() completo antes de Show() fazia Event Log, registry e SetupDi de forma sÃ­ncrona.
+        // UpdateDashboard() completo antes de Show() fazia Event Log, registry e SetupDi de forma síncrona.
         // Os dados chegam em LoadHardwareAsync e o timer atualiza a tela com calma depois de aberta.
 
-        // A janela aparece jÃ¡; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
+        // A janela aparece já; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
         Loaded += async (_, _) =>
         {
             await LoadHardwareAsync();
             if (AppSettings.LoadIssue.Length > 0)
-                Toast("ConfiguraÃ§Ã£o recuperada",
+                Toast("Configuração recuperada",
                       "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
-                      "O app comeÃ§ou com valores padrÃ£o; nada foi enviado para fora.", "î¢¹");
+                      "O app começou com valores padrão; nada foi enviado para fora.", "");
             if (CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
                                                 DateTime.UtcNow))
@@ -253,7 +303,7 @@ public partial class MainWindow : Window
             ShowFirstRunGuideOnce();
         };
 
-        // A limpeza automÃ¡tica de memÃ³ria pertence Ã  pÃ¡gina Limpeza, mas o timer deve iniciar no arranque.
+        // A limpeza automática de memória pertence à página Limpeza, mas o timer deve iniciar no arranque.
         PageClean.RestoreAutoCleanSettings();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -268,6 +318,7 @@ public partial class MainWindow : Window
             if (PageStress.IsVisible || TestRunning || _gpuBurnOn) PageStress.UpdatePanel();
             UpdateGpuLive();
             UpdateCpuSensorWarning();
+            _mascot?.Update();
             CollectDashSample();
             if (PageBottleneck.IsVisible || PageBottleneck.SessionActive) PageBottleneck.Update();
             if (PageBench.IsVisible) PageBench.UpdateLive();
@@ -279,8 +330,14 @@ public partial class MainWindow : Window
         StateChanged += (_, _) =>
         {
             bool max = WindowState == WindowState.Maximized;
-            Root.Margin = new Thickness(0); // MaximizeHook limita a janela Ã  Ã¡rea Ãºtil: nÃ£o hÃ¡ mais sobra de 7 px
-            BtnMax.Content = max ? "î¤£" : "î¤¢";
+            Root.Margin = new Thickness(0); // MaximizeHook limita a janela à área útil: não há mais sobra de 7 px
+            BtnMax.Content = max ? "" : "";
+        };
+        Closing += (_, e) =>
+        {
+            if (_exiting) return;
+            e.Cancel = true;
+            Hide();
         };
         Closed += (_, _) =>
         {
@@ -288,9 +345,19 @@ public partial class MainWindow : Window
             PageRepair.Shutdown();
             PageOverlay.Shutdown(); PageStress.Shutdown();
             PageBench.Shutdown(); PageOc.Shutdown();
+            if (_mascot != null)
+            {
+                _settings.MascotEnabled = _mascot.IsVisible;
+                _settings.MascotLeft = _mascot.Left;
+                _settings.MascotTop = _mascot.Top;
+                _settings.Save();
+                _mascot.Close();
+            }
+            if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
             _toast?.Close();
             _frames.Dispose();
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
+            UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdKrats);
             PageInteg.Shutdown();
             PageLauncher.Shutdown();
             PageNet.Cancel();
@@ -310,15 +377,15 @@ public partial class MainWindow : Window
                 var info = await Task.Run(SystemInfoCollector.Collect);
                 App.Mark("hw: sistema (WMI)");
                 PageSystem.SetCategories(info, 0);
-                PageSystem.Status = $"{Environment.MachineName} Â· {info.Count} categorias";
+                PageSystem.Status = $"{Environment.MachineName} \u00B7 {info.Count} categorias";
             }
-            catch (Exception ex) { PageSystem.Status = $"NÃ£o foi possÃ­vel ler as informaÃ§Ãµes do sistema: {ex.Message}"; }
+            catch (Exception ex) { PageSystem.Status = $"Não foi possível ler as informações do sistema: {ex.Message}"; }
         }
 
         async Task LoadSensors()
         {
             try { await _monitor.OpenAsync(); }
-            catch (Exception ex) { PageSensors.Status = $"Sensores indisponÃ­veis: {ex.Message}"; return; }
+            catch (Exception ex) { PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
             App.Mark($"hw: sensores (LHM {_monitor.OpenMs} ms)");
             _monitor.Refresh();
             UpdateCpuSensorWarning();
@@ -333,8 +400,8 @@ public partial class MainWindow : Window
             App.Mark("hw: gpu (DXGI/NVML/WMI)");
             PageGpu.SetGpus(_gpus);
 
-            // Dependem do nome da GPU/CPU. Gargalo/OC nÃ£o sÃ£o abertos aqui: ETW e NVML
-            // sÃ³ valem o custo quando o usuÃ¡rio entra nessas pÃ¡ginas (EnsurePageReady).
+            // Dependem do nome da GPU/CPU. Gargalo/OC não são abertos aqui: ETW e NVML
+            // só valem o custo quando o usuário entra nessas páginas (EnsurePageReady).
             InitGames();
             PageOverlay.Init();
             UpdateDashboard();
@@ -345,40 +412,40 @@ public partial class MainWindow : Window
         _hardwareReady = true;
         foreach (string page in _pendingPageInit.ToArray()) EnsurePageReady(page);
         _pendingPageInit.Clear();
-        // Se o diagnÃ³stico foi a pÃ¡gina inicial, repetir com os sensores jÃ¡ abertos.
+        // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
         if (_currentPage == "PageDiag") PageDiag.Reload();
-        // MemÃ³ria/discos/rede/controladores entram depois: o dashboard jÃ¡ estÃ¡ pronto e a leitura
-        // nÃ£o compete com WMI/NVML da abertura. A grade de sensores Ã© atualizada ao terminar.
+        // Memória/discos/rede/controladores entram depois: o dashboard já está pronto e a leitura
+        // não compete com WMI/NVML da abertura. A grade de sensores é atualizada ao terminar.
         _ = LoadExtendedSensorsAsync();
     }
 
     private async Task LoadExtendedSensorsAsync()
     {
         try { await _monitor.OpenExtendedAsync(); }
-        catch { return; } // sensores opcionais nÃ£o podem derrubar a janela
+        catch { return; } // sensores opcionais não podem derrubar a janela
         App.Mark($"hw: sensores estendidos ({_monitor.ExtendedOpenMs} ms)");
         _monitor.Refresh();
         PageSensors.AddMissingCategoryChips();
         PageSensors.UpdateStatus();
-        // O diagnÃ³stico lista as fontes: se estiver aberto, reflete tambÃ©m o grupo que chegou depois.
+        // O diagnóstico lista as fontes: se estiver aberto, reflete também o grupo que chegou depois.
         if (_currentPage == "PageDiag") PageDiag.Reload();
     }
 
     // ---------------- Sensores da CPU (PawnIO) ----------------
 
-    /// <summary>Mostra o aviso no menu quando temperatura/consumo da CPU nÃ£o respondem, com o motivo provÃ¡vel.</summary>
+    /// <summary>Mostra o aviso no menu quando temperatura/consumo da CPU não respondem, com o motivo provável.</summary>
     private void UpdateCpuSensorWarning(bool force = false)
     {
-        if (!_monitor.IsOpen) return; // ainda detectando: nÃ£o acusar falta de sensor antes da hora
+        if (!_monitor.IsOpen) return; // ainda detectando: não acusar falta de sensor antes da hora
         if (!force && (DateTime.Now - _cpuSensorCheckedAt).TotalSeconds < 10) return;
         _cpuSensorCheckedAt = DateTime.Now;
         var p = _monitor.DiagnoseCpuSensors();
         CpuSensorWarn.Visibility = p == SensorMonitor.CpuSensorProblem.None ? Visibility.Collapsed : Visibility.Visible;
         CpuSensorWarnText.Text = p switch
         {
-            SensorMonitor.CpuSensorProblem.NotElevated => "Sem permissÃ£o de administrador.",
+            SensorMonitor.CpuSensorProblem.NotElevated => "Sem permissão de administrador.",
             SensorMonitor.CpuSensorProblem.PawnIOMissing => "Falta o driver PawnIO.",
-            SensorMonitor.CpuSensorProblem.ReadFailed => "O driver nÃ£o respondeu.",
+            SensorMonitor.CpuSensorProblem.ReadFailed => "O driver não respondeu.",
             _ => ""
         };
     }
@@ -398,8 +465,8 @@ public partial class MainWindow : Window
                                                @"Microsoft\WindowsApps\winget.exe");
         if (!System.IO.File.Exists(winget))
         {
-            ThemedDialog.Show(why + "\n\nO instalador de pacotes do Windows (winget) nÃ£o foi encontrado neste PC. " +
-                            "Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e use o botÃ£o de novo, " +
+            ThemedDialog.Show(why + "\n\nO instalador de pacotes do Windows (winget) não foi encontrado neste PC. " +
+                            "Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e use o botão de novo, " +
                             "ou instale o PawnIO (autor: namazso) manualmente.",
                             "PURGEX", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
@@ -415,11 +482,11 @@ public partial class MainWindow : Window
         { UseShellExecute = true });
     }
 
-    // ---------------- Janela / navegaÃ§Ã£o ----------------
+    // ---------------- Janela / navegação ----------------
 
     /// <summary>
-    /// Enquadramento: em vez de esticar as linhas, o conteÃºdo fica centralizado numa largura
-    /// confortÃ¡vel. PreferÃªncia local; nÃ£o mexe em gates, ajustes nem backup do Windows.
+    /// Enquadramento: em vez de esticar as linhas, o conteúdo fica centralizado numa largura
+    /// confortável. Preferência local; não mexe em gates, ajustes nem backup do Windows.
     /// </summary>
     private void ApplyContentFrame()
     {
@@ -428,7 +495,7 @@ public partial class MainWindow : Window
         ContentFrame.MaxWidth = framed ? 1480 : 1600;
         BtnFrame.SetResourceReference(Control.ForegroundProperty, framed ? "Accent" : "Muted");
         BtnFrame.Opacity = framed ? 1 : 0.6;
-        BtnFrame.ToolTip = framed ? "ConteÃºdo enquadrado: clicar para ampliar" : "Enquadrar conteÃºdo";
+        BtnFrame.ToolTip = framed ? "Conteúdo enquadrado: clicar para ampliar" : "Enquadrar conteúdo";
     }
 
     private void BtnFrame_Click(object sender, RoutedEventArgs e)
@@ -438,10 +505,37 @@ public partial class MainWindow : Window
         ApplyContentFrame();
     }
 
+    public void MascotCelebrate(string msg)
+    {
+        if (_mascot == null) return;
+        if (!_mascot.IsVisible) { _mascot.Show(); }
+        _mascot.Celebrate(msg);
+    }
+
+    private void BtnMascot_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mascot == null) return;
+        if (_mascot.IsVisible) _mascot.Hide();
+        else
+        {
+            if (double.IsNaN(_mascot.Left)) { var w = SystemParameters.WorkArea; _mascot.Left = w.Right - _mascot.Width - 16; _mascot.Top = w.Bottom - _mascot.Height - 16; }
+            _mascot.Show();
+            _mascot.Update();
+        }
+        _settings.MascotEnabled = _mascot.IsVisible;
+        _settings.Save();
+    }
+
     private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Max_Click(object sender, RoutedEventArgs e)
         => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    public void ExitApplication()
+    {
+        _exiting = true;
+        Close();
+    }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
@@ -450,8 +544,8 @@ public partial class MainWindow : Window
         string page = (string)item.Tag;
         ShowPage(page);
 
-        // Abre a categoria da pÃ¡gina (ex.: quando o painel pula direto para o Benchmark)
-        // e mostra "CATEGORIA Â· pÃ¡gina" na barra de tÃ­tulo.
+        // Abre a categoria da página (ex.: quando o painel pula direto para o Benchmark)
+        // e mostra "CATEGORIA \u00B7 página" na barra de título.
         // Ignora icones e o pontinho de atualizacao (texto de 1 caractere): o titulo e o ultimo rotulo legivel.
         string name = item is ContentControl { Content: Panel panel }
             ? panel.Children.OfType<TextBlock>().LastOrDefault(t =>
@@ -460,14 +554,14 @@ public partial class MainWindow : Window
             && FindName(items[..^5]) is System.Windows.Controls.Primitives.ToggleButton group)
         {
             group.IsChecked = true;
-            name = $"{group.Content} Â· {name}";
+            name = $"{group.Content} \u00B7 {name}";
         }
         TitlePage.Text = name;
 
-        // Algumas pÃ¡ginas carregam dados sÃ³ quando abertas.
+        // Algumas páginas carregam dados só quando abertas.
         LoadPageData(page);
 
-        // O menu se recolhe assim que uma aÃ§Ã£o da esquerda Ã© escolhida.
+        // O menu se recolhe assim que uma ação da esquerda é escolhida.
         SetCurrentPage(page);
         SyncRailSelection(page);
         CancelSidebarHover();
@@ -476,8 +570,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// ETW/NVML/bitmap sÃ³ sÃ£o criados quando a pÃ¡gina abre. Se o hardware ainda estÃ¡ sendo lido,
-    /// o pedido fica pendente e Ã© atendido no fim de LoadHardwareAsync.
+    /// ETW/NVML/bitmap só são criados quando a página abre. Se o hardware ainda está sendo lido,
+    /// o pedido fica pendente e é atendido no fim de LoadHardwareAsync.
     /// </summary>
     private void EnsurePageReady(string page)
     {
@@ -494,11 +588,11 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Carrega os dados de uma pÃ¡gina ao abrir (tambÃ©m usado pelo --page= nos testes de UI).</summary>
+    /// <summary>Carrega os dados de uma página ao abrir (também usado pelo --page= nos testes de UI).</summary>
     private void LoadPageData(string page)
     {
-        // WMI, registry, SetupDi e Event Log nÃ£o precisam ser refeitos a cada clique nas mesmas abas.
-        // BotÃµes explÃ­citos de "Atualizar" chamam seus prÃ³prios mÃ©todos e ignoram este cache.
+        // WMI, registry, SetupDi e Event Log não precisam ser refeitos a cada clique nas mesmas abas.
+        // Botões explícitos de "Atualizar" chamam seus próprios métodos e ignoram este cache.
         if (_pageLoadedAt.TryGetValue(page, out DateTime loadedAt)
             && (DateTime.Now - loadedAt).TotalSeconds < PageCacheSeconds) return;
         _pageLoadedAt[page] = DateTime.Now;
@@ -526,7 +620,7 @@ public partial class MainWindow : Window
             case "PageStress": PageStress.RefreshHardware(); break;
             case "PageUpdate": PageUpdate.Init(); break;
         }
-        // Itens criados por DataTemplates (drivers seriais, limpeza) sÃ³ entram na Ã¡rvore quando a pÃ¡gina abre.
+        // Itens criados por DataTemplates (drivers seriais, limpeza) só entram na árvore quando a página abre.
         ApplyAdvancedMode(_settings.AdvancedMode, save: false);
     }
 
@@ -534,13 +628,13 @@ public partial class MainWindow : Window
     {
         foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageDiag, PageRepair, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
         {
-            // Atribuir Visibility invalida layout mesmo quando o valor Ã© o mesmo.
+            // Atribuir Visibility invalida layout mesmo quando o valor é o mesmo.
             Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
             if (p.Visibility != desired) p.Visibility = desired;
         }
     }
 
-    /// <summary>NavegaÃ§Ã£o usada pela VisÃ£o geral: marca o item da sidebar ou abre direto quando nÃ£o hÃ¡ item.</summary>
+    /// <summary>Navegação usada pela Visão geral: marca o item da sidebar ou abre direto quando não há item.</summary>
     private void NavigateToPage(string page)
     {
         if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
@@ -555,12 +649,12 @@ public partial class MainWindow : Window
         RecordPageVisit(page);
     }
 
-    // ---------------- Atalhos globais: Ctrl+F abre o filtro; Alt+setas navega o histÃ³rico ----------------
+    // ---------------- Atalhos globais: Ctrl+F abre o filtro; Alt+setas navega o histórico ----------------
 
-    /// <summary>Ctrl+F abre OtimizaÃ§Ã£o no filtro; Alt+â†/Alt+â†’ repetem os botÃµes de histÃ³rico.</summary>
+    /// <summary>Ctrl+F abre Otimização no filtro; Alt+←/Alt+→ repetem os botões de histórico.</summary>
     private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Alt+setas chegam como Key.System: a tecla real estÃ¡ em SystemKey.
+        // Alt+setas chegam como Key.System: a tecla real está em SystemKey.
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
         {
@@ -573,12 +667,12 @@ public partial class MainWindow : Window
         PageOptimize.FocusTweakSearch();
     }
 
-    // ---------------- HistÃ³rico: botÃµes laterais do mouse e setas da barra ----------------
+    // ---------------- Histórico: botões laterais do mouse e setas da barra ----------------
 
     private void BtnBack_Click(object sender, RoutedEventArgs e) => GoBack();
     private void BtnForward_Click(object sender, RoutedEventArgs e) => GoForward();
 
-    /// <summary>XButton1/2 existem em qualquer controle: captura no tÃºnel antes dos filtros da pÃ¡gina.</summary>
+    /// <summary>XButton1/2 existem em qualquer controle: captura no túnel antes dos filtros da página.</summary>
     private void Root_PreviewMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.XButton1)
@@ -627,7 +721,7 @@ public partial class MainWindow : Window
 
     private void RestoreHistoryPage(string page)
     {
-        // Marcar o botÃ£o da sidebar reaproveita Nav_Checked: tÃ­tulo, grupo, dados e recolhimento.
+        // Marcar o botão da sidebar reaproveita Nav_Checked: título, grupo, dados e recolhimento.
         if (CoreLogic.NavNameForPage(page) is string navName && FindName(navName) is RadioButton nav)
         {
             if (nav.IsChecked != true) { nav.IsChecked = true; return; }
@@ -663,13 +757,16 @@ public partial class MainWindow : Window
     private DateTime _lastVolumeEvent = DateTime.MinValue;
     private DispatcherTimer? _usbDebounce;
     private ToastWindow? _toast;
+    private MascotWindow? _mascot;
+    private bool _exiting;
+    private WinForms.NotifyIcon? _tray;
 
     private async void RefreshDrives()
     {
         _drives = await Task.Run(DriveMap.Read);
         PageSystem.SetDrives(_drives);
         long total = _drives.Sum(d => d.Total), free = _drives.Sum(d => d.Free);
-        PageSystem.SetDrivesSummary($"{_drives.Count} unidades Â· {DriveCard.Fmt(free)} livres de {DriveCard.Fmt(total)}");
+        PageSystem.SetDrivesSummary($"{_drives.Count} unidades \u00B7 {DriveCard.Fmt(free)} livres de {DriveCard.Fmt(total)}");
     }
 
     private void Toast(string title, string text, string icon)
@@ -703,7 +800,7 @@ public partial class MainWindow : Window
         }
         else if (ev == DBT_DEVNODES_CHANGED)
         {
-            // Chega vÃ¡rias vezes seguidas por dispositivo: espera assentar e compara com a lista anterior.
+            // Chega várias vezes seguidas por dispositivo: espera assentar e compara com a lista anterior.
             _usbDebounce ??= new DispatcherTimer(TimeSpan.FromMilliseconds(1500), DispatcherPriority.Normal, (_, _) =>
             {
                 _usbDebounce!.Stop();
@@ -723,16 +820,16 @@ public partial class MainWindow : Window
         {
             if (arrived && now.FirstOrDefault(d => d.Letter.Equals(l, StringComparison.OrdinalIgnoreCase)) is { } d)
                 Toast(d.Removable ? "Pendrive conectado" : "Unidade conectada",
-                      $"{d.Title} Â· {DriveCard.Fmt(d.Free)} livres de {DriveCard.Fmt(d.Total)}" + (d.Disk.Length > 0 ? $"\n{d.Disk}" : ""), "î¢Ž");
+                      $"{d.Title} \u00B7 {DriveCard.Fmt(d.Free)} livres de {DriveCard.Fmt(d.Total)}" + (d.Disk.Length > 0 ? $"\n{d.Disk}" : ""), "");
             else if (!arrived)
             {
                 var old = before.FirstOrDefault(d => d.Letter.Equals(l, StringComparison.OrdinalIgnoreCase));
-                Toast("Unidade removida", old != null ? $"{old.Title} pode ser desconectada." : $"{l} removida.", "î¢Ž");
+                Toast("Unidade removida", old != null ? $"{old.Title} pode ser desconectada." : $"{l} removida.", "");
             }
         }
         _drives = now;
 
-        // Discos fÃ­sicos (lista abaixo dos cartÃµes) tambÃ©m mudam com pendrive/HD externo.
+        // Discos físicos (lista abaixo dos cartões) também mudam com pendrive/HD externo.
         await PageSystem.RefreshStorageNodeAsync();
         if (PageSystem.StorageVisible) RefreshDrives();
     }
@@ -747,13 +844,13 @@ public partial class MainWindow : Window
         var removed = _usbPresent.Values.Where(d => !present.ContainsKey(d.InstanceId)).ToList();
         _usbPresent = present;
         if (PageMakerPorts.IsVisible) PageMakerPorts.Reload();
-        if (PageMakerDrv.IsVisible) PageMakerDrv.RefreshDevices(); // placa plugada/removida: atualiza o diagnÃ³stico
+        if (PageMakerDrv.IsVisible) PageMakerDrv.RefreshDevices(); // placa plugada/removida: atualiza o diagnóstico
 
-        // Pendrives jÃ¡ geram aviso de unidade: nÃ£o repete com o nome genÃ©rico "armazenamento em massa".
+        // Pendrives já geram aviso de unidade: não repete com o nome genérico "armazenamento em massa".
         bool volumeJustNow = (DateTime.Now - _lastVolumeEvent).TotalSeconds < 4;
         static bool Storage(UsbDevice d) => d.Name.Contains("Mass Storage", StringComparison.OrdinalIgnoreCase) ||
                                             d.Name.Contains("Armazenamento", StringComparison.OrdinalIgnoreCase);
-        // Um dispositivo composto (ex.: Arduino Leonardo) gera vÃ¡rios registros: anuncia o mais descritivo.
+        // Um dispositivo composto (ex.: Arduino Leonardo) gera vários registros: anuncia o mais descritivo.
         static UsbDevice? Best(List<UsbDevice> l) =>
             l.FirstOrDefault(d => d.Port != null) ?? l.FirstOrDefault(d => d.Maker != null) ??
             l.FirstOrDefault(d => !d.Name.Contains("Composite", StringComparison.OrdinalIgnoreCase) &&
@@ -762,12 +859,12 @@ public partial class MainWindow : Window
         added = added.Where(d => !Storage(d)).ToList();
         removed = removed.Where(d => !Storage(d)).ToList();
         if (!volumeJustNow && Best(added) is { } a)
-            Toast("Dispositivo USB conectado", a.Name + (a.Maker != null && !a.Name.Contains(a.Maker) ? $" Â· {a.Maker}" : ""), "î¢Ž");
+            Toast("Dispositivo USB conectado", a.Name + (a.Maker != null && !a.Name.Contains(a.Maker) ? $" \u00B7 {a.Maker}" : ""), "");
         else if (!volumeJustNow && Best(removed) is { } r)
-            Toast("Dispositivo USB desconectado", r.Name, "î¢Ž");
+            Toast("Dispositivo USB desconectado", r.Name, "");
     }
 
-    // ---------------- Placa de vÃ­deo ----------------
+    // ---------------- Placa de vídeo ----------------
 
     private void UpdateGpuLive()
     {
@@ -776,8 +873,8 @@ public partial class MainWindow : Window
         {
             var load = _monitor.Rows.FirstOrDefault(r => r.Hardware == _gpus[0].Name && r.Type == SensorType.Load
                                                           && r.Name == "GPU Core");
-            SideGpuTemp.Text = MainGpuTemp() is float t ? $"{t:0.#} Â°C" : "â€”";
-            SideGpuLoad.Text = load?.RawValue is float l ? $"{l:0} %" : "â€”";
+            SideGpuTemp.Text = MainGpuTemp() is float t ? $"{t:0.#} °C" : "—";
+            SideGpuLoad.Text = load?.RawValue is float l ? $"{l:0} %" : "—";
         }
         PageGpu.UpdateLive();
     }
@@ -794,7 +891,7 @@ public partial class MainWindow : Window
     }
     // ---------------- PURGEX BENCH ----------------
 
-    /// <summary>Nunca mexe na memÃ³ria enquanto algo intenso estÃ¡ rodando (jogo, benchmark ou stress test).</summary>
+    /// <summary>Nunca mexe na memória enquanto algo intenso está rodando (jogo, benchmark ou stress test).</summary>
     private bool IsPerformanceWorkloadRunning(out string reason)
     {
         if (_stress.Running) { reason = "teste de estresse de CPU em andamento"; return true; }
@@ -806,7 +903,7 @@ public partial class MainWindow : Window
         return false;
     }
 
-    /// <summary>Procura qualquer janela visÃ­vel que ocupe o monitor onde estÃ¡, nÃ£o sÃ³ a que estÃ¡ em primeiro plano.</summary>
+    /// <summary>Procura qualquer janela visível que ocupe o monitor onde está, não só a que está em primeiro plano.</summary>
     private static bool FullscreenWindowIsActive()
     {
         try
@@ -816,7 +913,7 @@ public partial class MainWindow : Window
             {
                 if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return true; // ignora ocultas/minimizadas
                 GetWindowThreadProcessId(hwnd, out uint pid);
-                if (pid == Environment.ProcessId) return true; // a prÃ³pria janela do PURGEX/overlay
+                if (pid == Environment.ProcessId) return true; // a própria janela do PURGEX/overlay
                 if (!GetWindowRect(hwnd, out var r)) return true;
 
                 IntPtr monitor = MonitorFromWindow(hwnd, 2); // MONITOR_DEFAULTTONEAREST
@@ -840,7 +937,7 @@ public partial class MainWindow : Window
     private bool RequireAdmin()
     {
         if (SensorMonitor.IsElevated) return true;
-        ThemedDialog.Show("Esta aÃ§Ã£o precisa do PURGEX aberto como administrador.", "PURGEX",
+        ThemedDialog.Show("Esta ação precisa do PURGEX aberto como administrador.", "PURGEX",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
     }
@@ -853,8 +950,9 @@ public partial class MainWindow : Window
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
         System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.AddHook(HotkeyHook);
         System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.AddHook(MaximizeHook);
-        // Ctrl + Shift + O, sem repetiÃ§Ã£o ao segurar
+        // Ctrl + Shift + O, sem repetição ao segurar
         RegisterHotKey(hwnd, HotkeyId, 0x0002 | 0x0004 | 0x4000, 0x4F);
+        RegisterHotKey(hwnd, HotkeyIdKrats, 0x0002 | 0x0004 | 0x4000, 0x4B); // Ctrl+Shift+K
     }
 
     // ---- Maximizar sem cobrir a barra de tarefas (em qualquer lado da tela e em qualquer monitor) ----
@@ -871,7 +969,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Sem borda nativa, o Windows maximiza a janela para a tela inteira e a barra de tarefas (principalmente em cima ou
-    /// nas laterais) cobre parte dela. Aqui a Ã¡rea mÃ¡xima passa a ser a Ã¡rea Ãºtil do monitor onde a janela estÃ¡.
+    /// nas laterais) cobre parte dela. Aqui a área máxima passa a ser a área útil do monitor onde a janela está.
     /// </summary>
     private IntPtr MaximizeHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -898,6 +996,14 @@ public partial class MainWindow : Window
         if (msg == 0x0312 && wParam.ToInt32() == HotkeyId) // WM_HOTKEY
         {
             PageOverlay.Toggle();
+            handled = true;
+        }
+        else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdKrats)
+        {
+            if (_mascot != null)
+            {
+                if (_mascot.IsVisible) _mascot.Hide(); else { _mascot.Show(); _mascot.Update(); }
+            }
             handled = true;
         }
         else if (msg == 0x0219) // WM_DEVICECHANGE

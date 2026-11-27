@@ -391,7 +391,7 @@ public static class RepairTools
                         var info = await ReadServiceAsync(name, ct).ConfigureAwait(false);
                         lines.Add(info is null
                             ? $"{name}: não encontrado"
-                            : $"{name}: {StatusPt(info.Status)} · {StartPt(info.StartType)}");
+                            : $"{name}: {StatusPt(info.Status)} \u00B7 {StartPt(info.StartType)}");
                     }
                     return string.Join("\n", lines);
                 }
@@ -442,7 +442,7 @@ public static class RepairTools
             var info = await ReadServiceAsync(name, ct).ConfigureAwait(false);
             lines.Add(info is null
                 ? $"{name}: não encontrado"
-                : $"{name}: {StatusPt(info.Status)} · {StartPt(info.StartType)}");
+                : $"{name}: {StatusPt(info.Status)} \u00B7 {StartPt(info.StartType)}");
         }
         string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string sd = Path.Combine(windows, "SoftwareDistribution");

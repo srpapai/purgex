@@ -51,7 +51,7 @@ public sealed class CorsairBackend : ILightBackend
     {
         Backend = this, Id = d.Id,
         Name = string.IsNullOrWhiteSpace(d.Model) ? d.TypeName : d.Model,
-        Detail = $"Corsair · {d.TypeName} · {d.LedCount} LEDs",
+        Detail = $"Corsair \u00B7 {d.TypeName} \u00B7 {d.LedCount} LEDs",
         LedX = d.LedX, Native = d,
     }).ToList();
 
@@ -205,11 +205,11 @@ public sealed class OpenRgbBackend : ILightBackend
                 list.Add(new LightDevice
                 {
                     Backend = this, Id = id, Name = name,
-                    Detail = $"OpenRGB · {(string.IsNullOrWhiteSpace(vendor) ? "—" : vendor)} · {leds} LEDs",
+                    Detail = $"OpenRGB \u00B7 {(string.IsNullOrWhiteSpace(vendor) ? "—" : vendor)} \u00B7 {leds} LEDs",
                     LedX = x,
                 });
             }
-            return (list, $"conectado (protocolo {_proto}) · {list.Count} dispositivo(s) com LEDs de {count}.");
+            return (list, $"conectado (protocolo {_proto}) \u00B7 {list.Count} dispositivo(s) com LEDs de {count}.");
         }
         catch (Exception ex)
         {
@@ -313,7 +313,7 @@ public sealed class RazerChromaBackend : ILightBackend
             if (string.IsNullOrEmpty(_uri)) return (list, "o Razer Synapse respondeu, mas não abriu a sessão do Chroma. Ative o Chroma Connect no Synapse.");
             _lastBeat = Environment.TickCount64;
             foreach (var (key, name) in Kinds)
-                list.Add(new LightDevice { Backend = this, Id = key, Name = name, Detail = "Razer Chroma · cor única (se você tiver este tipo de dispositivo)", LedX = new[] { 0.0 } });
+                list.Add(new LightDevice { Backend = this, Id = key, Name = name, Detail = "Razer Chroma \u00B7 cor única (se você tiver este tipo de dispositivo)", LedX = new[] { 0.0 } });
             return (list, "conectado ao Razer Synapse (Chroma). A lista mostra as categorias; as que você não tem simplesmente não reagem.");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

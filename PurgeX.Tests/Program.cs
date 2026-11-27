@@ -820,10 +820,10 @@ internal static class Program
 
         r.Test("Filtro rapido: contador e estado sem resultados", () =>
         {
-            Assert.Equal("34 ajustes · 2 programas", CoreLogic.TweakFilterStatusText(34, 2, false));
+            Assert.Equal("34 ajustes \u00B7 2 programas", CoreLogic.TweakFilterStatusText(34, 2, false));
             Assert.Equal("1 resultado", CoreLogic.TweakFilterStatusText(1, 0, true));
             Assert.Equal("3 resultados", CoreLogic.TweakFilterStatusText(1, 2, true));
-            Assert.Equal("0 resultados · limpe a busca", CoreLogic.TweakFilterStatusText(0, 0, true));
+            Assert.Equal("0 resultados \u00B7 limpe a busca", CoreLogic.TweakFilterStatusText(0, 0, true));
         });
 
         r.Test("Filtro rapido: nenhum alvo de registry na busca", () =>
