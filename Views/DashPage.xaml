@@ -346,8 +346,10 @@
                             <!-- Saúde do PC (como "Rewards"): lista de verificação + ação -->
                             <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="22,20">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13"
-                                            Margin="0,14,0,0" Click="DashOptimize_Click"/>
+                                    <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                        <Button Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13" Click="DashOptimize_Click"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="20,9" Margin="0,8,0,0" Click="BtnExportReport_Click"/>
+                                    </StackPanel>
                                     <StackPanel>
                                         <TextBlock Text="Saúde do PC" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
                                         <TextBlock x:Name="DashHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>

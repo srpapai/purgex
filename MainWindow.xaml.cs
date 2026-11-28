@@ -1070,7 +1070,7 @@ public partial class MainWindow : Window
 
     // ---------------- Busca global ----------------
 
-    private sealed record SearchCommand(string Title, string Detail, string Page);
+    private sealed record SearchCommand(string Title, string Detail, string Page, string? TweakTitle = null);
 
     private static readonly SearchCommand[] SearchCommands =
     {
@@ -1118,12 +1118,23 @@ public partial class MainWindow : Window
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => FilterSearch(SearchBox.Text);
 
+    private List<SearchCommand>? _tweakSearchCommands;
+
     private void FilterSearch(string query)
     {
         query = (query ?? "").Trim();
         var items = string.IsNullOrWhiteSpace(query)
             ? SearchCommands.ToList()
             : SearchCommands.Where(c => (c.Title + " " + c.Detail).Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (query.Length >= 2)
+        {
+            _tweakSearchCommands ??= WindowsTweaks.All()
+                .Select(t => new SearchCommand(t.Title, "Otimização · ajuste", "PageOptimize", t.Title))
+                .GroupBy(c => c.Title, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .ToList();
+            items.AddRange(_tweakSearchCommands.Where(c => c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)));
+        }
         SearchResults.ItemsSource = items;
         if (items.Count > 0) SearchResults.SelectedIndex = 0;
     }
@@ -1134,6 +1145,8 @@ public partial class MainWindow : Window
         CloseSearch();
         if (cmd.Page == "__support__") { BtnCopySupportReport_Click(this, new RoutedEventArgs()); return; }
         NavigateToPage(cmd.Page);
+        if (!string.IsNullOrWhiteSpace(cmd.TweakTitle) && cmd.Page == "PageOptimize")
+            PageOptimize.FocusTweak(cmd.TweakTitle);
     }
 
     private void SearchResults_MouseDoubleClick(object sender, MouseButtonEventArgs e) => RunSearchCommand(SearchResults.SelectedItem as SearchCommand);

@@ -176,6 +176,18 @@ public partial class OptimizePage : UserControl
         }));
     }
 
+    /// <summary>Busca global: navega para otimização e filtra pelo nome do ajuste.</summary>
+    public void FocusTweak(string tweakTitle)
+    {
+        if (TweakSearch is null) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            TweakSearch.Text = tweakTitle ?? "";
+            TweakSearch.Focus();
+            TweakSearch.CaretIndex = TweakSearch.Text.Length;
+        }));
+    }
+
     private void TweakSearch_KeyUp(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
@@ -495,11 +507,21 @@ public partial class OptimizePage : UserControl
         if (!ConfirmImpact(profile.Name, tweaks, note))
             return "Cancelado.";
 
+        var (totalB, availB) = Optimizer.MemoryStatus();
         var failed = ApplyPreset(tweaks, $"Perfil {profile.Name}");
+        var (totalA, availA) = Optimizer.MemoryStatus();
         int restart = tweaks.Count(t => t.NeedsRestart);
+        string beforeAfter = "";
+        if (totalB > 0 && totalA > 0)
+        {
+            double usedB = (totalB - availB) / 1073741824.0;
+            double usedA = (totalA - availA) / 1073741824.0;
+            double totalG = totalA / 1073741824.0;
+            beforeAfter = $" RAM: {usedB:0.0}→{usedA:0.0}/{totalG:0.0} GB.";
+        }
         string status = failed.Count == 0
-            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + " Você pode desfazer em 'Desfazer última ação'."
-            : $"{tweaks.Count - failed.Count} ajustes aplicados, {failed.Count} falharam ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + " Veja detalhes em Otimização.";
+            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + beforeAfter + " Você pode desfazer em 'Desfazer última ação'."
+            : $"{tweaks.Count - failed.Count} ajustes aplicados, {failed.Count} falharam ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + beforeAfter + " Veja detalhes em Otimização.";
         PresetStatus.Text = status;
         AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", $"Perfil {profile.Name}", status);
         RefreshChangeHistory();

@@ -137,6 +137,26 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private void DashBench_Click(object sender, RoutedEventArgs e) => Runtime.NavigateTo("PageBench");
     private void DashOptimize_Click(object sender, RoutedEventArgs e) => Runtime.NavigateTo("PageOptimize");
 
+    private void BtnExportReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = "purgex-relatorio-suporte.txt",
+                Filter = "Texto|*.txt"
+            };
+            if (dlg.ShowDialog() != true) return;
+            string report = SupportReport.Capture(Runtime?.Settings != null ? "Visão geral" : "—");
+            System.IO.File.WriteAllText(dlg.FileName, report, System.Text.Encoding.UTF8);
+            BeginnerStatus.Text = "Relatório de suporte exportado (sanitizado).";
+        }
+        catch (Exception ex)
+        {
+            BeginnerStatus.Text = "Falha ao exportar relatório: " + ex.Message;
+        }
+    }
+
     private void DashGo_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string page }) return;
