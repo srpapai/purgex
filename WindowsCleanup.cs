@@ -14,6 +14,10 @@ public sealed class CleanupItem : INotifyPropertyChanged
     public bool NeedsAdmin { get; init; }
     public bool Dangerous { get; init; }
 
+    public string SafetyBadge => Dangerous ? "Irreversível" : "Seguro";
+    public string AdminBadge => NeedsAdmin ? "Precisa de administrador" : "";
+    public string ExtraBadge => Id == "thumbcache" ? "Fecha Explorer" : "";
+
     private long _sizeBytes;
     public long SizeBytes
     {
@@ -56,7 +60,7 @@ public static class WindowsCleanup
             Description = "Temporários do sistema. Seguro de remover.",
             NeedsAdmin = true, Selected = true },
         new CleanupItem { Id = "thumbcache", Title = "Cache de miniaturas e ícones",
-            Description = "Miniaturas de imagens/vídeos e cache de ícones. O Windows recria conforme necessário (primeira abertura fica mais lenta).",
+            Description = "Miniaturas de imagens e ícones. O Windows recria depois. O Explorer pode fechar e abrir de novo.",
             NeedsAdmin = false, Selected = true },
         new CleanupItem { Id = "wer", Title = "Relatórios de erro do Windows (WER)",
             Description = "Relatórios de travamento de programas e do sistema. Seguro de remover.",

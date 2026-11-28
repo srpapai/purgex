@@ -18,6 +18,7 @@ public partial class CleanPage : UserControl
     private DispatcherTimer? _autoCleanTimer;
     private bool _maintRunning;
     private CancellationTokenSource? _maintCts;
+    private bool _sizesCalculated;
 
     public CleanPage() => InitializeComponent();
 
@@ -44,6 +45,7 @@ public partial class CleanPage : UserControl
         if (CleanupList != null && CleanupList.ItemsSource == null)
             CleanupList.ItemsSource = _cleanupItems;
         RestoreAutoCleanSettings();
+        if (!_sizesCalculated) _ = CalcSizesQuietAsync();
     }
 
     /// <summary>Restaura as opções de limpeza automática e inicia o timer. Chamado no arranque e ao abrir Limpeza.</summary>
@@ -83,10 +85,10 @@ public partial class CleanPage : UserControl
     // ---------------- Manutenção (sfc / DISM) ----------------
 
     private async void BtnSfc_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("SFC /scannow", "sfc /scannow", BtnSfc, "SFC /SCANNOW");
+        await RunMaintenanceAsync("Verificação de arquivos do Windows", "sfc /scannow", BtnSfc, "VERIFICAR ARQUIVOS DO WINDOWS");
 
     private async void BtnDism_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("DISM /RestoreHealth", "DISM /Online /Cleanup-Image /RestoreHealth", BtnDism, "DISM RESTOREHEALTH");
+        await RunMaintenanceAsync("Reparo da imagem do Windows", "DISM /Online /Cleanup-Image /RestoreHealth", BtnDism, "REPARAR IMAGEM DO WINDOWS");
 
     private void BtnMaintCancel_Click(object sender, RoutedEventArgs e)
     {
@@ -292,18 +294,22 @@ public partial class CleanPage : UserControl
 
     private void BtnRestartExplorer_Click(object sender, RoutedEventArgs e)
     {
+        var r = ThemedDialog.Show("Reiniciar o Explorer?\n\nA área de trabalho vai piscar por alguns segundos e janelas/pastas abertas podem fechar.", "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (r != MessageBoxResult.Yes) return;
         try
         {
             foreach (var p in Process.GetProcessesByName("explorer")) try { p.Kill(); } catch { }
             System.Threading.Thread.Sleep(500);
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
-            QuickCleanStatus.Text = "Explorer reiniciado (cache de ícones recriado).";
+            QuickCleanStatus.Text = "Explorer reiniciado.";
         }
         catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
     }
 
     private void BtnEmptyRecycle_Click(object sender, RoutedEventArgs e)
     {
+        var r = ThemedDialog.Show("Esvaziar a lixeira de todos os discos?\n\nIsso apaga definitivamente os arquivos da lixeira. Não dá para desfazer.", "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (r != MessageBoxResult.Yes) return;
         try
         {
             long freeBefore = ReadyFreeBytes();
@@ -325,8 +331,8 @@ public partial class CleanPage : UserControl
 
     private void BtnClearRestorePoints_Click(object sender, RoutedEventArgs e)
     {
-        var r = ThemedDialog.Show("Remover todos os pontos de restauração (exceto o mais recente)?",
-                                "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        var r = ThemedDialog.Show("Remover todos os pontos de restauração do sistema?\n\nIsso libera espaço, mas você não poderá voltar a um estado anterior do Windows. Não dá para desfazer.",
+                                "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (r != MessageBoxResult.Yes) return;
         try
         {
@@ -368,28 +374,49 @@ public partial class CleanPage : UserControl
 
     // ---------------- Limpeza de arquivos do Windows ----------------
 
+    private async Task CalcSizesQuietAsync()
+    {
+        if (_sizesCalculated) return;
+        try
+        {
+            CleanupStatus.Text = "Calculando espaço...";
+            var progress = new Progress<string>(s => CleanupStatus.Text = s);
+            await WindowsCleanup.CalculateSizesAsync(_cleanupItems, progress);
+            _sizesCalculated = true;
+        }
+        catch { /* cálculo silencioso */ }
+    }
+
     private async void BtnCalcCleanup_Click(object sender, RoutedEventArgs e)
     {
         BtnCalcCleanup.IsEnabled = false;
-        CleanupStatus.Text = "Calculando tamanhos…";
+        CleanupStatus.Text = "Calculando espaço…";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
         await WindowsCleanup.CalculateSizesAsync(_cleanupItems, progress);
+        _sizesCalculated = true;
         BtnCalcCleanup.IsEnabled = true;
         long total = _cleanupItems.Where(i => i.Selected).Sum(i => i.SizeBytes);
-        CleanupStatus.Text = $"Tamanho selecionado: {total / 1048576.0:N0} MB. Revise os itens perigosos antes de limpar.";
+        CleanupStatus.Text = $"Espaço estimado nos itens selecionados: {total / 1048576.0:N0} MB.";
+    }
+
+    private void BtnCleanRecommended_Click(object sender, RoutedEventArgs e)
+    {
+        CleanupRecommended_Click(sender, e);
+        BtnCleanCleanup_Click(sender, e);
     }
 
     private async void BtnCleanCleanup_Click(object sender, RoutedEventArgs e)
     {
         var sel = _cleanupItems.Where(i => i.Selected).ToList();
         if (sel.Count == 0) { CleanupStatus.Text = "Nenhum item selecionado."; return; }
-        if (sel.Any(i => i.Dangerous))
-        {
-            var r = ThemedDialog.Show("Os itens selecionados incluem ações irreversíveis (Lixeira, dumps, Windows.old). Continuar?",
-                                    "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
-        }
+        long est = sel.Sum(i => i.SizeBytes);
+        string estText = est > 0 ? $"{est / 1048576.0:N0} MB estimados" : "tamanho ainda não calculado";
+        var dangerous = sel.Where(i => i.Dangerous).Select(i => i.Title).ToList();
+        string warn = dangerous.Count > 0 ? $"\n\nIrreversíveis: {string.Join(", ", dangerous)}.\nEsses itens não podem ser desfeitos." : "";
+        var r = ThemedDialog.Show($"Limpar {sel.Count} item(ns) selecionado(s)?\nEstimativa: {estText}.{warn}\n\nArquivos em uso podem ser ignorados.", "PURGEX LIMPEZA", MessageBoxButton.YesNo, dangerous.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Question);
+        if (r != MessageBoxResult.Yes) return;
         BtnCleanCleanup.IsEnabled = false;
+        if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = false;
         BtnCleanCleanup.Content = "LIMPANDO…";
         CleanupStatus.Text = "Limpando…";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
@@ -399,6 +426,7 @@ public partial class CleanPage : UserControl
         long freeAfter = ReadyFreeBytes();
         var (ramTotalA, ramAvailA) = Optimizer.MemoryStatus();
         BtnCleanCleanup.IsEnabled = true;
+        if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
         long freedMb = result.FreedBytes / 1048576;
         CleanupStatus.Text = $"Liberados: {freedMb:N0} MB \u00B7 {result.Errors} erro(s). " + string.Join(" ", result.Messages);
@@ -420,7 +448,16 @@ public partial class CleanPage : UserControl
 
     private void CleanupSelectAll_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var it in _cleanupItems) it.Selected = true;
+        foreach (var it in _cleanupItems) it.Selected = !it.Dangerous;
+        CleanupStatus.Text = "Itens seguros marcados. Itens irreversíveis ficaram desmarcados para sua segurança.";
+    }
+
+    private void CleanupRecommended_Click(object sender, RoutedEventArgs e)
+    {
+        var recommended = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "temp_user", "temp_windows", "thumbcache", "wer", "wu_cache", "do_cache", "browser_cache" };
+        foreach (var it in _cleanupItems) it.Selected = recommended.Contains(it.Id);
+        CleanupStatus.Text = "Itens recomendados marcados. Revise a lista e clique em “Limpar selecionados”.";
     }
 
     private void CleanupSelectNone_Click(object sender, RoutedEventArgs e)
