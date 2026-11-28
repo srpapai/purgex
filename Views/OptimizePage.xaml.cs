@@ -141,6 +141,13 @@ public partial class OptimizePage : UserControl
         }
     }
 
+    private void ChkShowAdvancedOpt_Changed(object sender, RoutedEventArgs e)
+    {
+        bool show = ChkShowAdvancedOpt?.IsChecked == true;
+        if (AdvancedTopButtons != null) AdvancedTopButtons.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (AdvancedSearchBorder != null) AdvancedSearchBorder.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     /// <summary>Alterna só a densidade visual: nenhum ajuste é lido, escrito ou restaurado aqui.</summary>
     private void BtnCompact_Click(object sender, RoutedEventArgs e)
     {
