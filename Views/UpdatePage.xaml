@@ -14,9 +14,9 @@
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource PrimaryButton}" Content="VERIFICAR AGORA"
-                                        Padding="20,9" Click="BtnUpdateCheck_Click"/>
+                                        Padding="20,9" Click="BtnUpdateCheck_Click" auto:AutomationProperties.Name="Verificar atualizações agora"/>
                                 <Button x:Name="BtnUpdateSite" Style="{StaticResource OutlineButton}" Content="PÁGINA DE VERSÕES"
-                                        Padding="16,9" Margin="8,0,0,0" Click="BtnUpdateSite_Click"/>
+                                        Padding="16,9" Margin="8,0,0,0" Click="BtnUpdateSite_Click" auto:AutomationProperties.Name="Abrir página de versões"/>
                             </StackPanel>
                         </Grid>
 
@@ -74,7 +74,7 @@
                             <StackPanel>
                                 <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource Label}"/>
                                 <CheckBox x:Name="ChkAutoUpdate" Content="Verificar atualização ao abrir o PURGEX"
-                                          Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12"/>
+                                          Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12" auto:AutomationProperties.Name="Verificar atualização ao abrir o PURGEX"/>
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -91,7 +91,7 @@
                                     </ComboBox>
                                 </Grid>
                                 <CheckBox x:Name="ChkUpdateNotify" Content="Avisar quando houver versão nova"
-                                          Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed"/>
+                                          Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" auto:AutomationProperties.Name="Avisar quando houver versão nova"/>
                             </StackPanel>
                         </Border>
 
@@ -111,9 +111,9 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBox x:Name="TxtUpdateFeed" auto:AutomationProperties.Name="Endereço do feed de atualizações" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                             <Button x:Name="BtnSaveFeed" Grid.Column="1" Style="{StaticResource OutlineButton}"
-                                                    Content="SALVAR" Padding="16,9" Click="BtnSaveFeed_Click"/>
+                                                    Content="SALVAR" Padding="16,9" Click="BtnSaveFeed_Click" auto:AutomationProperties.Name="Salvar canal de atualização"/>
                                             <Button x:Name="BtnOfficialFeed" Grid.Column="2" Style="{StaticResource OutlineButton}"
-                                                    Content="USAR OFICIAL" Padding="16,9" Margin="8,0,0,0" Click="BtnOfficialFeed_Click"/>
+                                                    Content="USAR OFICIAL" Padding="16,9" Margin="8,0,0,0" Click="BtnOfficialFeed_Click" auto:AutomationProperties.Name="Usar canal oficial de atualização"/>
                                         </Grid>
                                         <TextBlock x:Name="UpdFeedHint" Foreground="{DynamicResource Faint}" FontSize="11"
                                                    TextWrapping="Wrap" Margin="0,8,0,0"/>
@@ -128,7 +128,7 @@
                                         </TextBlock>
                                         <CheckBox x:Name="ChkLocalUpdates" Content="Ativar instalação por arquivo local"
                                                   Checked="LocalPref_Changed" Unchecked="LocalPref_Changed" Margin="0,0,0,10"
-                                                  AutomationProperties.AutomationId="ChkLocalUpdates"/>
+                                                  AutomationProperties.AutomationId="ChkLocalUpdates" auto:AutomationProperties.Name="Ativar instalação por arquivo local"/>
                                         <Grid Margin="0,0,0,10">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -138,7 +138,7 @@
                                                      Margin="0,0,8,0" AutomationProperties.AutomationId="TxtLocalRoot"/>
                                             <Button x:Name="BtnLocalRootSave" Grid.Column="1" Style="{StaticResource OutlineButton}"
                                                     Content="SALVAR PASTA" Padding="16,9" Click="BtnLocalRootSave_Click"
-                                                    AutomationProperties.AutomationId="BtnLocalRootSave"/>
+                                                    AutomationProperties.AutomationId="BtnLocalRootSave" auto:AutomationProperties.Name="Salvar pasta de pacotes locais"/>
                                         </Grid>
                                         <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
                                                    Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
@@ -147,14 +147,14 @@
                                         <StackPanel Orientation="Horizontal">
                                             <Button x:Name="BtnLocalScan" Style="{StaticResource OutlineButton}"
                                                     Content="PROCURAR PACOTE LOCAL" Padding="16,9" Click="BtnLocalScan_Click"
-                                                    AutomationProperties.AutomationId="BtnLocalScan"/>
+                                                    AutomationProperties.AutomationId="BtnLocalScan" auto:AutomationProperties.Name="Procurar pacote local"/>
                                             <Button x:Name="BtnLocalOpenFolder" Style="{StaticResource OutlineButton}"
                                                     Content="ABRIR PASTA" Padding="16,9" Margin="8,0,0,0" Click="BtnLocalOpenFolder_Click"
-                                                    AutomationProperties.AutomationId="BtnLocalOpenFolder"/>
+                                                    AutomationProperties.AutomationId="BtnLocalOpenFolder" auto:AutomationProperties.Name="Abrir pasta de pacotes locais"/>
                                             <Button x:Name="BtnLocalInstall" Style="{StaticResource PrimaryButton}"
                                                     Content="INSTALAR PACOTE LOCAL" Padding="16,9" Margin="8,0,0,0"
                                                     IsEnabled="False" Click="BtnLocalInstall_Click"
-                                                    AutomationProperties.AutomationId="BtnLocalInstall"/>
+                                                    AutomationProperties.AutomationId="BtnLocalInstall" auto:AutomationProperties.Name="Instalar pacote local"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -167,7 +167,7 @@
                                     <StackPanel>
                                         <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
                                         <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e temperatura alta da CPU"
-                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10"/>
+                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e temperatura alta da CPU"/>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="Avisar se a CPU passar de" Foreground="{DynamicResource Muted}" FontSize="13"
                                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -191,10 +191,10 @@
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <Button x:Name="BtnRestoreAllChanges" Style="{StaticResource OutlineButton}"
                                                     Content="RESTAURAR TUDO" Padding="16,9" Click="BtnRestoreAllChanges_Click"
-                                                    ToolTip="Volta todos os ajustes registrados ao estado anterior. Pode levar alguns segundos."/>
+                                                    ToolTip="Volta todos os ajustes registrados ao estado anterior. Pode levar alguns segundos." auto:AutomationProperties.Name="Restaurar todas as alterações registradas"/>
                                             <Button x:Name="BtnClearChangeHistory" Style="{StaticResource OutlineButton}"
                                                     Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"
-                                                    ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado."/>
+                                                    ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado." auto:AutomationProperties.Name="Limpar histórico de alterações"/>
                                         </StackPanel>
                                         <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
                                     </StackPanel>

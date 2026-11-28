@@ -34,6 +34,7 @@ public partial class NetPage : UserControl
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         BtnNetTest.Content = "CANCELAR";
+        System.Windows.Automation.AutomationProperties.SetName(BtnNetTest, "Cancelar teste de rede");
         NetCards.ItemsSource = null;
         NoNetText.Visibility = Visibility.Collapsed;
         NetProgress.ScaleX = 0;
@@ -61,6 +62,7 @@ public partial class NetPage : UserControl
             _cts?.Dispose();
             _cts = null;
             BtnNetTest.Content = "TESTAR";
+        System.Windows.Automation.AutomationProperties.SetName(BtnNetTest, "Testar rede");
         }
     }
 }

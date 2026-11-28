@@ -161,6 +161,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             foreach (var m in group)
             {
                 var cb = new CheckBox { Content = m.Label, Tag = m.Key, IsChecked = OvShow.Contains(m.Key), Margin = new Thickness(0, 0, 18, 6) };
+                System.Windows.Automation.AutomationProperties.SetName(cb, "Mostrar " + m.Label);
                 cb.Click += (_, _) =>
                 {
                     if (cb.IsChecked == true) OvShow.Add(m.Key); else OvShow.Remove(m.Key);

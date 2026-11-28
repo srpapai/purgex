@@ -54,10 +54,10 @@
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource Label}"/>
                                 <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <Button x:Name="BtnCalcCleanup" Style="{StaticResource OutlineButton}" Content="CALCULAR ESPAÇO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnCalcCleanup_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="RECOMENDADO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="CleanupRecommended_Click" ToolTip="Marca só os itens seguros recomendados."/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="MARCAR SEGUROS" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="CleanupSelectAll_Click" ToolTip="Marca só itens seguros. Itens irreversíveis ficam desmarcados."/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="CleanupSelectNone_Click"/>
+                                    <Button x:Name="BtnCalcCleanup" Style="{StaticResource OutlineButton}" Content="CALCULAR ESPAÇO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnCalcCleanup_Click" auto:AutomationProperties.Name="Calcular espaço para limpeza"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="RECOMENDADO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="CleanupRecommended_Click" ToolTip="Marca só os itens seguros recomendados." auto:AutomationProperties.Name="Selecionar itens recomendados para limpeza"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="MARCAR SEGUROS" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="CleanupSelectAll_Click" ToolTip="Marca só itens seguros. Itens irreversíveis ficam desmarcados." auto:AutomationProperties.Name="Marcar itens seguros para limpeza"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="CleanupSelectNone_Click" auto:AutomationProperties.Name="Desmarcar itens de limpeza"/>
                                 </WrapPanel>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
@@ -100,8 +100,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <WrapPanel Margin="0,12,0,0">
-                                <Button x:Name="BtnCleanRecommended" Style="{StaticResource PrimaryButton}" Content="LIMPAR RECOMENDADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanRecommended_Click" ToolTip="Limpa os itens seguros recomendados."/>
-                                <Button x:Name="BtnCleanCleanup" Style="{StaticResource OutlineButton}" Content="LIMPAR SELECIONADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanCleanup_Click" ToolTip="Remove somente os itens marcados na lista. Arquivos em uso podem ser ignorados."/>
+                                <Button x:Name="BtnCleanRecommended" Style="{StaticResource PrimaryButton}" Content="LIMPAR RECOMENDADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanRecommended_Click" ToolTip="Limpa os itens seguros recomendados." auto:AutomationProperties.Name="Limpar itens recomendados"/>
+                                <Button x:Name="BtnCleanCleanup" Style="{StaticResource OutlineButton}" Content="LIMPAR SELECIONADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanCleanup_Click" ToolTip="Remove somente os itens marcados na lista. Arquivos em uso podem ser ignorados." auto:AutomationProperties.Name="Limpar itens selecionados"/>
                             </WrapPanel>
                             <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0,10,0,0"/>
                             <Border x:Name="CleanupResultCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
@@ -125,18 +125,18 @@
                             <TextBlock Text="Seguras" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,6"/>
                             <WrapPanel Margin="0,0,0,8">
                                 <Button Style="{StaticResource OutlineButton}" Content="LIMPAR DNS" Padding="12,7" Margin="0,0,8,8" Click="BtnFlushDns_Click"
-                                        ToolTip="Limpa o cache de nomes DNS. Não apaga senhas, histórico nem arquivos."/>
+                                        ToolTip="Limpa o cache de nomes DNS. Não apaga senhas, histórico nem arquivos." auto:AutomationProperties.Name="Limpar cache DNS"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="LIMPAR ÁREA DE TRANSFERÊNCIA" Padding="12,7" Margin="0,0,8,8" Click="BtnClearClipboard_Click"
-                                        ToolTip="Apaga o conteúdo atual da área de transferência."/>
+                                        ToolTip="Apaga o conteúdo atual da área de transferência." auto:AutomationProperties.Name="Limpar área de transferência"/>
                             </WrapPanel>
                             <TextBlock Text="Com cuidado (pede confirmação)" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,0,6"/>
                             <WrapPanel>
                                 <Button Style="{StaticResource OutlineButton}" Content="REINICIAR EXPLORER" Padding="12,7" Margin="0,0,8,8" Click="BtnRestartExplorer_Click"
-                                        ToolTip="Fecha e reabre o Explorer. Janelas/pastas abertas podem fechar."/>
+                                        ToolTip="Fecha e reabre o Explorer. Janelas/pastas abertas podem fechar." auto:AutomationProperties.Name="Reiniciar Explorer"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="ESVAZIAR LIXEIRA" Padding="12,7" Margin="0,0,8,8" Click="BtnEmptyRecycle_Click"
-                                        ToolTip="Apaga definitivamente os arquivos da lixeira."/>
+                                        ToolTip="Apaga definitivamente os arquivos da lixeira." auto:AutomationProperties.Name="Esvaziar lixeira"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="LIMPAR PONTOS DE RESTAURAÇÃO" Padding="12,7" Margin="0,0,8,8" Click="BtnClearRestorePoints_Click"
-                                        ToolTip="Remove pontos de restauração do sistema. Não dá para desfazer."/>
+                                        ToolTip="Remove pontos de restauração do sistema. Não dá para desfazer." auto:AutomationProperties.Name="Limpar pontos de restauração"/>
                             </WrapPanel>
                             <TextBlock x:Name="QuickCleanStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
@@ -160,9 +160,9 @@
                                 </Border>
                             </Grid>
                             <WrapPanel>
-                                <Button x:Name="BtnSfc" Style="{StaticResource OutlineButton}" Content="VERIFICAR ARQUIVOS DO WINDOWS" Padding="12,7" Margin="0,0,8,8" Click="BtnSfc_Click" ToolTip="Verifica e tenta reparar arquivos do sistema (SFC)."/>
-                                <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="REPARAR IMAGEM DO WINDOWS" Padding="12,7" Margin="0,0,8,8" Click="BtnDism_Click" ToolTip="Repara a imagem do Windows (DISM). Pode demorar mais."/>
-                                <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click"/>
+                                <Button x:Name="BtnSfc" Style="{StaticResource OutlineButton}" Content="VERIFICAR ARQUIVOS DO WINDOWS" Padding="12,7" Margin="0,0,8,8" Click="BtnSfc_Click" ToolTip="Verifica e tenta reparar arquivos do sistema (SFC)." auto:AutomationProperties.Name="Verificar arquivos do Windows"/>
+                                <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="REPARAR IMAGEM DO WINDOWS" Padding="12,7" Margin="0,0,8,8" Click="BtnDism_Click" ToolTip="Repara a imagem do Windows (DISM). Pode demorar mais." auto:AutomationProperties.Name="Reparar imagem do Windows"/>
+                                <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click" auto:AutomationProperties.Name="Cancelar manutenção do sistema"/>
                             </WrapPanel>
                             <Expander Header="Mostrar detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
                                 <ScrollViewer x:Name="MaintLogScroll" MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">

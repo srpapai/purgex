@@ -35,11 +35,11 @@
                 </Grid.ColumnDefinitions>
                 <WrapPanel x:Name="RepairFilterChips" VerticalAlignment="Center">
                     <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Todas" Tag="Todas"
-                                 IsChecked="True" Checked="Filter_Checked"/>
-                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Conectividade" Tag="Conectividade" Checked="Filter_Checked"/>
-                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Dispositivos" Tag="Dispositivos" Checked="Filter_Checked"/>
-                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Windows" Tag="Windows" Checked="Filter_Checked"/>
-                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Reversíveis" Tag="Reversíveis" Checked="Filter_Checked"/>
+                                 IsChecked="True" Checked="Filter_Checked" auto:AutomationProperties.Name="Filtrar todas as ferramentas"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Conectividade" Tag="Conectividade" Checked="Filter_Checked" auto:AutomationProperties.Name="Filtrar conectividade"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Dispositivos" Tag="Dispositivos" Checked="Filter_Checked" auto:AutomationProperties.Name="Filtrar dispositivos"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Windows" Tag="Windows" Checked="Filter_Checked" auto:AutomationProperties.Name="Filtrar Windows"/>
+                    <RadioButton Style="{StaticResource Chip}" GroupName="RepairFilter" Content="Reversíveis" Tag="Reversíveis" Checked="Filter_Checked" auto:AutomationProperties.Name="Filtrar ferramentas reversíveis"/>
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="FilterCount" Text="15 de 15" Foreground="{DynamicResource Faint}"
@@ -69,7 +69,8 @@
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingStackPanel.IsVirtualizing="True"
-                         VirtualizingStackPanel.VirtualizationMode="Recycling">
+                         VirtualizingStackPanel.VirtualizationMode="Recycling"
+                         auto:AutomationProperties.Name="Lista de ferramentas de correção">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <VirtualizingStackPanel/>
@@ -153,12 +154,12 @@
                         <WrapPanel Grid.Row="6" Margin="0,10,0,0">
                             <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)"
                                     Padding="14,7" Margin="0,0,6,0" Click="BtnRepairRun_Click"
-                                    ToolTip="Executa somente a ferramenta selecionada."/>
+                                    ToolTip="Executa somente a ferramenta selecionada." auto:AutomationProperties.Name="Confirmar execução da ferramenta selecionada"/>
                             <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="REVERTER (R)"
                                     Padding="12,7" Margin="0,0,6,0" Click="BtnRepairRevert_Click"
-                                    ToolTip="Volta serviços e adaptadores ao estado da última correção."/>
+                                    ToolTip="Volta serviços e adaptadores ao estado da última correção." auto:AutomationProperties.Name="Reverter última correção"/>
                             <Button x:Name="BtnRepairCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR"
-                                    Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False"/>
+                                    Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False" auto:AutomationProperties.Name="Cancelar correção em andamento"/>
                         </WrapPanel>
                     </Grid>
                 </Border>
@@ -168,7 +169,7 @@
         <!-- Status + log recolhível: o log não rouba altura da lista -->
         <StackPanel Grid.Row="3" Margin="0,12,0,0">
             <TextBlock x:Name="RepairStatus" Text="Nenhuma ferramenta executada." TextWrapping="Wrap"
-                       Foreground="{DynamicResource Muted}" FontSize="12"/>
+                       Foreground="{DynamicResource Muted}" FontSize="12" auto:AutomationProperties.Name="Status da correção"/>
             <Expander Header="Registro do que foi feito" Style="{StaticResource SectionExpander}" IsExpanded="False" Margin="0,10,0,0">
                 <TextBox x:Name="RepairLog" auto:AutomationProperties.Name="Registro das correções" IsReadOnly="True" AcceptsReturn="True" Height="124"
                          FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="NoWrap"

@@ -90,6 +90,7 @@ public partial class AppsPage : UserControl
 
         _appsBusy = true; _appsStop = false;
         BtnAppsInstall.Content = "PARAR";
+        System.Windows.Automation.AutomationProperties.SetName(BtnAppsInstall, "Parar instalação de apps");
         foreach (var a in sel) a.Status = "Na fila.";
         int ok = 0, done = 0;
         var failed = new List<string>();
@@ -115,6 +116,7 @@ public partial class AppsPage : UserControl
         AppInstaller.ApplyInstalled(_installApps, await Task.Run(AppInstaller.InstalledNames));
         _appsBusy = false;
         BtnAppsInstall.Content = "INSTALAR SELECIONADOS";
+        System.Windows.Automation.AutomationProperties.SetName(BtnAppsInstall, "Instalar apps selecionados");
         BtnAppsInstall.IsEnabled = true;
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
                           (failed.Count > 0 ? $" Não foi possível instalar: {string.Join(", ", failed)}." : "") +

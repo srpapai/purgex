@@ -646,7 +646,7 @@ public void Init()
         bool full = (CheckedTag(DiskScanPanel) ?? "quick") == "full";
         if (full)
         {
-            var confirm = MessageBox.Show(
+            var confirm = ThemedDialog.Show(
                 "A verificação completa lê toda a unidade e pode levar horas.\n\nVocê pode cancelar a qualquer momento. Deseja continuar?",
                 "PURGEX - Verificação de disco",
                 MessageBoxButton.YesNo,
