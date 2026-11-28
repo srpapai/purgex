@@ -82,20 +82,23 @@ public partial class StressPage : System.Windows.Controls.UserControl
         {
             string why = SensorMonitor.IsPawnIOInstalled
                 ? ""
-                : "\n\nCausa provável: o driver PawnIO não está instalado. Instale com:\n" +
-                  "winget install namazso.PawnIO\ne reabra o PURGEX.";
-            var r = ThemedDialog.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
-                                    "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
-                                    "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                : "\n\nPossível causa: o driver PawnIO não está instalado. Você pode instalar pelo terminal com: winget install namazso.PawnIO e depois reabrir o PurgeX.";
+            var r = ThemedDialog.Show("Não encontrei o sensor de temperatura da CPU. Sem ele, o corte automático por temperatura da CPU não vai funcionar.\n\nDeseja continuar mesmo assim?" + why,
+                                    "PURGEX - Teste de estresse", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
         if (gpu && Runtime.MainGpuTemp() == null)
         {
-            var r = ThemedDialog.Show("Nenhum sensor de temperatura da GPU foi encontrado, então o corte automático " +
-                                    "por temperatura da GPU NÃO funcionará. Continuar mesmo assim?",
-                                    "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var r = ThemedDialog.Show("Não encontrei o sensor de temperatura da GPU. Sem ele, o corte automático por temperatura da GPU não vai funcionar.\n\nDeseja continuar mesmo assim?",
+                                    "PURGEX - Teste de estresse", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
+
+        string selected = string.Join(", ", new[] { cpu ? "CPU" : null, ram ? "RAM" : null, gpu ? "GPU" : null }.Where(x => x != null)!);
+        var confirm = ThemedDialog.Show(
+            $"Iniciar teste de estresse em: {selected}?\n\nO teste usa carga alta e pode aquecer o PC. Ele para automaticamente ao atingir o limite de temperatura.",
+            "PURGEX - Teste de estresse", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
 
         double fraction = double.Parse(CheckedTag(RamFractionPanel) ?? "0.6", CultureInfo.InvariantCulture);
 
@@ -136,7 +139,8 @@ public partial class StressPage : System.Windows.Controls.UserControl
 
     private void StopStress(string reason)
     {
-        if (Runtime.TestRunning) Runtime.AddEvent("", "Stress test", reason, reason.StartsWith("ABORTADO") ? "abortado" : "ok");
+        bool aborted = reason.StartsWith("ABORTADO") || reason.StartsWith("Teste interrompido");
+        if (Runtime.TestRunning) Runtime.AddEvent("", "Stress test", reason, aborted ? "abortado" : "ok");
         if (!Runtime.TestRunning) return;
         var errors = _stress.MemoryErrors;
         var passes = _stress.MemoryPasses;
@@ -149,13 +153,16 @@ public partial class StressPage : System.Windows.Controls.UserControl
         {
             Runtime.Burn.Stop();
             Runtime.GpuBurnOn = false;
-            // "Pontuação" no estilo FurMark: frames renderizados e FPS médio.
             gpuSummary = $" \u00B7 GPU: {Runtime.Burn.Frames:N0} frames, média {Runtime.Burn.AverageFps:0} FPS, temp. máx. {_gpuMaxTemp:0.#} °C";
         }
         SetStressControls(running: false);
 
-        bool aborted = reason.StartsWith("ABORTADO");
-        SetStatus(aborted ? "Abortado" : "Parado", alert: aborted);
+        string statusText = aborted ? "Abortado" : reason.StartsWith("Concluído") ? "Concluído" : "Parado";
+        SetStatus(statusText, alert: aborted);
+        if (StressPageStatus != null)
+            StressPageStatus.Text = aborted ? "Teste interrompido por segurança. Veja o registro para detalhes."
+                : reason.StartsWith("Concluído") ? "Teste concluído."
+                : "Teste parado.";
         Log($"{reason} \u00B7 duração {DateTime.Now - _stressStart:hh\\:mm\\:ss}" +
             (hadCpu ? $" \u00B7 CPU temp. máx. {_stressMaxTemp:0.#} °C" : "") +
             (hadRam ? $" \u00B7 RAM {passes} passes, {errors} erros" : "") + gpuSummary);
@@ -165,11 +172,16 @@ public partial class StressPage : System.Windows.Controls.UserControl
     {
         BtnStress.Content = running ? "PARAR" : "INICIAR";
         BtnStress.Style = (Style)FindResource(running ? "OutlineButton" : "PrimaryButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnStress, running ? "Parar teste de estresse" : "Iniciar teste de estresse");
         ChkCpu.IsEnabled = ChkRam.IsEnabled = ChkGpu.IsEnabled = !running;
         RamFractionPanel.IsEnabled = !running && ChkRam.IsChecked == true;
         GpuOptions.IsEnabled = GpuTempLimit.IsEnabled = !running && ChkGpu.IsChecked == true;
         TempLimit.IsEnabled = TxtDuration.IsEnabled = !running;
         Runtime.SetSidebarStress(running ? "rodando" : "parado");
+        if (StressPageStatus != null)
+            StressPageStatus.Text = running
+                ? "Teste em execução. O teste para automaticamente se atingir o limite de temperatura."
+                : StressPageStatus.Text;
     }
 
     /// <summary>Alerta = cartão invertido (branco com texto preto).</summary>
@@ -234,13 +246,13 @@ public partial class StressPage : System.Windows.Controls.UserControl
                 : "—";
 
             if (_stress.Running && temp >= _tempLimit)
-                StopStress($"ABORTADO: CPU a {temp:0.#} °C atingiu o limite de {_tempLimit:0} °C");
+                StopStress($"Teste interrompido: CPU atingiu {temp:0.#} °C (limite {_tempLimit:0} °C).");
             else if (Runtime.GpuBurnOn && gTemp >= _gpuTempLimit)
-                StopStress($"ABORTADO: GPU a {gTemp:0.#} °C atingiu o limite de {_gpuTempLimit:0} °C");
+                StopStress($"Teste interrompido: GPU atingiu {gTemp:0.#} °C (limite {_gpuTempLimit:0} °C).");
             else if (_stress.MemoryErrors > 0)
-                StopStress($"ABORTADO: {_stress.MemoryErrors} erros de memória detectados");
+                StopStress($"Teste interrompido: {_stress.MemoryErrors} erro(s) de memória detectado(s).");
             else if (Runtime.GpuBurnOn && !Runtime.Burn.Running)
-                StopStress(Runtime.Burn.Error != null ? $"ABORTADO: falha na GPU ({Runtime.Burn.Error})"
+                StopStress(Runtime.Burn.Error != null ? $"Teste interrompido: problema na GPU ({Runtime.Burn.Error})"
                                                : "Janela da GPU fechada pelo usuário");
             else if (_stressDuration > TimeSpan.Zero && elapsed >= _stressDuration)
                 StopStress("Concluído (tempo esgotado)");
