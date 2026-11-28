@@ -34,7 +34,7 @@ public partial class DisksPage : UserControl
                     ? $"{cards.Count} disco(s) \u00B7 nenhum problema encontrado \u00B7 lido às {DateTime.Now:HH:mm:ss}"
                     : $"{cards.Count} disco(s) \u00B7 {bad} precisa(m) de atenção \u00B7 lido às {DateTime.Now:HH:mm:ss}";
         }
-        catch (Exception ex) { DiskHealthStatus.Text = "Falhou: " + ex.Message; }
+        catch (Exception ex) { DiskHealthStatus.Text = "Não foi possível ler os discos: " + ex.Message; }
         finally
         {
             _busy = false;

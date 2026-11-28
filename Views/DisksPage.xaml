@@ -7,7 +7,7 @@
                 <StackPanel Margin="0,0,160,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Discos" Style="{StaticResource H1}"/>
-                    <TextBlock x:Name="DiskHealthStatus" Text="Saúde, desgaste e temperatura de cada disco" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DiskHealthStatus" Text="Veja a saúde, temperatura e uso dos seus discos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnDiskRefresh" Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="18,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDiskRefresh_Click"/>
@@ -75,8 +75,7 @@
             </ItemsControl>
 
             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                Os dados vêm do Windows (S.M.A.R.T. e API de armazenamento) e dos sensores do disco. Pendrives e alguns HDs externos
-                não informam saúde. O veredito é uma estimativa: faça backup de qualquer disco com aviso, não só dos críticos.
+                Alguns pendrives ou HDs externos não informam saúde. Se algum disco mostrar aviso, faça backup.
             </TextBlock>
         </StackPanel>
     </ScrollViewer>
