@@ -90,9 +90,13 @@ public partial class MascotWindow : Window
         InitializeComponent();
         try
         {
+            var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+            Drawing.Icon? icon = System.IO.File.Exists(iconPath)
+                ? new Drawing.Icon(iconPath)
+                : Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? AppContext.BaseDirectory);
             _tray = new WinForms.NotifyIcon
             {
-                Icon = new Drawing.Icon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")),
+                Icon = icon ?? Drawing.SystemIcons.Application,
                 Visible = true,
                 Text = "Krats"
             };
