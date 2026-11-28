@@ -382,12 +382,14 @@ public partial class OptimizePage : UserControl
         HistoryStatus.Text = "Histórico limpo. Os ajustes atuais não foram alterados.";
     }
 
-    private void BtnUndoLastAction_Click(object sender, RoutedEventArgs e)
+    private void BtnUndoLastAction_Click(object sender, RoutedEventArgs e) => UndoLastAction();
+
+    public string UndoLastAction()
     {
-        if (Settings.ActionHistory.Count == 0) { RefreshActionHistory(); return; }
+        if (Settings.ActionHistory.Count == 0) { RefreshActionHistory(); return "Nenhuma ação para desfazer."; }
         var last = Settings.ActionHistory[^1];
         string msg = CoreLogic.BuildUndoConfirmation(last.Name, last.When, last.States.Count);
-        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return "Cancelado.";
         try
         {
             var failed = new List<string>();
@@ -406,15 +408,19 @@ public partial class OptimizePage : UserControl
             Settings.Save();
             RefreshTweakLists();
             RefreshActionHistory();
-            HistoryStatus.Text = failed.Count == 0
+            string status = failed.Count == 0
                 ? $"Ação \"{last.Name}\" desfeita."
                 : $"Ação \"{last.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
+            HistoryStatus.Text = status;
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer ação", last.Name);
+            return status;
         }
         catch (Exception ex)
         {
-            HistoryStatus.Text = $"Falhou: {ex.Message}";
+            string status = $"Falhou: {ex.Message}";
+            HistoryStatus.Text = status;
             AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
+            return status;
         }
     }
 

@@ -55,6 +55,8 @@ public sealed class PerfRuntime
     public Func<string> ApplyBeginnerPreset { get; set; } = () => "";
     /// <summary>Aplica um perfil de otimização por id (games/editing/normal/aggressive).</summary>
     public Func<string, string> ApplyOptimizationProfile { get; set; } = _ => "";
+    /// <summary>Desfaz a última ação de otimização.</summary>
+    public Func<string> UndoLastAction { get; set; } = () => "";
 
     /// <summary>Temperatura do núcleo da GPU principal (dedicada).</summary>
     public float? MainGpuTemp()

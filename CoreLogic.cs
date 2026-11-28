@@ -660,6 +660,49 @@ public static class CoreLogic
     public static OptimizationProfile? GetOptimizationProfile(string? id) =>
         OptimizationProfiles.FirstOrDefault(p => p.Id.Equals(id ?? "", StringComparison.OrdinalIgnoreCase));
 
+    private static readonly Dictionary<string, string> LegacyTweakTitles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["gamemode"] = "Modo de Jogo",
+        ["gamedvr"] = "Desativar Game DVR",
+        ["hags"] = "Agendamento de GPU por hardware (HAGS)",
+        ["windowed"] = "Otimizações para jogos em janela",
+        ["mouse"] = "Desligar aceleração do mouse",
+        ["power"] = "Plano de energia: Alto desempenho",
+        ["telemetry"] = "Desativar telemetria",
+        ["advertising"] = "Desativar ID de publicidade",
+        ["activity"] = "Desativar histórico de atividades",
+        ["tips"] = "Desativar dicas e sugestões",
+        ["visualfx"] = "Desempenho visual",
+        ["backgroundapps"] = "Desativar apps em segundo plano",
+        ["hibernation"] = "Desativar hibernação",
+        ["compactos"] = "Compactar o SO (CompactOS)",
+    };
+
+    public static string GetTweakTitle(string id)
+    {
+        var spec = OptimizationAdditions.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        if (spec != null) return spec.Title;
+        return LegacyTweakTitles.TryGetValue(id, out var t) ? t : id;
+    }
+
+    public static (int count, string[] highlights, string impact, string noTouch) GetProfileUiSummary(string profileId)
+    {
+        var p = GetOptimizationProfile(profileId);
+        if (p == null) return (0, Array.Empty<string>(), "", "");
+        var highlights = p.TweakIds.Take(6).Select(GetTweakTitle).ToArray();
+        string impact = p.Id switch
+        {
+            "normal" => "Seguro · Reversível · Sem reinício esperado",
+            "games" => "Seguro · Reversível · Foco em jogos",
+            "editing" => "Seguro · Reversível · Foco em criação",
+            "aggressive" => "Seguro · Reversível · Alguns ajustes podem pedir reinício",
+            _ => "Reversível"
+        };
+        string noTouch = "Não mexe em BIOS, drivers, Defender, UAC, Windows Update" +
+            (p.Id == "aggressive" ? ", hibernação ou CompactOS." : ".");
+        return (p.TweakIds.Length, highlights, impact, noTouch);
+    }
+
     /// <summary>Verifica se uma janela ocupa o monitor onde está (jogo em tela cheia/sem bordas).</summary>
     public static bool IsFullscreen(int width, int height, int monitorWidth, int monitorHeight, int tolerance = 8)
     {

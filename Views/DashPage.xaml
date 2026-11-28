@@ -77,11 +77,23 @@
                                             <RadioButton x:Name="ProfileNormal" GroupName="OptProfile" Content="Uso normal" Tag="normal" Style="{StaticResource Chip}" Margin="0,0,8,8" IsChecked="True" Checked="Profile_Checked"/>
                                             <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked"/>
                                         </WrapPanel>
-                                        <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                        <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="O que vai mudar" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                <TextBlock x:Name="ProfileChanges" Text="—" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="O que não mexe" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
                                         <StackPanel Orientation="Horizontal">
                                             <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
                                                     Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click"/>
+                                            <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
+                                                    Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click"/>
                                         </StackPanel>
+                                        <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

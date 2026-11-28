@@ -222,6 +222,7 @@ public partial class MainWindow : Window
                 _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) || result.StartsWith("Perfil", StringComparison.Ordinal) ? "idle" : "done");
                 return result;
             },
+            UndoLastAction = () => PageOptimize.UndoLastAction(),
         };
         App.Mark("ctor: servicos");
         PageSensors.Monitor = _monitor;

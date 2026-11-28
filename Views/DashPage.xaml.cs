@@ -8,7 +8,11 @@ namespace PurgeX;
 
 public partial class DashPage : System.Windows.Controls.UserControl
 {
-    public DashPage() => InitializeComponent();
+    public DashPage()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => { UpdateProfileSummary(_selectedProfileId); UpdateLastProfileStatus(); };
+    }
 
     public PerfRuntime Runtime { get; set; } = null!;
 
@@ -174,6 +178,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _selectedProfileId = id;
         var profile = CoreLogic.GetOptimizationProfile(id);
         if (ProfileDesc != null && profile != null) ProfileDesc.Text = profile.Description;
+        UpdateProfileSummary(id);
+    }
+
+    private void UpdateProfileSummary(string profileId)
+    {
+        if (ProfileImpact == null || ProfileChanges == null || ProfileNoTouch == null) return;
+        var (count, highlights, impact, noTouch) = CoreLogic.GetProfileUiSummary(profileId);
+        ProfileImpact.Text = impact;
+        ProfileChanges.Text = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
+        ProfileNoTouch.Text = noTouch;
     }
 
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
@@ -188,6 +202,29 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateBeginnerBadge();
         }
         UpdateBeginnerRecommendation();
+        UpdateLastProfileStatus();
+    }
+
+    private void BtnUndoProfile_Click(object sender, RoutedEventArgs e)
+    {
+        string result = Runtime.UndoLastAction();
+        if (result is "Cancelado." or "") return;
+        BeginnerStatus.Text = result;
+        _beginnerStatus = result;
+        UpdateLastProfileStatus();
+        UpdateBeginnerBadge();
+    }
+
+    private void UpdateLastProfileStatus()
+    {
+        if (LastProfileStatus == null) return;
+        var last = Runtime?.Settings?.ActionHistory?.LastOrDefault();
+        if (last == null)
+        {
+            LastProfileStatus.Text = "Nenhum perfil/ação aplicado ainda.";
+            return;
+        }
+        LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
     }
 
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
@@ -242,6 +279,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         UpdateDashComponents(mem);
         UpdateDashRings(mem);
         UpdateBeginnerIndicators(mem);
+        UpdateLastProfileStatus();
         if (full) UpdateDashScores();
         // Recalcular a lista também nos ciclos curtos: o "hoje" dos eventos vira "dd/MM" após a meia-noite.
         ShowEvents();
