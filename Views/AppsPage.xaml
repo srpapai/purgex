@@ -7,13 +7,7 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,250,0">
-                    <Grid Margin="0,0,0,6">
-                        <Border Style="{StaticResource IconTile}">
-                            <TextBlock Text="A" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                       Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
-                    </Grid>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
                     <TextBlock Text="Os essenciais depois de formatar o PC &#183; versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
@@ -55,19 +49,8 @@
                                                                          auto:AutomationProperties.Name="{Binding Name}"
                                                                          VerticalAlignment="Top" Margin="0,1,12,0"/>
                                         <StackPanel Grid.Column="1">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Border Style="{StaticResource IconTile}" Width="24" Height="24" CornerRadius="7" Margin="0,0,10,0">
-                                                    <TextBlock Text="A" FontFamily="{StaticResource Mono}"
-                                                               FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-                                            </Grid>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                             <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>

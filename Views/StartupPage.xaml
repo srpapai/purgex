@@ -7,13 +7,7 @@
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,190,0">
-                    <Grid Margin="0,0,0,6">
-                        <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}">
-                            <TextBlock Text="S" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                       Foreground="{DynamicResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
-                    </Grid>
+                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
                     <TextBlock Text="Programas que abrem junto com o Windows &#183; desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>

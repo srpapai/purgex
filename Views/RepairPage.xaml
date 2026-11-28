@@ -16,13 +16,7 @@
         <!-- Cabeçalho: título, atalhos e estado do desfazer sempre visíveis -->
         <Grid>
             <StackPanel>
-                <Grid Margin="0,0,0,6">
-                    <Border Style="{StaticResource IconTile}" Background="{DynamicResource WarnSoft}">
-                        <TextBlock Text="R" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                   Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="36,0,0,0" VerticalAlignment="Center"/>
-                </Grid>
+                <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
                 <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
                 <TextBlock Text="Enter confirma a ferramenta selecionada &#183; R desfaz a última correção &#183; Esc cancela."
