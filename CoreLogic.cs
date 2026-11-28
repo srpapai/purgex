@@ -135,19 +135,19 @@ public static class CoreLogic
         int benchRuns, bool presetApplied)
     {
         if (ramTotal > 0 && (double)ramAvailable / ramTotal < BeginnerLowRamFraction)
-            return "Memória com menos de 10% livre. Abra Limpeza para liberar RAM.";
+            return "Pouca memória livre. Abra Limpeza para liberar RAM.";
 
         if (cFreeGb is double free && free < BeginnerLowDiskGb)
-            return "Pouco espaço no disco C. Abra Discos para liberar arquivos temporários.";
+            return "Pouco espaço no disco C. Abra Discos para liberar espaço.";
 
         if (pendingHealth > 0) return BeginnerHardwareWarning(pendingHealth);
 
         if (benchRuns == 0)
             return presetApplied
-                ? "Rode o benchmark para medir a nota do seu PC. Sugestão: perfil Jogos para testar desempenho."
-                : "Clique em OTIMIZAR COM ESTE PERFIL para aplicar ajustes seguros e reversíveis. Sugestão: Uso normal para começar.";
+                ? "Rode o benchmark para medir seu PC. Sugestão: perfil Jogos."
+                : "Clique em OTIMIZAR COM ESTE PERFIL. Sugestão: comece pelo Uso normal.";
 
-        return "Tudo em ordem. Sugestão: use Jogos antes de jogar ou Edição/Criação para trabalho pesado.";
+        return "Tudo em ordem. Use Jogos antes de jogar ou Edição para trabalho pesado.";
     }
 
     /// <summary>Tom visual de um indicador do cartão iniciante.</summary>
