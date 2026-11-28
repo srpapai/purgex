@@ -315,6 +315,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         Runtime.Settings.Save();
     }
 
+    private void ChkAutoSnapshot_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Runtime?.Settings == null || _syncingUi) return;
+        Runtime.Settings.AutoSnapshotBeforeProfile = ChkAutoSnapshot?.IsChecked == true;
+        Runtime.Settings.Save();
+    }
+
     private void Objective_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
@@ -579,6 +586,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateProfileSummary(_selectedProfileId);
             UpdateLastProfileStatus();
             if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
+            if (ChkAutoSnapshot != null) { _syncingUi = true; ChkAutoSnapshot.IsChecked = Runtime.Settings.AutoSnapshotBeforeProfile; _syncingUi = false; }
             RefreshQuickActions();
         }
         var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos

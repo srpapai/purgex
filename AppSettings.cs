@@ -211,6 +211,8 @@ public sealed class AppSettings
     public bool OverlayAutoProfile { get; set; } = true;
     /// <summary>Sugere perfil Jogos quando um app em tela cheia é detectado (opt-in, nunca automático).</summary>
     public bool SuggestGameProfile { get; set; } = false;
+    /// <summary>Cria snapshot automático antes de aplicar perfil de otimização.</summary>
+    public bool AutoSnapshotBeforeProfile { get; set; } = false;
 
     /// <summary>Último perfil de otimização selecionado na Visão Geral.</summary>
     public string SelectedOptimizationProfile { get; set; } = "normal";

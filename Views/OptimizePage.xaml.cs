@@ -482,6 +482,21 @@ public partial class OptimizePage : UserControl
         HistoryStatus.Text = "Histórico limpo. Os ajustes atuais não foram alterados.";
     }
 
+    private void CreateAutoSnapshot(string name)
+    {
+        try
+        {
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).DistinctBy(t => t.Id).ToList();
+            var states = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            foreach (var t in all) { try { states[t.Id] = t.Read() ?? false; } catch { states[t.Id] = t.IsOn; } }
+            Settings.TweakSnapshots.Add(new TweakSnapshot { Name = name, When = DateTime.Now, States = states });
+            if (Settings.TweakSnapshots.Count > 20) Settings.TweakSnapshots.RemoveAt(0);
+            Settings.Save();
+            RefreshSnapshots();
+        }
+        catch { }
+    }
+
     private void BtnCreateSnapshot_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -667,6 +682,9 @@ public partial class OptimizePage : UserControl
 
         if (!ConfirmImpact(profile.Name, tweaks, note))
             return "Cancelado.";
+
+        if (Settings.AutoSnapshotBeforeProfile)
+            CreateAutoSnapshot($"Antes de {profile.Name}");
 
         var (totalB, availB) = Optimizer.MemoryStatus();
         var failed = ApplyPreset(tweaks, $"Perfil {profile.Name}");

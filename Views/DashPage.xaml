@@ -142,6 +142,7 @@
                                             </StackPanel>
                                         </Border>
                                         <CheckBox x:Name="ChkSuggestGameProfile" Content="Sugerir perfil Jogos ao detectar jogo/app em tela cheia (opt-in)" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" Checked="ChkSuggestGameProfile_Changed" Unchecked="ChkSuggestGameProfile_Changed"/>
+                                        <CheckBox x:Name="ChkAutoSnapshot" Content="Criar snapshot automático antes de aplicar perfil (opt-in)" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" Checked="ChkAutoSnapshot_Changed" Unchecked="ChkAutoSnapshot_Changed"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
