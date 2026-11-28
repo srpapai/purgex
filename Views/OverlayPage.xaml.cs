@@ -41,6 +41,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     {
         if (!_overlayReady) return;
         Runtime.Settings.OverlayCorner = CheckedTag(OvCornerPanel) ?? "TL";
+        Runtime.Settings.OverlayLayout = CheckedTag(OvLayoutPanel) ?? "default";
         Runtime.Settings.OverlayScale = CheckedDouble(OvScalePanel, 1.0);
         Runtime.Settings.OverlayOpacity = CheckedDouble(OvOpacityPanel, 0.78);
         Runtime.Settings.OverlayRefreshMs = CheckedInt(OvRefreshPanel, 500);
@@ -55,6 +56,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         if (_overlay != null)
         {
             _overlay.Corner = Runtime.Settings.OverlayCorner;
+            _overlay.SetLayout(Runtime.Settings.OverlayLayout);
             _overlay.SetScale(Runtime.Settings.OverlayScale);
             _overlay.SetOpacity(Runtime.Settings.OverlayOpacity);
             _overlay.Reposition();
@@ -242,6 +244,8 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     {
         foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
             rb.IsChecked = (string)rb.Tag == Runtime.Settings.OverlayCorner;
+        foreach (var rb in OvLayoutPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = (string)rb.Tag == Runtime.Settings.OverlayLayout;
         foreach (var rb in OvScalePanel.Children.OfType<RadioButton>())
             rb.IsChecked = Math.Abs(CheckedDoubleOf(rb, 1.0) - Runtime.Settings.OverlayScale) < 0.01;
         foreach (var rb in OvOpacityPanel.Children.OfType<RadioButton>())

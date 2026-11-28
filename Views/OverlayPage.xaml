@@ -46,6 +46,13 @@
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inf. dir." Tag="BR" Checked="OvOption_Changed"/>
                             </WrapPanel>
 
+                            <TextBlock Text="LAYOUT" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <WrapPanel x:Name="OvLayoutPanel" Margin="0,0,0,14">
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Padrão" Tag="default" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Vertical" Tag="vertical" Margin="0,0,6,0" Checked="OvOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Barra horizontal fina" Tag="bar" Checked="OvOption_Changed"/>
+                            </WrapPanel>
+
                             <TextBlock Text="TAMANHO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvScalePanel" Margin="0,0,0,14">
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Pequeno" Tag="0.85" Margin="0,0,6,0" Checked="OvOption_Changed"/>

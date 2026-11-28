@@ -14,6 +14,7 @@ namespace PurgeX;
 public partial class OverlayWindow : Window
 {
     public string Corner { get; set; } = "TL"; // TL, TR, BL, BR
+    public string Layout { get; private set; } = "default"; // default, vertical, bar
 
     private IntPtr _hwnd, _hook;
     private IntPtr _monitor;                  // monitor do jogo (o da última janela ativa de outro programa)
@@ -45,6 +46,21 @@ public partial class OverlayWindow : Window
     }
 
     public void SetScale(double s) { Scale.ScaleX = Scale.ScaleY = s; }
+
+    public void SetLayout(string layout)
+    {
+        Layout = layout == "bar" || layout == "vertical" ? layout : "default";
+        bool bar = Layout == "bar";
+        RootPanel.Visibility = bar ? Visibility.Collapsed : Visibility.Visible;
+        BarPanel.Visibility = bar ? Visibility.Visible : Visibility.Collapsed;
+        Box.Padding = bar ? new Thickness(10, 4, 10, 4) : new Thickness(12, 9, 12, 9);
+        Box.CornerRadius = new CornerRadius(bar ? 3 : 4);
+        if (!bar)
+        {
+            // "vertical" mantém o layout empilhado; ajusta largura do gráfico para ficar mais estreito.
+            OGraph.Width = Layout == "vertical" ? 150 : 190;
+        }
+    }
 
     /// <summary>Ajusta a opacidade do fundo e do contorno sem deixar o OSD ilegível.</summary>
     public void SetOpacity(double opacity)
@@ -129,6 +145,23 @@ public partial class OverlayWindow : Window
         ORows.ItemsSource = lines;
         ORows.Visibility = V(lines.Count > 0);
         if (OGraph.Visibility == Visibility.Visible) DrawGraph(f?.RecentFrameTimes);
+
+        // Barra horizontal fina
+        bool bar = Layout == "bar";
+        if (bar)
+        {
+            BarFps.Text = f != null ? $"{f.Fps:0}" : "—";
+            BarFps.Visibility = BarFpsUnit.Visibility = V(fps);
+            BarFt.Text = ft ? (f != null ? $"{f.FrameTimeMs:0.0} ms" : "— ms") : "";
+            BarFt.Visibility = V(ft);
+            BarLow.Text = show.Contains("low1") ? (f != null ? $"1% {f.Low1Fps:0}" : "1% —") : "";
+            BarLow.Visibility = V(show.Contains("low1"));
+            var stats = lines.Select(l => $"{l.Label} {l.Value}").ToList();
+            BarStats.Text = string.Join("  ·  ", stats);
+            BarStats.Visibility = V(stats.Count > 0);
+            BarGame.Text = foot.Count > 0 ? string.Join(" · ", foot) : "";
+            BarGame.Visibility = V(foot.Count > 0);
+        }
     }
 
     /// <summary>Frametimes recentes: picos para cima = engasgos.</summary>

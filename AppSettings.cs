@@ -47,6 +47,20 @@ public sealed class AlertRecord
     public string Value { get; set; } = "";
 }
 
+public sealed class MascotDailyStat
+{
+    public string Date { get; set; } = ""; // yyyy-MM-dd
+    public int Samples { get; set; }
+    public double CpuTempAvg { get; set; }
+    public double CpuTempMax { get; set; }
+    public double GpuTempAvg { get; set; }
+    public double GpuTempMax { get; set; }
+    public double RamPctAvg { get; set; }
+    public double RamPctMax { get; set; }
+    public double FpsAvg { get; set; }
+    public int FpsSamples { get; set; }
+}
+
 /// <summary>Programa extra que abre antes do jogo (ex.: ferramenta de comando/monitoramento) e pode fechar junto com ele.</summary>
 public sealed class HelperProgram
 {
@@ -162,9 +176,11 @@ public sealed class AppSettings
     public bool MascotReminderEnabled { get; set; } = true;
     public int MascotReminderMinutes { get; set; } = 45;
     public string MascotReminderText { get; set; } = "Hora de uma pausa e beber água!";
+    public List<MascotDailyStat> MascotDailyStats { get; set; } = new();
 
     // Overlay
     public string OverlayCorner { get; set; } = "TL";
+    public string OverlayLayout { get; set; } = "default";
     public double OverlayScale { get; set; } = 1.0;
     /// <summary>Opacidade do fundo do OSD (0,45 a 0,95). Quanto menor, mais discreto sobre o jogo.</summary>
     public double OverlayOpacity { get; set; } = 0.78;
