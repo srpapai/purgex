@@ -418,13 +418,32 @@ public partial class OptimizePage : UserControl
         if (BtnUndoSelectedAction != null) BtnUndoSelectedAction.IsEnabled = ActionHistoryList.SelectedIndex >= 0;
     }
 
+    private (List<string> willChange, int alreadyOk, int unknown) PreviewStateChanges(Dictionary<string, bool> desired)
+    {
+        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
+            .ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+        var willChange = new List<string>();
+        int alreadyOk = 0, unknown = 0;
+        foreach (var (id, wantOn) in desired)
+        {
+            if (!all.TryGetValue(id, out var t)) { unknown++; continue; }
+            bool cur;
+            try { cur = t.Read() ?? t.IsOn; } catch { cur = t.IsOn; }
+            if (cur == wantOn) alreadyOk++; else willChange.Add(t.Title);
+        }
+        return (willChange, alreadyOk, unknown);
+    }
+
     private void BtnUndoSelectedAction_Click(object sender, RoutedEventArgs e)
     {
         int idx = ActionHistoryList.SelectedIndex;
         if (idx < 0 || idx >= _displayedActionHistory.Count) return;
         var rec = _displayedActionHistory[idx];
-        string msg = CoreLogic.BuildUndoConfirmation(rec.Name, rec.When, rec.States.Count)
-            + "\n\nIsso desfaz a ação selecionada (melhor esforço). Se ações posteriores alteraram os mesmos ajustes, o resultado pode diferir do estado original.";
+        var (willChange, alreadyOk, unknown) = PreviewStateChanges(rec.States);
+        string preview = willChange.Count == 0
+            ? "Nenhum ajuste precisa mudar (já estão no estado desejado)."
+            : $"Vão mudar {willChange.Count} ajuste(s):\n  • " + string.Join("\n  • ", willChange.Take(12)) + (willChange.Count > 12 ? $"\n  • ... e mais {willChange.Count - 12}" : "");
+        string msg = $"Desfazer ação \"{rec.Name}\" ({rec.When:dd/MM HH:mm})?\n\n{preview}\n\nJá no estado desejado: {alreadyOk}. Não encontrados: {unknown}.\n\nMelhor esforço: se ações posteriores alteraram os mesmos ajustes, o resultado pode diferir do original.";
         if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
@@ -489,7 +508,12 @@ public partial class OptimizePage : UserControl
         int idx = SnapshotList?.SelectedIndex ?? -1;
         if (idx < 0 || idx >= _displayedSnapshots.Count) { HistoryStatus.Text = "Selecione um snapshot."; return; }
         var snap = _displayedSnapshots[idx];
-        if (ThemedDialog.Show($"Restaurar snapshot '{snap.Name}' ({snap.When:dd/MM HH:mm})? Isso aplica {snap.States.Count} ajustes ao estado salvo.", "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        var (willChange, alreadyOk, unknown) = PreviewStateChanges(snap.States);
+        string preview = willChange.Count == 0
+            ? "Nenhum ajuste precisa mudar (já estão no estado salvo)."
+            : $"Vão mudar {willChange.Count} ajuste(s):\n  • " + string.Join("\n  • ", willChange.Take(12)) + (willChange.Count > 12 ? $"\n  • ... e mais {willChange.Count - 12}" : "");
+        string msg = $"Restaurar snapshot '{snap.Name}' ({snap.When:dd/MM HH:mm})?\n\n{preview}\n\nJá no estado salvo: {alreadyOk}. Não encontrados: {unknown}.";
+        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
             var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
