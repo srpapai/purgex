@@ -381,6 +381,37 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         UpdateProfileStatus();
     }
 
+    private void BtnExportOverlayProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "purgex-overlay-perfis.json", Filter = "JSON|*.json" };
+            if (dlg.ShowDialog() != true) return;
+            var json = System.Text.Json.JsonSerializer.Serialize(Runtime.Settings.OverlayProfiles ?? new Dictionary<string, OverlayProfile>(), new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            System.IO.File.WriteAllText(dlg.FileName, json);
+            OvStatus.Text = "Perfis de overlay exportados.";
+        }
+        catch (Exception ex) { OvStatus.Text = "Falha ao exportar: " + ex.Message; }
+    }
+
+    private void BtnImportOverlayProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "JSON|*.json" };
+            if (dlg.ShowDialog() != true) return;
+            var json = System.IO.File.ReadAllText(dlg.FileName);
+            var imported = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, OverlayProfile>>(json);
+            if (imported == null) { OvStatus.Text = "Arquivo inválido."; return; }
+            Runtime.Settings.OverlayProfiles ??= new Dictionary<string, OverlayProfile>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in imported) Runtime.Settings.OverlayProfiles[kv.Key] = kv.Value;
+            Runtime.Settings.Save();
+            OvStatus.Text = $"Perfis importados: {imported.Count}.";
+            UpdateProfileStatus();
+        }
+        catch (Exception ex) { OvStatus.Text = "Falha ao importar: " + ex.Message; }
+    }
+
     public void Shutdown()
     {
         _overlayTimer?.Stop();

@@ -84,10 +84,18 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Name}" FontSize="13"/>
-                                                    <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
-                                                </StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="13"/>
+                                                        <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="10"
+                                                            Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center"/>
+                                                </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

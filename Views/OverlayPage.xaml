@@ -138,8 +138,10 @@
                             <TextBlock x:Name="OvProfileStatus" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" Text="Perfil ativo: padrão"/>
                             <CheckBox x:Name="OvAutoProfile" Content="Aplicar perfil automaticamente por jogo" Foreground="{DynamicResource Fg}" Margin="0,8,0,0" Checked="OvAutoProfile_Changed" Unchecked="OvAutoProfile_Changed"/>
                             <WrapPanel Margin="0,10,0,0">
-                                <Button Style="{StaticResource OutlineButton}" Content="SALVAR PERFIL PARA ESTE JOGO" Padding="12,6" Margin="0,0,8,0" Click="BtnSaveOverlayProfile_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="REMOVER PERFIL DESTE JOGO" Padding="12,6" Click="BtnRemoveOverlayProfile_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="SALVAR PERFIL PARA ESTE JOGO" Padding="12,6" Margin="0,0,8,8" Click="BtnSaveOverlayProfile_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="REMOVER PERFIL DESTE JOGO" Padding="12,6" Margin="0,0,8,8" Click="BtnRemoveOverlayProfile_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnExportOverlayProfiles_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnImportOverlayProfiles_Click"/>
                             </WrapPanel>
                             <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0">
                                 O FPS é medido pelo rastreamento de eventos do Windows (ETW), a mesma técnica do PresentMon:
