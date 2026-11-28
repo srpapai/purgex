@@ -173,6 +173,7 @@ public sealed class AppSettings
     public double MascotAnimSpeed { get; set; } = 1.0;
     public string MascotMood { get; set; } = "good"; // good (claro) | evil (escuro)
     public bool MascotVoiceEnabled { get; set; }
+    public bool MascotSilentMode { get; set; }
     public bool MascotReminderEnabled { get; set; } = true;
     public int MascotReminderMinutes { get; set; } = 45;
     public string MascotReminderText { get; set; } = "Hora de uma pausa e beber água!";
@@ -188,6 +189,8 @@ public sealed class AppSettings
     public int OverlayRefreshMs { get; set; } = 500;
     /// <summary>Itens escolhidos para o overlay (chaves de OverlayMetrics); null = padrão.</summary>
     public List<string>? OverlayItems { get; set; }
+    /// <summary>Perfis de overlay por processo/jogo (chave = ProcessName).</summary>
+    public Dictionary<string, OverlayProfile>? OverlayProfiles { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore] // nunca gravar a chave em texto puro
     public string? HowManyFpsKey
@@ -291,4 +294,14 @@ public sealed class AppSettings
         FirstRunUtc ??= DateTime.UtcNow;
         Save();
     }
+}
+
+public sealed class OverlayProfile
+{
+    public string Corner { get; set; } = "TL";
+    public string Layout { get; set; } = "default";
+    public double Scale { get; set; } = 1.0;
+    public double Opacity { get; set; } = 0.78;
+    public int RefreshMs { get; set; } = 500;
+    public List<string>? Items { get; set; }
 }

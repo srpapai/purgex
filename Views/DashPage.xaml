@@ -89,15 +89,12 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                     <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
                                             Content="OTIMIZAR AGORA" Padding="20,11" Click="BtnBeginnerApply_Click"/>
-                                    <Button x:Name="BtnBeginnerAdvanced" Style="{StaticResource OutlineButton}"
-                                            Content="MODO AVANÇADO" Padding="18,11" Margin="10,0,0,0"
-                                            Click="BtnBeginnerAdvanced_Click"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Painéis detalhados: só existem para quem ativou o modo avançado. -->
-                        <StackPanel x:Name="AdvancedDashboard" Visibility="Collapsed">
+                        <!-- Painéis detalhados -->
+                        <StackPanel x:Name="AdvancedDashboard">
 
                         <!-- Linha 1: gráfico grande + desempenho -->
                         <Grid Margin="0,0,0,16">

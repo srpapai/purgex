@@ -169,10 +169,10 @@
                                 <ListBox x:Name="ChangeHistoryList" Height="112" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <Button x:Name="BtnRestoreAllChanges" Style="{StaticResource OutlineButton}"
-                                            Content="RESTAURAR TUDO" Padding="16,9" local:AdvancedGate.IsGated="True" Click="BtnRestoreAllChanges_Click"
+                                            Content="RESTAURAR TUDO" Padding="16,9" Click="BtnRestoreAllChanges_Click"
                                             ToolTip="Volta todos os ajustes registrados ao estado anterior. Pode levar alguns segundos."/>
                                     <Button x:Name="BtnClearChangeHistory" Style="{StaticResource OutlineButton}"
-                                            Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" local:AdvancedGate.IsGated="True" Click="BtnClearChangeHistory_Click"
+                                            Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"
                                             ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado."/>
                                 </StackPanel>
                                 <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>

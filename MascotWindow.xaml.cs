@@ -1,13 +1,16 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Speech.Synthesis;
 using WinForms = System.Windows.Forms;
@@ -30,14 +33,20 @@ public partial class MascotWindow : Window
     private bool _dnd;
     private bool _gameMode;
     private bool _presentationMode;
+    private bool _menuOpen;
     private DateTime _lastAlert = DateTime.MinValue;
+    private DateTime _lastFpsAlert = DateTime.MinValue;
+    private DateTime _lastDiskAlert = DateTime.MinValue;
+    private DateTime _lastDailySample = DateTime.MinValue;
     private DateTime _lastInteraction = DateTime.Now;
     private bool _sleeping;
+    private Point _dragStart;
     private readonly List<string> _tipHistory = new();
     private readonly DispatcherTimer _blinkTimer;
     private readonly DispatcherTimer _reminderTimer;
     private readonly DispatcherTimer _lookTimer;
     private readonly DispatcherTimer _animTimer;
+    private readonly DispatcherTimer _bubbleHideTimer;
     private readonly TranslateTransform _look = new();
     private readonly ScaleTransform _blink = new(1, 1);
     private readonly SpeechSynthesizer _voice = new();
@@ -55,6 +64,7 @@ public partial class MascotWindow : Window
 
     public Func<string, string>? ApplyAction { get; set; }
     public AppSettings? Settings { get; set; }
+    public FrameMonitor? Frames { get; set; }
 
     private static readonly string[] AvatarOptions = { "🤖", "🦊", "🐱", "🐼", " aliens".Trim(), "🧠", "⚡" };
     private static readonly string[] ColorOptions = { "#EF4444", "#3B82F6", "#22C55E", "#F59E0B", "#A855F7", "#EC4899" };
@@ -106,8 +116,12 @@ public partial class MascotWindow : Window
                 double cy = winPos.Y + ActualHeight / 2;
                 double dx = (screen.X - cx) / 200.0;
                 double dy = (screen.Y - cy) / 200.0;
+                double targetY = Math.Clamp(dy * 6, -6, 6);
+                // se FPS ativo, dá uma olhadinha pra cima de vez em quando
+                if (Frames?.GetForegroundStats() != null && DateTime.Now.Second % 5 < 2)
+                    targetY = Math.Min(targetY, -3);
                 _look.X = Math.Clamp(dx * 6, -6, 6);
-                _look.Y = Math.Clamp(dy * 6, -6, 6);
+                _look.Y = targetY;
             }
             catch { }
         };
@@ -117,6 +131,18 @@ public partial class MascotWindow : Window
         _animTimer.Tick += (_, _) => AdvanceFrame();
         _animTimer.Start();
         LoadFrames("idle");
+
+        _bubbleHideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _bubbleHideTimer.Tick += (_, _) =>
+        {
+            _bubbleHideTimer.Stop();
+            if (QuestionBox.IsFocused || !string.IsNullOrWhiteSpace(QuestionBox.Text))
+            {
+                _bubbleHideTimer.Start();
+                return;
+            }
+            Bubble.Visibility = Visibility.Collapsed;
+        };
 
         int mins = Settings?.MascotReminderMinutes ?? 45;
         if (mins < 5) mins = 45;
@@ -146,6 +172,8 @@ public partial class MascotWindow : Window
             }
             ApplyPersonalization();
             ApplyLayout();
+            SetMascotVisualState("idle");
+            TryLoadMascotSpriteSheet();
             // Saudação inicial
             int h = DateTime.Now.Hour;
             string greet = h < 12 ? "Bom dia! Krats pronto para monitorar." :
@@ -156,19 +184,107 @@ public partial class MascotWindow : Window
         };
         MouseLeftButtonDown += (_, e) =>
         {
+            _dragStart = PointToScreen(e.GetPosition(this));
             _lastInteraction = DateTime.Now;
             WakeUp();
             if (e.ButtonState == MouseButtonState.Pressed) { try { DragMove(); } catch { } }
+        };
+        MouseLeftButtonUp += (_, e) =>
+        {
+            var end = PointToScreen(e.GetPosition(this));
+            if (Math.Abs(end.X - _dragStart.X) < 6 && Math.Abs(end.Y - _dragStart.Y) < 6)
+            {
+                if (e.ClickCount >= 2)
+                {
+                    Bubble.Visibility = Visibility.Visible;
+                    _bubbleHideTimer.Stop(); // painel completo: não auto-oculta
+                    return;
+                }
+                if (Bubble.Visibility == Visibility.Visible)
+                {
+                    _bubbleHideTimer.Stop();
+                    Bubble.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    Bubble.Visibility = Visibility.Visible;
+                    _bubbleHideTimer.Stop();
+                    _bubbleHideTimer.Start();
+                    Dispatcher.BeginInvoke(new Action(() => { QuestionBox.Focus(); }), DispatcherPriority.Input);
+                }
+            }
         };
     }
 
     public void Update()
     {
         UpdateMetrics();
+        UpdateFps();
         DetectForeground();
         CheckAlerts();
         CheckSleep();
+        RecordDailyStat();
         UpdateTip();
+    }
+
+    private void RecordDailyStat()
+    {
+        if (Settings == null) return;
+        if ((DateTime.Now - _lastDailySample).TotalSeconds < 60) return;
+        _lastDailySample = DateTime.Now;
+        try
+        {
+            string day = DateTime.Now.ToString("yyyy-MM-dd");
+            var stat = Settings.MascotDailyStats.FirstOrDefault(s => s.Date == day);
+            if (stat == null)
+            {
+                stat = new MascotDailyStat { Date = day };
+                Settings.MascotDailyStats.Add(stat);
+                if (Settings.MascotDailyStats.Count > 7)
+                    Settings.MascotDailyStats.RemoveAt(0);
+            }
+            int n = stat.Samples;
+            double ct = _monitor.CpuTemperature ?? 0;
+            double gt = _monitor.Rows.Where(r => r.HardwareType.ToString().StartsWith("Gpu") && r.Type == SensorType.Temperature && r.RawValue.HasValue).Select(r => (double)r.RawValue!.Value).DefaultIfEmpty(0).Max();
+            var (total, avail) = Optimizer.MemoryStatus();
+            double ram = CoreLogic.UsedPercent(total, avail);
+            stat.CpuTempAvg = (stat.CpuTempAvg * n + ct) / (n + 1);
+            stat.GpuTempAvg = (stat.GpuTempAvg * n + gt) / (n + 1);
+            stat.RamPctAvg = (stat.RamPctAvg * n + ram) / (n + 1);
+            stat.CpuTempMax = Math.Max(stat.CpuTempMax, ct);
+            stat.GpuTempMax = Math.Max(stat.GpuTempMax, gt);
+            stat.RamPctMax = Math.Max(stat.RamPctMax, ram);
+            stat.Samples = n + 1;
+            var fps = Frames?.GetForegroundStats();
+            if (fps != null && fps.Fps > 0)
+            {
+                stat.FpsAvg = (stat.FpsAvg * stat.FpsSamples + fps.Fps) / (stat.FpsSamples + 1);
+                stat.FpsSamples++;
+            }
+            Settings.Save();
+        }
+        catch { }
+    }
+
+    private void UpdateFps()
+    {
+        if (!IsVisible) return;
+        try
+        {
+            var stats = Frames?.GetForegroundStats();
+            if (stats != null)
+            {
+                _look.Y = -4;
+                if (stats.Fps < 30 && (DateTime.Now - _lastFpsAlert).TotalSeconds > 60)
+                {
+                    _lastFpsAlert = DateTime.Now;
+                    Message.Text = $"⚠ FPS baixo em {stats.ProcessName}: {stats.Fps:0} FPS (1% low {stats.Low1Fps:0}). Feche apps, reduza gráficos ou ative Alto desempenho.";
+                    SetAnimState("alert");
+                    AppendChat("Krats", Message.Text);
+                }
+            }
+        }
+        catch { }
     }
 
     private void CheckSleep()
@@ -199,6 +315,25 @@ public partial class MascotWindow : Window
         Avatar.Text = "🤖";
     }
 
+    private void ShowAlert(string msg, string? actionLabel = null, Action? action = null)
+    {
+        if (Settings?.MascotSilentMode == true) return;
+        Message.Text = msg;
+        Avatar.Text = "😰";
+        _lastTip = DateTime.Now;
+        _lastAlert = DateTime.Now;
+        SetAnimState("alert");
+        Speak(msg);
+        AppendChat("Krats", msg, actionLabel, action);
+        try
+        {
+            var content = new ToastContentBuilder().AddText("Krats").AddText(msg).GetToastContent();
+            var notifier = ToastNotificationManagerCompat.CreateToastNotifier();
+            notifier.Show(new ToastNotification(content.GetXml()));
+        }
+        catch { try { _tray?.ShowBalloonTip(3000, "Krats", msg, WinForms.ToolTipIcon.Warning); } catch { } }
+    }
+
     private void CheckAlerts()
     {
         if (!IsVisible) return;
@@ -206,37 +341,24 @@ public partial class MascotWindow : Window
         try
         {
             var ct = _monitor.CpuTemperature;
-            var gpuTemps = _monitor.Rows.Where(r => r.HardwareType.ToString().StartsWith("Gpu")
-                                                && r.Type == SensorType.Temperature
-                                                && r.RawValue.HasValue && r.RawValue.Value > 0)
-                                       .Select(r => r.RawValue!.Value).ToList();
-            float? gt = gpuTemps.Count > 0 ? gpuTemps.Max() : null;
-            bool alert = (ct.HasValue && ct.Value >= 85) || (gt.HasValue && gt.Value >= 85);
-            if (alert)
+            if (ct.HasValue && ct.Value >= 85)
             {
-                string msg = ct.HasValue && ct.Value >= 85 ? $"⚠ CPU quente: {ct:0}°C" :
-                             $"⚠ GPU quente: {gt:0}°C";
-                Message.Text = msg;
-                Avatar.Text = "😰";
-                _lastTip = DateTime.Now;
-                _lastAlert = DateTime.Now;
-                SetAnimState("alert");
-                Speak(msg);
-                try
+                ShowAlert($"⚠ CPU quente: {ct:0}°C. Verifique cooler e fluxo de ar.", "Corrigir", () => ApplyAction?.Invoke("sensors"));
+                return;
+            }
+            if ((DateTime.Now - _lastDiskAlert).TotalMinutes > 60)
+            {
+                var c = new System.IO.DriveInfo("C");
+                if (c.IsReady && c.AvailableFreeSpace < 10L * 1024 * 1024 * 1024)
                 {
-                    var content = new ToastContentBuilder()
-                        .AddText("Krats")
-                        .AddText(msg)
-                        .GetToastContent();
-                    var notifier = ToastNotificationManagerCompat.CreateToastNotifier();
-                    notifier.Show(new ToastNotification(content.GetXml()));
+                    _lastDiskAlert = DateTime.Now;
+                    ShowAlert($"⚠ Pouco espaço no C: {c.AvailableFreeSpace / 1073741824.0:0.0} GB livres. Use a Limpeza.", "Corrigir", () => ApplyAction?.Invoke("clean"));
+                    return;
                 }
-                catch { try { _tray?.ShowBalloonTip(3000, "Krats", msg, WinForms.ToolTipIcon.Warning); } catch { } }
             }
         }
         catch { }
     }
-
     private void DetectForeground()
     {
         if (!IsVisible) return;
@@ -359,25 +481,41 @@ public partial class MascotWindow : Window
             var gpuLoad = _monitor.Rows.FirstOrDefault(r => r.HardwareType.ToString().StartsWith("Gpu")
                                                         && r.Type == SensorType.Load
                                                         && r.Name == "GPU Core")?.RawValue;
+            var stats = Frames?.GetForegroundStats();
 
-            if (cpuTemp is float ct && ct >= 85) return $"⚠ CPU quente: {ct:0} °C. Verifique cooler/fluxo de ar.";
-            if (gpuTemp is float gt && gt >= 85) return $"⚠ GPU quente: {gt:0} °C. Limpe poeira/verifique fans.";
-            if (cpuLoad is float cl && cl >= 90) return $"CPU em {cl:0}% — feche processos pesados se não estiver em jogo.";
-            if (gpuLoad is float gl && gl >= 95) return $"GPU a {gl:0}% — normal em jogos; se ociosa, verifique.";
+            if (cpuTemp is float ct && ct >= 85) return $"⚠ CPU quente: {ct:0} °C. Verifique cooler, pasta térmica e fluxo de ar.";
+            if (gpuTemp is float gt && gt >= 85) return $"⚠ GPU quente: {gt:0} °C. Limpe poeira, confira fans e curva de ventoinha.";
+            if (cpuLoad is float cl && cl >= 90) return $"CPU em {cl:0}%. Feche apps em segundo plano ou ative plano Alto desempenho.";
+            if (gpuLoad is float gl && gl >= 95 && stats == null) return $"GPU a {gl:0}% sem jogo em primeiro plano. Verifique processos usando a GPU.";
+            if (stats != null && stats.Fps < 45) return $"FPS baixo em {stats.ProcessName}: {stats.Fps:0} FPS. Feche apps, reduza qualidade gráfica ou ative Alto desempenho.";
+            if (stats != null && stats.Fps >= 60) return $"✅ {stats.ProcessName} rodando a {stats.Fps:0} FPS. Tudo certo!";
             if (!_monitor.IsOpen) return "Detectando sensores… instale PawnIO se a CPU não aparecer.";
             var p = _monitor.DiagnoseCpuSensors();
             if (p != SensorMonitor.CpuSensorProblem.None) return "⚠ " + SensorMonitor.Explain(p);
+
+            // RAM e disco
+            try
+            {
+                var (total, avail) = Optimizer.MemoryStatus();
+                int used = CoreLogic.UsedPercent(total, avail);
+                if (used >= 85) return $"RAM em {used}%. Clique em 'Limpar RAM' ou feche programas pesados.";
+                var c = new System.IO.DriveInfo("C");
+                if (c.IsReady && c.AvailableFreeSpace < 15L * 1024 * 1024 * 1024) return $"Pouco espaço no C: ({c.AvailableFreeSpace / 1073741824.0:0.0} GB). Use a Limpeza para liberar espaço.";
+            }
+            catch { }
+
             string[] tips = {
-                "✅ Sistema monitorado. Clique em 'Dica' para mais.",
+                "✅ Sistema monitorado. Clique em 'Dica' para mais sugestões.",
                 "Mantenha drivers atualizados na página Drivers.",
-                "Use a Limpeza para liberar espaço quando precisar.",
-                "Benchmark antes/depois de mudanças para comparar.",
+                "Use a Limpeza para liberar espaço e RAM.",
+                "Benchmark antes/depois de mudanças para comparar desempenho.",
+                "Ative Alto desempenho ao jogar para evitar queda de clock.",
+                "Verifique a aba Inicialização para desativar apps desnecessários.",
             };
             return tips[_rng.Next(tips.Length)];
         }
         catch { return "Monitorando…"; }
     }
-
     private static string ActionForProcess(string name)
     {
         string n = name.ToLowerInvariant();
@@ -414,7 +552,6 @@ public partial class MascotWindow : Window
             GpuMetric.Foreground = new SolidColorBrush(Color.FromRgb(20, 20, 30));
             LoadMetric.Foreground = new SolidColorBrush(Color.FromRgb(20, 20, 30));
             SystemMetric.Foreground = new SolidColorBrush(Color.FromRgb(80, 80, 90));
-            ChatLog.Foreground = new SolidColorBrush(Color.FromRgb(40, 40, 50));
         }
         else
         {
@@ -425,7 +562,6 @@ public partial class MascotWindow : Window
             GpuMetric.Foreground = Brushes.White;
             LoadMetric.Foreground = Brushes.White;
             SystemMetric.Foreground = new SolidColorBrush(Color.FromRgb(138, 138, 138));
-            ChatLog.Foreground = new SolidColorBrush(Color.FromRgb(208, 208, 208));
         }
     }
 
@@ -518,8 +654,8 @@ public partial class MascotWindow : Window
 
     private void Speak(string text)
     {
-        if (Settings == null || !Settings.MascotVoiceEnabled) return;
-        try { _voice.SpeakAsyncCancelAll(); _voice.SpeakAsync(text); } catch { }
+        // Voz desativada por pedido do usuário.
+        return;
     }
 
     private void BtnVoice_Click(object sender, RoutedEventArgs e)
@@ -553,12 +689,14 @@ public partial class MascotWindow : Window
                 KratsImage.Visibility = Visibility.Visible;
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
+                if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
             }
             else
             {
                 KratsImage.Visibility = Visibility.Collapsed;
-                LogoImage.Visibility = Visibility.Visible;
-                Avatar.Visibility = Visibility.Visible;
+                LogoImage.Visibility = Visibility.Collapsed;
+                Avatar.Visibility = Visibility.Collapsed;
+                if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Visible;
             }
         }
         catch { }
@@ -608,15 +746,24 @@ public partial class MascotWindow : Window
         Message.Text = $"Intervalo de lembrete: {opts[idx]} min.";
     }
 
-    private void QuestionBox_GotFocus(object sender, RoutedEventArgs e) => SetAnimState("thinking");
-    private void QuestionBox_LostFocus(object sender, RoutedEventArgs e) => SetAnimState("idle");
+    private void QuestionBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        SetAnimState("thinking");
+        _bubbleHideTimer.Stop();
+    }
+    private void QuestionBox_LostFocus(object sender, RoutedEventArgs e)
+    {
+        SetAnimState("idle");
+        _bubbleHideTimer.Stop();
+        _bubbleHideTimer.Start();
+    }
 
     private void ApplyGameMode()
     {
         try
         {
             if (ChatArea != null) ChatArea.Visibility = _gameMode ? Visibility.Collapsed : Visibility.Visible;
-            if (ActionsArea != null) ActionsArea.Visibility = _gameMode ? Visibility.Collapsed : Visibility.Visible;
+            if (ActionsArea != null) ActionsArea.Visibility = (_gameMode || !_menuOpen) ? Visibility.Collapsed : Visibility.Visible;
             if (_gameMode) Topmost = true;
         }
         catch { }
@@ -629,13 +776,58 @@ public partial class MascotWindow : Window
         foreach (var t in _tipHistory) AppendChat("Krats", "• " + t);
     }
 
+    private void BtnSummary_Click(object sender, RoutedEventArgs e)
+    {
+        if (Settings == null || Settings.MascotDailyStats.Count == 0) { AppendChat("Krats", "Sem dados de desempenho ainda. Deixe o Krats rodando por alguns minutos."); return; }
+        AppendChat("Krats", "Resumo diário (últimos 7 dias):");
+        foreach (var s in Settings.MascotDailyStats.OrderByDescending(x => x.Date).Take(7))
+        {
+            string fps = s.FpsSamples > 0 ? $", FPS médio {s.FpsAvg:0}" : "";
+            AppendChat("Krats", $"• {s.Date}: CPU {s.CpuTempAvg:0}/{s.CpuTempMax:0}°C, GPU {s.GpuTempAvg:0}/{s.GpuTempMax:0}°C, RAM {s.RamPctAvg:0}/{s.RamPctMax:0}%{fps} ({s.Samples} amostras)");
+        }
+    }
+
+    private void BtnExport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (Settings == null || Settings.MascotDailyStats.Count == 0) { AppendChat("Krats", "Sem dados para exportar."); return; }
+            string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Krats");
+            System.IO.Directory.CreateDirectory(dir);
+            string file = System.IO.Path.Combine(dir, $"krats-resumo-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+            var lines = new List<string> { "Krats - Resumo diário", "" };
+            foreach (var s in Settings.MascotDailyStats.OrderByDescending(x => x.Date).Take(7))
+            {
+                string fps = s.FpsSamples > 0 ? $", FPS médio {s.FpsAvg:0}" : "";
+                lines.Add($"{s.Date}: CPU {s.CpuTempAvg:0}/{s.CpuTempMax:0}°C, GPU {s.GpuTempAvg:0}/{s.GpuTempMax:0}°C, RAM {s.RamPctAvg:0}/{s.RamPctMax:0}%{fps} ({s.Samples} amostras)");
+            }
+            System.IO.File.WriteAllLines(file, lines);
+            AppendChat("Krats", "Resumo exportado: " + file);
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true }); } catch { }
+        }
+        catch (Exception ex) { AppendChat("Krats", "Falha ao exportar: " + ex.Message); }
+    }
+
+    private void BtnSkin_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string dir = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Krats");
+            System.IO.Directory.CreateDirectory(dir);
+            AppendChat("Krats", "Pasta de skins: " + dir);
+            AppendChat("Krats", "Adicione PNGs: idle_001.png, alert_001.png, happy_001.png, thinking_001.png (sequências suportadas).");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
+        }
+        catch (Exception ex) { AppendChat("Krats", "Falha ao abrir pasta de skin: " + ex.Message); }
+    }
+
     private void BtnPresentation_Click(object sender, RoutedEventArgs e)
     {
         _presentationMode = !_presentationMode;
         try
         {
             if (ChatArea != null) ChatArea.Visibility = _presentationMode ? Visibility.Collapsed : Visibility.Visible;
-            if (ActionsArea != null) ActionsArea.Visibility = _presentationMode ? Visibility.Collapsed : Visibility.Visible;
+            if (ActionsArea != null) ActionsArea.Visibility = (_presentationMode || !_menuOpen) ? Visibility.Collapsed : Visibility.Visible;
             LayoutTransform = _presentationMode ? new ScaleTransform(1.6, 1.6) : new ScaleTransform(Settings?.MascotScale ?? 1.0, Settings?.MascotScale ?? 1.0);
             Message.Text = _presentationMode ? "Modo apresentação ativado." : "Modo apresentação desativado.";
         }
@@ -672,6 +864,8 @@ public partial class MascotWindow : Window
         ApplyPersonalization();
     }
 
+    private void DrawFpsGraph(IReadOnlyList<double> frameTimes, Brush brush) { }
+
     private void Mascot_MouseMove(object sender, MouseEventArgs e)
     {
         _lastInteraction = DateTime.Now;
@@ -706,6 +900,12 @@ public partial class MascotWindow : Window
     {
         _lastTip = DateTime.MinValue;
         Update();
+    }
+
+    private void BtnMenu_Click(object sender, RoutedEventArgs e)
+    {
+        _menuOpen = !_menuOpen;
+        ActionsArea.Visibility = _menuOpen ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void BtnPin_Click(object sender, RoutedEventArgs e)
@@ -751,6 +951,8 @@ public partial class MascotWindow : Window
 
     private void QuestionBox_KeyDown(object sender, KeyEventArgs e)
     {
+        _bubbleHideTimer.Stop();
+        _bubbleHideTimer.Start();
         if (e.Key == Key.Enter) { AskQuestion(); e.Handled = true; }
     }
 
@@ -764,9 +966,76 @@ public partial class MascotWindow : Window
         AppendChat("Krats", answer);
     }
 
-    private void AppendChat(string who, string text)
+    private void QuickChip_Click(object sender, RoutedEventArgs e)
     {
-        ChatLog.Text += $"\n{who}: {text}";
+        if (sender is not FrameworkElement fe) return;
+        string tag = fe.Tag as string ?? "";
+        switch (tag)
+        {
+            case "status":
+                AppendChat("Você", "Status do PC");
+                AppendChat("Krats", AnswerQuestion("status"));
+                break;
+            case "ram":
+                AppendChat("Você", "Limpar RAM");
+                AppendChat("Krats", ApplyAction?.Invoke("clean_ram") ?? "Ação indisponível.");
+                break;
+            case "fps":
+                AppendChat("Você", "Ver FPS");
+                var f = Frames?.GetForegroundStats();
+                AppendChat("Krats", f != null ? $"{f.ProcessName}: {f.Fps:0} FPS, 1% low {f.Low1Fps:0}, {f.FrameTimeMs:0.0} ms." : "Nenhum jogo/app com FPS detectado em primeiro plano.");
+                break;
+            case "overlay":
+                AppendChat("Você", "Abrir overlay");
+                AppendChat("Krats", ApplyAction?.Invoke("overlay") ?? "Ação indisponível.");
+                break;
+        }
+        _bubbleHideTimer.Stop();
+        _bubbleHideTimer.Start();
+    }
+
+    private void AppendChat(string who, string text, string? actionLabel = null, Action? action = null)
+    {
+        bool user = string.Equals(who, "Você", StringComparison.OrdinalIgnoreCase);
+        var content = new StackPanel();
+        content.Children.Add(new TextBlock
+        {
+            Text = text,
+            Foreground = Brushes.White,
+            FontSize = 10,
+            TextWrapping = TextWrapping.Wrap
+        });
+        if (!user && !string.IsNullOrWhiteSpace(actionLabel) && action != null)
+        {
+            var btn = new Button
+            {
+                Content = actionLabel,
+                Background = new SolidColorBrush(Color.FromArgb(0x44, 0xEF, 0x44, 0x44)),
+                Foreground = Brushes.White,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(8, 3, 8, 3),
+                Margin = new Thickness(0, 6, 0, 0),
+                FontSize = 9,
+                Cursor = Cursors.Hand,
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+            btn.Click += (_, _) => { try { action(); } catch { } };
+            content.Children.Add(btn);
+        }
+        var bubble = new Border
+        {
+            Background = new SolidColorBrush(user ? Color.FromArgb(0x33, 0xEF, 0x44, 0x44) : Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)),
+            BorderBrush = new SolidColorBrush(user ? Color.FromArgb(0x55, 0xEF, 0x44, 0x44) : Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(8, 5, 8, 5),
+            Margin = user ? new Thickness(24, 0, 0, 4) : new Thickness(0, 0, 24, 4),
+            HorizontalAlignment = user ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            Child = content
+        };
+        ChatLog.Children.Add(bubble);
+        if (ChatLog.Children.Count > 40) ChatLog.Children.RemoveAt(0);
+        ChatScroll?.ScrollToEnd();
     }
 
     private string AnswerQuestion(string q)
@@ -780,6 +1049,15 @@ public partial class MascotWindow : Window
             return "Ative alto desempenho, feche apps em segundo plano e use o Overlay para medir FPS.";
         if (s.Contains("disco") || s.Contains("espaço") || s.Contains("espaco"))
             return "Use a Limpeza e verifique unidades na página Discos.";
+        if (s.Contains("status") || s.Contains("saude") || s.Contains("saúde") || s.Contains("resumo"))
+        {
+            var ct = _monitor.CpuTemperature; var cl = _monitor.CpuLoad;
+            var (total, avail) = Optimizer.MemoryStatus(); int ram = CoreLogic.UsedPercent(total, avail);
+            var c = new System.IO.DriveInfo("C"); string disk = c.IsReady ? $"{c.AvailableFreeSpace / 1073741824.0:0.0} GB livres" : "—";
+            var fps = Frames?.GetForegroundStats();
+            string fpsStr = fps != null ? $", FPS {fps.Fps:0}" : "";
+            return $"CPU {(ct.HasValue ? ct.Value.ToString("0") + "°C" : "—")} / {(cl.HasValue ? cl.Value.ToString("0") + "%" : "—")}, RAM {ram}%, C: {disk}{fpsStr}.";
+        }
         if (s.Contains("driver"))
             return "Atualize drivers na página Drivers; evite misturar fontes.";
         if (s.Contains("rede") || s.Contains("internet"))
@@ -797,5 +1075,142 @@ public partial class MascotWindow : Window
         string result = ApplyAction(_currentAction);
         AppendChat("Krats", result);
         Message.Text = result;
+    }
+
+    // ===== Mascote cibernética: estados visuais =====
+    private Storyboard? _mascotStateStoryboard;
+    private string _mascotVisualState = "idle";
+
+    public void SetMascotVisualState(string state)
+    {
+        if (string.IsNullOrWhiteSpace(state)) state = "idle";
+        state = state.ToLowerInvariant();
+        if (state == _mascotVisualState && _mascotStateStoryboard != null) return;
+        _mascotVisualState = state;
+        _mascotStateStoryboard?.Stop();
+        _mascotStateStoryboard = null;
+
+        // reset base
+        if (MascotRadar != null) MascotRadar.Opacity = 0.55;
+        if (RadarRotate != null) RadarRotate.Angle = 0;
+        if (HairSway != null) { HairSway.X = 0; HairSway.Y = 0; }
+        if (VisorScan != null) { VisorScan.Opacity = 0; Canvas.SetLeft(VisorScan, 48); }
+        if (MascotParticles != null) MascotParticles.Opacity = 0;
+
+        var sb = new Storyboard();
+        switch (state)
+        {
+            case "scanning":
+                if (MascotRadar != null) MascotRadar.Opacity = 1;
+                if (RadarRotate != null)
+                {
+                    var rot = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(2.2)) { RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(rot, RadarRotate);
+                    Storyboard.SetTargetProperty(rot, new PropertyPath(RotateTransform.AngleProperty));
+                    sb.Children.Add(rot);
+                }
+                if (VisorScan != null)
+                {
+                    VisorScan.Opacity = 1;
+                    var scan = new DoubleAnimation(48, 68, TimeSpan.FromSeconds(1.1)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(scan, VisorScan);
+                    Storyboard.SetTargetProperty(scan, new PropertyPath(Canvas.LeftProperty));
+                    sb.Children.Add(scan);
+                }
+                if (HairSway != null)
+                {
+                    var sway = new DoubleAnimation(-1.5, 1.5, TimeSpan.FromSeconds(1.8)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(sway, HairSway);
+                    Storyboard.SetTargetProperty(sway, new PropertyPath(TranslateTransform.XProperty));
+                    sb.Children.Add(sway);
+                }
+                break;
+            case "purging":
+                if (MascotRadar != null) MascotRadar.Opacity = 0.8;
+                if (MascotParticles != null)
+                {
+                    var pop = new DoubleAnimation(0.2, 1, TimeSpan.FromSeconds(0.25)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(pop, MascotParticles);
+                    Storyboard.SetTargetProperty(pop, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(pop);
+                }
+                if (VisorScan != null)
+                {
+                    VisorScan.Opacity = 1;
+                    var pulse = new DoubleAnimation(0.3, 1, TimeSpan.FromSeconds(0.18)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(pulse, VisorScan);
+                    Storyboard.SetTargetProperty(pulse, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(pulse);
+                }
+                if (HairSway != null)
+                {
+                    var swayY = new DoubleAnimation(-2, 2, TimeSpan.FromSeconds(0.35)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(swayY, HairSway);
+                    Storyboard.SetTargetProperty(swayY, new PropertyPath(TranslateTransform.YProperty));
+                    sb.Children.Add(swayY);
+                }
+                break;
+            case "done":
+                if (MascotRadar != null)
+                {
+                    var glow = new DoubleAnimation(1, 0.55, TimeSpan.FromSeconds(1.2));
+                    Storyboard.SetTarget(glow, MascotRadar);
+                    Storyboard.SetTargetProperty(glow, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(glow);
+                }
+                if (MascotParticles != null)
+                {
+                    var fade = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.8));
+                    Storyboard.SetTarget(fade, MascotParticles);
+                    Storyboard.SetTargetProperty(fade, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(fade);
+                }
+                sb.Completed += (_, _) => { if (_mascotVisualState == "done") SetMascotVisualState("idle"); };
+                break;
+            default: // idle
+                if (HairSway != null)
+                {
+                    var sway = new DoubleAnimation(-2, 2, TimeSpan.FromSeconds(2.6)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(sway, HairSway);
+                    Storyboard.SetTargetProperty(sway, new PropertyPath(TranslateTransform.XProperty));
+                    sb.Children.Add(sway);
+                    var bob = new DoubleAnimation(0, -1.5, TimeSpan.FromSeconds(2.0)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(bob, HairSway);
+                    Storyboard.SetTargetProperty(bob, new PropertyPath(TranslateTransform.YProperty));
+                    sb.Children.Add(bob);
+                }
+                if (MascotRadar != null)
+                {
+                    var pulse = new DoubleAnimation(0.35, 0.65, TimeSpan.FromSeconds(2.4)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(pulse, MascotRadar);
+                    Storyboard.SetTargetProperty(pulse, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(pulse);
+                }
+                break;
+        }
+        _mascotStateStoryboard = sb;
+        if (sb.Children.Count > 0) sb.Begin();
+    }
+
+    private void TryLoadMascotSpriteSheet()
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "mascot-sprite-sheet.png");
+            if (!System.IO.File.Exists(path))
+                path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "mascot-sprite-sheet.jpg");
+            if (!System.IO.File.Exists(path)) return;
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri(path, UriKind.Absolute);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            KratsImage.Source = bmp;
+            KratsImage.Visibility = Visibility.Visible;
+            if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+            LogoImage.Visibility = Visibility.Collapsed;
+            Avatar.Visibility = Visibility.Collapsed;
+        }
+        catch { }
     }
 }

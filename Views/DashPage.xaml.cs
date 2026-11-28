@@ -143,35 +143,27 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     // ---------------- modo iniciante ----------------
 
     /// <summary>
-    /// Sincroniza o cartão com o modo atual. Não lê registry, não escreve settings.json e
-    /// não mexe nos controles marcados com AdvancedGate.IsGated.
+    /// Mantém o cartão do dashboard atualizado. Modo avançado removido: tudo fica visível e organizado.
     /// </summary>
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
-        _beginnerMode = beginner;
+        _beginnerMode = false;
         _freshInstall = fresh;
-        BeginnerTitle.Text = beginner ? "MODO INICIANTE" : "MODO AVANÇADO";
+        BeginnerTitle.Text = "VISÃO GERAL";
         UpdateBeginnerBadge(fresh);
-        BeginnerIntro.Text = beginner
-            ? "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia."
-            : "Painéis detalhados liberados. O cadeado na barra e este botão voltam ao modo iniciante.";
-        BeginnerStatus.Text = beginner ? _beginnerStatus : "";
-        BeginnerNext.Text = beginner ? _beginnerRecommendation : "Gráfico, benchmark, componentes e saúde aparecem abaixo.";
-        BeginnerQuick.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
-        BtnBeginnerApply.Visibility = beginner ? Visibility.Visible : Visibility.Collapsed;
-        BtnBeginnerAdvanced.Content = beginner ? "MODO AVANÇADO" : "VOLTAR AO MODO INICIANTE";
-        // Separação dos modos: o usuário iniciante vê só o cartão; os painéis técnicos surgem no avançado.
-        AdvancedDashboard.Visibility = beginner ? Visibility.Collapsed : Visibility.Visible;
+        BeginnerIntro.Text = "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia.";
+        BeginnerStatus.Text = _beginnerStatus;
+        BeginnerNext.Text = _beginnerRecommendation;
+        BeginnerQuick.Visibility = Visibility.Visible;
+        BtnBeginnerApply.Visibility = Visibility.Visible;
+        AdvancedDashboard.Visibility = Visibility.Visible;
     }
 
     /// <summary>Selo do cartão, recalculado quando o preset é aplicado ou o modo muda.</summary>
     private void UpdateBeginnerBadge(bool? fresh = null)
     {
-        // RefreshBeginnerMode também roda no construtor da janela, antes da injeção do Runtime.
-        // O estado de instalação fresca é lembrado para o Update() não trocar "primeira vez" por "1 clique".
         bool presetApplied = Runtime?.Settings?.FirstRunUtc.HasValue == true;
-        BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(
-            _beginnerMode, fresh ?? _freshInstall, presetApplied);
+        BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(false, fresh ?? _freshInstall, presetApplied);
     }
 
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
@@ -180,7 +172,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (result is "Cancelado." or "") return;
         _beginnerStatus = result;
         BeginnerStatus.Text = result;
-        // Só uma ação do usuário marca o onboarding como visto; nunca a abertura da página.
         if (!result.StartsWith("Preset indisponível", StringComparison.Ordinal) &&
             !result.StartsWith("Nenhum ajuste", StringComparison.Ordinal))
         {
@@ -189,8 +180,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         UpdateBeginnerRecommendation();
     }
-
-    private void BtnBeginnerAdvanced_Click(object sender, RoutedEventArgs e) => Runtime.SetAdvancedMode();
 
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
     {

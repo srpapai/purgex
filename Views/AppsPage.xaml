@@ -18,7 +18,7 @@
                     <TextBlock Text="Os essenciais depois de formatar o PC &#183; versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnAppsInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR SELECIONADOS" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" local:AdvancedGate.IsGated="True" Click="BtnAppsInstall_Click"/>
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnAppsInstall_Click"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">

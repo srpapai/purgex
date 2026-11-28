@@ -15,6 +15,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private OverlayWindow? _overlay;
     private DispatcherTimer? _overlayTimer;
     private bool _overlayReady;
+    private string? _lastOverlayProcess;
 
     private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
@@ -103,6 +104,11 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private void UpdateOverlay()
     {
         var f = Runtime.Frames.GetForegroundStats();
+        if (f != null && !string.IsNullOrWhiteSpace(f.ProcessName) && f.ProcessName != _lastOverlayProcess)
+        {
+            _lastOverlayProcess = f.ProcessName;
+            ApplyOverlayProfileForProcess(f.ProcessName);
+        }
         if (_overlay != null && _overlay.IsVisible)
         {
             _overlay.Update(f, BuildOverlayLines(f), OvShow, OvShow.Contains("clock") ? DateTime.Now.ToString("HH:mm") : null);
@@ -160,6 +166,9 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         {
             "all" => OverlayMetrics.All.Select(m => m.Key).ToHashSet(),
             "min" => new HashSet<string> { "fps", "frametime", "low1" },
+            "competitive" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_temp", "cpu_temp", "ram_used" },
+            "streaming" => new HashSet<string> { "fps", "frametime", "gpu_load", "gpu_temp", "cpu_load", "cpu_temp", "ram_used", "clock" },
+            "diagnostic" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
             _ => OverlayMetrics.Defaults(),
         };
         _ovShow = keys;
@@ -281,6 +290,44 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
 
     private static int CheckedIntOf(FrameworkElement el, int fallback)
         => int.TryParse(el.Tag as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : fallback;
+
+    private void ApplyOverlayProfileForProcess(string processName)
+    {
+        if (Runtime.Settings.OverlayProfiles == null) return;
+        if (!Runtime.Settings.OverlayProfiles.TryGetValue(processName, out var p) || p == null) return;
+        Runtime.Settings.OverlayCorner = p.Corner;
+        Runtime.Settings.OverlayLayout = p.Layout;
+        Runtime.Settings.OverlayScale = p.Scale;
+        Runtime.Settings.OverlayOpacity = p.Opacity;
+        Runtime.Settings.OverlayRefreshMs = p.RefreshMs;
+        if (p.Items != null) Runtime.Settings.OverlayItems = p.Items.ToList();
+        _ovShow = null;
+        Init();
+        ApplyOverlayOptions();
+        OvStatus.Text = $"Perfil ativo para {processName}.";
+    }
+
+    private void BtnSaveOverlayProfile_Click(object sender, RoutedEventArgs e)
+    {
+        var f = Runtime.Frames.GetForegroundStats();
+        if (f == null || string.IsNullOrWhiteSpace(f.ProcessName))
+        {
+            OvStatus.Text = "Abra um jogo/app em primeiro plano para salvar o perfil.";
+            return;
+        }
+        Runtime.Settings.OverlayProfiles ??= new Dictionary<string, OverlayProfile>(StringComparer.OrdinalIgnoreCase);
+        Runtime.Settings.OverlayProfiles[f.ProcessName] = new OverlayProfile
+        {
+            Corner = Runtime.Settings.OverlayCorner,
+            Layout = Runtime.Settings.OverlayLayout,
+            Scale = Runtime.Settings.OverlayScale,
+            Opacity = Runtime.Settings.OverlayOpacity,
+            RefreshMs = Runtime.Settings.OverlayRefreshMs,
+            Items = Runtime.Settings.OverlayItems?.ToList() ?? OverlayMetrics.Defaults().ToList()
+        };
+        Runtime.Settings.Save();
+        OvStatus.Text = $"Perfil salvo para {f.ProcessName} (ativo).";
+    }
 
     public void Shutdown()
     {

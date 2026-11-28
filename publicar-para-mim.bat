@@ -54,11 +54,9 @@ copy /y instalar.ps1 "%OUT%\instalar.ps1" >nul
 copy /y desinstalar.bat "%OUT%\desinstalar.bat" >nul
 copy /y desinstalar.ps1 "%OUT%\desinstalar.ps1" >nul
 set "FEED=%~2"
-if not defined FEED (
-    > "%OUT%\sem-update.txt" echo Build privado: a verificacao de atualizacao fica desativada.
-) else (
-    > "%OUT%\update-feed.txt" echo %FEED%
-)
+if not defined FEED set "FEED=https://github.com/srpapai/purgex/releases/latest"
+> "%OUT%\update-feed.txt" echo %FEED%
+if exist "%OUT%\sem-update.txt" del /q "%OUT%\sem-update.txt" >nul 2>&1
 powershell -NoProfile -Command "(Get-FileHash -LiteralPath '%OUT%\PurgeX.exe' -Algorithm SHA256).Hash.ToLower() + '  PurgeX.exe' | Out-File -Encoding ascii '%OUT%\SHA256.txt'"
 
 echo.
@@ -68,12 +66,6 @@ echo Como usar:
 echo   Portatil: dando dois cliques em "%OUT%\PurgeX.exe"
 echo   Instalado: rodando "%OUT%\instalar.bat" (pede administrador)
 echo.
-if defined FEED (
-    echo Canal de atualizacao deste build: %FEED%
-    echo Para mudar o canal, use a pagina Atualizacoes dentro do app.
-) else (
-    echo Este build NAO consulta o GitHub ao clicar em "VERIFICAR ATUALIZACAO".
-    echo O arquivo sem-update.txt ao lado do .exe e que desativa essa consulta.
-    echo Dica: publicar-para-mim.bat x86 https://github.com/SEU-USUARIO/SEU-REPO/releases/latest
-)
+echo Canal de atualizacao deste build: %FEED%
+echo Para mudar o canal, use a pagina Atualizacoes dentro do app.
 pause

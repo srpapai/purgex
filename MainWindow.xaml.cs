@@ -107,8 +107,7 @@ public partial class MainWindow : Window
         ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
         _hoverCollapseTimer.Tick += HoverCollapseTimer_Tick;
         ApplyContentFrame();
-        ApplyAdvancedMode(_settings.AdvancedMode, save: false, discover: true);
-        App.Mark("ctor: navegacao + gates");
+        App.Mark("ctor: navegacao");
         // Padrões do build: sem-update.txt desativa; update-feed.txt aponta para outro repositório.
         // A escolha feita pelo usuário na página Atualizações sempre vence esses padrões.
         string baseDir = AppContext.BaseDirectory;
@@ -208,8 +207,13 @@ public partial class MainWindow : Window
             SetSidebarTemp = text => SideTemp.Text = text,
             SetSidebarLoad = text => SideLoad.Text = text,
             SetOverlayEnabled = on => PageOverlay.SetEnabled(on),
-            ApplyBeginnerPreset = () => PageOptimize.ApplyBeginnerPreset(),
-            SetAdvancedMode = () => RequestAdvancedMode(),
+            ApplyBeginnerPreset = () =>
+            {
+                _mascot?.SetMascotVisualState("purging");
+                string result = PageOptimize.ApplyBeginnerPreset();
+                _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) ? "idle" : "done");
+                return result;
+            },
         };
         App.Mark("ctor: servicos");
         PageSensors.Monitor = _monitor;
@@ -638,8 +642,6 @@ public partial class MainWindow : Window
             case "PageStress": PageStress.RefreshHardware(); break;
             case "PageUpdate": PageUpdate.Init(); break;
         }
-        // Itens criados por DataTemplates (drivers seriais, limpeza) só entram na árvore quando a página abre.
-        ApplyAdvancedMode(_settings.AdvancedMode, save: false);
     }
 
     private void ShowPage(string name)

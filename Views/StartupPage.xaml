@@ -26,7 +26,7 @@
                     <Grid Margin="0,0,0,6">
                         <TextBlock x:Name="StartupSummary" Text="PROGRAMAS DE INICIALIZAÇÃO" Style="{StaticResource Label}"/>
                         <Button x:Name="BtnStartupRestore" Style="{StaticResource OutlineButton}" Content="RESTAURAR REMOVIDOS" Padding="10,4" FontSize="11"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" local:AdvancedGate.IsGated="True" Click="BtnStartupRestore_Click"/>
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupRestore_Click"/>
                     </Grid>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                         O interruptor ativa ou desativa na hora, do mesmo jeito que o Gerenciador de Tarefas (a entrada continua
@@ -43,7 +43,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Tag="{Binding}" local:AdvancedGate.IsGated="True" Click="StartupToggle_Click"
+                                        <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Tag="{Binding}" Click="StartupToggle_Click"
                                                                          auto:AutomationProperties.Name="{Binding Name}"
                                                   VerticalAlignment="Top" Margin="0,1,12,0" ToolTip="Ativar / desativar na inicialização"/>
                                         <StackPanel Grid.Column="1">
@@ -91,7 +91,7 @@
                                             <TextBlock Text="{Binding Source}" Foreground="{DynamicResource Faint}" FontSize="10.5" Margin="0,1,0,0"/>
                                         </StackPanel>
                                         <Button Grid.Column="2" Style="{StaticResource OutlineButton}" Content="REMOVER" Padding="12,5" FontSize="11"
-                                                Tag="{Binding}" local:AdvancedGate.IsGated="True" Click="StartupRemove_Click" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                                Tag="{Binding}" Click="StartupRemove_Click" VerticalAlignment="Center" Margin="14,0,0,0"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

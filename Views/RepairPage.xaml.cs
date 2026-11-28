@@ -255,7 +255,8 @@ public partial class RepairPage : UserControl
             }
             SetStatus($"{tool.Title}: {status}");
             AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} \u00B7 {status}");
-            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
+            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
+            if (result.Ok) { var mw = Application.Current.Windows.OfType<PurgeX.MainWindow>().FirstOrDefault(); mw?.MascotCelebrate("Reparo concluído: " + tool.Title); }
             if (result.Output.Length > 0)
                 foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     AppendLog("         " + line);
@@ -315,7 +316,8 @@ public partial class RepairPage : UserControl
             _snapshotProblem = outcome.StorageOk ? "" : outcome.StorageProblem;
             SetStatus(outcome.Message);
             AppendLog($"{DateTime.Now:HH:mm:ss}  {(outcome.Ok ? "OK    " : "FALHA ")} {outcome.Message}");
-            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
+            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
+            if (outcome.Ok) { var mw = Application.Current.Windows.OfType<PurgeX.MainWindow>().FirstOrDefault(); mw?.MascotCelebrate("Reversão concluída!"); }
         }
         catch (Exception ex)
         {

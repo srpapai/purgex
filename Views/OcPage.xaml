@@ -25,7 +25,7 @@
                                     <Button x:Name="BtnOcCopyAdvice" Style="{StaticResource OutlineButton}" Content="COPIAR PASSOS"
                                             Padding="20,9" Margin="0,0,10,8" Click="BtnOcCopyAdvice_Click" IsEnabled="False"/>
                                     <Button x:Name="BtnOcBios" Style="{StaticResource OutlineButton}" Content="REINICIAR NA BIOS"
-                                            Padding="20,9" Margin="0,0,10,8" local:AdvancedGate.IsGated="True" Click="BtnOcBios_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcBios_Click"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 <ItemsControl x:Name="OcAdvice" Margin="0,12,0,0">
@@ -102,9 +102,9 @@
 
                                 <WrapPanel>
                                     <Button x:Name="BtnOcApply" Style="{StaticResource PrimaryButton}" Content="APLICAR"
-                                            Padding="20,9" Margin="0,0,10,8" local:AdvancedGate.IsGated="True" Click="BtnOcApply_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcApply_Click"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"
-                                            Padding="20,9" Margin="0,0,10,8" local:AdvancedGate.IsGated="True" Click="BtnOcReset_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcReset_Click"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="OcGpuResult" TextWrapping="Wrap"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
@@ -146,7 +146,7 @@
                                 </WrapPanel>
 
                                 <Button x:Name="BtnOcCheck" Style="{StaticResource PrimaryButton}" Content="INICIAR VERIFICAÇÃO"
-                                        HorizontalAlignment="Left" Padding="24,10" Margin="0,14,0,0" local:AdvancedGate.IsGated="True" Click="BtnOcCheck_Click"/>
+                                        HorizontalAlignment="Left" Padding="24,10" Margin="0,14,0,0" Click="BtnOcCheck_Click"/>
 
                                 <Grid Height="4" Margin="0,12,0,8" Background="{DynamicResource Line}">
                                     <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
