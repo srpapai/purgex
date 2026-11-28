@@ -67,6 +67,7 @@ public partial class UpdatePage : UserControl
             var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
             Settings.LastUpdateCheckUtc = DateTime.UtcNow;
             Settings.LastUpdateTag = info?.Tag;
+            Settings.LastUpdateNotes = info?.Body;
             Settings.Save();
             if (info == null)
             {
@@ -154,6 +155,13 @@ public partial class UpdatePage : UserControl
                     UpdateBannerTitle.Text = "Nova atualização disponível";
                     UpdateBannerText.Text = $"Versão {Settings.LastUpdateTag} disponível (você tem v{CurrentVersion}). Abra o site para baixar.";
                 }
+            }
+            if (UpdNotes != null)
+            {
+                string notes = (Settings.LastUpdateNotes ?? "").Trim();
+                UpdNotes.Text = string.IsNullOrWhiteSpace(notes)
+                    ? "Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA."
+                    : (notes.Length > 2000 ? notes[..2000] + "\n..." : notes);
             }
         }
         finally { _refreshingUpdateUi = false; }

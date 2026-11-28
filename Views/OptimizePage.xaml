@@ -329,11 +329,14 @@
                                 Cada preset ou ajuste aplicado fica registrado aqui. "Desfazer última ação" volta só ao estado anterior daquela ação,
                                 sem apagar as outras. "Restaurar originais" continua disponível para voltar a tudo.
                             </TextBlock>
-                            <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10"/>
+                            <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10" SelectionChanged="ActionHistoryList_SelectionChanged"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnUndoLastAction" Style="{StaticResource OutlineButton}" Content="DESFAZER ÚLTIMA AÇÃO"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnUndoLastAction_Click"
                                         ToolTip="Volta somente a última ação aplicada, mantendo as anteriores."/>
+                                <Button x:Name="BtnUndoSelectedAction" Style="{StaticResource OutlineButton}" Content="DESFAZER AÇÃO SELECIONADA"
+                                        Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnUndoSelectedAction_Click"
+                                        ToolTip="Desfaz a ação selecionada no histórico (melhor esforço)."/>
                                 <Button x:Name="BtnClearHistory" Style="{StaticResource OutlineButton}" Content="LIMPAR HISTÓRICO"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnClearHistory_Click"
                                         ToolTip="Apaga o histórico exibido. Não altera nenhum ajuste já aplicado."/>

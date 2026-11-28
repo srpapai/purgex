@@ -322,6 +322,7 @@ public partial class MainWindow : Window
                 Toast("Configuração recuperada",
                       "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
                       "O app começou com valores padrão; nada foi enviado para fora.", "");
+            string curVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
             bool dueUpdate = CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
                                                 DateTime.UtcNow);
@@ -329,10 +330,16 @@ public partial class MainWindow : Window
                 _ = PageUpdate.CheckForUpdatesAsync(false);
             else
             {
-                string curVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
                 if (_settings.UpdateNotify && CoreLogic.IsNewerVersion(curVer, _settings.LastUpdateTag))
                     Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
             }
+            if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&
+                !string.Equals(_settings.LastSeenAppVersion, curVer, StringComparison.OrdinalIgnoreCase))
+            {
+                Toast("PurgeX atualizado", $"Você está na v{curVer}. Veja o que mudou em Atualizações.", "\uE946");
+            }
+            _settings.LastSeenAppVersion = curVer;
+            _settings.Save();
             PageUpdate.RefreshUpdatePage();
             ShowFirstRunGuideOnce();
         };
@@ -1101,7 +1108,11 @@ public partial class MainWindow : Window
         new("Energia", "Planos e consumo", "PageEnergy"),
         new("Atualizações", "Versão e update", "PageUpdate"),
         new("Diagnóstico", "Logs e diagnósticos", "PageDiag"),
-        new("Relatório de suporte", "Copiar relatório sanitizado", "__support__"),
+        new("Limpar RAM", "Ação · liberar memória agora", "__cleanram__"),
+        new("Desfazer última ação", "Ação · reverter última otimização", "__undo__"),
+        new("Copiar relatório de suporte", "Ação · relatório sanitizado", "__support__"),
+        new("Exportar relatório de suporte", "Ação · salvar relatório sanitizado", "__exportreport__"),
+        new("Verificar atualizações", "Ação · consultar nova versão", "__checkupdate__"),
     };
 
     private void OpenSearch()
@@ -1151,7 +1162,39 @@ public partial class MainWindow : Window
     {
         if (cmd == null) return;
         CloseSearch();
-        if (cmd.Page == "__support__") { BtnCopySupportReport_Click(this, new RoutedEventArgs()); return; }
+        switch (cmd.Page)
+        {
+            case "__support__":
+                BtnCopySupportReport_Click(this, new RoutedEventArgs());
+                return;
+            case "__exportreport__":
+                try
+                {
+                    var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "purgex-relatorio-suporte.txt", Filter = "Texto|*.txt" };
+                    if (dlg.ShowDialog() == true)
+                    {
+                        System.IO.File.WriteAllText(dlg.FileName, SupportReport.Capture(_currentPage ?? "—"), System.Text.Encoding.UTF8);
+                        Toast("Relatório exportado", "Relatório sanitizado salvo.", "\uE8C8");
+                    }
+                }
+                catch (Exception ex) { Toast("Falha ao exportar", ex.Message, "\uE7BA"); }
+                return;
+            case "__cleanram__":
+                try
+                {
+                    var r = Optimizer.CleanMemory();
+                    Toast("Limpeza de RAM", $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos.", "\uE964");
+                }
+                catch (Exception ex) { Toast("Falha ao limpar RAM", ex.Message, "\uE7BA"); }
+                return;
+            case "__undo__":
+                PageOptimize.UndoLastAction();
+                return;
+            case "__checkupdate__":
+                NavigateToPage("PageUpdate");
+                _ = PageUpdate.CheckForUpdatesAsync(true);
+                return;
+        }
         NavigateToPage(cmd.Page);
         if (!string.IsNullOrWhiteSpace(cmd.TweakTitle) && cmd.Page == "PageOptimize")
             PageOptimize.FocusTweak(cmd.TweakTitle);

@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace PurgeX;
 
 /// <summary>Última release publicada no GitHub, usada apenas para avisar que existe versão nova.</summary>
-public sealed record UpdateInfo(string Tag, string Url);
+public sealed record UpdateInfo(string Tag, string Url, string Body = "");
 
 public static class UpdateChecker
 {
@@ -30,7 +30,8 @@ public static class UpdateChecker
         var root = doc.RootElement;
         string tag = root.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
         string url = root.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "";
+        string body = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
         if (string.IsNullOrWhiteSpace(tag)) return null;
-        return new UpdateInfo(tag, string.IsNullOrWhiteSpace(url) ? (releasesUrl ?? ReleasesUrl) : url);
+        return new UpdateInfo(tag, string.IsNullOrWhiteSpace(url) ? (releasesUrl ?? ReleasesUrl) : url, body ?? "");
     }
 }

@@ -151,6 +151,8 @@ public sealed class AppSettings
     public bool UpdateNotify { get; set; } = true;
     public DateTime? LastUpdateCheckUtc { get; set; }
     public string? LastUpdateTag { get; set; }
+    public string? LastUpdateNotes { get; set; }
+    public string? LastSeenAppVersion { get; set; }
     /// <summary>Pasta com pacotes PurgeX-v*; vazio = detectar automaticamente.</summary>
     public string LocalPackagesRoot { get; set; } = "";
     /// <summary>A opção de pacote local é manual: só aparece habilitada quando o usuário ativa.</summary>

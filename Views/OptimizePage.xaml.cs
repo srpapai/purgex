@@ -382,10 +382,13 @@ public partial class OptimizePage : UserControl
         RefreshChangeHistory();
     }
 
+    private List<TweakActionRecord> _displayedActionHistory = new();
+
     public void RefreshActionHistory()
     {
         if (ActionHistoryList == null) return;
-        var items = Settings.ActionHistory.AsEnumerable().Reverse()
+        _displayedActionHistory = Settings.ActionHistory.AsEnumerable().Reverse().ToList();
+        var items = _displayedActionHistory
             .Select(a =>
             {
                 string delta = (a.RamTotalGb > 0 && a.RamUsedGbAfter > 0)
@@ -396,7 +399,49 @@ public partial class OptimizePage : UserControl
         ActionHistoryList.ItemsSource = items;
         BtnUndoLastAction.IsEnabled = items.Count > 0;
         BtnClearHistory.IsEnabled = items.Count > 0;
+        if (BtnUndoSelectedAction != null) BtnUndoSelectedAction.IsEnabled = ActionHistoryList.SelectedIndex >= 0;
         if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada.";
+    }
+
+    private void ActionHistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (BtnUndoSelectedAction != null) BtnUndoSelectedAction.IsEnabled = ActionHistoryList.SelectedIndex >= 0;
+    }
+
+    private void BtnUndoSelectedAction_Click(object sender, RoutedEventArgs e)
+    {
+        int idx = ActionHistoryList.SelectedIndex;
+        if (idx < 0 || idx >= _displayedActionHistory.Count) return;
+        var rec = _displayedActionHistory[idx];
+        string msg = CoreLogic.BuildUndoConfirmation(rec.Name, rec.When, rec.States.Count)
+            + "\n\nIsso desfaz a ação selecionada (melhor esforço). Se ações posteriores alteraram os mesmos ajustes, o resultado pode diferir do estado original.";
+        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            var failed = new List<string>();
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
+                                .ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+            foreach (var (id, wasOn) in rec.States)
+            {
+                if (!all.TryGetValue(id, out var t)) continue;
+                try { t.Write(wasOn, Settings); t.Refresh(); }
+                catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
+            }
+            Settings.ActionHistory.Remove(rec);
+            Settings.Save();
+            RefreshTweakLists();
+            RefreshActionHistory();
+            string status = failed.Count == 0
+                ? $"Ação \"{rec.Name}\" desfeita."
+                : $"Ação \"{rec.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
+            HistoryStatus.Text = status;
+            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer ação", rec.Name);
+        }
+        catch (Exception ex)
+        {
+            HistoryStatus.Text = $"Falhou: {ex.Message}";
+            AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
+        }
     }
 
     private void BtnClearHistory_Click(object sender, RoutedEventArgs e)

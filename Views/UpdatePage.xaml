@@ -65,6 +65,13 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
+                                <TextBlock Text="O QUE MUDOU" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="UpdNotes" Text="Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
                                 <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource Label}"/>
                                 <CheckBox x:Name="ChkAutoUpdate" Content="Verificar ao abrir o PURGEX"
                                           Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12"/>
