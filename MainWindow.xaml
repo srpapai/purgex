@@ -16,7 +16,7 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- Linha da tela "Sistema": folha = chave/valor; grupo = título + filhos (recursivo) -->
+        <!-- Linha da tela "Sistema": folha = chave/valor; grupo = tÃ­tulo + filhos (recursivo) -->
         <DataTemplate DataType="{x:Type local:InfoNode}">
             <StackPanel>
                 <Border x:Name="leaf" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,10">
@@ -42,7 +42,7 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- Placa de vídeo: campo (rótulo em cima, valor embaixo) e seção em cartão com 3 colunas -->
+        <!-- Placa de vÃ­deo: campo (rÃ³tulo em cima, valor embaixo) e seÃ§Ã£o em cartÃ£o com 3 colunas -->
         <DataTemplate x:Key="GpuTile">
             <Border BorderThickness="0" Padding="0" Margin="0" HorizontalAlignment="Stretch" Width="Auto">
                 <Grid Margin="0,10,18,10">
@@ -74,7 +74,7 @@
             </Border>
         </DataTemplate>
 
-        <!-- KeyValueRow e Meter vivem em Theme.xaml: também são usados por UserControls isolados. -->
+        <!-- KeyValueRow e Meter vivem em Theme.xaml: tambÃ©m sÃ£o usados por UserControls isolados. -->
     </Window.Resources>
 
     <Border x:Name="Root" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20"
@@ -89,8 +89,8 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Camada de fundo atmosférico SEPARADA e desfocada: permite efeito "vidro fosco" (glassmorphism)
-                 real sem recursão; puramente visual, não captura mouse; aditiva, sem remover nada. -->
+            <!-- Camada de fundo atmosfÃ©rico SEPARADA e desfocada: permite efeito "vidro fosco" (glassmorphism)
+                 real sem recursÃ£o; puramente visual, nÃ£o captura mouse; aditiva, sem remover nada. -->
             <Border x:Name="AppBackground" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
                     Panel.ZIndex="-1" IsHitTestVisible="false" CornerRadius="20" Background="{DynamicResource BgGradient}">
                 <Border.Effect>
@@ -98,14 +98,14 @@
                 </Border.Effect>
             </Border>
 
-            <!-- ===== Barra de título (marca + página atual + botões da janela) ===== -->
+            <!-- ===== Barra de tÃ­tulo (marca + pÃ¡gina atual + botÃµes da janela) ===== -->
             <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="18,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <Button x:Name="BtnSidebarToggle" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
                         ToolTip="Recolher menu" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button x:Name="BtnBack" Style="{StaticResource CaptionButton}" Content="&#xE72B;" Click="BtnBack_Click"
-                        ToolTip="Voltar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        ToolTip="Voltar (botÃ£o lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button x:Name="BtnForward" Style="{StaticResource CaptionButton}" Content="&#xE72A;" Click="BtnForward_Click"
-                        ToolTip="Avançar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        ToolTip="AvanÃ§ar (botÃ£o lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Image x:Name="TitleLogo" Source="Assets/logo.png" Width="22" Height="22" Margin="0,0,12,0" VerticalAlignment="Center"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Text="PURGEX" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
@@ -116,24 +116,24 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="BtnFrame" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
-                        Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo"/>
-                <Button x:Name="BtnMascot" Style="{StaticResource CaptionButton}" Content="🤖" Click="BtnMascot_Click"
+                        Content="â–£" Click="BtnFrame_Click" ToolTip="Enquadrar conteÃºdo"/>
+                <Button x:Name="BtnMascot" Style="{StaticResource CaptionButton}" Content="ðŸ¤–" Click="BtnMascot_Click"
                         ToolTip="Mostrar/ocultar mascote (monitora o PC)" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
-                        ToolTip="Copiar relatório de suporte sanitizado (nada é enviado)"
-                        auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado"/>
+                        ToolTip="Copiar relatÃ³rio de suporte sanitizado (nada Ã© enviado)"
+                        auto:AutomationProperties.Name="Copiar relatÃ³rio de suporte sanitizado"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
                 <Button x:Name="BtnMax" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click" ToolTip="Maximizar"/>
                 <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fechar"/>
             </StackPanel>
 
-            <!-- ===== Menu lateral por categorias (painel arredondado, sempre visível) ===== -->
+            <!-- ===== Menu lateral por categorias (painel arredondado, sempre visÃ­vel) ===== -->
             <Border x:Name="Sidebar" Grid.Row="1" Margin="14,0,0,14" Background="{DynamicResource SidebarBg}"
                     BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1" CornerRadius="20"
                     TextElement.Foreground="{DynamicResource SidebarFg}"
                     MouseEnter="Sidebar_MouseEnter" MouseLeave="Sidebar_MouseLeave">
                 <DockPanel>
-                    <!-- Rodapé: aviso de sensores + leitura ao vivo compacta -->
+                    <!-- RodapÃ©: aviso de sensores + leitura ao vivo compacta -->
                     <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom" Margin="16,6,16,16">
                         <Border x:Name="CpuSensorWarn" Visibility="Collapsed" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1"
                                 CornerRadius="12" Padding="12,10" Margin="0,0,0,12">
@@ -157,10 +157,10 @@
                                     <RowDefinition/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="CPU" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="SideTemp" Grid.Column="1" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
+                                <TextBlock x:Name="SideTemp" Grid.Column="1" Text="â€”" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                                 <TextBlock x:Name="SideLoad" Grid.Column="2" Text="-" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource SidebarMuted}" Margin="0,3"/>
                                 <TextBlock Grid.Row="1" Text="GPU" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="SideGpuTemp" Grid.Row="1" Grid.Column="1" Text="—" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
+                                <TextBlock x:Name="SideGpuTemp" Grid.Row="1" Grid.Column="1" Text="â€”" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                                 <TextBlock x:Name="SideGpuLoad" Grid.Row="1" Grid.Column="2" Text="-" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource SidebarMuted}" Margin="0,3"/>
                                 <TextBlock Grid.Row="2" Text="TESTE" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
@@ -169,8 +169,8 @@
                         <StackPanel Margin="4,10,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="SideVersion" Text="v0.0.0" Foreground="{DynamicResource Accent}" FontSize="11"/>
-                                <TextBlock x:Name="UpdateDot" Text="●" Foreground="{DynamicResource SidebarFg}" FontSize="10"
-                                           Margin="6,0,0,0" Visibility="Collapsed" ToolTip="Nova versão disponível"/>
+                                <TextBlock x:Name="UpdateDot" Text="â—" Foreground="{DynamicResource SidebarFg}" FontSize="10"
+                                           Margin="6,0,0,0" Visibility="Collapsed" ToolTip="Nova versÃ£o disponÃ­vel"/>
                             </StackPanel>
                             <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,6,0,0"/>
@@ -180,8 +180,8 @@
                     </StackPanel>
 
                     <!-- Barra vertical estreita de VIDRO na extremidade direita do menu expandido:
-                         botão de recolher menu (ícone vermelho) + ícones de ação rápida.
-                         Visível só quando expandido; não remove nenhum controle nem muda nenhuma ação. -->
+                         botÃ£o de recolher menu (Ã­cone vermelho) + Ã­cones de aÃ§Ã£o rÃ¡pida.
+                         VisÃ­vel sÃ³ quando expandido; nÃ£o remove nenhum controle nem muda nenhuma aÃ§Ã£o. -->
                     <Border DockPanel.Dock="Right" x:Name="SidebarRailRight" Width="36"
                             Background="{DynamicResource SidebarRailBg}" BorderBrush="{DynamicResource SidebarLine}" BorderThickness="1,0,0,0"
                             CornerRadius="0,20,20,0"
@@ -192,8 +192,8 @@
                                     ToolTip="Recolher menu"
                                     auto:AutomationProperties.Name="Recolher menu (barra direita)"/>
                             <Button Style="{StaticResource RailQuick}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
-                                    ToolTip="Copiar relatório de suporte sanitizado"
-                                    auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado (barra direita)"/>
+                                    ToolTip="Copiar relatÃ³rio de suporte sanitizado"
+                                    auto:AutomationProperties.Name="Copiar relatÃ³rio de suporte sanitizado (barra direita)"/>
                         </StackPanel>
                     </Border>
 
@@ -224,33 +224,33 @@
                         </Image>
                     </Border>
 
-                    <!-- Navegação: lista completa ou barra de ícones (a escolha de uma página recolhe sozinha) -->
+                    <!-- NavegaÃ§Ã£o: lista completa ou barra de Ã­cones (a escolha de uma pÃ¡gina recolhe sozinha) -->
                     <Grid x:Name="NavArea">
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0">
                         <StackPanel Margin="0,0,0,10">
                             <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE80F;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Visão geral" VerticalAlignment="Center"/>
+                                    <TextBlock Text="VisÃ£o geral" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavDiag" Style="{StaticResource NavItem}" Tag="PageDiag" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Diagnóstico" VerticalAlignment="Center"/>
+                                    <TextBlock Text="DiagnÃ³stico" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavUpdate" Style="{StaticResource NavItem}" Tag="PageUpdate" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE895;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Atualizações" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="UpdateNavDot" Text="●" Foreground="{DynamicResource Fg}" FontSize="10"
+                                    <TextBlock Text="AtualizaÃ§Ãµes" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="UpdateNavDot" Text="â—" Foreground="{DynamicResource Fg}" FontSize="10"
                                                Margin="6,0,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </RadioButton>
                             <ToggleButton x:Name="GrpZero" Style="{StaticResource NavGroup}" Content="PURGEX SISTEMA"/>
                             <StackPanel x:Name="GrpZeroItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpZero, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="INVENTÁRIO" Style="{StaticResource NavSubHeader}"/>
+                            <TextBlock Text="INVENTÃRIO" Style="{StaticResource NavSubHeader}"/>
                             <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
@@ -260,7 +260,7 @@
                             <RadioButton x:Name="NavGpu" Style="{StaticResource NavItem}" Tag="PageGpu" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Placa de vídeo" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Placa de vÃ­deo" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavDisks" Style="{StaticResource NavItem}" Tag="PageDisks" Checked="Nav_Checked">
@@ -337,13 +337,13 @@
                                 </StackPanel>
                             </RadioButton>
                             </StackPanel>
-                            <ToggleButton x:Name="GrpTools" Style="{StaticResource NavGroup}" Content="PURGEX MANUTENÇÃO"/>
+                            <ToggleButton x:Name="GrpTools" Style="{StaticResource NavGroup}" Content="PURGEX MANUTENÃ‡ÃƒO"/>
                             <StackPanel x:Name="GrpToolsItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpTools, Converter={StaticResource BoolVis}}">
                             <TextBlock Text="AJUSTES E REPAROS" Style="{StaticResource NavSubHeader}"/>
                             <RadioButton x:Name="NavOptimize" Style="{StaticResource NavItem}" Tag="PageOptimize" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9F3;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Otimização" VerticalAlignment="Center"/>
+                                    <TextBlock Text="OtimizaÃ§Ã£o" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavRepair" Style="{StaticResource NavItem}" Tag="PageRepair" Checked="Nav_Checked">
@@ -356,7 +356,7 @@
                             <RadioButton x:Name="NavStartup" Style="{StaticResource NavItem}" Tag="PageStartup" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE823;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Inicialização" VerticalAlignment="Center"/>
+                                    <TextBlock Text="InicializaÃ§Ã£o" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked">
@@ -377,11 +377,11 @@
                             </StackPanel>
                             <ToggleButton x:Name="GrpMaker" Style="{StaticResource NavGroup}" Content="PURGEX HARDWARE"/>
                             <StackPanel x:Name="GrpMakerItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpMaker, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="ILUMINAÇÃO" Style="{StaticResource NavSubHeader}"/>
+                            <TextBlock Text="ILUMINAÃ‡ÃƒO" Style="{StaticResource NavSubHeader}"/>
                             <RadioButton x:Name="NavInteg" Style="{StaticResource NavItem}" Tag="PageInteg" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE790;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Integração" VerticalAlignment="Center"/>
+                                    <TextBlock Text="IntegraÃ§Ã£o" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <TextBlock Text="DISPOSITIVOS" Style="{StaticResource NavSubHeader}"/>
@@ -413,82 +413,12 @@
                 </DockPanel>
             </Border>
 
-            <!-- ===== Conteúdo ===== -->
-            <!-- Teto de leitura: em monitor ultrawide as linhas não se estendem sem fim. -->
+            <!-- ===== ConteÃºdo ===== -->
+            <!-- Teto de leitura: em monitor ultrawide as linhas nÃ£o se estendem sem fim. -->
             <Grid x:Name="ContentFrame" Grid.Row="1" Grid.Column="1" MaxWidth="1600" HorizontalAlignment="Center">
 
                 <local:DashPage x:Name="PageDash"/>
-
-                <!-- ===== SISTEMA (UserControl isolado) ===== -->
-                <local:SystemPage x:Name="PageSystem" Margin="36,30,36,30" Visibility="Collapsed"/>
-
-                <!-- ===== DISCOS (UserControl isolado) ===== -->
-                <local:DisksPage x:Name="PageDisks" Visibility="Collapsed"/>
-
-                <!-- ===== ENERGIA (UserControl isolado) ===== -->
-                <local:EnergyPage x:Name="PageEnergy" Visibility="Collapsed"/>
-
-                <!-- ===== REDE (UserControl isolado) ===== -->
-                <local:NetPage x:Name="PageNet" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX DRIVER (UserControl isolado) ===== -->
-                <local:DriverPage x:Name="PageDriver" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX INTEGRAÇÃO (UserControl isolado) ===== -->
-                <local:IntegPage x:Name="PageInteg" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX JOGOS / INICIALIZADOR (UserControl isolado) ===== -->
-                <local:LauncherPage x:Name="PageLauncher" Visibility="Collapsed"/>
-                <!-- ===== GARGALO (UserControl isolado) ===== -->
-                <local:BottleneckPage x:Name="PageBottleneck" Visibility="Collapsed"/>
-
-                <!-- ===== OVERLAY (UserControl isolado) ===== -->
-                <local:OverlayPage x:Name="PageOverlay" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX BENCH (UserControl isolado) ===== -->
-                <local:BenchPage x:Name="PageBench" Visibility="Collapsed"/>
-                <!-- ===== SENSORES (UserControl isolado) ===== -->
-                <local:SensorsPage x:Name="PageSensors" Visibility="Collapsed"/>
-
-                <!-- ===== DIAGNÓSTICO (UserControl isolado) ===== -->
-                <local:DiagPage x:Name="PageDiag" Margin="36,30,36,30" Visibility="Collapsed"/>
-
-                <!-- ===== CORRIGIR ERROS (UserControl isolado) ===== -->
-                <local:RepairPage x:Name="PageRepair" Visibility="Collapsed"/>
-
-                <!-- ===== PLACA DE VÍDEO ===== -->
-                <!-- ===== PLACA DE VÍDEO (UserControl isolado) ===== -->
-                <local:GpuPage x:Name="PageGpu" Margin="36,30,36,30" Visibility="Collapsed"/>
-
-                <!-- ===== JOGOS ===== -->
-                <!-- ===== JOGOS (UserControl isolado) ===== -->
-                <local:GamesPage x:Name="PageGames" Margin="36,30,36,30" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX OTIMIZA (UserControl isolado) ===== -->
-                <local:OptimizePage x:Name="PageOptimize" Visibility="Collapsed"/>
-
-                <!-- ===== PÁGINA DE LIMPEZA (UserControl isolado) ===== -->
-                <local:CleanPage x:Name="PageClean" Visibility="Collapsed"/>
-
-                <!-- ===== INICIALIZAÇÃO / STARTUP (UserControl isolado) ===== -->
-                <local:StartupPage x:Name="PageStartup" Visibility="Collapsed"/>
-
-                <!-- ===== INSTALAR APPS (pós-formatação, via winget) ===== -->
-                <!-- ===== INSTALAR APPS (UserControl isolado) ===== -->
-                <local:AppsPage x:Name="PageApps" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX MAKER &#183; Portas COM (UserControl isolado) ===== -->
-                <local:MakerPortsPage x:Name="PageMakerPorts" Visibility="Collapsed"/>
-
-                <!-- ===== PURGEX MAKER &#183; Drivers seriais (UserControl isolado) ===== -->
-                <local:MakerDrvPage x:Name="PageMakerDrv" Visibility="Collapsed"/>
-                <!-- ===== PURGEX OC (UserControl isolado) ===== -->
-                <local:OcPage x:Name="PageOc" Visibility="Collapsed"/>
-
-                <!-- ===== STRESS TEST (UserControl isolado) ===== -->
-                <local:StressPage x:Name="PageStress" Visibility="Collapsed"/>
-                <!-- ===== ATUALIZAÇÕES (UserControl isolado) ===== -->
-                <local:UpdatePage x:Name="PageUpdate" Visibility="Collapsed"/>
+                <!-- Páginas não-Dash são criadas sob demanda em MainWindow.xaml.cs para acelerar o startup. -->
             </Grid>
 
             <!-- Busca global (Ctrl+K) -->
@@ -496,7 +426,7 @@
                 <Border Width="640" MaxHeight="420" VerticalAlignment="Top" Margin="0,80,0,0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="12">
                     <StackPanel>
                         <TextBox x:Name="SearchBox" Padding="10,8" FontSize="14" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"/>
-                        <TextBlock Text="Ctrl+K para abrir · Enter para ir · Esc para fechar" Foreground="{DynamicResource Faint}" FontSize="11" Margin="2,6,0,8"/>
+                        <TextBlock Text="Ctrl+K para abrir Â· Enter para ir Â· Esc para fechar" Foreground="{DynamicResource Faint}" FontSize="11" Margin="2,6,0,8"/>
                         <ListBox x:Name="SearchResults" MaxHeight="300" MouseDoubleClick="SearchResults_MouseDoubleClick" KeyDown="SearchResults_KeyDown">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>

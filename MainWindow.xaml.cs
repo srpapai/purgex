@@ -32,6 +32,32 @@ public partial class MainWindow : Window
     // Páginas abertas antes do hardware ficar pronto são inicializadas assim que a coleta termina.
     private readonly HashSet<string> _pendingPageInit = new(StringComparer.OrdinalIgnoreCase);
     private bool _hardwareReady;
+    // Páginas lazy: criadas na primeira navegação para acelerar startup.
+    private readonly Dictionary<string, FrameworkElement> _createdPages = new(StringComparer.OrdinalIgnoreCase);
+    private SystemPage? _pageSystem;
+    private DisksPage? _pageDisks;
+    private EnergyPage? _pageEnergy;
+    private NetPage? _pageNet;
+    private DriverPage? _pageDriver;
+    private IntegPage? _pageInteg;
+    private LauncherPage? _pageLauncher;
+    private BottleneckPage? _pageBottleneck;
+    private OverlayPage? _pageOverlay;
+    private BenchPage? _pageBench;
+    private SensorsPage? _pageSensors;
+    private DiagPage? _pageDiag;
+    private RepairPage? _pageRepair;
+    private GpuPage? _pageGpu;
+    private GamesPage? _pageGames;
+    private OptimizePage? _pageOptimize;
+    private CleanPage? _pageClean;
+    private StartupPage? _pageStartup;
+    private AppsPage? _pageApps;
+    private MakerPortsPage? _pageMakerPorts;
+    private MakerDrvPage? _pageMakerDrv;
+    private OcPage? _pageOc;
+    private StressPage? _pageStress;
+    private UpdatePage? _pageUpdate;
     // Histórico de navegação: voltar e avançar (botões laterais do mouse ou setas na barra).
     private readonly List<string> _pageHistory = new();
     private int _historyIndex = -1;
@@ -194,66 +220,8 @@ public partial class MainWindow : Window
             UndoLastAction = () => PageOptimize.UndoLastAction(),
         };
         App.Mark("ctor: servicos");
-        PageSensors.Monitor = _monitor;
-        PageSensors.Bind();
-        PageGpu.Monitor = _monitor;
-        PageDiag.Monitor = _monitor;
-        PageEnergy.Monitor = _monitor;
-        PageDisks.Monitor = _monitor;
-        PageNet.OtherTestRunning = () => AnyBenchRunning || TestRunning;
-        PageApps.Settings = _settings;
-        PageStartup.Settings = _settings;
-        PageStartup.RequireAdmin = RequireAdmin;
-        PageMakerPorts.Settings = _settings;
-        PageMakerPorts.RequireAdmin = RequireAdmin;
-        PageMakerDrv.Settings = _settings;
-        PageMakerDrv.RequireAdmin = RequireAdmin;
-        PageOptimize.Settings = _settings;
-        PageOptimize.GameTweaks = _tweaks;
-        PageOptimize.SystemTweaks = _systemTweaks;
-        PageOptimize.PrivacyTweaks = _cleanTweaks;
-        PageOptimize.AddEvent = AddEvent;
-        PageOptimize.RefreshChangeHistory = PageUpdate.RefreshChangeHistory;
-        PageOptimize.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); };
-
-        PageClean.Settings = _settings;
-        PageClean.AddEvent = AddEvent;
-        PageClean.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null;
-        PageRepair.AddEvent = AddEvent;
-        PageDriver.OpenRepairDevices = () =>
-        {
-            PageRepair.SetCategoryFilter(CoreLogic.RepairDevicesCategory);
-            NavigateToPage("PageRepair");
-        };
-        PageSystem.RefreshDrives = RefreshDrives;
-        PageSystem.ReportButton.Click += BtnReport_Click;
-        PageSystem.Status = "Lendo informações do sistema…";
-        PageInteg.Monitor = _monitor;
-
         PageDash.Runtime = _perf;
-        PageBottleneck.Runtime = _perf;
-        PageOverlay.Runtime = _perf;
-        PageBench.Runtime = _perf;
-        PageStress.Runtime = _perf;
-        PageOc.Runtime = _perf;
-
-        PageLauncher.Settings = _settings;
         App.Mark("ctor: injecoes");
-
-        PageUpdate.Settings = _settings;
-        PageUpdate.Monitor = _monitor;
-        PageUpdate.AddEvent = AddEvent;
-        PageUpdate.Toast = (title, msg, icon) => Toast(title, msg, icon);
-        PageUpdate.IsRestoringAll = () => _restoringAll;
-        PageUpdate.SetSidebarStatus = msg =>
-        {
-            UpdateStatus.Text = msg;
-            SupportReportContext.LastResult = msg ?? "";
-        };
-        PageUpdate.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; };
-        PageUpdate.RestoreAllChanges = () => RestoreAllChangesAsync();
-        PageUpdate.RefreshUpdatePage();
-        PageSensors.Status = "Detectando o hardware…";
 
         string page = string.IsNullOrWhiteSpace(startPage) ? "PageDash" : startPage;
         if (page == "PageDash")
@@ -314,7 +282,7 @@ public partial class MainWindow : Window
         };
 
         // A limpeza automática de memória pertence à página Limpeza, mas o timer deve iniciar no arranque.
-        PageClean.RestoreAutoCleanSettings();
+        if (_settings.AutoCleanMemory) PageClean.RestoreAutoCleanSettings();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) =>
@@ -323,16 +291,16 @@ public partial class MainWindow : Window
             // por um instante e aparecia como engasgo no 1% low do benchmark.
             if (_gpuBenchActive) return;
             _monitor.Refresh();
-            PageSensors.UpdateStatus();
-            PageStress.UpdateSidebar();
-            if (PageStress.IsVisible || TestRunning || _gpuBurnOn) PageStress.UpdatePanel();
+            _pageSensors?.UpdateStatus();
+            _pageStress?.UpdateSidebar();
+            if (_pageStress != null && (_pageStress.IsVisible || TestRunning || _gpuBurnOn)) _pageStress.UpdatePanel();
             UpdateGpuLive();
             UpdateCpuSensorWarning();
             _mascot?.Update();
             CollectDashSample();
-            if (PageBottleneck.IsVisible || PageBottleneck.SessionActive) PageBottleneck.Update();
-            if (PageBench.IsVisible) PageBench.UpdateLive();
-            if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
+            if (_pageBottleneck != null && (_pageBottleneck.IsVisible || _pageBottleneck.SessionActive)) _pageBottleneck.Update();
+            if (_pageBench != null && _pageBench.IsVisible) _pageBench.UpdateLive();
+            if (_pageOptimize != null && _pageOptimize.IsVisible) _pageOptimize.UpdateRamStatus();
             if ((DateTime.Now - _lastGameSuggestAt).TotalSeconds > 10) MaybeSuggestGameProfile();
         };
         _timer.Start();
@@ -357,10 +325,13 @@ public partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
-            _timer.Stop(); PageClean.Shutdown();
-            PageRepair.Shutdown();
-            PageOverlay.Shutdown(); PageStress.Shutdown();
-            PageBench.Shutdown(); PageOc.Shutdown();
+            _timer.Stop();
+            _pageClean?.Shutdown();
+            _pageRepair?.Shutdown();
+            _pageOverlay?.Shutdown();
+            _pageStress?.Shutdown();
+            _pageBench?.Shutdown();
+            _pageOc?.Shutdown();
             if (_mascot != null)
             {
                 _settings.MascotEnabled = _mascot.IsVisible;
@@ -379,10 +350,10 @@ public partial class MainWindow : Window
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdKrats);
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdOverlayProfile);
-            PageInteg.Shutdown();
-            PageLauncher.Shutdown();
-            PageNet.Cancel();
-            PageGames.CancelFetch();
+            _pageInteg?.Shutdown();
+            _pageLauncher?.Shutdown();
+            _pageNet?.Cancel();
+            _pageGames?.CancelFetch();
             _monitor.Dispose();
         };
     }
@@ -434,7 +405,7 @@ public partial class MainWindow : Window
         foreach (string page in _pendingPageInit.ToArray()) EnsurePageReady(page);
         _pendingPageInit.Clear();
         // Se o diagnóstico foi a página inicial, repetir com os sensores já abertos.
-        if (_currentPage == "PageDiag") PageDiag.Reload();
+        if (_currentPage == "PageDiag") _pageDiag?.Reload();
         // Memória/discos/rede/controladores entram depois: o dashboard já está pronto e a leitura
         // não compete com WMI/NVML da abertura. A grade de sensores é atualizada ao terminar.
         _ = LoadExtendedSensorsAsync();
@@ -446,10 +417,10 @@ public partial class MainWindow : Window
         catch { return; } // sensores opcionais não podem derrubar a janela
         App.Mark($"hw: sensores estendidos ({_monitor.ExtendedOpenMs} ms)");
         _monitor.Refresh();
-        PageSensors.AddMissingCategoryChips();
-        PageSensors.UpdateStatus();
+        _pageSensors?.AddMissingCategoryChips();
+        _pageSensors?.UpdateStatus();
         // O diagnóstico lista as fontes: se estiver aberto, reflete também o grupo que chegou depois.
-        if (_currentPage == "PageDiag") PageDiag.Reload();
+        if (_currentPage == "PageDiag") _pageDiag?.Reload();
     }
 
     // ---------------- Sensores da CPU (PawnIO) ----------------
@@ -606,7 +577,7 @@ public partial class MainWindow : Window
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (PageSystem == null) return; // disparado durante InitializeComponent
+        if (PageDash == null) return; // disparado durante InitializeComponent
         var item = (FrameworkElement)sender;
         string page = (string)item.Tag;
         ShowPage(page);
@@ -689,11 +660,78 @@ public partial class MainWindow : Window
         }
     }
 
+    private T GetOrCreatePage<T>(string name, ref T? field, Action<T> wire, Thickness? margin = null) where T : FrameworkElement, new()
+    {
+        if (field != null) return field;
+        var p = new T { Name = name, Visibility = Visibility.Collapsed };
+        if (margin.HasValue) p.Margin = margin.Value;
+        wire(p);
+        field = p;
+        _createdPages[name] = p;
+        ContentFrame.Children.Add(p);
+        return p;
+    }
+
+    private FrameworkElement EnsurePage(string name) => name switch
+    {
+        "PageSystem" => PageSystem,
+        "PageDisks" => PageDisks,
+        "PageEnergy" => PageEnergy,
+        "PageNet" => PageNet,
+        "PageDriver" => PageDriver,
+        "PageInteg" => PageInteg,
+        "PageLauncher" => PageLauncher,
+        "PageBottleneck" => PageBottleneck,
+        "PageOverlay" => PageOverlay,
+        "PageBench" => PageBench,
+        "PageSensors" => PageSensors,
+        "PageDiag" => PageDiag,
+        "PageRepair" => PageRepair,
+        "PageGpu" => PageGpu,
+        "PageGames" => PageGames,
+        "PageOptimize" => PageOptimize,
+        "PageClean" => PageClean,
+        "PageStartup" => PageStartup,
+        "PageApps" => PageApps,
+        "PageMakerPorts" => PageMakerPorts,
+        "PageMakerDrv" => PageMakerDrv,
+        "PageOc" => PageOc,
+        "PageStress" => PageStress,
+        "PageUpdate" => PageUpdate,
+        "PageDash" => PageDash,
+        _ => PageDash
+    };
+
+    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; }, new Thickness(36,30,36,30));
+    private DisksPage PageDisks => GetOrCreatePage("PageDisks", ref _pageDisks, p => { p.Monitor = _monitor; });
+    private EnergyPage PageEnergy => GetOrCreatePage("PageEnergy", ref _pageEnergy, p => { p.Monitor = _monitor; });
+    private NetPage PageNet => GetOrCreatePage("PageNet", ref _pageNet, p => { p.OtherTestRunning = () => AnyBenchRunning || TestRunning; });
+    private DriverPage PageDriver => GetOrCreatePage("PageDriver", ref _pageDriver, p => { p.OpenRepairDevices = () => { PageRepair.SetCategoryFilter(CoreLogic.RepairDevicesCategory); NavigateToPage("PageRepair"); }; });
+    private IntegPage PageInteg => GetOrCreatePage("PageInteg", ref _pageInteg, p => { p.Monitor = _monitor; });
+    private LauncherPage PageLauncher => GetOrCreatePage("PageLauncher", ref _pageLauncher, p => { p.Settings = _settings; });
+    private BottleneckPage PageBottleneck => GetOrCreatePage("PageBottleneck", ref _pageBottleneck, p => { p.Runtime = _perf; });
+    private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; });
+    private BenchPage PageBench => GetOrCreatePage("PageBench", ref _pageBench, p => { p.Runtime = _perf; });
+    private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Bind(); });
+    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; }, new Thickness(36,30,36,30));
+    private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
+    private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; }, new Thickness(36,30,36,30));
+    private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { }, new Thickness(36,30,36,30));
+    private OptimizePage PageOptimize => GetOrCreatePage("PageOptimize", ref _pageOptimize, p => { p.Settings = _settings; p.GameTweaks = _tweaks; p.SystemTweaks = _systemTweaks; p.PrivacyTweaks = _cleanTweaks; p.AddEvent = AddEvent; p.RefreshChangeHistory = () => PageUpdate.RefreshChangeHistory(); p.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); }; });
+    private CleanPage PageClean => GetOrCreatePage("PageClean", ref _pageClean, p => { p.Settings = _settings; p.AddEvent = AddEvent; p.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null; });
+    private StartupPage PageStartup => GetOrCreatePage("PageStartup", ref _pageStartup, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
+    private AppsPage PageApps => GetOrCreatePage("PageApps", ref _pageApps, p => { p.Settings = _settings; });
+    private MakerPortsPage PageMakerPorts => GetOrCreatePage("PageMakerPorts", ref _pageMakerPorts, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
+    private MakerDrvPage PageMakerDrv => GetOrCreatePage("PageMakerDrv", ref _pageMakerDrv, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
+    private OcPage PageOc => GetOrCreatePage("PageOc", ref _pageOc, p => { p.Runtime = _perf; });
+    private StressPage PageStress => GetOrCreatePage("PageStress", ref _pageStress, p => { p.Runtime = _perf; });
+    private UpdatePage PageUpdate => GetOrCreatePage("PageUpdate", ref _pageUpdate, p => { p.Settings = _settings; p.Monitor = _monitor; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.IsRestoringAll = () => _restoringAll; p.SetSidebarStatus = msg => { UpdateStatus.Text = msg; SupportReportContext.LastResult = msg ?? ""; }; p.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; }; p.RestoreAllChanges = () => RestoreAllChangesAsync(); p.RefreshUpdatePage(); });
+
     private void ShowPage(string name)
     {
-        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageDiag, PageRepair, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageClean, PageOc, PageInteg, PageLauncher, PageDriver, PageStartup, PageApps, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageStress, PageUpdate })
+        EnsurePage(name);
+        foreach (var p in _createdPages.Values.Append(PageDash))
         {
-            // Atribuir Visibility invalida layout mesmo quando o valor é o mesmo.
             Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
             if (p.Visibility != desired) p.Visibility = desired;
         }
