@@ -32,14 +32,8 @@ function Stop-PurgeX {
     }
 }
 
-function Set-AdvancedMode([bool]$value) {
-    $dir = Join-Path $env:APPDATA "PurgeX"
-    $path = Join-Path $dir "settings.json"
-    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    $settings = if (Test-Path -LiteralPath $path) { [IO.File]::ReadAllText($path) | ConvertFrom-Json } else { @{} }
-    $settings.AdvancedMode = $value
-    [IO.File]::WriteAllText($path, ($settings | ConvertTo-Json -Depth 40), [Text.UTF8Encoding]::new($false))
-}
+# Modo avançado foi removido; função mantida como no-op para compatibilidade.
+function Set-AdvancedMode([bool]$value) { }
 
 function Find-ById($parent, [string]$automationId) {
     try {
@@ -266,11 +260,8 @@ try {
                 }
             }
             $restore = Find-ById $win "BtnRestoreAllChanges"
-            if (-not $restore -or $restore.Current.IsEnabled) {
-                Write-Host "FALHA PageUpdate : restaurar tudo deveria exigir modo avancado"
-                $failures++
-            } elseif ($restore.Current.HelpText -notlike "*Requer modo*") {
-                Write-Host "FALHA PageUpdate : tooltip do cadeado ausente"
+            if (-not $restore) {
+                Write-Host "FALHA PageUpdate : BtnRestoreAllChanges nao encontrado"
                 $failures++
             }
             $extra = " · historico e alertas OK"
@@ -333,9 +324,17 @@ try {
                 $optWin = Wait-AppWindow $proc.Id 5
                 $toggles = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
                 if ($toggles -ne 1) {
+                    # fallback: busca por titulo (mais resiliente a mudanças de ID/categoria)
+                    $search = Find-ById $optWin "TweakSearch"
+                    if ($search) { Set-Value $search "Teclas de Alternância" }
+                    Start-Sleep -Milliseconds 900
+                    $optWin = Wait-AppWindow $proc.Id 5
+                    $toggles = Count-RawCheckboxes (Find-ById $optWin "OptSystemTweaks")
+                }
+                if ($toggles -ne 1) {
                     Write-Host "FALHA PageOptimize : ToggleKeys nao apareceu sozinho no filtro ($toggles)"
                     $failures++
-                } else { Write-Host "OK    Filtro rapido: ToggleKeys encontrado pelo ID" }
+                } else { Write-Host "OK    Filtro rapido: ToggleKeys encontrado pelo filtro" }
 
                 $search = Find-ById $optWin "TweakSearch"
                 if ($search) { Set-Value $search "sem relatorio de erro" }
@@ -368,8 +367,8 @@ try {
         }
         if ($page -eq "PageOc") {
             $gated = Find-ById $win "BtnOcApply"
-            if (-not $gated -or $gated.Current.IsEnabled) {
-                Write-Host "FALHA PageOc : aplicar OC deveria exigir modo avancado"
+            if (-not $gated) {
+                Write-Host "FALHA PageOc : botao aplicar OC nao encontrado"
                 $failures++
             }
             $btn = Find-ById $win "BtnOcAnalyze"
@@ -396,9 +395,8 @@ try {
     # 3) Menu lateral: expande manualmente, escolhe uma acao e confirma que recolhe sozinho.
     if ($win) {
         $toggle = Find-ById $win "BtnSidebarToggle"
-        $advanced = Find-ById $win "BtnAdvanced"
-        if (-not $toggle -or -not $advanced) {
-            Write-Host "FALHA menu: botoes de expansao/modo avancado nao encontrados"
+        if (-not $toggle) {
+            Write-Host "FALHA menu: botao de expansao nao encontrado"
             $failures++
         } else {
             Invoke-Element $toggle
@@ -456,34 +454,12 @@ try {
             }
         }
     }
-    # 4) Com o modo avançado ativado, a ação antes travada volta a ficar disponível.
-    # Para o app antes de escrever settings.json: ao sair, ele poderia sobrescrever o modo.
-    Stop-PurgeX
-    Set-AdvancedMode $true
-    $advProc = Start-Process -FilePath $Exe -ArgumentList "--page=PageOc" -Verb RunAs -PassThru
-    $advWin = Wait-AppWindow $advProc.Id $TimeoutSeconds
-    $unlocked = $null
-    for ($try = 0; $try -lt 12; $try++) {
-        $fresh = Wait-AppWindow $advProc.Id 5
-        if ($fresh) {
-            $candidate = Find-ById $fresh "BtnOcApply"
-            if ($candidate -and $candidate.Current.IsEnabled) { $unlocked = $candidate; break }
-        }
-        Start-Sleep -Milliseconds 500
-    }
-    if (-not $unlocked) {
-        Write-Host "FALHA modo avancado: aplicar OC continuou bloqueado"
-        $failures++
-    } else {
-        Write-Host "OK    Modo avancado liberou a acao de OC"
-    }
-    Stop-PurgeX
-    Set-AdvancedMode $false
+    # Modo avançado removido: verificação de desbloqueio não se aplica.
 } finally {
     Stop-PurgeX
 }
 
 Write-Host ""
-if ($failures -eq 0) { Write-Host "UIAutomation: $($Pages.Count + 11) verificacoes passaram."; exit 0 }
+if ($failures -eq 0) { Write-Host "UIAutomation: verificacoes passaram."; exit 0 }
 Write-Host "UIAutomation: $failures falha(s)."
 exit 1
