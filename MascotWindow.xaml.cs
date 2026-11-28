@@ -62,6 +62,7 @@ public partial class MascotWindow : Window
     private readonly ScaleTransform _blink = new(1, 1);
     private readonly SpeechSynthesizer _voice = new();
     private readonly List<string> _frames = new();
+    private readonly List<BitmapSource> _spriteFrames = new();
     private WinForms.NotifyIcon? _tray;
     private int _frameIndex;
     private string _animState = "idle";
@@ -700,18 +701,26 @@ public partial class MascotWindow : Window
         try
         {
             string dir = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Krats");
-            if (!System.IO.Directory.Exists(dir)) return;
-            var files = System.IO.Directory.GetFiles(dir, $"{state}_*.png")
-                                          .OrderBy(f => f).ToList();
-            if (files.Count == 0 && state != "idle")
+            var files = System.IO.Directory.Exists(dir)
+                ? System.IO.Directory.GetFiles(dir, $"{state}_*.png").OrderBy(f => f).ToList()
+                : new List<string>();
+            if (files.Count == 0 && state != "idle" && System.IO.Directory.Exists(dir))
             {
                 files = System.IO.Directory.GetFiles(dir, "idle_*.png").OrderBy(f => f).ToList();
             }
             _frames.AddRange(files);
             double speed = (Settings?.MascotAnimSpeed ?? 1.0) * (_stateSpeeds.TryGetValue(state, out var s) ? s : 1.0);
-            _animTimer.Interval = TimeSpan.FromMilliseconds(120.0 / speed);
             if (_frames.Count > 0)
             {
+                _animTimer.Interval = TimeSpan.FromMilliseconds(120.0 / speed);
+                KratsImage.Visibility = Visibility.Visible;
+                LogoImage.Visibility = Visibility.Collapsed;
+                Avatar.Visibility = Visibility.Collapsed;
+                if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+            }
+            else if (_spriteFrames.Count > 0)
+            {
+                _animTimer.Interval = TimeSpan.FromMilliseconds(167.0 / Math.Max(0.25, speed));
                 KratsImage.Visibility = Visibility.Visible;
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
@@ -719,6 +728,7 @@ public partial class MascotWindow : Window
             }
             else
             {
+                _animTimer.Interval = TimeSpan.FromMilliseconds(120.0 / speed);
                 KratsImage.Visibility = Visibility.Collapsed;
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
@@ -737,9 +747,15 @@ public partial class MascotWindow : Window
 
     private void AdvanceFrame()
     {
-        if (_frames.Count == 0) return;
         try
         {
+            if (_spriteFrames.Count > 0)
+            {
+                KratsImage.Source = _spriteFrames[_frameIndex % _spriteFrames.Count];
+                _frameIndex = (_frameIndex + 1) % _spriteFrames.Count;
+                return;
+            }
+            if (_frames.Count == 0) return;
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.UriSource = new Uri(_frames[_frameIndex], UriKind.Absolute);
@@ -1306,8 +1322,33 @@ public partial class MascotWindow : Window
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.EndInit();
 
-            // Usa a sprite sheet inteira (opção selecionada pelo usuário).
-            KratsImage.Source = bmp;
+            // Sprite sheet 4x2 (8 frames), 6 FPS.
+            _spriteFrames.Clear();
+            _frames.Clear();
+            _frameIndex = 0;
+            int cols = 4, rows = 2;
+            int fw = bmp.PixelWidth / cols;
+            int fh = bmp.PixelHeight / rows;
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < cols; c++)
+                {
+                    var rect = new Int32Rect(c * fw, r * fh, fw, fh);
+                    var frame = new CroppedBitmap(bmp, rect);
+                    frame.Freeze();
+                    _spriteFrames.Add(frame);
+                }
+            }
+            if (_spriteFrames.Count > 0)
+            {
+                KratsImage.Source = _spriteFrames[0];
+                _animTimer.Interval = TimeSpan.FromMilliseconds(167); // ~6 FPS
+            }
+            else
+            {
+                KratsImage.Source = bmp;
+            }
+
             KratsImage.Visibility = Visibility.Visible;
             if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
             LogoImage.Visibility = Visibility.Collapsed;
