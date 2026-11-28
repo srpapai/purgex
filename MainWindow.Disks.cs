@@ -69,7 +69,7 @@ public partial class MainWindow
         }
         finally
         {
-            PageSystem.ReportButton.Content = "EXPORTAR RELATÓRIO";
+            PageSystem.ReportButton.Content = "SALVAR RELATÓRIO";
             PageSystem.ReportButton.IsEnabled = true;
         }
     }

@@ -1,7 +1,8 @@
 <UserControl x:Class="PurgeX.SystemPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PurgeX">
+             xmlns:local="clr-namespace:PurgeX"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <UserControl.Resources>
         <!-- Seleção discreta: fundo suave e barra vermelha, no lugar do bloco vermelho inteiro. -->
         <Style x:Key="SystemNavItem" TargetType="ListBoxItem" BasedOn="{StaticResource ListNavItem}">
@@ -73,14 +74,16 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid Margin="0,0,0,20">
-            <StackPanel Margin="0,0,200,0">
+            <StackPanel Margin="0,0,220,0">
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sistema" Style="{StaticResource H1}"/>
-                <TextBlock x:Name="SystemSub" Text="Hardware e software detectados" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <TextBlock Text="Veja as peças e as informações do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="SystemStatusText" Text="Carregando informações..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
             </StackPanel>
-            <Button x:Name="BtnReport" Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="16,9"
+            <Button x:Name="BtnReport" Style="{StaticResource OutlineButton}" Content="SALVAR RELATÓRIO" Padding="16,9"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                    ToolTip="Salva um relatório (HTML ou JSON) com sistema, discos, GPU, sensores, benchmarks, histórico de alterações, alertas, análise de OC e erros recentes. Números de série são omitidos."/>
+                    ToolTip="Salva um arquivo com informações do PC, discos, sensores e histórico. Números de série não são incluídos."
+                    auto:AutomationProperties.Name="Salvar relatório do sistema"/>
         </Grid>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -93,17 +96,25 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="CATEGORIAS" Style="{StaticResource Label}" Margin="12,6,0,12"/>
-                    <ListBox Grid.Row="1" x:Name="InfoCategories" ItemContainerStyle="{StaticResource SystemNavItem}"
-                             SelectionChanged="InfoCategories_Changed">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Header}" TextTrimming="CharacterEllipsis"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <TextBlock Text="CATEGORIAS" Style="{StaticResource Label}" Margin="12,6,0,8"/>
+                    <TextBox x:Name="InfoSearchBox" Grid.Row="1" Margin="4,0,4,10" Tag="Buscar informação..."
+                             auto:AutomationProperties.Name="Buscar informação do sistema"
+                             TextChanged="InfoSearch_TextChanged"/>
+                    <Grid Grid.Row="2">
+                        <ListBox x:Name="InfoCategories" ItemContainerStyle="{StaticResource SystemNavItem}"
+                                 SelectionChanged="InfoCategories_Changed">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Header}" TextTrimming="CharacterEllipsis"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="NoCategoriesText" Text="Nenhuma informação carregada ainda." Visibility="Collapsed"
+                                   Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="12,8"/>
+                    </Grid>
                 </Grid>
             </Border>
 
@@ -111,10 +122,10 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,14">
-                            <TextBlock Text="DETALHES" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="INFORMAÇÕES" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                             <TextBlock x:Name="InfoTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock x:Name="InfoHint" Foreground="{DynamicResource Muted}" FontSize="12"
-                                       TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                       TextWrapping="Wrap" Margin="0,4,0,8" Visibility="Collapsed"/>
                             <Border Height="2" Width="48" Background="{DynamicResource Accent}" HorizontalAlignment="Left"/>
                         </StackPanel>
 
@@ -156,6 +167,8 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <TextBlock x:Name="NoDrivesText" Text="Nenhuma unidade encontrada." Visibility="Collapsed"
+                                       Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
                                 <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Accent}"
                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -163,6 +176,8 @@
                             </StackPanel>
                         </StackPanel>
 
+                        <TextBlock x:Name="NoDetailsText" Text="Nenhum detalhe para mostrar." Visibility="Collapsed"
+                                   Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <ItemsControl x:Name="InfoDetails"/>
                     </StackPanel>
                 </ScrollViewer>
