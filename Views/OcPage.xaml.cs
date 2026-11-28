@@ -49,10 +49,10 @@ private bool _ocInitialized;
         OcGpuTitle.Text = ((Runtime.Gpus.Count > 0) ? ("GPU \u00B7 " + GameCatalog.ShortGpuName(Runtime.Gpus[0].Name).ToUpperInvariant()) : "GPU");
         if (ocGpu == IntPtr.Zero)
         {
-            OcGpuState.Text = "Ajustes disponíveis só para placas NVIDIA (via driver oficial).";
-            Slider ocPower = OcPower;
-            bool isEnabled = (BtnOcApply.IsEnabled = false);
-            ocPower.IsEnabled = isEnabled;
+            OcGpuState.Text = "Ajustes disponíveis só para placas NVIDIA (via driver oficial NVML).";
+            OcPower.IsEnabled = false;
+            BtnOcApply.IsEnabled = false;
+            BtnOcReset.IsEnabled = false;
         }
         else
         {
@@ -88,6 +88,7 @@ private bool _ocInitialized;
                 Style = (Style)FindResource("Chip"),
                 IsChecked = on
             };
+            System.Windows.Automation.AutomationProperties.SetName(radioButton, "Teto de clock " + label);
             radioButton.Checked += delegate
             {
                 _ocPendingCap = cap;
@@ -264,7 +265,9 @@ private bool _ocInitialized;
     private void UpdateOcHistory()
     {
         List<BenchRecord> source = Runtime.Settings.BenchRecords.Where((BenchRecord r) => r.Test == "oc").ToList();
-        OcHistory.ItemsSource = source.Select((BenchRecord r) => new MeterItem($"{r.Date:dd/MM HH:mm}", r.Summary, r.Score)).ToList();
+        var items = source.Select((BenchRecord r) => new MeterItem($"{r.Date:dd/MM HH:mm}", r.Summary, r.Score)).ToList();
+        OcHistory.ItemsSource = items;
+        OcHistoryEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void BtnOcCheck_Click(object sender, RoutedEventArgs e)
@@ -291,6 +294,7 @@ private bool _ocInitialized;
         _ocRunning = true;
         BtnOcCheck.Content = "CANCELAR";
         BtnOcCheck.Style = (Style)FindResource("OutlineButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnOcCheck, "Cancelar verificação de estabilidade");
         OcVerdictCard.Visibility = Visibility.Collapsed;
         StackPanel ocTargetPanel = OcTargetPanel;
         flag = (OcDurPanel.IsEnabled = false);
@@ -455,6 +459,7 @@ private bool _ocInitialized;
         _ocRunning = false;
         BtnOcCheck.Content = "INICIAR VERIFICAÇÃO";
         BtnOcCheck.Style = (Style)FindResource("PrimaryButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnOcCheck, "Iniciar verificação de estabilidade");
         StackPanel ocTargetPanel2 = OcTargetPanel;
         flag = (OcDurPanel.IsEnabled = true);
         ocTargetPanel2.IsEnabled = flag;
@@ -551,25 +556,38 @@ private bool _ocInitialized;
     }
 
     /// <summary>Analisa o PC e preenche a lista de sugestões. Não escreve nada em registro, BIOS ou hardware.</summary>
-    private void BtnOcAnalyze_Click(object sender, RoutedEventArgs e)
+    private async void BtnOcAnalyze_Click(object sender, RoutedEventArgs e)
     {
-        OcAnalyzeStatus.Text = "Lendo hardware...";
+        if (BtnOcAnalyze.IsEnabled == false) return;
+        BtnOcAnalyze.IsEnabled = false;
+        BtnOcCopyAdvice.IsEnabled = false;
+        OcAnalyzeStatus.Text = "Lendo hardware do seu PC...";
         try
         {
-            Runtime.Monitor.Refresh();
-            _ocAdvice = OcAdvisor.Analyze(CollectOcAdviceInput());
+            var advice = await Task.Run(() =>
+            {
+                Runtime.Monitor.Refresh();
+                return OcAdvisor.Analyze(CollectOcAdviceInput());
+            });
+            _ocAdvice = advice ?? new List<OcAdvice>();
             OcAdvice.ItemsSource = _ocAdvice;
+            OcAdviceEmpty.Visibility = _ocAdvice.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             BtnOcCopyAdvice.IsEnabled = _ocAdvice.Count > 0;
             OcAnalyzeStatus.Text = _ocAdvice.Count == 0
-                ? "Nenhuma recomendação."
+                ? "Nenhuma recomendação específica para este PC no momento. Nada foi aplicado."
                 : $"{_ocAdvice.Count} recomendação(ões) para este PC \u00B7 {DateTime.Now:HH:mm:ss} \u00B7 nada foi aplicado.";
         }
         catch (Exception ex)
         {
             _ocAdvice = new List<OcAdvice>();
             OcAdvice.ItemsSource = _ocAdvice;
+            OcAdviceEmpty.Visibility = Visibility.Visible;
             BtnOcCopyAdvice.IsEnabled = false;
-            OcAnalyzeStatus.Text = "Não foi possível analisar: " + ex.Message;
+            OcAnalyzeStatus.Text = "Não foi possível analisar seu PC agora. Tente novamente. (" + ex.Message + ")";
+        }
+        finally
+        {
+            BtnOcAnalyze.IsEnabled = true;
         }
     }
 
@@ -590,9 +608,11 @@ private bool _ocInitialized;
     private void BtnOcBios_Click(object sender, RoutedEventArgs e)
     {
         var answer = ThemedDialog.Show(
-            "O PC vai reiniciar e abrir a BIOS/UEFI para você aplicar os passos mostrados acima. " +
-            "Salve seu trabalho antes. Continuar?",
-            "PURGEX OC", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            "O PC vai reiniciar em 5 segundos para abrir a BIOS/UEFI.\n\n" +
+            "Salve seu trabalho antes de continuar.\n" +
+            "Este recurso funciona apenas em PCs com UEFI.\n\n" +
+            "Deseja continuar?",
+            "PURGEX - Reiniciar na BIOS", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (answer != MessageBoxResult.Yes) return;
 
         try
@@ -609,12 +629,11 @@ private bool _ocInitialized;
             if (!proc.WaitForExit(2000)) proc.Kill();
             if (proc.ExitCode != 0 && !string.IsNullOrWhiteSpace(error))
                 throw new InvalidOperationException(error.Trim());
-            OcAnalyzeStatus.Text = "Reiniciando em 5 segundos. Ajustes de CPU/RAM devem ser feitos na BIOS.";
+            OcAnalyzeStatus.Text = "Reiniciando em 5 segundos para abrir a BIOS/UEFI. Salve seu trabalho.";
         }
         catch (Exception ex)
         {
-            OcAnalyzeStatus.Text = "Não foi possível abrir a BIOS: " + ex.Message +
-                                   " (este recurso exige UEFI; nesse caso entre na BIOS com a tecla Del/F2 ao ligar).";
+            OcAnalyzeStatus.Text = "Não foi possível abrir a BIOS/UEFI agora. Se o PC usar UEFI, tente novamente. Caso contrário, entre na BIOS com Del/F2 ao ligar. (" + ex.Message + ")";
         }
     }
 

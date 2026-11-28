@@ -7,8 +7,8 @@
                     <StackPanel Margin="36,30,36,30">
                         <StackPanel Margin="0,0,0,20">
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
-                            <TextBlock Text="OC" Style="{StaticResource H1}"/>
-                            <TextBlock Text="Ajustes da GPU, verificador de estabilidade e guia de overclock na BIOS" Style="{StaticResource Sub}"/>
+                            <TextBlock Text="Overclock" Style="{StaticResource H1}"/>
+                            <TextBlock Text="Analise seu PC, ajuste a GPU NVIDIA com cuidado e verifique a estabilidade antes de usar no dia a dia" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                         </StackPanel>
 
                         <!-- Analisador: sugestões concretas, sem aplicar nada -->
@@ -21,14 +21,21 @@
                                 </TextBlock>
                                 <WrapPanel Margin="0,14,0,0">
                                     <Button x:Name="BtnOcAnalyze" Style="{StaticResource PrimaryButton}" Content="ANALISAR MEU PC"
-                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcAnalyze_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcAnalyze_Click"
+                                            auto:AutomationProperties.Name="Analisar meu PC para recomendações de overclock"/>
                                     <Button x:Name="BtnOcCopyAdvice" Style="{StaticResource OutlineButton}" Content="COPIAR PASSOS"
-                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcCopyAdvice_Click" IsEnabled="False"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcCopyAdvice_Click" IsEnabled="False"
+                                            auto:AutomationProperties.Name="Copiar passos da análise de overclock"/>
                                     <Button x:Name="BtnOcBios" Style="{StaticResource OutlineButton}" Content="REINICIAR NA BIOS"
-                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcBios_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcBios_Click"
+                                            auto:AutomationProperties.Name="Reiniciar o PC na BIOS ou UEFI"
+                                            ToolTip="Reinicia o PC para abrir a BIOS/UEFI. Salve seu trabalho antes."/>
                                 </WrapPanel>
-                                <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                <ItemsControl x:Name="OcAdvice" Margin="0,12,0,0">
+                                <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           auto:AutomationProperties.Name="Status da análise de overclock"/>
+                                <TextBlock x:Name="OcAdviceEmpty" Text="Clique em “Analisar meu PC” para ver recomendações para este computador."
+                                           Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <ItemsControl x:Name="OcAdvice" Margin="0,12,0,0" auto:AutomationProperties.Name="Recomendações de overclock">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="14,12" Margin="0,0,0,8">
@@ -80,7 +87,7 @@
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock x:Name="OcGpuTitle" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="OcGpuState" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                                <TextBlock x:Name="OcGpuState" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16" auto:AutomationProperties.Name="Estado dos ajustes de GPU"/>
 
                                 <Grid>
                                     <TextBlock Text="LIMITE DE ENERGIA" Style="{StaticResource Label}"/>
@@ -88,7 +95,7 @@
                                 </Grid>
                                 <Slider x:Name="OcPower" Minimum="175" Maximum="300" Value="250" TickFrequency="5"
                                         IsSnapToTickEnabled="True" ValueChanged="OcPower_Changed"
-                                        auto:AutomationProperties.Name="Limite de energia da CPU em watts"/>
+                                        auto:AutomationProperties.Name="Limite de energia da GPU em watts"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,16">
                                     Mais energia = clocks mais altos sustentados (e mais calor). Menos energia = PC mais frio e silencioso.
                                 </TextBlock>
@@ -102,11 +109,13 @@
 
                                 <WrapPanel>
                                     <Button x:Name="BtnOcApply" Style="{StaticResource PrimaryButton}" Content="APLICAR"
-                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcApply_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"
-                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcReset_Click"/>
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcApply_Click"
+                                            auto:AutomationProperties.Name="Aplicar ajustes de GPU"/>
+                                    <Button x:Name="BtnOcReset" Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"
+                                            Padding="20,9" Margin="0,0,10,8" Click="BtnOcReset_Click"
+                                            auto:AutomationProperties.Name="Restaurar padrão da GPU"/>
                                 </WrapPanel>
-                                <TextBlock x:Name="OcGpuResult" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="OcGpuResult" TextWrapping="Wrap" auto:AutomationProperties.Name="Resultado dos ajustes de GPU"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
                                     Ajustes temporários: voltam ao padrão ao reiniciar o PC. Usa só os controles oficiais do driver NVIDIA (NVML);
                                     offset de clock/memória não é liberado por essa via no Windows.
@@ -130,39 +139,40 @@
                                     <StackPanel Margin="0,0,36,0">
                                         <TextBlock Text="TESTAR" Style="{StaticResource Label}"/>
                                         <StackPanel x:Name="OcTargetPanel" Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="CPU + RAM" Tag="cpu" Margin="0,0,6,0" IsChecked="True"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="GPU" Tag="gpu" Margin="0,0,6,0"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="Ambos" Tag="both" Margin="0"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="CPU + RAM" Tag="cpu" Margin="0,0,6,0" IsChecked="True" auto:AutomationProperties.Name="Testar CPU e RAM"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="GPU" Tag="gpu" Margin="0,0,6,0" auto:AutomationProperties.Name="Testar GPU"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="Ambos" Tag="both" Margin="0" auto:AutomationProperties.Name="Testar CPU, RAM e GPU"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel>
                                         <TextBlock Text="DURAÇÃO" Style="{StaticResource Label}"/>
                                         <StackPanel x:Name="OcDurPanel" Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="5 min" Tag="5" Margin="0,0,6,0"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="15 min" Tag="15" Margin="0,0,6,0" IsChecked="True"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="30 min" Tag="30" Margin="0"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="5 min" Tag="5" Margin="0,0,6,0" auto:AutomationProperties.Name="Duração 5 minutos"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="15 min" Tag="15" Margin="0,0,6,0" IsChecked="True" auto:AutomationProperties.Name="Duração 15 minutos"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="30 min" Tag="30" Margin="0" auto:AutomationProperties.Name="Duração 30 minutos"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </WrapPanel>
 
                                 <Button x:Name="BtnOcCheck" Style="{StaticResource PrimaryButton}" Content="INICIAR VERIFICAÇÃO"
-                                        HorizontalAlignment="Left" Padding="24,10" Margin="0,14,0,0" Click="BtnOcCheck_Click"/>
+                                        HorizontalAlignment="Left" Padding="24,10" Margin="0,14,0,0" Click="BtnOcCheck_Click"
+                                        auto:AutomationProperties.Name="Iniciar verificação de estabilidade"/>
 
-                                <Grid Height="4" Margin="0,12,0,8" Background="{DynamicResource Line}">
+                                <Grid Height="4" Margin="0,12,0,8" Background="{DynamicResource Line}" auto:AutomationProperties.Name="Progresso da verificação de estabilidade">
                                     <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform>
                                             <ScaleTransform x:Name="OcProgress" ScaleX="0"/>
                                         </Border.RenderTransform>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="OcStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="OcStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status da verificação de estabilidade"/>
 
                                 <Border x:Name="OcVerdictCard" Background="{DynamicResource Card}" BorderBrush="{DynamicResource LineStrong}"
                                         BorderThickness="1" Padding="14,10" Margin="0,12,0,0" Visibility="Collapsed">
                                     <StackPanel>
-                                        <TextBlock x:Name="OcVerdict" FontSize="22" FontWeight="SemiBold"/>
-                                        <TextBlock x:Name="OcVerdictWhy" TextWrapping="Wrap" Margin="0,3,0,8"/>
-                                        <ItemsControl x:Name="OcResult">
+                                        <TextBlock x:Name="OcVerdict" FontSize="22" FontWeight="SemiBold" auto:AutomationProperties.Name="Veredito de estabilidade"/>
+                                        <TextBlock x:Name="OcVerdictWhy" TextWrapping="Wrap" Margin="0,3,0,8" auto:AutomationProperties.Name="Motivo do veredito"/>
+                                        <ItemsControl x:Name="OcResult" auto:AutomationProperties.Name="Detalhes do resultado de estabilidade">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Grid Margin="0,2">
@@ -181,10 +191,11 @@
                                 </Border>
 
                                 <TextBlock Text="ERROS DE HARDWARE RECENTES" Style="{StaticResource Label}" Margin="0,16,0,4"/>
-                                <TextBlock x:Name="OcRecentErrors" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="OcRecentErrors" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Erros de hardware recentes"/>
 
                                 <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}" Margin="0,16,0,8"/>
-                                <ItemsControl x:Name="OcHistory" ItemTemplate="{StaticResource Meter}"/>
+                                <TextBlock x:Name="OcHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,0,0,4"/>
+                                <ItemsControl x:Name="OcHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de verificações de estabilidade"/>
                             </StackPanel>
                         </Border>
 
@@ -193,7 +204,7 @@
                             <StackPanel>
                                 <TextBlock x:Name="OcGuideTitle" Text="GUIA: OVERCLOCK NA BIOS" Style="{StaticResource Label}"/>
                                 <TextBlock x:Name="OcGuideIntro" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                                <ItemsControl x:Name="OcGuide">
+                                <ItemsControl x:Name="OcGuide" auto:AutomationProperties.Name="Guia de overclock na BIOS">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Grid Margin="0,12,0,0">
