@@ -1306,22 +1306,8 @@ public partial class MascotWindow : Window
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.EndInit();
 
-            // Sprite sheet: tenta recortar a pose base (canto inferior direito). Se falhar, usa imagem inteira.
-            ImageSource src = bmp;
-            try
-            {
-                int w = bmp.PixelWidth;
-                int h = bmp.PixelHeight;
-                int cx = (int)(w * 0.68);
-                int cy = (int)(h * 0.36);
-                int cw = Math.Min((int)(w * 0.30), w - cx);
-                int ch = Math.Min((int)(h * 0.62), h - cy);
-                if (cw > 64 && ch > 64)
-                    src = new CroppedBitmap(bmp, new Int32Rect(cx, cy, cw, ch));
-            }
-            catch { }
-
-            KratsImage.Source = src;
+            // Usa a sprite sheet inteira (opção selecionada pelo usuário).
+            KratsImage.Source = bmp;
             KratsImage.Visibility = Visibility.Visible;
             if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
             LogoImage.Visibility = Visibility.Collapsed;
