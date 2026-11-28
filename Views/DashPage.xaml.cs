@@ -36,7 +36,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     // Textos do cartão inicial sobrevivem às trocas de página (ApplyAdvancedMode chama RefreshBeginnerMode).
     private string _beginnerStatus = "Nenhuma alteração feita ainda.";
     private string _beginnerRecommendation = "coletando informações do PC…";
-    private bool _beginnerMode = true;
     private bool _freshInstall;
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
@@ -151,7 +150,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     /// </summary>
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
-        _beginnerMode = false;
         _freshInstall = fresh;
         BeginnerTitle.Text = "VISÃO GERAL";
         UpdateBeginnerBadge(fresh);
@@ -171,20 +169,22 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     }
 
     private string _selectedProfileId = "normal";
+    private bool _profileRestored;
 
     private void Profile_Checked(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.RadioButton rb || rb.Tag is not string id) return;
         _selectedProfileId = id;
-        var profile = CoreLogic.GetOptimizationProfile(id);
+        var profile = CoreLogic.GetOptimizationProfile(id, Runtime?.Settings?.CustomOptimizationProfileIds);
         if (ProfileDesc != null && profile != null) ProfileDesc.Text = profile.Description;
+        if (Runtime?.Settings != null) { Runtime.Settings.SelectedOptimizationProfile = id; Runtime.Settings.Save(); }
         UpdateProfileSummary(id);
     }
 
     private void UpdateProfileSummary(string profileId)
     {
         if (ProfileImpact == null || ProfileChanges == null || ProfileNoTouch == null) return;
-        var (count, highlights, impact, noTouch) = CoreLogic.GetProfileUiSummary(profileId);
+        var (count, highlights, impact, noTouch) = CoreLogic.GetProfileUiSummary(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
         ProfileImpact.Text = impact;
         ProfileChanges.Text = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
         ProfileNoTouch.Text = noTouch;
@@ -218,6 +218,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private void UpdateLastProfileStatus()
     {
         if (LastProfileStatus == null) return;
+        UpdateCustomProfileVisibility();
         var last = Runtime?.Settings?.ActionHistory?.LastOrDefault();
         if (last == null)
         {
@@ -225,6 +226,75 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             return;
         }
         LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
+    }
+
+    private void UpdateCustomProfileVisibility()
+    {
+        if (ProfileCustom == null) return;
+        bool has = Runtime?.Settings?.CustomOptimizationProfileIds is { Count: > 0 };
+        ProfileCustom.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ChkProfileDetails_Changed(object sender, RoutedEventArgs e)
+    {
+        if (ProfileDetailsBox == null) return;
+        ProfileDetailsBox.Visibility = ChkProfileDetails?.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void BtnSaveCustomProfile_Click(object sender, RoutedEventArgs e)
+    {
+        var p = CoreLogic.GetOptimizationProfile(_selectedProfileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+        if (p == null) { BeginnerStatus.Text = "Selecione um perfil válido para salvar."; return; }
+        if (Runtime?.Settings == null) return;
+        Runtime.Settings.CustomOptimizationProfileIds = p.TweakIds.ToList();
+        Runtime.Settings.SelectedOptimizationProfile = "custom";
+        Runtime.Settings.Save();
+        _selectedProfileId = "custom";
+        UpdateCustomProfileVisibility();
+        if (ProfileCustom != null) ProfileCustom.IsChecked = true;
+        UpdateProfileSummary("custom");
+        BeginnerStatus.Text = $"Meu perfil salvo com {p.TweakIds.Length} ajustes.";
+    }
+
+    private void BtnExportProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var p = CoreLogic.GetOptimizationProfile(_selectedProfileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+            if (p == null) { BeginnerStatus.Text = "Nenhum perfil para exportar."; return; }
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = $"purgex-perfil-{p.Id}.json", Filter = "JSON|*.json" };
+            if (dlg.ShowDialog() != true) return;
+            var obj = new { id = p.Id, name = p.Name, description = p.Description, tweakIds = p.TweakIds };
+            var json = System.Text.Json.JsonSerializer.Serialize(obj, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            System.IO.File.WriteAllText(dlg.FileName, json);
+            BeginnerStatus.Text = "Perfil exportado.";
+        }
+        catch (Exception ex) { BeginnerStatus.Text = "Falha ao exportar: " + ex.Message; }
+    }
+
+    private void BtnImportProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "JSON|*.json" };
+            if (dlg.ShowDialog() != true) return;
+            var json = System.IO.File.ReadAllText(dlg.FileName);
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("tweakIds", out var arr) || arr.ValueKind != System.Text.Json.JsonValueKind.Array)
+            { BeginnerStatus.Text = "Arquivo de perfil inválido."; return; }
+            var ids = arr.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (ids.Count == 0) { BeginnerStatus.Text = "Perfil importado sem ajustes."; return; }
+            if (Runtime?.Settings == null) return;
+            Runtime.Settings.CustomOptimizationProfileIds = ids;
+            Runtime.Settings.SelectedOptimizationProfile = "custom";
+            Runtime.Settings.Save();
+            _selectedProfileId = "custom";
+            UpdateCustomProfileVisibility();
+            if (ProfileCustom != null) ProfileCustom.IsChecked = true;
+            UpdateProfileSummary("custom");
+            BeginnerStatus.Text = $"Meu perfil importado com {ids.Count} ajustes.";
+        }
+        catch (Exception ex) { BeginnerStatus.Text = "Falha ao importar: " + ex.Message; }
     }
 
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
@@ -268,12 +338,31 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _beginnerRecommendation = CoreLogic.BeginnerNextStep(
             _health.Count(h => !h.Ok), ram.Total, ram.Available, cFreeGb,
             Runtime.Settings.BenchRuns.Count, Runtime.Settings.FirstRunUtc.HasValue);
-        if (_beginnerMode) BeginnerNext.Text = _beginnerRecommendation;
+        string profileHint = _selectedProfileId switch
+        {
+            "games" => "Perfil atual: Jogos.",
+            "editing" => "Perfil atual: Edição/Criação.",
+            "aggressive" => "Perfil atual: Agressivo (seguro).",
+            "custom" => "Perfil atual: Meu perfil.",
+            _ => "Perfil atual: Uso normal."
+        };
+        BeginnerNext.Text = profileHint + " " + _beginnerRecommendation;
     }
 
     public void Update(bool full = true)
     {
         UpdateBeginnerBadge(); // agora o Runtime já foi injetado pelo MainWindow
+        if (!_profileRestored && Runtime?.Settings != null)
+        {
+            _profileRestored = true;
+            var saved = Runtime.Settings.SelectedOptimizationProfile;
+            if (!string.IsNullOrWhiteSpace(saved)) _selectedProfileId = saved;
+            UpdateCustomProfileVisibility();
+            foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>())
+                rb.IsChecked = string.Equals(rb.Tag as string, _selectedProfileId, StringComparison.OrdinalIgnoreCase);
+            UpdateProfileSummary(_selectedProfileId);
+            UpdateLastProfileStatus();
+        }
         var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
         DrawDashChart();
         UpdateDashComponents(mem);

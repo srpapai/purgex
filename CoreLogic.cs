@@ -657,8 +657,12 @@ public static class CoreLogic
         }),
     };
 
-    public static OptimizationProfile? GetOptimizationProfile(string? id) =>
-        OptimizationProfiles.FirstOrDefault(p => p.Id.Equals(id ?? "", StringComparison.OrdinalIgnoreCase));
+    public static OptimizationProfile? GetOptimizationProfile(string? id, IReadOnlyList<string>? customIds = null)
+    {
+        if (string.Equals(id, "custom", StringComparison.OrdinalIgnoreCase) && customIds is { Count: > 0 })
+            return new OptimizationProfile("custom", "Meu perfil", "Perfil personalizado salvo por você. Reversível como os outros perfis.", customIds.ToArray());
+        return OptimizationProfiles.FirstOrDefault(p => p.Id.Equals(id ?? "", StringComparison.OrdinalIgnoreCase));
+    }
 
     private static readonly Dictionary<string, string> LegacyTweakTitles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -685,9 +689,9 @@ public static class CoreLogic
         return LegacyTweakTitles.TryGetValue(id, out var t) ? t : id;
     }
 
-    public static (int count, string[] highlights, string impact, string noTouch) GetProfileUiSummary(string profileId)
+    public static (int count, string[] highlights, string impact, string noTouch) GetProfileUiSummary(string profileId, IReadOnlyList<string>? customIds = null)
     {
-        var p = GetOptimizationProfile(profileId);
+        var p = GetOptimizationProfile(profileId, customIds);
         if (p == null) return (0, Array.Empty<string>(), "", "");
         var highlights = p.TweakIds.Take(6).Select(GetTweakTitle).ToArray();
         string impact = p.Id switch
@@ -696,6 +700,7 @@ public static class CoreLogic
             "games" => "Seguro · Reversível · Foco em jogos",
             "editing" => "Seguro · Reversível · Foco em criação",
             "aggressive" => "Seguro · Reversível · Alguns ajustes podem pedir reinício",
+            "custom" => "Personalizado · Reversível · Revise os ajustes antes de aplicar",
             _ => "Reversível"
         };
         string noTouch = "Não mexe em BIOS, drivers, Defender, UAC, Windows Update" +
@@ -730,14 +735,23 @@ public static class CoreLogic
     public static string BuildImpactMessage(string presetName, IReadOnlyList<string> items, string note)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Aplicar o preset \"{presetName}\"?");
+        int restartCount = items.Count(i => i.Contains("requer reiniciar", StringComparison.OrdinalIgnoreCase));
+        sb.AppendLine($"Aplicar o perfil \"{presetName}\"?");
         sb.AppendLine();
-        sb.AppendLine($"Serão alterados {items.Count} ajuste(s) do Windows:");
-        foreach (var item in items.Take(10)) sb.AppendLine("  • " + item);
-        if (items.Count > 10) sb.AppendLine($"  • ... e mais {items.Count - 10} ajuste(s)");
+        sb.AppendLine($"Serão alterados {items.Count} ajuste(s) do Windows.");
+        if (restartCount > 0) sb.AppendLine($"{restartCount} ajuste(s) podem exigir reinício para completar.");
         sb.AppendLine();
-        sb.AppendLine("Os valores originais são guardados e podem ser revertidos com \"Restaurar originais\".");
-        if (!string.IsNullOrWhiteSpace(note)) sb.AppendLine(note);
+        sb.AppendLine("O que vai mudar:");
+        foreach (var item in items.Take(12)) sb.AppendLine("  • " + item);
+        if (items.Count > 12) sb.AppendLine($"  • ... e mais {items.Count - 12} ajuste(s)");
+        sb.AppendLine();
+        sb.AppendLine("Segurança: não mexe em Defender, UAC, Windows Update, BIOS ou drivers.");
+        sb.AppendLine("Reversível: os valores originais ficam salvos e você pode usar \"Desfazer última ação\" ou \"Restaurar originais\".");
+        if (!string.IsNullOrWhiteSpace(note))
+        {
+            sb.AppendLine();
+            sb.AppendLine(note);
+        }
         return sb.ToString().TrimEnd();
     }
 

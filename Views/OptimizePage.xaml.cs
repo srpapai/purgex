@@ -473,7 +473,7 @@ public partial class OptimizePage : UserControl
 
     public string ApplyOptimizationProfile(string profileId)
     {
-        var profile = CoreLogic.GetOptimizationProfile(profileId);
+        var profile = CoreLogic.GetOptimizationProfile(profileId, Settings.CustomOptimizationProfileIds);
         if (profile == null) return "Perfil não encontrado.";
 
         var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)

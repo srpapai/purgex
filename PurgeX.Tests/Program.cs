@@ -151,9 +151,9 @@ internal static class Program
         {
             var items = Enumerable.Range(1, 15).Select(i => "Ajuste " + i).ToArray();
             var msg = CoreLogic.BuildImpactMessage("Preset", items, "");
-            Assert.True(msg.Contains("Ajuste 10"));
-            Assert.True(msg.Contains("e mais 5 ajuste(s)"));
-            Assert.False(msg.Contains("Ajuste 11"));
+            Assert.True(msg.Contains("Ajuste 12"));
+            Assert.True(msg.Contains("e mais 3 ajuste(s)"));
+            Assert.False(msg.Contains("Ajuste 13"));
         });
 
         r.Test("Gravação atômica substitui o arquivo sem deixar .tmp", () =>

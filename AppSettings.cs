@@ -194,6 +194,11 @@ public sealed class AppSettings
     /// <summary>Aplica perfil de overlay automaticamente quando o jogo/app em primeiro plano muda.</summary>
     public bool OverlayAutoProfile { get; set; } = true;
 
+    /// <summary>Último perfil de otimização selecionado na Visão Geral.</summary>
+    public string SelectedOptimizationProfile { get; set; } = "normal";
+    /// <summary>IDs do perfil personalizado "Meu perfil" (quando existir).</summary>
+    public List<string>? CustomOptimizationProfileIds { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore] // nunca gravar a chave em texto puro
     public string? HowManyFpsKey
     {
