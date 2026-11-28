@@ -60,6 +60,7 @@ public void Init()
         var ct = Runtime.BenchCts.Token;
         BtnBench.Content = "PARAR";
         BtnBench.Style = (Style)FindResource("OutlineButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnBench, "Parar teste de render CPU");
         BenchModePanel.IsEnabled = BenchDurationPanel.IsEnabled = BenchTestPanel.IsEnabled = false;
         BenchHint.Text = "";
         BenchIdle.Visibility = Visibility.Collapsed;
@@ -95,6 +96,7 @@ public void Init()
         Runtime.BenchCts = null;
         BtnBench.Content = "INICIAR";
         BtnBench.Style = (Style)FindResource("PrimaryButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnBench, "Iniciar teste de render CPU");
         BenchModePanel.IsEnabled = BenchDurationPanel.IsEnabled = BenchTestPanel.IsEnabled = true;
         BenchBuckets.Children.Clear();
 
@@ -220,19 +222,37 @@ public void Init()
             double best = list.Count > 0 ? list.Max(r => r.Score) : 1;
             return list.Select(r => new MeterItem($"{r.Date:dd/MM HH:mm}", r.Summary, best > 0 ? r.Score / best : 0)).ToList();
         }
-        GbHistory.ItemsSource = For("gpu");
-        RtHistory.ItemsSource = RtHistoryItems();
-        SimHistory.ItemsSource = For("sim");
-        MemHistory.ItemsSource = For("mem");
-        DiskHistory.ItemsSource = For("disk");
+        void Set(string test, ItemsControl history, TextBlock? empty)
+        {
+            var items = For(test);
+            history.ItemsSource = items;
+            if (empty != null) empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        Set("gpu", GbHistory, GbHistoryEmpty);
+        var rt = RtHistoryItems();
+        RtHistory.ItemsSource = rt;
+        RtHistoryEmpty.Visibility = rt.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Set("sim", SimHistory, SimHistoryEmpty);
+        Set("mem", MemHistory, MemHistoryEmpty);
+        Set("disk", DiskHistory, DiskHistoryEmpty);
     }
 
     private void SetGameBenchRunning(Button btn, bool running)
     {
         Runtime.GameBenchRunning = running;
-        btn.Content = running ? "CANCELAR" : "INICIAR";
+        btn.Content = running ? "CANCELAR" : (btn == BtnDiskScan ? "VERIFICAR" : "INICIAR");
         btn.Style = (Style)FindResource(running ? "OutlineButton" : "PrimaryButton");
         BenchTestPanel.IsEnabled = !running;
+        System.Windows.Automation.AutomationProperties.SetName(btn, btn.Name switch
+        {
+            nameof(BtnGpuBench) => running ? "Cancelar teste de cena de jogo GPU" : "Iniciar teste de cena de jogo GPU",
+            nameof(BtnRtBench) => running ? "Cancelar teste de Ray tracing GPU" : "Iniciar teste de Ray tracing GPU",
+            nameof(BtnSimBench) => running ? "Cancelar teste de simulação de jogo CPU" : "Iniciar teste de simulação de jogo CPU",
+            nameof(BtnMemBench) => running ? "Cancelar teste de memória e carregamento" : "Iniciar teste de memória e carregamento",
+            nameof(BtnDiskBench) => running ? "Cancelar teste de disco" : "Iniciar teste de disco",
+            nameof(BtnDiskScan) => running ? "Cancelar verificação de setores" : "Verificar setores do disco",
+            _ => btn.Content?.ToString() ?? "Ação"
+        });
     }
 
     // ----- Cena de jogo (GPU) -----
@@ -534,19 +554,25 @@ public void Init()
         var drives = DiskBench.Drives();
         if (drives.Count == 0)
         {
-            DiskStatus.Text = "Nenhuma unidade com espaço livre suficiente (1,5 GB).";
+            DiskStatus.Text = "Nenhuma unidade com espaço livre suficiente para o teste (mínimo 1,5 GB).";
             BtnDiskBench.IsEnabled = false;
+            BtnDiskScan.IsEnabled = false;
             return;
         }
         BtnDiskBench.IsEnabled = true;
+        BtnDiskScan.IsEnabled = true;
         string pick = keep != null && drives.Any(d => d.Root == keep) ? keep
                     : drives.FirstOrDefault(d => d.Root.StartsWith("C", StringComparison.OrdinalIgnoreCase)).Root ?? drives[0].Root;
         foreach (var (root, text) in drives)
-            DiskDrivePanel.Children.Add(new RadioButton
+        {
+            var rb = new RadioButton
             {
                 Content = text, Tag = root, GroupName = "DiskDrive",
                 Style = (Style)FindResource("Chip"), IsChecked = root == pick,
-            });
+            };
+            System.Windows.Automation.AutomationProperties.SetName(rb, "Unidade " + text);
+            DiskDrivePanel.Children.Add(rb);
+        }
     }
 
     private async void BtnDiskBench_Click(object sender, RoutedEventArgs e)
@@ -618,6 +644,15 @@ public void Init()
         string root = CheckedTag(DiskDrivePanel) ?? "";
         if (root.Length == 0) { DiskStatus.Text = "Escolha uma unidade."; return; }
         bool full = (CheckedTag(DiskScanPanel) ?? "quick") == "full";
+        if (full)
+        {
+            var confirm = MessageBox.Show(
+                "A verificação completa lê toda a unidade e pode levar horas.\n\nVocê pode cancelar a qualquer momento. Deseja continuar?",
+                "PURGEX - Verificação de disco",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+        }
 
         Runtime.GameBenchCts = new CancellationTokenSource();
         var ct = Runtime.GameBenchCts.Token;
@@ -669,7 +704,6 @@ public void Init()
             BtnDiskBench.IsEnabled = true;
             DiskDrivePanel.IsEnabled = DiskSizePanel.IsEnabled = DiskScanPanel.IsEnabled = true;
             SetGameBenchRunning(BtnDiskScan, false);
-            BtnDiskScan.Content = "VERIFICAR";
         }
     }
 }
