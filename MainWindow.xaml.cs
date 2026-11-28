@@ -173,6 +173,7 @@ public partial class MainWindow : Window
         };        // Bandeja do sistema
         try
         {
+            void ShowFromTray() { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); }
             _tray = new WinForms.NotifyIcon
             {
                 Icon = new Drawing.Icon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")),
@@ -180,13 +181,14 @@ public partial class MainWindow : Window
                 Visible = true
             };
             var menu = new WinForms.ContextMenuStrip();
-            menu.Items.Add("Mostrar PURGEX", null, (_, _) => { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); });
+            menu.Items.Add("Abrir", null, (_, _) => ShowFromTray());
             menu.Items.Add("Mostrar mascote", null, (_, _) => { if (_mascot != null) { _mascot.Show(); _mascot.Update(); } });
             menu.Items.Add("Ocultar mascote", null, (_, _) => { _mascot?.Hide(); });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("Sair", null, (_, _) => ExitApplication());
             _tray.ContextMenuStrip = menu;
-            _tray.DoubleClick += (_, _) => { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); };
+            _tray.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ShowFromTray(); };
+            _tray.DoubleClick += (_, _) => ShowFromTray();
         }
         catch { }
         _frames = new FrameMonitor();
