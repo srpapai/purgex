@@ -836,10 +836,14 @@ public partial class OptimizePage : UserControl
                             MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var r = ThemedDialog.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?",
+        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToList();
+        var affected = all.Where(t => Settings.TweakBackup.Keys.Any(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase) || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase))).ToList();
+        string preview = affected.Count == 0
+            ? "Há backups salvos, mas nenhum ajuste atual foi identificado para restauração."
+            : $"Serão restaurados {affected.Count} ajuste(s):\n  • " + string.Join("\n  • ", affected.Take(12).Select(t => t.Title)) + (affected.Count > 12 ? $"\n  • ... e mais {affected.Count - 12}" : "");
+        var r = ThemedDialog.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?\n\n" + preview,
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToList();
         RestoreTweaks(all);
     }
 }
