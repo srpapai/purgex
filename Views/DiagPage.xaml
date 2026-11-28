@@ -11,7 +11,7 @@
             <StackPanel>
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Diagnóstico" Style="{StaticResource H1}"/>
-                <TextBlock x:Name="DiagSub" Text="O que este PC oferece e por quê" Style="{StaticResource Sub}"/>
+                <TextBlock x:Name="DiagSub" Text="Veja o que o PurgeX consegue ler neste PC e o que falta" Style="{StaticResource Sub}"/>
             </StackPanel>
             <Button x:Name="BtnDiagRefresh" Style="{StaticResource OutlineButton}" Content="VERIFICAR DE NOVO"
                     Padding="16,8" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -19,8 +19,7 @@
         </Grid>
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="16,14,16,2" Margin="0,0,0,14">
             <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                Este painel reúne as fontes que o PURGEX usa. Quando algo falta, o motivo aparece na última coluna —
-                nenhuma leitura é inventada e nada é instalado automaticamente.
+                Aqui você vê de onde vêm as informações do PurgeX. Se algo estiver faltando, a última coluna explica o motivo. Nada é instalado sozinho.
             </TextBlock>
         </Border>
         <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="6,14,6,6">
@@ -34,7 +33,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="FONTE" Style="{StaticResource Label}" Margin="0"/>
                         <TextBlock Grid.Column="1" Text="LEITURA" Style="{StaticResource Label}" Margin="0,0,12,0"/>
-                        <TextBlock Grid.Column="2" Text="DETALHE" Style="{StaticResource Label}" Margin="0"/>
+                        <TextBlock Grid.Column="2" Text="DETALHE / MOTIVO" Style="{StaticResource Label}" Margin="0"/>
                     </Grid>
                     <ItemsControl x:Name="DiagList" Margin="8,0,8,0">
                         <ItemsControl.ItemTemplate>
