@@ -795,11 +795,16 @@ public partial class OptimizePage : UserControl
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
 
+        var (totalB, availB) = Optimizer.MemoryStatus();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         BtnOptimize.IsEnabled = false;
         BtnOptimize.Content = "OTIMIZANDO…";
         OptResult.Text = "";
+        if (OptBeforeAfterCard != null) OptBeforeAfterCard.Visibility = Visibility.Collapsed;
         var closeResult = await Task.Run(() => Optimizer.CloseApps(toClose));
         var mem = await Task.Run(Optimizer.CleanMemory); // depois de fechar, para contar a memória liberada por eles também
+        sw.Stop();
+        var (totalA, availA) = Optimizer.MemoryStatus();
         BtnOptimize.IsEnabled = true;
         BtnOptimize.Content = "PURGEX OTIMIZA";
 
@@ -809,6 +814,12 @@ public partial class OptimizePage : UserControl
         if (closeResult.NotClosed.Count > 0)
             parts.Add($"não fecharam (podem ter algo não salvo ou pedir confirmação): {string.Join(", ", closeResult.NotClosed)}");
         OptResult.Text = string.Join(" \u00B7 ", parts) + ".";
+        if (OptBeforeAfterCard != null && OptBeforeAfterText != null && totalB > 0 && totalA > 0)
+        {
+            double usedB = (totalB - availB) / 1073741824.0, usedA = (totalA - availA) / 1073741824.0, totalG = totalA / 1073741824.0;
+            OptBeforeAfterText.Text = $"RAM: {usedB:0.0} → {usedA:0.0} / {totalG:0.0} GB\nApps fechados: {closeResult.Closed.Count}\nTempo: {sw.Elapsed.TotalSeconds:0.1}s";
+            OptBeforeAfterCard.Visibility = Visibility.Visible;
+        }
         RefreshApps();
         UpdateRamStatus();
     }
