@@ -133,6 +133,7 @@ public partial class MainWindow : Window
         if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
         if (_settings.MascotEnabled) _mascot.Show();
         _mascot.Settings = _settings;
+        _mascot.Frames = _frames;
         _mascot.ApplyAction = key =>
         {
             try
@@ -149,14 +150,25 @@ public partial class MainWindow : Window
                     case "sensors":
                         NavigateToPage("PageSensors");
                         return "Abrindo Sensores.";
+                    case "drivers":
+                        NavigateToPage("PageDriver");
+                        return "Abrindo Drivers.";
+                    case "startup":
+                        NavigateToPage("PageStartup");
+                        return "Abrindo Inicialização.";
+                    case "net":
+                        NavigateToPage("PageNet");
+                        return "Abrindo Rede.";
+                    case "disks":
+                        NavigateToPage("PageDisks");
+                        return "Abrindo Discos.";
                     default:
                         NavigateToPage("PageOptimize");
                         return "Abrindo Otimização.";
                 }
             }
             catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
-        };
-        // Bandeja do sistema
+        };        // Bandeja do sistema
         try
         {
             _tray = new WinForms.NotifyIcon
@@ -166,16 +178,17 @@ public partial class MainWindow : Window
                 Visible = true
             };
             var menu = new WinForms.ContextMenuStrip();
-            menu.Items.Add("Mostrar PURGEX", null, (_, _) => { Show(); Activate(); WindowState = WindowState.Normal; });
+            menu.Items.Add("Mostrar PURGEX", null, (_, _) => { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); });
             menu.Items.Add("Mostrar mascote", null, (_, _) => { if (_mascot != null) { _mascot.Show(); _mascot.Update(); } });
             menu.Items.Add("Ocultar mascote", null, (_, _) => { _mascot?.Hide(); });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("Sair", null, (_, _) => ExitApplication());
             _tray.ContextMenuStrip = menu;
-            _tray.DoubleClick += (_, _) => { Show(); Activate(); WindowState = WindowState.Normal; };
+            _tray.DoubleClick += (_, _) => { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); };
         }
         catch { }
         _frames = new FrameMonitor();
+        _frames.Start();
         _bench = new BenchRenderer();
         _stress = new StressTester();
         _burn = new GpuBurn();
@@ -332,6 +345,11 @@ public partial class MainWindow : Window
             bool max = WindowState == WindowState.Maximized;
             Root.Margin = new Thickness(0); // MaximizeHook limita a janela à área útil: não há mais sobra de 7 px
             BtnMax.Content = max ? "" : "";
+            if (WindowState == WindowState.Minimized)
+            {
+                Hide();
+                ShowInTaskbar = false;
+            }
         };
         Closing += (_, e) =>
         {
@@ -993,7 +1011,15 @@ public partial class MainWindow : Window
 
     private IntPtr HotkeyHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == 0x0312 && wParam.ToInt32() == HotkeyId) // WM_HOTKEY
+        if (msg == (int)ShowMessage)
+        {
+            Show();
+            ShowInTaskbar = true;
+            WindowState = WindowState.Normal;
+            Activate();
+            handled = true;
+        }
+        else if (msg == 0x0312 && wParam.ToInt32() == HotkeyId) // WM_HOTKEY
         {
             PageOverlay.Toggle();
             handled = true;
@@ -1015,6 +1041,10 @@ public partial class MainWindow : Window
     private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint vk);
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessage(string lpString);
+
+    private static readonly uint ShowMessage = RegisterWindowMessage("PurgeX.Show");
 
     // ---------------- Sensores ----------------
 

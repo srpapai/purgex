@@ -27,6 +27,8 @@ public partial class App : Application
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern uint RegisterWindowMessage(string lpString);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -64,7 +66,10 @@ public partial class App : Application
             IntPtr h = FindWindow(null, "PURGEX");
             if (h != IntPtr.Zero)
             {
-                // SW_RESTORE (9) para minimizado; SW_SHOW (5) para oculto na bandeja.
+                // A janela pode estar oculta na bandeja (WPF Hide). Posta mensagem para o WPF restaurar corretamente.
+                uint showMsg = RegisterWindowMessage("PurgeX.Show");
+                PostMessage(h, showMsg, IntPtr.Zero, IntPtr.Zero);
+                // Fallback Win32 caso a mensagem não seja processada.
                 ShowWindow(h, IsIconic(h) ? 9 : 5);
                 SetForegroundWindow(h);
             }
