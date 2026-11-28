@@ -118,6 +118,7 @@
                                                 <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
                                                 <TextBlock Text="O que vai mudar" Style="{StaticResource Label}" Margin="0,8,0,4"/>
                                                 <TextBlock x:Name="ProfileChanges" Text="—" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                                <TextBlock x:Name="ProfileDelta" Text="" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                                 <TextBlock Text="O que não mexe" Style="{StaticResource Label}" Margin="0,8,0,4"/>
                                                 <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                             </StackPanel>

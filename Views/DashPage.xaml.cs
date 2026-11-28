@@ -215,6 +215,27 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         ProfileImpact.Text = impact;
         ProfileChanges.Text = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
         ProfileNoTouch.Text = noTouch;
+        if (ProfileDelta != null)
+        {
+            try
+            {
+                var profile = CoreLogic.GetOptimizationProfile(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+                if (profile == null) { ProfileDelta.Text = ""; return; }
+                var all = WindowsTweaks.All().ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+                var willChange = new List<string>();
+                int already = 0;
+                foreach (var id in profile.TweakIds)
+                {
+                    if (!all.TryGetValue(id, out var t)) continue;
+                    bool cur; try { cur = t.Read() ?? t.IsOn; } catch { cur = t.IsOn; }
+                    if (cur) already++; else willChange.Add(t.Title);
+                }
+                ProfileDelta.Text = willChange.Count == 0
+                    ? $"Estado atual: já está alinhado com este perfil ({already} ajustes)."
+                    : $"Estado atual vs perfil: {willChange.Count} vão mudar, {already} já estão ok. Mudanças: {string.Join(", ", willChange.Take(4))}" + (willChange.Count > 4 ? ", ..." : "");
+            }
+            catch { ProfileDelta.Text = ""; }
+        }
     }
 
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
@@ -230,6 +251,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         UpdateBeginnerRecommendation();
         UpdateLastProfileStatus();
+        UpdateProfileSummary(_selectedProfileId);
     }
 
     private void BtnUndoProfile_Click(object sender, RoutedEventArgs e)
@@ -240,6 +262,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _beginnerStatus = result;
         UpdateLastProfileStatus();
         UpdateBeginnerBadge();
+        UpdateProfileSummary(_selectedProfileId);
     }
 
     private void UpdateLastProfileStatus()
