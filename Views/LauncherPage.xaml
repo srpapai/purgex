@@ -20,16 +20,18 @@
                         <StackPanel Grid.Row="0" Margin="0,0,0,14">
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                             <TextBlock Text="Jogos" Style="{StaticResource H1}"/>
-                            <TextBlock x:Name="LGameCount" Text="Procurando seus jogos…" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Abra seus jogos com o perfil certo" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LGameCount" Text="Procurando seus jogos..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                            <TextBox x:Name="LGameSearch" auto:AutomationProperties.Name="Buscar jogo" Tag="Buscar jogo…" TextChanged="LGameSearch_Changed" Margin="0,0,0,8"/>
+                            <TextBox x:Name="LGameSearch" auto:AutomationProperties.Name="Buscar jogo" Tag="Buscar jogo..." TextChanged="LGameSearch_Changed" Margin="0,0,0,8"/>
                             <WrapPanel>
-                                <Button x:Name="BtnScanGames" Style="{StaticResource OutlineButton}" Content="ATUALIZAR LISTA" Padding="14,8" Margin="0,0,8,0" Click="BtnScanGames_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="+ ADICIONAR .EXE" Padding="14,8" Click="BtnAddExe_Click"/>
+                                <Button x:Name="BtnScanGames" Style="{StaticResource OutlineButton}" Content="ATUALIZAR LISTA" Padding="14,8" Margin="0,0,8,0" Click="BtnScanGames_Click" auto:AutomationProperties.Name="Atualizar lista de jogos"/>
+                                <Button x:Name="BtnAddExe" Style="{StaticResource OutlineButton}" Content="+ ADICIONAR .EXE" Padding="14,8" Click="BtnAddExe_Click" auto:AutomationProperties.Name="Adicionar jogo pelo executável"/>
                             </WrapPanel>
                         </StackPanel>
-                        <ListBox x:Name="LGameList" Grid.Row="2" ItemContainerStyle="{StaticResource ListNavItem}" SelectionChanged="LGameList_Changed">
+                        <Grid Grid.Row="2">
+                            <ListBox x:Name="LGameList" ItemContainerStyle="{StaticResource ListNavItem}" SelectionChanged="LGameList_Changed" auto:AutomationProperties.Name="Lista de jogos">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel>
@@ -38,11 +40,13 @@
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
-                        </ListBox>
+                            </ListBox>
+                            <TextBlock x:Name="NoGamesText" Text="Nenhum jogo encontrado." Visibility="Collapsed" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="10,10,10,0" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                        </Grid>
                     </Grid>
 
                     <!-- Detalhes do jogo -->
-                    <TextBlock x:Name="LEmpty" Grid.Column="2" Text="Escolha um jogo na lista." Foreground="{DynamicResource Muted}" VerticalAlignment="Top" Margin="0,60,0,0"/>
+                    <TextBlock x:Name="LEmpty" Grid.Column="2" Text="Escolha um jogo na lista para ver e ajustar o perfil." Foreground="{DynamicResource Muted}" VerticalAlignment="Top" Margin="0,60,0,0" TextWrapping="Wrap"/>
                     <ScrollViewer x:Name="LDetail" Grid.Column="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,6,0">
                             <Grid Margin="0,0,0,6">
@@ -51,7 +55,7 @@
                                     <TextBlock x:Name="LSub" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Button x:Name="BtnPlay" Style="{StaticResource PrimaryButton}" Content="JOGAR" Padding="40,14" FontSize="16"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnPlay_Click"/>
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnPlay_Click" auto:AutomationProperties.Name="Jogar ou parar acompanhamento"/>
                             </Grid>
                             <TextBlock x:Name="LStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
 
@@ -70,8 +74,8 @@
                                     <CheckBox x:Name="LChkFso" Content="Desativar otimizações de tela cheia do Windows" Margin="0,0,0,12" Click="LProfile_Changed"/>
                                     <TextBlock x:Name="LExeText" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                     <WrapPanel>
-                                        <Button Style="{StaticResource OutlineButton}" Content="ESCOLHER O .EXE" Padding="14,8" Margin="0,0,8,0" Click="BtnPickExe_Click"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="PERFIL PARA MAIS FPS" Padding="14,8" Click="BtnRecommended_Click"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="ESCOLHER O .EXE" Padding="14,8" Margin="0,0,8,0" Click="BtnPickExe_Click" auto:AutomationProperties.Name="Escolher executável do jogo"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="PERFIL PARA MAIS FPS" Padding="14,8" Click="BtnRecommended_Click" auto:AutomationProperties.Name="Aplicar perfil recomendado para mais FPS"/>
                                     </WrapPanel>
                                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
                                         Prioridade e plano de energia valem só durante o jogo. As opções de GPU e tela cheia são gravadas para o .exe do jogo no Windows
@@ -123,7 +127,7 @@
                                     <StackPanel x:Name="LSteamBox" Visibility="Collapsed">
                                         <TextBlock x:Name="LSteamNow" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <Button x:Name="BtnSteamApply" Style="{StaticResource PrimaryButton}" Content="APLICAR NAS OPÇÕES DA STEAM"
-                                                HorizontalAlignment="Left" Padding="20,9" Click="BtnSteamApply_Click"/>
+                                                HorizontalAlignment="Left" Padding="20,9" Click="BtnSteamApply_Click" auto:AutomationProperties.Name="Aplicar opções de inicialização na Steam"/>
                                     </StackPanel>
                                     <TextBlock x:Name="LGfxNote" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 </StackPanel>
@@ -137,19 +141,20 @@
                                         Ferramentas de terceiros que abrem antes do jogo (monitoramento, comandos, mixer de áudio, script...). O PURGEX JOGOS as abre
                                         sozinho ao clicar em JOGAR e pode fechá-las junto com o jogo. Nada é escrito nas opções da Steam.
                                     </TextBlock>
-                                    <ItemsControl x:Name="LHelpers">
+                                    <ItemsControl x:Name="LHelpers" auto:AutomationProperties.Name="Programas auxiliares">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid Margin="0,0,0,6">
                                                     <TextBlock Text="{Binding Display}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,90,0"/>
                                                     <Button Style="{StaticResource OutlineButton}" Content="REMOVER" Padding="10,4" FontSize="11" Tag="{Binding}"
-                                                            HorizontalAlignment="Right" Click="BtnRemoveHelper_Click"/>
+                                                            HorizontalAlignment="Right" Click="BtnRemoveHelper_Click" auto:AutomationProperties.Name="Remover programa auxiliar"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <TextBlock x:Name="NoHelpersText" Text="Nenhum programa auxiliar adicionado." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,6" Visibility="Collapsed"/>
                                     <WrapPanel Margin="0,6,0,0">
-                                        <Button Style="{StaticResource OutlineButton}" Content="+ ADICIONAR PROGRAMA" Padding="14,8" Margin="0,0,14,0" Click="BtnAddHelper_Click"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="+ ADICIONAR PROGRAMA" Padding="14,8" Margin="0,0,14,0" Click="BtnAddHelper_Click" auto:AutomationProperties.Name="Adicionar programa auxiliar"/>
                                         <CheckBox x:Name="LHelperClose" Content="Fechar junto com o jogo" IsChecked="True" VerticalAlignment="Center"/>
                                     </WrapPanel>
                                 </StackPanel>

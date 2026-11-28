@@ -80,7 +80,11 @@ public partial class LauncherPage : UserControl
                 ? "Nenhum jogo encontrado. Use + ADICIONAR .EXE para incluir um à mão."
                 : $"{_libGames.Count} jogos \u00B7 {string.Join(" \u00B7 ", byStore)}";
         }
-        catch (Exception ex) { LGameCount.Text = "Falhou: " + ex.Message; }
+        catch (Exception ex)
+        {
+            LGameCount.Text = "Não foi possível procurar seus jogos. Tente novamente.";
+            UpdateNoGamesText(_libGames.Count, LGameSearch?.Text.Trim().Length > 0);
+        }
         finally { BtnScanGames.IsEnabled = true; }
     }
 
@@ -91,6 +95,18 @@ public partial class LauncherPage : UserControl
         var list = _libGames.Where(g => q.Length == 0 || g.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList();
         LGameList.ItemsSource = list;
         if (keep != null) LGameList.SelectedItem = list.FirstOrDefault(g => g.Key == keep);
+        UpdateNoGamesText(list.Count, q.Length > 0);
+    }
+
+    private void UpdateNoGamesText(int shown, bool filtering)
+    {
+        if (NoGamesText == null) return;
+        bool empty = shown == 0;
+        NoGamesText.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        if (!empty) return;
+        NoGamesText.Text = _libGames.Count == 0
+            ? "Nenhum jogo encontrado. Use + ADICIONAR .EXE para incluir um."
+            : filtering ? "Nenhum jogo corresponde à busca." : "Nenhum jogo encontrado.";
     }
 
     private void LGameSearch_Changed(object sender, TextChangedEventArgs e)
@@ -147,6 +163,7 @@ public partial class LauncherPage : UserControl
         LExtra.Text = p.Extra;
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = p.Helpers;
+        UpdateNoHelpersText();
         LSteamBox.Visibility = g.IsSteam ? Visibility.Visible : Visibility.Collapsed;
         LSteamNow.Text = g.IsSteam ? "Opções atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)") : "";
         LGfxNote.Text = g.IsSteam
@@ -260,6 +277,7 @@ public partial class LauncherPage : UserControl
         try { Settings.Save(); } catch { }
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = _lp.Helpers;
+        UpdateNoHelpersText();
     }
 
     private void BtnRemoveHelper_Click(object sender, RoutedEventArgs e)
@@ -269,6 +287,13 @@ public partial class LauncherPage : UserControl
         try { Settings.Save(); } catch { }
         LHelpers.ItemsSource = null;
         LHelpers.ItemsSource = _lp.Helpers;
+        UpdateNoHelpersText();
+    }
+
+    private void UpdateNoHelpersText()
+    {
+        if (NoHelpersText == null) return;
+        NoHelpersText.Visibility = (_lp?.Helpers?.Count ?? 0) == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---------------- Steam: opções de inicialização ----------------
