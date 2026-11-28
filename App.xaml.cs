@@ -64,7 +64,8 @@ public partial class App : Application
             IntPtr h = FindWindow(null, "PURGEX");
             if (h != IntPtr.Zero)
             {
-                if (IsIconic(h)) ShowWindow(h, 9); // SW_RESTORE
+                // SW_RESTORE (9) para minimizado; SW_SHOW (5) para oculto na bandeja.
+                ShowWindow(h, IsIconic(h) ? 9 : 5);
                 SetForegroundWindow(h);
             }
             Shutdown();
