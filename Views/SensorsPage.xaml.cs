@@ -23,8 +23,8 @@ public partial class SensorsPage : UserControl
 
     public string Status
     {
-        get => StatusText.Text;
-        set => StatusText.Text = value;
+        get => SensorStatusText?.Text ?? "";
+        set { if (SensorStatusText != null) SensorStatusText.Text = value; }
     }
 
     /// <summary>Liga a grade ao monitor depois da injeção de dependência.</summary>
@@ -34,12 +34,15 @@ public partial class SensorsPage : UserControl
         _view = CollectionViewSource.GetDefaultView(Monitor.Rows);
         _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SensorRow.Hardware)));
         SensorGrid.ItemsSource = _view;
+        UpdateEmptyState();
     }
 
     /// <summary>Texto de status escrito pelo timer da janela.</summary>
     public void UpdateStatus()
     {
-        if (Monitor is { IsOpen: true }) StatusText.Text = $"{Monitor.Rows.Count} sensores \u00B7 atualizado {DateTime.Now:HH:mm:ss}";
+        if (Monitor is { IsOpen: true })
+            Status = $"{Monitor.Rows.Count} sensores \u00B7 atualizado {DateTime.Now:HH:mm:ss}";
+        UpdateEmptyState();
     }
 
     /// <summary>Chips de categoria, criados depois que o monitor termina de abrir.</summary>
@@ -54,6 +57,7 @@ public partial class SensorsPage : UserControl
         foreach (var c in Monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
             AddChip(c, c);
         RefreshSources();
+        UpdateEmptyState();
     }
 
     /// <summary>Inclui categorias que chegaram depois (discos/rede), sem limpar busca ou seleção do usuário.</summary>
@@ -66,6 +70,7 @@ public partial class SensorsPage : UserControl
         foreach (string category in Monitor.Rows.Select(r => r.Category).Distinct().OrderBy(x => x))
             if (!existing.Contains(category)) AddChip(category, category);
         RefreshSources();
+        UpdateEmptyState();
     }
 
     public void RefreshSources()
@@ -74,24 +79,24 @@ public partial class SensorsPage : UserControl
         SensorSources.Children.Clear();
 
         string lhm = Monitor is { IsOpen: true } ? $"ativo \u00B7 {Monitor.Rows.Count} leituras" : "iniciando…";
-        AddSourceChip("LibreHardwareMonitor", lhm, "CPU, placa-mãe, memória, discos e rede");
+        AddSourceChip("Leitor de sensores", lhm, "CPU, placa-mãe, memória, discos e rede");
 
         string pawn = SensorMonitor.IsPawnIOInstalled ? "instalado" : "não instalado";
-        AddSourceChip("PawnIO", pawn, "temperatura/consumo da CPU");
+        AddSourceChip("PawnIO (CPU)", pawn, "Ajuda a ler temperatura e consumo da CPU");
 
-        string nvml = Nvml.Available ? "disponível" : "sem driver NVIDIA";
-        AddSourceChip("NVML", nvml, "somente GPU NVIDIA");
+        string nvml = Nvml.Available ? "disponível" : "não detectado";
+        AddSourceChip("NVIDIA (NVML)", nvml, "Leituras extras para placas NVIDIA");
 
         string admin = SensorMonitor.IsElevated ? "sim" : "não";
-        AddSourceChip("Administrador", admin, "acesso aos registradores e ao registro");
+        AddSourceChip("Administrador", admin, "Permite leituras mais completas do hardware");
 
         float? temp = Monitor?.CpuTemperature;
         string value = temp is float t ? $"{t:0} °C" : "sem leitura";
         string note = temp is not null ? "temperatura do pacote" : Monitor?.DiagnoseCpuSensors() switch
         {
-            SensorMonitor.CpuSensorProblem.NotElevated => "abra como administrador",
-            SensorMonitor.CpuSensorProblem.PawnIOMissing => "instale o PawnIO",
-            SensorMonitor.CpuSensorProblem.ReadFailed => "driver presente, leitura falhou",
+            SensorMonitor.CpuSensorProblem.NotElevated => "abra o PurgeX como administrador",
+            SensorMonitor.CpuSensorProblem.PawnIOMissing => "instale o PawnIO para ler a CPU",
+            SensorMonitor.CpuSensorProblem.ReadFailed => "driver presente, mas a leitura falhou",
             _ => ""
         };
         AddSourceChip("CPU", value, note);
@@ -118,16 +123,41 @@ public partial class SensorsPage : UserControl
 
     private void ApplySensorFilter()
     {
-        if (_view is null) return;
-        if (_category == null && _search.Length == 0) { _view.Filter = null; return; }
-        _view.Filter = o =>
+        if (_view is null) { UpdateEmptyState(); return; }
+        if (_category == null && _search.Length == 0) _view.Filter = null;
+        else
         {
-            var r = (SensorRow)o;
-            return (_category == null || r.Category == _category)
-                && (_search.Length == 0
-                    || r.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
-                    || r.Hardware.Contains(_search, StringComparison.OrdinalIgnoreCase));
-        };
+            _view.Filter = o =>
+            {
+                var r = (SensorRow)o;
+                return (_category == null || r.Category == _category)
+                    && (_search.Length == 0
+                        || r.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                        || r.Hardware.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                        || r.Category.Contains(_search, StringComparison.OrdinalIgnoreCase));
+            };
+        }
+        _view.Refresh();
+        UpdateEmptyState();
+    }
+
+    private void UpdateEmptyState()
+    {
+        if (NoSensorsText == null || SensorCountText == null) return;
+        int total = Monitor?.Rows.Count ?? 0;
+        int shown = 0;
+        if (_view != null)
+        {
+            foreach (var _ in _view) shown++;
+        }
+        bool filtering = !string.IsNullOrWhiteSpace(_search) || _category != null;
+        SensorCountText.Text = total == 0 ? "" : filtering ? $"{shown} de {total} sensores" : $"{total} sensores";
+
+        bool empty = _view != null && shown == 0;
+        NoSensorsText.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        NoSensorsText.Text = total == 0
+            ? "Nenhum sensor disponível no momento."
+            : "Nenhum sensor encontrado para esse filtro.";
     }
 
     private void AddSourceChip(string label, string value, string note)

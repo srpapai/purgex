@@ -10,14 +10,18 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid Margin="0,0,0,20">
-            <StackPanel>
+            <StackPanel Margin="0,0,280,0">
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sensores" Style="{StaticResource H1}"/>
-                <TextBlock x:Name="StatusText" Text="Lendo sensores…" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <TextBlock Text="Veja temperaturas, uso e leituras do seu PC em tempo real" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
             </StackPanel>
-            <TextBox x:Name="SensorSearch" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
-                     Tag="Buscar sensor ou hardware…" TextChanged="SensorSearch_Changed"
-                     auto:AutomationProperties.Name="Buscar sensor ou hardware"/>
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <TextBox x:Name="SensorSearch" Width="260"
+                         Tag="Buscar sensor ou hardware…" TextChanged="SensorSearch_Changed"
+                         auto:AutomationProperties.Name="Buscar sensor ou hardware"/>
+                <TextBlock x:Name="SensorCountText" Text="" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,6,0,0" HorizontalAlignment="Right"/>
+            </StackPanel>
         </Grid>
         <WrapPanel x:Name="CategoryChips" Grid.Row="1" Margin="0,0,0,14"/>
         <Border x:Name="SensorSourcesPanel" Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,12,12,4" Margin="0,0,0,14">
@@ -27,8 +31,10 @@
             </StackPanel>
         </Border>
         <Border Grid.Row="3" Style="{StaticResource CardBorder}" Padding="6,14,6,6">
-            <DataGrid x:Name="SensorGrid" AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserResizeColumns="False">
+            <Grid>
+                <DataGrid x:Name="SensorGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserResizeColumns="True" CanUserResizeRows="False"
+                          auto:AutomationProperties.Name="Lista de sensores">
                 <DataGrid.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
@@ -45,7 +51,10 @@
                     <DataGridTextColumn Header="MÍN." Binding="{Binding Min}" Width="120" ElementStyle="{StaticResource MutedMonoCell}"/>
                     <DataGridTextColumn Header="MÁX." Binding="{Binding Max}" Width="120" ElementStyle="{StaticResource MutedMonoCell}"/>
                 </DataGrid.Columns>
-            </DataGrid>
+                </DataGrid>
+                <TextBlock x:Name="NoSensorsText" Text="Nenhum sensor encontrado para esse filtro." Visibility="Collapsed"
+                           Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="14,10"/>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>
