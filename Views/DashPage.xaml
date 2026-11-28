@@ -28,10 +28,7 @@
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
                                             <Grid Margin="0,0,0,8">
-                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}">
-                                                    <TextBlock Text="M" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                                               Foreground="{DynamicResource Info}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource InfoSoft}"/>
                                                 <TextBlock Text="MEMÓRIA LIVRE" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
                                             </Grid>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
@@ -45,10 +42,7 @@
                                             auto:AutomationProperties.Name="Discos — abrir Discos">
                                         <StackPanel>
                                             <Grid Margin="0,0,0,8">
-                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource WarnSoft}">
-                                                    <TextBlock Text="D" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                                               Foreground="{DynamicResource Warn}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource WarnSoft}"/>
                                                 <TextBlock Text="DISCOS" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
                                             </Grid>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
@@ -62,10 +56,7 @@
                                             auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
                                         <StackPanel>
                                             <Grid Margin="0,0,0,8">
-                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource SuccessSoft}">
-                                                    <TextBlock Text="U" FontFamily="{StaticResource Mono}" FontSize="13" FontWeight="Bold"
-                                                               Foreground="{DynamicResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
+                                                <Border Style="{StaticResource IconTile}" Background="{DynamicResource SuccessSoft}"/>
                                                 <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="36,0,0,0" VerticalAlignment="Center"/>
                                             </Grid>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
