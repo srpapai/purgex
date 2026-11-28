@@ -7,6 +7,7 @@ namespace PurgeX;
 public partial class MakerPortsPage : UserControl
 {
     private List<UsbDevice> _usb = new();
+    private bool _scanning;
 
     public MakerPortsPage() => InitializeComponent();
 
@@ -26,11 +27,22 @@ public partial class MakerPortsPage : UserControl
 
     private async Task ScanUsbAsync()
     {
+        if (_scanning) return;
+        _scanning = true;
+        if (BtnUsbScan != null) BtnUsbScan.IsEnabled = false;
+        if (UsbStatus != null) UsbStatus.Text = "Verificando dispositivos e portas COM...";
         try
         {
             _usb = await Task.Run(UsbCleaner.List);
         }
-        catch (Exception ex) { UsbResult.Text = $"Não foi possível listar os dispositivos: {ex.Message}"; return; }
+        catch (Exception ex)
+        {
+            if (UsbStatus != null) UsbStatus.Text = "Não foi possível carregar os dispositivos. Tente novamente.";
+            UsbResult.Text = "Detalhe: " + ex.Message;
+            if (BtnUsbScan != null) BtnUsbScan.IsEnabled = true;
+            _scanning = false;
+            return;
+        }
 
         static bool Relevant(UsbDevice d) => d.Port != null || d.Maker != null;
         var connected = _usb.Where(d => d.Present && Relevant(d)).ToList();
@@ -43,15 +55,22 @@ public partial class MakerPortsPage : UserControl
         UsbSummary.Text = shown.Count == 0
             ? "Nenhum registro antigo encontrado."
             : $"{shown.Count} registros antigos na lista ({ghosts} dispositivos ausentes no total).";
+        if (NoUsbText != null) NoUsbText.Visibility = shown.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
+        int reservedCount = 0;
         try
         {
             var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
+            reservedCount = reserved.Count;
             string R(IEnumerable<int> l) => l.Any() ? string.Join(", ", l.Select(n => $"COM{n}")) : "nenhum";
             UsbComDb.Text = $"{reserved.Count} reservados: {R(reserved)}\nEm uso agora: {R(inUse)}";
         }
-        catch (Exception ex) { UsbComDb.Text = ex.Message; }
+        catch (Exception ex) { UsbComDb.Text = "Não foi possível ler os números COM. (" + ex.Message + ")"; }
         BtnComDbRestore.IsEnabled = Settings.ComDbBackup != null;
+        if (UsbStatus != null)
+            UsbStatus.Text = $"{connected.Count} conectado(s) · {ghosts} ausente(s) · {reservedCount} COM reservado(s)";
+        if (BtnUsbScan != null) BtnUsbScan.IsEnabled = true;
+        _scanning = false;
     }
 
     private void BtnUsbScan_Click(object sender, RoutedEventArgs e) => ScanUsb();
@@ -119,7 +138,7 @@ public partial class MakerPortsPage : UserControl
             ChangeJournal.Record(Settings, "ComDb", "Desfazer liberação de COM", "Reservas originais devolvidas");
             UsbResult.Text = "Reservas de números COM restauradas para como estavam.";
         }
-        catch (Exception ex) { UsbResult.Text = "Não foi possível liberar os números COM. (" + ex.Message + ")"; }
+        catch (Exception ex) { UsbResult.Text = "Não foi possível desfazer a liberação. (" + ex.Message + ")"; }
         ScanUsb();
     }
 }
