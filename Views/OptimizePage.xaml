@@ -10,7 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Otimiza" Style="{StaticResource H1}"/>
                     <TextBlock Text="Libera memória, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}"/>
-                    <TextBlock Text="Seções separadas por natureza; cada alteração fica no histórico e pode ser desfeita." Style="{StaticResource Hint}"/>
+                    <TextBlock Text="Escolha o que quiser ajustar. Você pode desfazer depois." Style="{StaticResource Hint}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                     <Button x:Name="BtnExportTweakReport" Style="{StaticResource OutlineButton}"
@@ -79,7 +79,7 @@
                 </Border>
             </Expander>
 
-            <Expander Header="PROGRAMAS E AJUSTES DO WINDOWS" Style="{StaticResource SectionExpander}" IsExpanded="True">
+            <Expander Header="AJUSTES AVANÇADOS (OPCIONAL)" Style="{StaticResource SectionExpander}" IsExpanded="False">
                 <StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -284,7 +284,7 @@
                 </StackPanel>
             </Expander>
 
-            <Expander Header="PRESETS" Style="{StaticResource SectionExpander}" IsExpanded="True">
+            <Expander Header="PRESETS E HISTÓRICO (AVANÇADO)" Style="{StaticResource SectionExpander}" IsExpanded="False">
                 <StackPanel>
                     <!-- Preset de jogos -->
                     <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
