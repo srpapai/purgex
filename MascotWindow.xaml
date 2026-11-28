@@ -74,7 +74,7 @@
                         </Canvas>
                     </Canvas>
                 </Viewbox>
-                <Image x:Name="KratsImage" Width="46" Height="46" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <Image x:Name="KratsImage" Width="110" Height="110" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <Image Source="Assets/logo.png" x:Name="LogoImage" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <TextBlock x:Name="Avatar" Text="" FontSize="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2" Visibility="Collapsed"/>
             </Grid>
