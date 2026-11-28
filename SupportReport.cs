@@ -20,6 +20,7 @@ internal static class SupportReportContext
     public static string LastProfileAction { get; set; } = "";
     public static string LastUpdateTag { get; set; } = "";
     public static string LastUpdateCheckUtc { get; set; } = "";
+    public static string LastActionsSummary { get; set; } = "";
 }
 
 /// <summary>
@@ -113,12 +114,13 @@ internal static class SupportReport
         Card("App", ("Versão", o.Version), ("Windows", o.Windows), ("Página atual", o.CurrentPage), ("Gerado em", o.GeneratedAt));
         Card("Estado", ("Saúde do PC", o.HealthSummary), ("Última ação/perfil", o.LastProfileAction), ("Último resultado", o.LastResult), ("Página do último erro", o.LastErrorPage));
         Card("Atualização", ("Tag conhecida", o.LastUpdateTag), ("Última verificação", o.LastUpdateCheckUtc));
+        sb.AppendLine("<div class='card'><h2>Últimas ações</h2><pre>" + E(o.LastActionsSummary) + "</pre></div>");
         sb.AppendLine("<div class='card'><h2>Observação</h2><div>Nada foi enviado; nenhum arquivo foi gravado por esta ação além do export escolhido.</div></div>");
         sb.AppendLine("</body></html>");
         return sb.ToString();
     }
 
-    private sealed record DiagnosticObject(string Version, string Windows, string CurrentPage, string GeneratedAt, string HealthSummary, string LastProfileAction, string LastResult, string LastErrorPage, string LastUpdateTag, string LastUpdateCheckUtc);
+    private sealed record DiagnosticObject(string Version, string Windows, string CurrentPage, string GeneratedAt, string HealthSummary, string LastProfileAction, string LastResult, string LastErrorPage, string LastUpdateTag, string LastUpdateCheckUtc, string LastActionsSummary);
 
     private static DiagnosticObject BuildDiagnosticObject(string currentPage)
     {
@@ -133,6 +135,7 @@ internal static class SupportReport
             Sanitize(SupportReportContext.LastResult),
             Short(Sanitize(SupportReportContext.LastErrorPage), 60),
             Short(Sanitize(SupportReportContext.LastUpdateTag ?? ""), 40),
-            Short(Sanitize(SupportReportContext.LastUpdateCheckUtc ?? ""), 40));
+            Short(Sanitize(SupportReportContext.LastUpdateCheckUtc ?? ""), 40),
+            Short(Sanitize(SupportReportContext.LastActionsSummary), 1200));
     }
 }

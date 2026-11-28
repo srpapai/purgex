@@ -196,6 +196,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private string _selectedProfileId = "normal";
     private bool _profileRestored;
+    private bool _syncingUi;
 
     private void Profile_Checked(object sender, RoutedEventArgs e)
     {
@@ -282,6 +283,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         ProfileDetailsBox.Visibility = ChkProfileDetails?.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void ChkSuggestGameProfile_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Runtime?.Settings == null || _syncingUi) return;
+        Runtime.Settings.SuggestGameProfile = ChkSuggestGameProfile?.IsChecked == true;
+        Runtime.Settings.Save();
+    }
+
     private void Objective_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
@@ -346,6 +354,54 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             BeginnerStatus.Text = $"Meu perfil importado com {ids.Count} ajustes.";
         }
         catch (Exception ex) { BeginnerStatus.Text = "Falha ao importar: " + ex.Message; }
+    }
+
+    private sealed record ProfileCompareRow(string Perfil, int Ajustes, int Reinicio, string Impacto, string NaoMexem, string Destaques);
+
+    private void BtnCompareProfiles_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var allTweaks = WindowsTweaks.All().ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+            var profiles = CoreLogic.OptimizationProfiles.ToList();
+            var customIds = Runtime?.Settings?.CustomOptimizationProfileIds;
+            if (customIds is { Count: > 0 })
+                profiles.Add(new CoreLogic.OptimizationProfile("custom", "Meu perfil", "Perfil personalizado.", customIds.ToArray()));
+
+            var rows = profiles.Select(p =>
+            {
+                var tweaks = p.TweakIds.Where(allTweaks.ContainsKey).Select(id => allTweaks[id]).ToList();
+                int restart = tweaks.Count(t => t.NeedsRestart);
+                var (_, _, impact, noTouch) = CoreLogic.GetProfileUiSummary(p.Id, customIds);
+                string highlights = string.Join(", ", p.TweakIds.Take(5).Select(CoreLogic.GetTweakTitle));
+                if (p.TweakIds.Length > 5) highlights += ", ...";
+                return new ProfileCompareRow(p.Name, p.TweakIds.Length, restart, impact, noTouch, highlights);
+            }).ToList();
+
+            var grid = new System.Windows.Controls.DataGrid
+            {
+                ItemsSource = rows,
+                AutoGenerateColumns = true,
+                IsReadOnly = true,
+                CanUserAddRows = false,
+                CanUserDeleteRows = false,
+                HeadersVisibility = System.Windows.Controls.DataGridHeadersVisibility.Column,
+                GridLinesVisibility = System.Windows.Controls.DataGridGridLinesVisibility.Horizontal,
+                Margin = new Thickness(0)
+            };
+            var win = new Window
+            {
+                Title = "PURGEX - Comparar perfis",
+                Owner = Window.GetWindow(this),
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 980,
+                Height = 420,
+                Content = grid,
+                Background = (System.Windows.Media.Brush)FindResource("Bg")
+            };
+            win.ShowDialog();
+        }
+        catch (Exception ex) { BeginnerStatus.Text = "Falha ao comparar perfis: " + ex.Message; }
     }
 
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
@@ -413,6 +469,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 rb.IsChecked = string.Equals(rb.Tag as string, _selectedProfileId, StringComparison.OrdinalIgnoreCase);
             UpdateProfileSummary(_selectedProfileId);
             UpdateLastProfileStatus();
+            if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
         }
         var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
         DrawDashChart();

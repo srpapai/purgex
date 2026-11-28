@@ -383,6 +383,7 @@ public partial class OptimizePage : UserControl
     }
 
     private List<TweakActionRecord> _displayedActionHistory = new();
+    private List<TweakSnapshot> _displayedSnapshots = new();
 
     public void RefreshActionHistory()
     {
@@ -401,6 +402,15 @@ public partial class OptimizePage : UserControl
         BtnClearHistory.IsEnabled = items.Count > 0;
         if (BtnUndoSelectedAction != null) BtnUndoSelectedAction.IsEnabled = ActionHistoryList.SelectedIndex >= 0;
         if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada.";
+        SupportReportContext.LastActionsSummary = string.Join(" | ", _displayedActionHistory.Take(10).Select(a => $"{a.When:dd/MM HH:mm} {a.Name} ({a.States.Count})"));
+        RefreshSnapshots();
+    }
+
+    private void RefreshSnapshots()
+    {
+        if (SnapshotList == null) return;
+        _displayedSnapshots = Settings.TweakSnapshots.AsEnumerable().Reverse().ToList();
+        SnapshotList.ItemsSource = _displayedSnapshots.Select(s => $"{s.When:dd/MM HH:mm} · {s.Name} ({s.States.Count} ajustes)").ToList();
     }
 
     private void ActionHistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -450,6 +460,63 @@ public partial class OptimizePage : UserControl
         Settings.Save();
         RefreshActionHistory();
         HistoryStatus.Text = "Histórico limpo. Os ajustes atuais não foram alterados.";
+    }
+
+    private void BtnCreateSnapshot_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).DistinctBy(t => t.Id).ToList();
+            var states = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            foreach (var t in all)
+            {
+                try { states[t.Id] = t.Read() ?? false; } catch { states[t.Id] = t.IsOn; }
+            }
+            string name = (SnapshotNameBox?.Text ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(name)) name = $"Snapshot {DateTime.Now:dd/MM HH:mm}";
+            Settings.TweakSnapshots.Add(new TweakSnapshot { Name = name, When = DateTime.Now, States = states });
+            if (Settings.TweakSnapshots.Count > 20) Settings.TweakSnapshots.RemoveAt(0);
+            Settings.Save();
+            RefreshSnapshots();
+            if (SnapshotNameBox != null) SnapshotNameBox.Text = "";
+            HistoryStatus.Text = $"Snapshot '{name}' criado com {states.Count} ajustes.";
+        }
+        catch (Exception ex) { HistoryStatus.Text = "Falha ao criar snapshot: " + ex.Message; }
+    }
+
+    private void BtnRestoreSnapshot_Click(object sender, RoutedEventArgs e)
+    {
+        int idx = SnapshotList?.SelectedIndex ?? -1;
+        if (idx < 0 || idx >= _displayedSnapshots.Count) { HistoryStatus.Text = "Selecione um snapshot."; return; }
+        var snap = _displayedSnapshots[idx];
+        if (ThemedDialog.Show($"Restaurar snapshot '{snap.Name}' ({snap.When:dd/MM HH:mm})? Isso aplica {snap.States.Count} ajustes ao estado salvo.", "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try
+        {
+            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+            var failed = new List<string>();
+            foreach (var (id, on) in snap.States)
+            {
+                if (!all.TryGetValue(id, out var t)) continue;
+                try { t.Write(on, Settings); t.Refresh(); } catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
+            }
+            Settings.Save();
+            RefreshTweakLists();
+            RefreshSnapshots();
+            HistoryStatus.Text = failed.Count == 0 ? $"Snapshot '{snap.Name}' restaurado." : $"Snapshot restaurado parcialmente: {string.Join(" | ", failed)}";
+            AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Snapshot", $"Restaurado: {snap.Name}");
+        }
+        catch (Exception ex) { HistoryStatus.Text = "Falha ao restaurar snapshot: " + ex.Message; }
+    }
+
+    private void BtnDeleteSnapshot_Click(object sender, RoutedEventArgs e)
+    {
+        int idx = SnapshotList?.SelectedIndex ?? -1;
+        if (idx < 0 || idx >= _displayedSnapshots.Count) { HistoryStatus.Text = "Selecione um snapshot."; return; }
+        var snap = _displayedSnapshots[idx];
+        Settings.TweakSnapshots.Remove(snap);
+        Settings.Save();
+        RefreshSnapshots();
+        HistoryStatus.Text = $"Snapshot '{snap.Name}' excluído.";
     }
 
     private void BtnUndoLastAction_Click(object sender, RoutedEventArgs e) => UndoLastAction();

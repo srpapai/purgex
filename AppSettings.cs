@@ -10,6 +10,13 @@ public sealed record BenchRun(DateTime Date, double? Multi, double? Single, bool
 /// <summary>Resultado dos benchmarks de jogo (Test = "gpu", "sim" ou "mem"). Score é usado para a barra do histórico.</summary>
 public sealed record BenchRecord(DateTime Date, string Test, double Score, string Summary);
 
+public sealed class TweakSnapshot
+{
+    public string Name { get; set; } = "";
+    public DateTime When { get; set; }
+    public Dictionary<string, bool> States { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
 /// <summary>Uma ação do Otimizador que pode ser desfeita isoladamente (estado dos ajustes antes da mudança).</summary>
 public sealed class TweakActionRecord
 {
@@ -117,6 +124,7 @@ public sealed class AppSettings
     public Dictionary<string, string?> TweakBackup { get; set; } = new();
     /// <summary>Últimas ações do Otimizador, para desfazer apenas a mais recente.</summary>
     public List<TweakActionRecord> ActionHistory { get; set; } = new();
+    public List<TweakSnapshot> TweakSnapshots { get; set; } = new();
     /// <summary>ComDB original (reservas de números COM) antes da primeira "liberação".</summary>
     public byte[]? ComDbBackup { get; set; }
     /// <summary>Programas de inicialização removidos, para "Restaurar removidos".</summary>
@@ -201,6 +209,8 @@ public sealed class AppSettings
     public Dictionary<string, OverlayProfile>? OverlayProfiles { get; set; }
     /// <summary>Aplica perfil de overlay automaticamente quando o jogo/app em primeiro plano muda.</summary>
     public bool OverlayAutoProfile { get; set; } = true;
+    /// <summary>Sugere perfil Jogos quando um app em tela cheia é detectado (opt-in, nunca automático).</summary>
+    public bool SuggestGameProfile { get; set; } = false;
 
     /// <summary>Último perfil de otimização selecionado na Visão Geral.</summary>
     public string SelectedOptimizationProfile { get; set; } = "normal";
@@ -269,6 +279,7 @@ public sealed class AppSettings
         s.BenchRecords ??= new();
         s.TweakBackup ??= new();
         s.ActionHistory ??= new();
+        s.TweakSnapshots ??= new();
         s.StartupRemoved ??= new();
         s.Changes ??= new();
         s.AlertHistory ??= new();

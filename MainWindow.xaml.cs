@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     private readonly PerfRuntime _perf;
     private readonly StressTester _stress;
     private readonly DispatcherTimer _timer;
+    private string _lastGameSuggestProcess = "";
+    private DateTime _lastGameSuggestAt = DateTime.MinValue;
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
@@ -364,6 +366,7 @@ public partial class MainWindow : Window
             if (PageBottleneck.IsVisible || PageBottleneck.SessionActive) PageBottleneck.Update();
             if (PageBench.IsVisible) PageBench.UpdateLive();
             if (PageOptimize.IsVisible) PageOptimize.UpdateRamStatus();
+            if ((DateTime.Now - _lastGameSuggestAt).TotalSeconds > 10) MaybeSuggestGameProfile();
         };
         _timer.Start();
         App.Mark("ctor: timer + auto-clean");
@@ -1083,6 +1086,36 @@ public partial class MainWindow : Window
 
     private static readonly uint ShowMessage = RegisterWindowMessage("PurgeX.Show");
 
+    private void MaybeSuggestGameProfile()
+    {
+        _lastGameSuggestAt = DateTime.Now;
+        try
+        {
+            if (_settings is null || !_settings.SuggestGameProfile) return;
+            if (string.Equals(_settings.SelectedOptimizationProfile, "games", StringComparison.OrdinalIgnoreCase)) return;
+            IntPtr hwnd = GetForegroundWindow();
+            if (hwnd == IntPtr.Zero) return;
+            if (!GetWindowRect(hwnd, out var r)) return;
+            double w = r.Right - r.Left;
+            double h = r.Bottom - r.Top;
+            double sw = SystemParameters.PrimaryScreenWidth;
+            double sh = SystemParameters.PrimaryScreenHeight;
+            bool fullscreenLike = w >= sw * 0.95 && h >= sh * 0.95;
+            if (!fullscreenLike) return;
+            _ = GetWindowThreadProcessId(hwnd, out uint pid);
+            if (pid == 0) return;
+            string name;
+            try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { return; }
+            if (string.IsNullOrWhiteSpace(name)) return;
+            string lower = name.ToLowerInvariant();
+            if (lower is "explorer" or "applicationframehost" or "searchhost" or "shellexperiencehost" or "purgex") return;
+            if (string.Equals(_lastGameSuggestProcess, name, StringComparison.OrdinalIgnoreCase)) return;
+            _lastGameSuggestProcess = name;
+            Toast("Jogo/app detectado", $"'{name}' em tela cheia. Quer aplicar o perfil Jogos? Abra Visão geral > Perfil Jogos.", "\uE7FC");
+        }
+        catch { }
+    }
+
     // ---------------- Busca global ----------------
 
     private sealed record SearchCommand(string Title, string Detail, string Page, string? TweakTitle = null);
@@ -1231,4 +1264,5 @@ public partial class MainWindow : Window
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
 }
