@@ -12,6 +12,7 @@ if not exist "%PKG%\PurgeX.exe" (
 set "ISCC="
 if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if exist "C:\Program Files\Inno Setup 6\ISCC.exe" set "ISCC=C:\Program Files\Inno Setup 6\ISCC.exe"
+if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 if "%ISCC%"=="" (
   echo Inno Setup 6 nao encontrado. Instale: winget install JRSoftware.InnoSetup
   echo O script instalador.iss esta pronto em: %~dp0instalador.iss

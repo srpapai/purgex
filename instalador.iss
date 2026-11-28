@@ -2,7 +2,7 @@
 ; Compile com Inno Setup 6. Requer: Assets\app.ico, LICENSE, EULA.txt e os arquivos do pacote.
 
 #ifndef AppVersion
-  #define AppVersion "0.73.66"
+  #define AppVersion "0.73.67"
 #endif
 #ifndef SourcePkg
   #define SourcePkg "..\PurgeX-para-mim\PurgeX-v" + AppVersion
@@ -68,9 +68,6 @@ Name: "{autodesktop}\PURGEX"; Filename: "{app}\PurgeX.exe"; WorkingDir: "{app}";
 
 [Run]
 Filename: "{app}\PurgeX.exe"; Description: "Abrir o PURGEX agora"; Flags: nowait postinstall skipifsilent; Tasks: launchafter
-
-[UninstallDelete]
-Type: filesandordirs; Name: "{app}\*"
 
 [Code]
 function InitializeSetup(): Boolean;
