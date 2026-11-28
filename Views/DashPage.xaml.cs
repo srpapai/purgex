@@ -429,6 +429,90 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         catch (Exception ex) { BeginnerStatus.Text = "Falha ao comparar perfis: " + ex.Message; }
     }
 
+    private static readonly (string Id, string Label)[] QuickActionCatalog =
+    {
+        ("cleanram", "Limpar RAM"),
+        ("profile_games", "Perfil Jogos"),
+        ("export_report", "Exportar diagnóstico"),
+        ("undo", "Desfazer última ação"),
+        ("checkupdate", "Verificar atualizações"),
+        ("optimize", "Abrir Otimização"),
+    };
+
+    private void RefreshQuickActions()
+    {
+        if (QuickActionsGrid == null || Runtime?.Settings == null) return;
+        var ids = (Runtime.Settings.QuickActions is { Count: > 0 } ? Runtime.Settings.QuickActions : new List<string> { "cleanram", "profile_games", "export_report" })
+            .Where(id => QuickActionCatalog.Any(a => a.Id == id)).Distinct().Take(3).ToList();
+        while (ids.Count < 3) { var next = QuickActionCatalog.FirstOrDefault(a => !ids.Contains(a.Id)).Id; if (next == null) break; ids.Add(next); }
+        QuickActionsGrid.Children.Clear();
+        for (int i = 0; i < ids.Count; i++)
+        {
+            var id = ids[i];
+            var label = QuickActionCatalog.First(a => a.Id == id).Label;
+            var btn = new System.Windows.Controls.Button { Content = label, Tag = id, Padding = new Thickness(10, 10, 10, 10), Margin = new Thickness(0, 0, i < ids.Count - 1 ? 8 : 0, 0) };
+            btn.Style = (Style)FindResource("OutlineButton");
+            btn.Click += QuickAction_Click;
+            QuickActionsGrid.Children.Add(btn);
+        }
+    }
+
+    private void QuickAction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
+        switch (id)
+        {
+            case "cleanram":
+                try { var r = Optimizer.CleanMemory(); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Falha: " + ex.Message; }
+                break;
+            case "profile_games":
+                _selectedProfileId = "games";
+                foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>()) rb.IsChecked = string.Equals(rb.Tag as string, "games", StringComparison.OrdinalIgnoreCase);
+                BtnBeginnerApply_Click(sender, e);
+                break;
+            case "export_report":
+                BtnExportReport_Click(sender, e);
+                break;
+            case "undo":
+                BtnUndoProfile_Click(sender, e);
+                break;
+            case "checkupdate":
+                Runtime.NavigateTo("PageUpdate");
+                break;
+            case "optimize":
+                Runtime.NavigateTo("PageOptimize");
+                break;
+        }
+    }
+
+    private void BtnCustomizeQuickActions_Click(object sender, RoutedEventArgs e)
+    {
+        if (Runtime?.Settings == null) return;
+        var current = (Runtime.Settings.QuickActions is { Count: > 0 } ? Runtime.Settings.QuickActions : new List<string> { "cleanram", "profile_games", "export_report" }).ToList();
+        var panel = new StackPanel { Margin = new Thickness(12) };
+        panel.Children.Add(new TextBlock { Text = "Escolha até 3 ações rápidas:", Margin = new Thickness(0, 0, 0, 10) });
+        var checks = new List<System.Windows.Controls.CheckBox>();
+        foreach (var a in QuickActionCatalog)
+        {
+            var cb = new System.Windows.Controls.CheckBox { Content = a.Label, Tag = a.Id, IsChecked = current.Contains(a.Id), Margin = new Thickness(0, 0, 0, 6) };
+            checks.Add(cb); panel.Children.Add(cb);
+        }
+        var btn = new System.Windows.Controls.Button { Content = "Salvar", Padding = new Thickness(14, 8, 14, 8), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        btn.Style = (Style)FindResource("PrimaryButton");
+        var win = new Window { Title = "PURGEX - Ações rápidas", Owner = Window.GetWindow(this), WindowStartupLocation = WindowStartupLocation.CenterOwner, Width = 360, Height = 320, Content = panel, Background = (System.Windows.Media.Brush)FindResource("Bg") };
+        btn.Click += (_, _) =>
+        {
+            var sel = checks.Where(c => c.IsChecked == true).Select(c => c.Tag as string).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!).Take(3).ToList();
+            if (sel.Count == 0) sel = new List<string> { "cleanram", "profile_games", "export_report" };
+            Runtime.Settings.QuickActions = sel;
+            Runtime.Settings.Save();
+            RefreshQuickActions();
+            win.Close();
+        };
+        panel.Children.Add(btn);
+        win.ShowDialog();
+    }
+
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
     {
         bool hasMem = mem.Total > 0;
@@ -495,6 +579,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateProfileSummary(_selectedProfileId);
             UpdateLastProfileStatus();
             if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
+            RefreshQuickActions();
         }
         var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
         DrawDashChart();

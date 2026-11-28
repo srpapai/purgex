@@ -95,6 +95,11 @@
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click"/>
+                                    <TextBlock Text="AÇÕES RÁPIDAS" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <UniformGrid x:Name="QuickActionsGrid" Columns="3" Margin="0,0,0,10"/>
                                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
                                     <StackPanel>
                                         <TextBlock Text="SELECIONE SEU PERFIL DE OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,8"/>

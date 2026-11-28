@@ -216,6 +216,8 @@ public sealed class AppSettings
     public string SelectedOptimizationProfile { get; set; } = "normal";
     /// <summary>IDs do perfil personalizado "Meu perfil" (quando existir).</summary>
     public List<string>? CustomOptimizationProfileIds { get; set; }
+    /// <summary>Ações rápidas fixadas na Visão Geral (ids: cleanram, profile_games, export_report, undo, checkupdate, optimize).</summary>
+    public List<string>? QuickActions { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore] // nunca gravar a chave em texto puro
     public string? HowManyFpsKey
