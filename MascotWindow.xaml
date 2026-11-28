@@ -125,6 +125,7 @@
                         <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="9" Tag="ram" Click="QuickChip_Click"/>
                         <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Ver FPS" FontSize="9" Tag="fps" Click="QuickChip_Click"/>
                         <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Overlay" FontSize="9" Tag="overlay" Click="QuickChip_Click"/>
+                        <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="9" Tag="alerts" Click="QuickChip_Click"/>
                     </WrapPanel>
                     <Grid Grid.Row="2" Margin="0,0,0,0">
                         <Grid.ColumnDefinitions>

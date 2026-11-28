@@ -16,6 +16,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private DispatcherTimer? _overlayTimer;
     private bool _overlayReady;
     private string? _lastOverlayProcess;
+    private string? _activeProfileProcess;
 
     private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
@@ -107,7 +108,10 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         if (f != null && !string.IsNullOrWhiteSpace(f.ProcessName) && f.ProcessName != _lastOverlayProcess)
         {
             _lastOverlayProcess = f.ProcessName;
-            ApplyOverlayProfileForProcess(f.ProcessName);
+            if (Runtime.Settings.OverlayAutoProfile)
+                ApplyOverlayProfileForProcess(f.ProcessName);
+            else
+                UpdateProfileStatus();
         }
         if (_overlay != null && _overlay.IsVisible)
         {
@@ -251,6 +255,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     /// <summary>Carrega as preferências e monta a lista de métricas.</summary>
     public void Init()
     {
+        _overlayReady = false;
         foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
             rb.IsChecked = (string)rb.Tag == Runtime.Settings.OverlayCorner;
         foreach (var rb in OvLayoutPanel.Children.OfType<RadioButton>())
@@ -262,10 +267,12 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         foreach (var rb in OvRefreshPanel.Children.OfType<RadioButton>())
             rb.IsChecked = CheckedIntOf(rb, 500) == Runtime.Settings.OverlayRefreshMs;
 
+        OvAutoProfile.IsChecked = Runtime.Settings.OverlayAutoProfile;
         BuildOverlayPicker();
         _overlayReady = true;
         ApplyOverlayOptions();
         UpdateOverlayStatus(null);
+        UpdateProfileStatus();
     }
 
     /// <summary>Atalho Ctrl+Shift+O da janela.</summary>
@@ -293,8 +300,9 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
 
     private void ApplyOverlayProfileForProcess(string processName)
     {
-        if (Runtime.Settings.OverlayProfiles == null) return;
-        if (!Runtime.Settings.OverlayProfiles.TryGetValue(processName, out var p) || p == null) return;
+        if (Runtime.Settings.OverlayProfiles == null) { _activeProfileProcess = null; UpdateProfileStatus(); return; }
+        if (!Runtime.Settings.OverlayProfiles.TryGetValue(processName, out var p) || p == null) { _activeProfileProcess = null; UpdateProfileStatus(); return; }
+        _activeProfileProcess = processName;
         Runtime.Settings.OverlayCorner = p.Corner;
         Runtime.Settings.OverlayLayout = p.Layout;
         Runtime.Settings.OverlayScale = p.Scale;
@@ -305,6 +313,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         Init();
         ApplyOverlayOptions();
         OvStatus.Text = $"Perfil ativo para {processName}.";
+        UpdateProfileStatus();
     }
 
     private void BtnSaveOverlayProfile_Click(object sender, RoutedEventArgs e)
@@ -326,7 +335,50 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             Items = Runtime.Settings.OverlayItems?.ToList() ?? OverlayMetrics.Defaults().ToList()
         };
         Runtime.Settings.Save();
+        _activeProfileProcess = f.ProcessName;
         OvStatus.Text = $"Perfil salvo para {f.ProcessName} (ativo).";
+        UpdateProfileStatus();
+    }
+
+    private void UpdateProfileStatus()
+    {
+        var f = Runtime.Frames.GetForegroundStats();
+        string proc = f?.ProcessName ?? _lastOverlayProcess ?? "";
+        bool has = !string.IsNullOrWhiteSpace(proc)
+            && Runtime.Settings.OverlayProfiles != null
+            && Runtime.Settings.OverlayProfiles.ContainsKey(proc);
+        if (string.IsNullOrWhiteSpace(proc))
+            OvProfileStatus.Text = "Perfil ativo: padrão";
+        else if (has)
+            OvProfileStatus.Text = Runtime.Settings.OverlayAutoProfile
+                ? $"Perfil ativo: {proc}"
+                : $"Perfil salvo para {proc} (auto-aplicar desligado)";
+        else
+            OvProfileStatus.Text = $"Perfil ativo: padrão ({proc})";
+    }
+
+    private void OvAutoProfile_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_overlayReady) return;
+        Runtime.Settings.OverlayAutoProfile = OvAutoProfile.IsChecked == true;
+        Runtime.Settings.Save();
+        UpdateProfileStatus();
+    }
+
+    private void BtnRemoveOverlayProfile_Click(object sender, RoutedEventArgs e)
+    {
+        var f = Runtime.Frames.GetForegroundStats();
+        string? proc = f?.ProcessName ?? _lastOverlayProcess;
+        if (string.IsNullOrWhiteSpace(proc) || Runtime.Settings.OverlayProfiles == null || !Runtime.Settings.OverlayProfiles.Remove(proc))
+        {
+            OvStatus.Text = "Nenhum perfil salvo para o jogo/app atual.";
+            UpdateProfileStatus();
+            return;
+        }
+        Runtime.Settings.Save();
+        _activeProfileProcess = null;
+        OvStatus.Text = $"Perfil removido para {proc}.";
+        UpdateProfileStatus();
     }
 
     public void Shutdown()

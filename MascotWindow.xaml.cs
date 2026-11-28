@@ -42,6 +42,7 @@ public partial class MascotWindow : Window
     private bool _sleeping;
     private Point _dragStart;
     private readonly List<string> _tipHistory = new();
+    private readonly List<string> _alertHistory = new();
     private readonly DispatcherTimer _blinkTimer;
     private readonly DispatcherTimer _reminderTimer;
     private readonly DispatcherTimer _lookTimer;
@@ -317,6 +318,8 @@ public partial class MascotWindow : Window
 
     private void ShowAlert(string msg, string? actionLabel = null, Action? action = null)
     {
+        _alertHistory.Add($"[{DateTime.Now:HH:mm}] {msg}");
+        if (_alertHistory.Count > 20) _alertHistory.RemoveAt(0);
         if (Settings?.MascotSilentMode == true) return;
         Message.Text = msg;
         Avatar.Text = "😰";
@@ -988,6 +991,10 @@ public partial class MascotWindow : Window
             case "overlay":
                 AppendChat("Você", "Abrir overlay");
                 AppendChat("Krats", ApplyAction?.Invoke("overlay") ?? "Ação indisponível.");
+                break;
+            case "alerts":
+                AppendChat("Você", "Alertas");
+                AppendChat("Krats", _alertHistory.Count == 0 ? "Sem alertas recentes." : string.Join("\n", _alertHistory.TakeLast(8)));
                 break;
         }
         _bubbleHideTimer.Stop();

@@ -191,6 +191,8 @@ public sealed class AppSettings
     public List<string>? OverlayItems { get; set; }
     /// <summary>Perfis de overlay por processo/jogo (chave = ProcessName).</summary>
     public Dictionary<string, OverlayProfile>? OverlayProfiles { get; set; }
+    /// <summary>Aplica perfil de overlay automaticamente quando o jogo/app em primeiro plano muda.</summary>
+    public bool OverlayAutoProfile { get; set; } = true;
 
     [System.Text.Json.Serialization.JsonIgnore] // nunca gravar a chave em texto puro
     public string? HowManyFpsKey

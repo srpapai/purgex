@@ -147,7 +147,7 @@ public static class CoreLogic
                 ? "Rode o benchmark para medir a nota do seu PC."
                 : "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis.";
 
-        return "Tudo em ordem. Ative o modo avançado para ver gráficos e detalhes.";
+        return "Tudo em ordem. Explore as páginas para ver gráficos e detalhes.";
     }
 
     /// <summary>Tom visual de um indicador do cartão iniciante.</summary>
