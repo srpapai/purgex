@@ -137,6 +137,8 @@ public partial class MainWindow
         NavScroll.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         NavRail.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
         SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        if (SidebarLogoImg != null) SidebarLogoImg.Height = collapsed ? 32 : 40;
+        if (SidebarLogoArea != null) SidebarLogoArea.Padding = collapsed ? new Thickness(8, 12, 8, 6) : new Thickness(16, 14, 16, 8);
         BtnSidebarToggle.Content = "\uE700";
         BtnSidebarToggle.ToolTip = collapsed ? "Expandir menu" : "Recolher menu";
 
