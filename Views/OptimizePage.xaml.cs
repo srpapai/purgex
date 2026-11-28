@@ -828,6 +828,13 @@ public partial class OptimizePage : UserControl
     {
         if (sender is not CheckBox { Tag: Tweak t } box) return;
         bool turnOn = box.IsChecked == true;
+        string acao = turnOn ? "Ativar" : "Desativar";
+        string msg = $"{acao} \"{t.Title}\"?\n\nO que faz: {t.Description}\nEfeito: {t.Effect}\n\n{t.SafetyBadge} · {t.ImpactBadge} · {t.RestartBadge}\nPode desfazer em \"Desfazer última ação\" ou \"Restaurar originais\".";
+        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            box.IsChecked = t.IsOn;
+            return;
+        }
         try
         {
             RecordAction($"Ajuste: {t.Title}", new[] { t });
