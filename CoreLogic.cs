@@ -159,12 +159,12 @@ public static class CoreLogic
          : alert ? DashIndicatorTone.Alert
          : DashIndicatorTone.Normal;
 
-    /// <summary>Selo do cartão: primeira vez, 1 clique ou otimizado (preset já aplicado).</summary>
+    /// <summary>Selo do cartão: primeira vez, simples ou otimizado (preset já aplicado).</summary>
     public static string BeginnerBadgeText(bool beginner, bool fresh, bool presetApplied)
     {
         if (!beginner) return "acesso liberado";
         if (presetApplied) return "otimizado";
-        return fresh ? "primeira vez" : "1 clique";
+        return fresh ? "comece aqui" : "simples";
     }
 
     /// <summary>Resumo mínimo/médio/máximo de uma série já coletada, para o gráfico.</summary>

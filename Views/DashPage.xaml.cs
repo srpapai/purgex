@@ -177,7 +177,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
         _freshInstall = fresh;
-        BeginnerTitle.Text = "VISÃO GERAL";
+        BeginnerTitle.Text = "COMECE AQUI";
         UpdateBeginnerBadge(fresh);
         BeginnerIntro.Text = "Escolha um perfil e aplique otimizações reversíveis. Nada de BIOS, drivers ou segurança.";
         BeginnerStatus.Text = _beginnerStatus;

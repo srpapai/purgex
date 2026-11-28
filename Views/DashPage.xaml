@@ -10,9 +10,9 @@
                         <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,0,0,16">
                             <StackPanel>
                                 <Grid>
-                                    <TextBlock x:Name="BeginnerTitle" Text="MODO INICIANTE" Style="{StaticResource Label}"
+                                    <TextBlock x:Name="BeginnerTitle" Text="COMECE AQUI" Style="{StaticResource Label}"
                                                FontSize="13" Foreground="{DynamicResource Accent}" Margin="0"/>
-                                    <TextBlock x:Name="BeginnerBadge" Text="1 clique" Style="{StaticResource Label}"
+                                    <TextBlock x:Name="BeginnerBadge" Text="simples" Style="{StaticResource Label}"
                                                HorizontalAlignment="Right" Margin="0"/>
                                 </Grid>
                                 <TextBlock x:Name="BeginnerIntro" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
@@ -27,7 +27,7 @@
                                             Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
-                                            <TextBlock Text="MEMÓRIA LIVRE" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
@@ -52,7 +52,7 @@
                                             <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
-                                            <TextBlock x:Name="BeginnerUpdateSub" Text="sem consulta à internet" FontSize="10"
+                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
                                         </StackPanel>
                                     </Button>
@@ -61,7 +61,7 @@
                                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
                                         BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="PRÓXIMO PASSO" Style="{StaticResource Label}" Margin="0"
+                                        <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource Label}" Margin="0"
                                                    VerticalAlignment="Center"/>
                                         <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
                                                    FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -95,11 +95,15 @@
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
-                                <DockPanel Margin="0,0,0,10">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click"/>
-                                    <TextBlock Text="AÇÕES RÁPIDAS" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-                                </DockPanel>
-                                <UniformGrid x:Name="QuickActionsGrid" Columns="3" Margin="0,0,0,10"/>
+                                <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}">
+                                    <StackPanel Margin="0,8,0,0">
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click"/>
+                                            <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
+                                    </StackPanel>
+                                </Expander>
                                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
                                     <StackPanel>
                                         <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
@@ -150,8 +154,9 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Painéis detalhados -->
-                        <StackPanel x:Name="AdvancedDashboard">
+                        <!-- Detalhes técnicos opcionais -->
+                        <Expander Header="Ver detalhes do PC" IsExpanded="False" Margin="0,4,0,0" Foreground="{DynamicResource Muted}">
+                        <StackPanel x:Name="AdvancedDashboard" Margin="0,10,0,0">
 
                         <!-- Linha 1: gráfico grande + desempenho -->
                         <Grid Margin="0,0,0,16">
@@ -402,6 +407,7 @@
                         </Grid>
 
                         </StackPanel>
+                        </Expander>
                     </StackPanel>
     </ScrollViewer>
 </UserControl>

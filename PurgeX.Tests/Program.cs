@@ -1012,8 +1012,8 @@ internal static class Program
 
         r.Test("Iniciante: selo do cartao reflete o preset", () =>
         {
-            Assert.Equal("primeira vez", CoreLogic.BeginnerBadgeText(true, true, false));
-            Assert.Equal("1 clique", CoreLogic.BeginnerBadgeText(true, false, false));
+            Assert.Equal("comece aqui", CoreLogic.BeginnerBadgeText(true, true, false));
+            Assert.Equal("simples", CoreLogic.BeginnerBadgeText(true, false, false));
             Assert.Equal("otimizado", CoreLogic.BeginnerBadgeText(true, true, true));
             Assert.Equal("acesso liberado", CoreLogic.BeginnerBadgeText(false, false, false));
         });
