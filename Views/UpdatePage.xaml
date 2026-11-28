@@ -9,13 +9,13 @@
                             <StackPanel Margin="0,0,250,0">
                                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                                 <TextBlock Text="Atualizações" Style="{StaticResource H1}"/>
-                                <TextBlock Text="Confira a versão, ative avisos e escolha o canal da sua instalação"
+                                <TextBlock Text="Veja se há uma nova versão e baixe quando quiser."
                                            Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource PrimaryButton}" Content="VERIFICAR AGORA"
                                         Padding="20,9" Click="BtnUpdateCheck_Click"/>
-                                <Button x:Name="BtnUpdateSite" Style="{StaticResource OutlineButton}" Content="ABRIR SITE"
+                                <Button x:Name="BtnUpdateSite" Style="{StaticResource OutlineButton}" Content="PÁGINA DE VERSÕES"
                                         Padding="16,9" Margin="8,0,0,0" Click="BtnUpdateSite_Click"/>
                             </StackPanel>
                         </Grid>
@@ -42,7 +42,7 @@
                                     <TextBlock x:Name="UpdCurrent" Text="—" Style="{StaticResource Big}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="VERSÃO PUBLICADA" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="ÚLTIMA VERSÃO" Style="{StaticResource Label}"/>
                                     <TextBlock x:Name="UpdLatest" Text="—" Style="{StaticResource Big}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
@@ -55,8 +55,8 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="RESULTADO" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="UpdResult" Text="Clique em VERIFICAR AGORA para consultar as releases."
+                                <TextBlock Text="STATUS" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="UpdResult" Text="Ainda não verificado. Clique em VERIFICAR AGORA."
                                            Foreground="{DynamicResource Fg}" FontSize="13" TextWrapping="Wrap" MinHeight="36"/>
                                 <TextBlock x:Name="UpdFeed" Text="" Foreground="{DynamicResource Faint}" FontSize="11"
                                            TextWrapping="Wrap" Margin="0,8,0,0"/>
@@ -73,7 +73,7 @@
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource Label}"/>
-                                <CheckBox x:Name="ChkAutoUpdate" Content="Verificar ao abrir o PURGEX"
+                                <CheckBox x:Name="ChkAutoUpdate" Content="Verificar atualização ao abrir o PURGEX"
                                           Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12"/>
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
@@ -90,115 +90,120 @@
                                         <ComboBoxItem Content="7 dias" Tag="168"/>
                                     </ComboBox>
                                 </Grid>
-                                <CheckBox x:Name="ChkUpdateNotify" Content="Mostrar aviso quando houver versão nova"
+                                <CheckBox x:Name="ChkUpdateNotify" Content="Avisar quando houver versão nova"
                                           Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="CANAL DE ATUALIZAÇÃO" Style="{StaticResource Label}"/>
-                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Endereço da página de releases que o app consulta. Se você distribui o PURGEX,
-                                    aponte para o seu repositório. Deixe vazio para desativar a verificação.
-                                </TextBlock>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtUpdateFeed" auto:AutomationProperties.Name="Endereço do feed de atualizações" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnSaveFeed" Grid.Column="1" Style="{StaticResource OutlineButton}"
-                                            Content="SALVAR" Padding="16,9" Click="BtnSaveFeed_Click"/>
-                                    <Button x:Name="BtnOfficialFeed" Grid.Column="2" Style="{StaticResource OutlineButton}"
-                                            Content="OFICIAL" Padding="16,9" Margin="8,0,0,0" Click="BtnOfficialFeed_Click"/>
-                                </Grid>
-                                <TextBlock x:Name="UpdFeedHint" Foreground="{DynamicResource Faint}" FontSize="11"
-                                           TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            </StackPanel>
-                        </Border>
+                        <Expander Header="Opções avançadas" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}">
+                            <StackPanel Margin="0,10,0,0">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="CANAL DE ATUALIZAÇÃO (AVANÇADO)" Style="{StaticResource Label}"/>
+                                        <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                                            Só mude se souber o endereço correto. Deixe o canal oficial para receber atualizações normais.
+                                        </TextBlock>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtUpdateFeed" auto:AutomationProperties.Name="Endereço do feed de atualizações" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <Button x:Name="BtnSaveFeed" Grid.Column="1" Style="{StaticResource OutlineButton}"
+                                                    Content="SALVAR" Padding="16,9" Click="BtnSaveFeed_Click"/>
+                                            <Button x:Name="BtnOfficialFeed" Grid.Column="2" Style="{StaticResource OutlineButton}"
+                                                    Content="USAR OFICIAL" Padding="16,9" Margin="8,0,0,0" Click="BtnOfficialFeed_Click"/>
+                                        </Grid>
+                                        <TextBlock x:Name="UpdFeedHint" Foreground="{DynamicResource Faint}" FontSize="11"
+                                                   TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="PACOTE LOCAL (SEM INTERNET)" Style="{StaticResource Label}"/>
-                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Procura pacotes PurgeX-v* na pasta local, sem consultar a internet. A instalação
-                                    só começa depois da sua confirmação e fecha o PURGEX.
-                                </TextBlock>
-                                <CheckBox x:Name="ChkLocalUpdates" Content="Ativar pacote local"
-                                          Checked="LocalPref_Changed" Unchecked="LocalPref_Changed" Margin="0,0,0,10"
-                                          AutomationProperties.AutomationId="ChkLocalUpdates"/>
-                                <Grid Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtLocalRoot" auto:AutomationProperties.Name="Pasta com pacotes locais" Grid.Column="0" VerticalAlignment="Center"
-                                             Margin="0,0,8,0" AutomationProperties.AutomationId="TxtLocalRoot"/>
-                                    <Button x:Name="BtnLocalRootSave" Grid.Column="1" Style="{StaticResource OutlineButton}"
-                                            Content="SALVAR PASTA" Padding="16,9" Click="BtnLocalRootSave_Click"
-                                            AutomationProperties.AutomationId="BtnLocalRootSave"/>
-                                </Grid>
-                                <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
-                                           Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
-                                           MinHeight="32" Margin="0,0,0,10"
-                                           AutomationProperties.AutomationId="UpdLocalStatus"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnLocalScan" Style="{StaticResource OutlineButton}"
-                                            Content="PROCURAR PACOTE LOCAL" Padding="16,9" Click="BtnLocalScan_Click"
-                                            AutomationProperties.AutomationId="BtnLocalScan"/>
-                                    <Button x:Name="BtnLocalOpenFolder" Style="{StaticResource OutlineButton}"
-                                            Content="ABRIR PASTA" Padding="16,9" Margin="8,0,0,0" Click="BtnLocalOpenFolder_Click"
-                                            AutomationProperties.AutomationId="BtnLocalOpenFolder"/>
-                                    <Button x:Name="BtnLocalInstall" Style="{StaticResource PrimaryButton}"
-                                            Content="INSTALAR PACOTE LOCAL" Padding="16,9" Margin="8,0,0,0"
-                                            IsEnabled="False" Click="BtnLocalInstall_Click"
-                                            AutomationProperties.AutomationId="BtnLocalInstall"/>
-                                </StackPanel>
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="INSTALAR POR ARQUIVO (AVANÇADO)" Style="{StaticResource Label}"/>
+                                        <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                                            Procura pacotes PurgeX-v* em uma pasta local, sem internet. A segurança do arquivo é verificada antes de instalar.
+                                        </TextBlock>
+                                        <CheckBox x:Name="ChkLocalUpdates" Content="Ativar instalação por arquivo local"
+                                                  Checked="LocalPref_Changed" Unchecked="LocalPref_Changed" Margin="0,0,0,10"
+                                                  AutomationProperties.AutomationId="ChkLocalUpdates"/>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtLocalRoot" auto:AutomationProperties.Name="Pasta com pacotes locais" Grid.Column="0" VerticalAlignment="Center"
+                                                     Margin="0,0,8,0" AutomationProperties.AutomationId="TxtLocalRoot"/>
+                                            <Button x:Name="BtnLocalRootSave" Grid.Column="1" Style="{StaticResource OutlineButton}"
+                                                    Content="SALVAR PASTA" Padding="16,9" Click="BtnLocalRootSave_Click"
+                                                    AutomationProperties.AutomationId="BtnLocalRootSave"/>
+                                        </Grid>
+                                        <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
+                                                   Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
+                                                   MinHeight="32" Margin="0,0,0,10"
+                                                   AutomationProperties.AutomationId="UpdLocalStatus"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="BtnLocalScan" Style="{StaticResource OutlineButton}"
+                                                    Content="PROCURAR PACOTE LOCAL" Padding="16,9" Click="BtnLocalScan_Click"
+                                                    AutomationProperties.AutomationId="BtnLocalScan"/>
+                                            <Button x:Name="BtnLocalOpenFolder" Style="{StaticResource OutlineButton}"
+                                                    Content="ABRIR PASTA" Padding="16,9" Margin="8,0,0,0" Click="BtnLocalOpenFolder_Click"
+                                                    AutomationProperties.AutomationId="BtnLocalOpenFolder"/>
+                                            <Button x:Name="BtnLocalInstall" Style="{StaticResource PrimaryButton}"
+                                                    Content="INSTALAR PACOTE LOCAL" Padding="16,9" Margin="8,0,0,0"
+                                                    IsEnabled="False" Click="BtnLocalInstall_Click"
+                                                    AutomationProperties.AutomationId="BtnLocalInstall"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
-                        </Border>
+                        </Expander>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
-                                <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros WHEA e temperatura alta da CPU"
-                                          Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Avisar se a CPU passar de" Foreground="{DynamicResource Muted}" FontSize="13"
-                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBox x:Name="TxtTempAlert" auto:AutomationProperties.Name="Temperatura da CPU para alerta em graus Celsius" Width="58" TextAlignment="Center" LostFocus="TempAlert_LostFocus"/>
-                                    <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13"
-                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                </StackPanel>
-                                <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
-                                    Os avisos aparecem no painel e não enviam nada para a internet. Erros WHEA são lidos do registro do Windows.
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
+                        <Expander Header="Alertas e histórico" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}">
+                            <StackPanel Margin="0,10,0,0">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
+                                        <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e temperatura alta da CPU"
+                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Avisar se a CPU passar de" Foreground="{DynamicResource Muted}" FontSize="13"
+                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox x:Name="TxtTempAlert" auto:AutomationProperties.Name="Temperatura da CPU para alerta em graus Celsius" Width="58" TextAlignment="Center" LostFocus="TempAlert_LostFocus"/>
+                                            <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
+                                            Os avisos aparecem só neste PC e não enviam nada para a internet.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <TextBlock Text="HISTÓRICO DE ALTERAÇÕES" Style="{StaticResource Label}"/>
-                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                                    Tudo que o PURGEX mudou neste PC fica guardado aqui e entra no relatório. Nada é enviado para fora.
-                                </TextBlock>
-                                <ListBox x:Name="ChangeHistoryList" Height="112" Margin="0,0,0,10"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Button x:Name="BtnRestoreAllChanges" Style="{StaticResource OutlineButton}"
-                                            Content="RESTAURAR TUDO" Padding="16,9" Click="BtnRestoreAllChanges_Click"
-                                            ToolTip="Volta todos os ajustes registrados ao estado anterior. Pode levar alguns segundos."/>
-                                    <Button x:Name="BtnClearChangeHistory" Style="{StaticResource OutlineButton}"
-                                            Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"
-                                            ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado."/>
-                                </StackPanel>
-                                <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="HISTÓRICO DE ALTERAÇÕES" Style="{StaticResource Label}"/>
+                                        <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
+                                            Registro do que o PurgeX mudou neste PC. Limpar o histórico não desfaz ajustes.
+                                        </TextBlock>
+                                        <ListBox x:Name="ChangeHistoryList" Height="112" Margin="0,0,0,10"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button x:Name="BtnRestoreAllChanges" Style="{StaticResource OutlineButton}"
+                                                    Content="RESTAURAR TUDO" Padding="16,9" Click="BtnRestoreAllChanges_Click"
+                                                    ToolTip="Volta todos os ajustes registrados ao estado anterior. Pode levar alguns segundos."/>
+                                            <Button x:Name="BtnClearChangeHistory" Style="{StaticResource OutlineButton}"
+                                                    Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"
+                                                    ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado."/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
-                        </Border>
+                        </Expander>
 
                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                            O PURGEX nunca baixa nem executa atualizações sozinho: ele apenas avisa e abre a página de download.
-                            A verificação é uma consulta pública ao GitHub; nada é enviado sobre o seu PC.
+                            O PurgeX só verifica e abre a página de download. Ele nunca baixa ou instala atualizações sozinho.
                         </TextBlock>
                     </StackPanel>
                 </ScrollViewer>

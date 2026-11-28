@@ -71,7 +71,7 @@ public partial class UpdatePage : UserControl
             Settings.Save();
             if (info == null)
             {
-                UpdateStatusPlaceholder("Não foi possível ler a versão publicada.");
+                UpdateStatusPlaceholder("Não deu para verificar a versão publicada. Tente novamente em instantes.");
                 return;
             }
             _lastUpdateUrl = info.Url;
@@ -80,7 +80,7 @@ public partial class UpdatePage : UserControl
             {
                 string msg = $"Nova versão {info.Tag} disponível (você tem v{CurrentVersion}).";
                 UpdateStatusPlaceholder(msg);
-                UpdResult.Text = msg + " Clique em ABRIR SITE para baixar.";
+                UpdResult.Text = msg + " Clique em BAIXAR ATUALIZAÇÃO para abrir a página de download.";
                 if (Settings.UpdateNotify && !manual)
                     Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
             }
@@ -93,7 +93,7 @@ public partial class UpdatePage : UserControl
         }
         catch (Exception ex)
         {
-            UpdateStatusPlaceholder("Falha ao verificar: " + ex.Message);
+            UpdateStatusPlaceholder("Não deu para verificar. Confira sua internet e tente de novo. Detalhe: " + ex.Message);
         }
         finally
         {
@@ -126,8 +126,13 @@ public partial class UpdatePage : UserControl
         {
             UpdCurrent.Text = "v" + CurrentVersion;
             UpdLatest.Text = string.IsNullOrWhiteSpace(Settings.LastUpdateTag) ? "—" : Settings.LastUpdateTag;
-            UpdLastCheck.Text = Settings.LastUpdateCheckUtc is DateTime t
-                ? t.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "nunca";
+            if (Settings.LastUpdateCheckUtc is DateTime t)
+            {
+                var ago = DateTime.UtcNow - t;
+                string rel = ago.TotalMinutes < 1 ? "agora" : ago.TotalHours < 1 ? $"{(int)ago.TotalMinutes} min atrás" : ago.TotalDays < 1 ? $"{(int)ago.TotalHours}h atrás" : $"{(int)ago.TotalDays}d atrás";
+                UpdLastCheck.Text = $"{t.ToLocalTime():dd/MM/yyyy HH:mm} ({rel})";
+            }
+            else UpdLastCheck.Text = "nunca";
             ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
             ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
@@ -140,27 +145,33 @@ public partial class UpdatePage : UserControl
             TxtLocalRoot.Text = Settings.LocalPackagesRoot ?? "";
             BtnLocalInstall.IsEnabled = false;
             bool enabled = !string.IsNullOrWhiteSpace(Settings.UpdateFeedUrl);
-            UpdFeed.Text = "Canal: " + (enabled ? Settings.UpdateFeedUrl : "(desativado)");
-            UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
-                : Settings.UpdateFeedConfigured ? "Canal escolhido por você nesta instalação."
-                : "Canal padrão deste build.";
+            UpdFeed.Text = enabled ? $"Canal: {Settings.UpdateFeedUrl}" : "Verificação automática desligada (sem canal).";
+            UpdFeedHint.Text = !enabled ? "Sem canal configurado. Use “USAR OFICIAL” para reativar."
+                : Settings.UpdateFeedConfigured ? "Canal personalizado nesta instalação."
+                : "Usando canal oficial.";
             bool newer = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag);
             Visibility dot = newer ? Visibility.Visible : Visibility.Collapsed;
             SetUpdateDots(dot);
+            if (BtnUpdateSite != null)
+            {
+                BtnUpdateSite.Content = newer ? "BAIXAR ATUALIZAÇÃO" : "PÁGINA DE VERSÕES";
+                BtnUpdateSite.Style = (Style)FindResource(newer ? "PrimaryButton" : "OutlineButton");
+                BtnUpdateCheck.Style = (Style)FindResource(newer ? "OutlineButton" : "PrimaryButton");
+            }
             if (UpdateAvailableBanner != null)
             {
                 UpdateAvailableBanner.Visibility = dot;
                 if (newer)
                 {
                     UpdateBannerTitle.Text = "Nova atualização disponível";
-                    UpdateBannerText.Text = $"Versão {Settings.LastUpdateTag} disponível (você tem v{CurrentVersion}). Abra o site para baixar.";
+                    UpdateBannerText.Text = $"Versão {Settings.LastUpdateTag} está disponível. Você está na v{CurrentVersion}.";
                 }
             }
             if (UpdNotes != null)
             {
                 string notes = (Settings.LastUpdateNotes ?? "").Trim();
                 UpdNotes.Text = string.IsNullOrWhiteSpace(notes)
-                    ? "Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA."
+                    ? (newer ? "Não foi possível carregar as notas. Você pode abrir a página de download." : "Sem notas para mostrar. Verifique se há atualização.")
                     : (notes.Length > 2000 ? notes[..2000] + "\n..." : notes);
             }
             SupportReportContext.LastUpdateTag = Settings.LastUpdateTag ?? "";
@@ -278,8 +289,8 @@ public partial class UpdatePage : UserControl
     {
         if (_localPackage is null) return;
         string question = $"Instalar o pacote local v{_localPackage.Tag}?\n\n" +
-            "O instalador vai pedir administrador e fechar o PURGEX.\n" +
-            "O SHA-256 do executável já foi conferido.";
+            "O instalador vai pedir permissão de administrador e fechar o PURGEX.\n" +
+            "A segurança do arquivo já foi verificada.";
         if (ThemedDialog.Show(Window.GetWindow(this), question, "PURGEX \u00B7 Pacote local", MessageBoxButton.YesNo,
                             MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { LocalUpdateService.StartInstaller(_localPackage); }
