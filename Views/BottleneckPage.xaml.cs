@@ -35,6 +35,15 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
         BnGpuName.Text = $"GPU \u00B7 {GameCatalog.ShortGpuName(Runtime.GpuName)}";
         BnBalanceText.Text = text;
 
+        BnMeters.ItemsSource = new[]
+        {
+            Meter("Carga da GPU", null),
+            Meter("Carga total da CPU", null),
+            Meter("Núcleo mais ocupado", null),
+            Meter("VRAM em uso", null),
+            Meter("RAM em uso", null),
+            new MeterItem("Temperaturas (GPU / CPU)", "— / —", 0),
+        };
     }
 
 
@@ -98,6 +107,8 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
             Runtime.BnSessionActive = false;
             BtnBnSession.Content = "INICIAR ANÁLISE";
             BtnBnSession.Style = (Style)FindResource("PrimaryButton");
+            System.Windows.Automation.AutomationProperties.SetName(BtnBnSession, "Iniciar análise de sessão de gargalo");
+            BnDurationPanel.IsEnabled = true;
             BnSessionStatus.Text = "Análise cancelada.";
             return;
         }
@@ -107,6 +118,8 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
         BnResult.Visibility = Visibility.Collapsed;
         BtnBnSession.Content = "CANCELAR";
         BtnBnSession.Style = (Style)FindResource("OutlineButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnBnSession, "Cancelar análise de sessão de gargalo");
+        BnDurationPanel.IsEnabled = false;
         BnSessionStatus.Text = "Coletando… abra o jogo agora.";
     }
 
@@ -117,6 +130,8 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
         Runtime.BnSessionActive = false;
         BtnBnSession.Content = "INICIAR ANÁLISE";
         BtnBnSession.Style = (Style)FindResource("PrimaryButton");
+        System.Windows.Automation.AutomationProperties.SetName(BtnBnSession, "Iniciar análise de sessão de gargalo");
+        BnDurationPanel.IsEnabled = true;
         BnSessionStatus.Text = $"Análise concluída às {DateTime.Now:HH:mm} ({sess.Count} amostras).";
 
         var main = sess.Main ?? Limiter.Capped;
