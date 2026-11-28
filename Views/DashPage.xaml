@@ -68,7 +68,34 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,14,0,0">
+                                <TextBlock Text="OBJETIVO RÁPIDO" Style="{StaticResource Label}" Margin="0,14,0,8"/>
+                                <UniformGrid Columns="4" Margin="0,0,0,10">
+                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games">
+                                        <StackPanel>
+                                            <TextBlock Text="Mais FPS" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="editing">
+                                        <StackPanel>
+                                            <TextBlock Text="Editar sem travar" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="normal">
+                                        <StackPanel>
+                                            <TextBlock Text="Dia a dia leve" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource OutlineButton}" Padding="10,10" Click="Objective_Click" Tag="aggressive">
+                                        <StackPanel>
+                                            <TextBlock Text="Máximo seguro" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                                <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
                                     <StackPanel>
                                         <TextBlock Text="SELECIONE SEU PERFIL DE OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                                         <WrapPanel x:Name="ProfilePanel" Margin="0,0,0,8">

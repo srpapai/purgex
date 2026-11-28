@@ -241,6 +241,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         ProfileDetailsBox.Visibility = ChkProfileDetails?.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void Objective_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
+        foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>())
+        {
+            if (string.Equals(rb.Tag as string, id, StringComparison.OrdinalIgnoreCase))
+            { rb.IsChecked = true; break; }
+        }
+    }
+
     private void BtnSaveCustomProfile_Click(object sender, RoutedEventArgs e)
     {
         var p = CoreLogic.GetOptimizationProfile(_selectedProfileId, Runtime?.Settings?.CustomOptimizationProfileIds);
