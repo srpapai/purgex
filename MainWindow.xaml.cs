@@ -1146,6 +1146,13 @@ public partial class MainWindow : Window
         new("Copiar relatório de suporte", "Ação · relatório sanitizado", "__support__"),
         new("Exportar relatório de suporte", "Ação · salvar relatório sanitizado", "__exportreport__"),
         new("Verificar atualizações", "Ação · consultar nova versão", "__checkupdate__"),
+        new("Sugestão de perfil Jogos", "Configuração · opt-in na Visão geral", "PageDash"),
+        new("Snapshot automático antes de perfil", "Configuração · opt-in na Visão geral", "PageDash"),
+        new("Limpeza automática de RAM", "Configuração · Limpeza", "PageClean"),
+        new("Avisos de atualização", "Configuração · Atualizações", "PageUpdate"),
+        new("Canal de atualização", "Configuração · Atualizações", "PageUpdate"),
+        new("Overlay automático por jogo", "Configuração · Overlay", "PageOverlay"),
+        new("Ações rápidas da Visão Geral", "Configuração · personalizar atalhos", "PageDash"),
     };
 
     private void OpenSearch()
