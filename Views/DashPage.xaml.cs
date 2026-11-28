@@ -212,6 +212,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         if (ProfileImpact == null || ProfileChanges == null || ProfileNoTouch == null) return;
         var (count, highlights, impact, noTouch) = CoreLogic.GetProfileUiSummary(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+        var p = CoreLogic.GetOptimizationProfile(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+        SupportReportContext.CurrentProfile = p?.Name ?? profileId;
         ProfileImpact.Text = impact;
         ProfileChanges.Text = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
         ProfileNoTouch.Text = noTouch;

@@ -411,6 +411,7 @@ public partial class OptimizePage : UserControl
         if (SnapshotList == null) return;
         _displayedSnapshots = Settings.TweakSnapshots.AsEnumerable().Reverse().ToList();
         SnapshotList.ItemsSource = _displayedSnapshots.Select(s => $"{s.When:dd/MM HH:mm} · {s.Name} ({s.States.Count} ajustes)").ToList();
+        SupportReportContext.SnapshotsSummary = _displayedSnapshots.Count == 0 ? "" : string.Join(" | ", _displayedSnapshots.Take(5).Select(s => $"{s.When:dd/MM HH:mm} {s.Name}"));
     }
 
     private void ActionHistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
