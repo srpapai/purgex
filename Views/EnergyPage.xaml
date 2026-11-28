@@ -1,21 +1,25 @@
 <UserControl x:Class="PurgeX.EnergyPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,160,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Energia" Style="{StaticResource H1}"/>
-                    <TextBlock x:Name="EnergyStatus" Text="Bateria, fonte de energia e consumo" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Veja a bateria, a alimentação e o consumo do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="EnergyStatus" Text="Clique em ATUALIZAR para ler as informações." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnEnergyRefresh" Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="18,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnEnergyRefresh_Click"/>
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnEnergyRefresh_Click"
+                        auto:AutomationProperties.Name="Atualizar informações de energia"/>
             </Grid>
-            <ItemsControl x:Name="EnergyCards" ItemTemplate="{StaticResource CardTemplate}"/>
+            <TextBlock x:Name="NoEnergyText" Text="Nenhuma informação de energia disponível." Visibility="Collapsed"
+                       Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,0,0,12"/>
+            <ItemsControl x:Name="EnergyCards" ItemTemplate="{StaticResource CardTemplate}" auto:AutomationProperties.Name="Informações de energia"/>
             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                Os dados vêm do Windows (WMI). Alguns notebooks não informam ciclos de carga ou a capacidade de projeto.
-                O consumo mostrado vem dos sensores de CPU e GPU, não da fonte (PSU) do PC.
+                Os dados vêm do Windows. Alguns notebooks não mostram ciclos de carga ou capacidade original. O consumo exibido vem dos sensores da CPU/GPU, não do consumo da tomada/fonte de alimentação.
             </TextBlock>
         </StackPanel>
     </ScrollViewer>

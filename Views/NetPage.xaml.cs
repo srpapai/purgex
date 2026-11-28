@@ -35,6 +35,7 @@ public partial class NetPage : UserControl
         var ct = _cts.Token;
         BtnNetTest.Content = "CANCELAR";
         NetCards.ItemsSource = null;
+        NoNetText.Visibility = Visibility.Collapsed;
         NetProgress.ScaleX = 0;
         try
         {
@@ -43,13 +44,17 @@ public partial class NetPage : UserControl
                 NetStatus.Text = text;
                 NetProgress.ScaleX = Math.Clamp(frac, 0, 1);
             })), ct);
-            _lastNet = cards;
-            NetCards.ItemsSource = cards;
-            NetStatus.Text = $"Concluído às {DateTime.Now:HH:mm:ss}. O resultado entra no relatório exportado.";
+            var list = cards?.ToList() ?? new List<DiskHealthCard>();
+            _lastNet = list;
+            NetCards.ItemsSource = list;
+            NoNetText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NetStatus.Text = list.Count == 0
+                ? "O teste terminou, mas não foi possível obter resultado. Tente novamente."
+                : $"Concluído às {DateTime.Now:HH:mm:ss}. Você pode salvar essas informações no relatório do sistema.";
             NetProgress.ScaleX = 1;
         }
         catch (OperationCanceledException) { NetStatus.Text = "Teste cancelado."; NetProgress.ScaleX = 0; }
-        catch (Exception ex) { NetStatus.Text = "Falhou: " + ex.Message; NetProgress.ScaleX = 0; }
+        catch (Exception ex) { NetStatus.Text = "Não foi possível concluir o teste de rede. Verifique sua conexão e tente novamente. (" + ex.Message + ")"; NetProgress.ScaleX = 0; }
         finally
         {
             _running = false;

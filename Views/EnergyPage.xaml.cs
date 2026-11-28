@@ -18,19 +18,24 @@ public partial class EnergyPage : UserControl
 
     private async Task RefreshAsync()
     {
-        if (_busy || Monitor is null) return;
+        if (_busy) return;
+        if (Monitor is null) { EnergyStatus.Text = "Aguardando leitura dos sensores..."; return; }
         _busy = true;
         BtnEnergyRefresh.IsEnabled = false;
-        EnergyStatus.Text = "Lendo bateria e energia…";
+        EnergyStatus.Text = "Lendo informações de energia...";
         try
         {
             var sensors = Monitor.Rows.ToList();
             var cards = await Task.Run(() => BatteryInfo.Read(sensors));
-            EnergyCards.ItemsSource = cards;
-            bool hasBattery = cards.Count > 1;
-            EnergyStatus.Text = (hasBattery ? "Bateria detectada" : "Nenhuma bateria (PC de mesa)") + $" \u00B7 lido às {DateTime.Now:HH:mm:ss}";
+            var list = cards?.ToList() ?? new List<DiskHealthCard>();
+            EnergyCards.ItemsSource = list;
+            NoEnergyText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            bool hasBattery = list.Count > 1;
+            EnergyStatus.Text = list.Count == 0
+                ? "Nenhuma informação de energia disponível."
+                : (hasBattery ? "Bateria detectada" : "PC de mesa — sem bateria") + $" \u00B7 atualizado às {DateTime.Now:HH:mm:ss}";
         }
-        catch (Exception ex) { EnergyStatus.Text = "Falhou: " + ex.Message; }
+        catch (Exception ex) { EnergyStatus.Text = "Não foi possível ler as informações de energia. Tente novamente. (" + ex.Message + ")"; }
         finally
         {
             _busy = false;
