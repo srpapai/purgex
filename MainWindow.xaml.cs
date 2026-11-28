@@ -322,10 +322,18 @@ public partial class MainWindow : Window
                 Toast("Configuração recuperada",
                       "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
                       "O app começou com valores padrão; nada foi enviado para fora.", "");
-            if (CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
+            bool dueUpdate = CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
                                                 _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
-                                                DateTime.UtcNow))
+                                                DateTime.UtcNow);
+            if (dueUpdate)
                 _ = PageUpdate.CheckForUpdatesAsync(false);
+            else
+            {
+                string curVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
+                if (_settings.UpdateNotify && CoreLogic.IsNewerVersion(curVer, _settings.LastUpdateTag))
+                    Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
+            }
+            PageUpdate.RefreshUpdatePage();
             ShowFirstRunGuideOnce();
         };
 

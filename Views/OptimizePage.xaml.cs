@@ -358,12 +358,19 @@ public partial class OptimizePage : UserControl
             catch { states[t.Id] = t.IsOn; }
         }
 
+        var (totalB, availB) = Optimizer.MemoryStatus();
+        int procB = 0;
+        try { procB = System.Diagnostics.Process.GetProcesses().Length; } catch { }
+
         Settings.ActionHistory.Add(new TweakActionRecord
         {
             When = DateTime.Now,
             Name = name,
             States = states,
-            Backup = new Dictionary<string, string?>(Settings.TweakBackup)
+            Backup = new Dictionary<string, string?>(Settings.TweakBackup),
+            RamTotalGb = totalB > 0 ? totalB / 1073741824.0 : 0,
+            RamUsedGbBefore = totalB > 0 ? (totalB - availB) / 1073741824.0 : 0,
+            ProcessCountBefore = procB
         });
         if (Settings.ActionHistory.Count > 20) Settings.ActionHistory.RemoveAt(0);
 
@@ -379,7 +386,13 @@ public partial class OptimizePage : UserControl
     {
         if (ActionHistoryList == null) return;
         var items = Settings.ActionHistory.AsEnumerable().Reverse()
-            .Select(a => $"{a.When:dd/MM HH:mm} \u00B7 {a.Name}").ToList();
+            .Select(a =>
+            {
+                string delta = (a.RamTotalGb > 0 && a.RamUsedGbAfter > 0)
+                    ? $" \u00B7 RAM {a.RamUsedGbBefore:0.0}→{a.RamUsedGbAfter:0.0}GB"
+                    : "";
+                return $"{a.When:dd/MM HH:mm} \u00B7 {a.Name}{delta}";
+            }).ToList();
         ActionHistoryList.ItemsSource = items;
         BtnUndoLastAction.IsEnabled = items.Count > 0;
         BtnClearHistory.IsEnabled = items.Count > 0;
@@ -461,6 +474,17 @@ public partial class OptimizePage : UserControl
                 string msg = $"{t.Title}: {ex.Message}";
                 failed.Add(msg);
                 t.Status = "Falhou: " + ex.Message;
+            }
+        }
+        if (actionName != null && Settings.ActionHistory.Count > 0)
+        {
+            var last = Settings.ActionHistory[^1];
+            if (string.Equals(last.Name, actionName, StringComparison.Ordinal))
+            {
+                var (totalA, availA) = Optimizer.MemoryStatus();
+                last.RamUsedGbAfter = totalA > 0 ? (totalA - availA) / 1073741824.0 : 0;
+                if (last.RamTotalGb <= 0 && totalA > 0) last.RamTotalGb = totalA / 1073741824.0;
+                try { last.ProcessCountAfter = System.Diagnostics.Process.GetProcesses().Length; } catch { }
             }
         }
         Settings.Save();

@@ -246,8 +246,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             SupportReportContext.LastProfileAction = "";
             return;
         }
-        LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
-        SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes)";
+        string delta = "";
+        if (last.RamTotalGb > 0 && (last.RamUsedGbBefore > 0 || last.RamUsedGbAfter > 0))
+        {
+            double d = last.RamUsedGbBefore - last.RamUsedGbAfter;
+            string ram = $"RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB";
+            string proc = (last.ProcessCountBefore > 0 && last.ProcessCountAfter > 0) ? $" · Processos {last.ProcessCountBefore}→{last.ProcessCountAfter}" : "";
+            delta = $" | {ram}{proc}" + (Math.Abs(d) >= 0.1 ? $" ({(d > 0 ? "-" : "+")}{Math.Abs(d):0.0} GB usados)" : "");
+        }
+        LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes{delta}.";
+        SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes){delta}";
     }
 
     private void UpdateCustomProfileVisibility()

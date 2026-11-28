@@ -143,9 +143,18 @@ public partial class UpdatePage : UserControl
             UpdFeedHint.Text = !enabled ? "Sem canal: a verificação está desativada."
                 : Settings.UpdateFeedConfigured ? "Canal escolhido por você nesta instalação."
                 : "Canal padrão deste build.";
-            Visibility dot = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag)
-                ? Visibility.Visible : Visibility.Collapsed;
+            bool newer = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag);
+            Visibility dot = newer ? Visibility.Visible : Visibility.Collapsed;
             SetUpdateDots(dot);
+            if (UpdateAvailableBanner != null)
+            {
+                UpdateAvailableBanner.Visibility = dot;
+                if (newer)
+                {
+                    UpdateBannerTitle.Text = "Nova atualização disponível";
+                    UpdateBannerText.Text = $"Versão {Settings.LastUpdateTag} disponível (você tem v{CurrentVersion}). Abra o site para baixar.";
+                }
+            }
         }
         finally { _refreshingUpdateUi = false; }
     }

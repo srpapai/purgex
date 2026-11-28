@@ -19,6 +19,12 @@ public sealed class TweakActionRecord
     public Dictionary<string, bool> States { get; set; } = new();
     /// <summary>Cópia dos valores originais antes da ação, para não perder o "Restaurar originais".</summary>
     public Dictionary<string, string?> Backup { get; set; } = new();
+    // Antes x Depois (métricas leves, opcionais para registros antigos)
+    public double RamUsedGbBefore { get; set; }
+    public double RamUsedGbAfter { get; set; }
+    public double RamTotalGb { get; set; }
+    public int ProcessCountBefore { get; set; }
+    public int ProcessCountAfter { get; set; }
 }
 
 /// <summary>
