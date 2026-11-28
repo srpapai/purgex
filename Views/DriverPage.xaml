@@ -1,37 +1,39 @@
 <UserControl x:Class="PurgeX.DriverPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PurgeX">
+             xmlns:local="clr-namespace:PurgeX"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,190,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Driver" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Verifique, baixe e instale drivers &#183; NVIDIA e AMD automáticos, fabricantes pela página oficial" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Verifique e atualize drivers da placa de vídeo, placa-mãe e dispositivos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click"/>
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click" auto:AutomationProperties.Name="Verificar drivers e dispositivos"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="DrvProgress" ScaleX="0"/></Border.RenderTransform>
                 </Border>
             </Grid>
-            <TextBlock x:Name="DrvStatus" Text="Clique em VERIFICAR TUDO." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <TextBlock x:Name="DrvStatus" Text="Clique em VERIFICAR TUDO para buscar drivers e dispositivos." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                 <Button x:Name="BtnDrvFixDevices" Style="{StaticResource OutlineButton}" Content="CORRIGIR DISPOSITIVOS" Padding="18,8"
-                        ToolTip="Abre Corrigir erros já filtrado em Dispositivos (USB, áudio, Bluetooth e impressora)."
-                        Click="BtnDrvFixDevices_Click"/>
+                        ToolTip="Abre a aba Corrigir erros com filtro em dispositivos."
+                        Click="BtnDrvFixDevices_Click" auto:AutomationProperties.Name="Abrir correção de dispositivos"/>
                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0">
-                    A correção continua na aba própria: nada é executado daqui.
+                    Abre a aba Corrigir erros. Nada será executado automaticamente.
                 </TextBlock>
             </StackPanel>
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource Label}"/>
-                    <ItemsControl x:Name="DrvGpus">
+                    <TextBlock x:Name="NoGpuText" Text="Clique em VERIFICAR TUDO para ver a placa de vídeo." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="DrvGpus" auto:AutomationProperties.Name="Placas de vídeo detectadas">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="0,12,0,0">
@@ -47,12 +49,11 @@
                     </ItemsControl>
                     <CheckBox x:Name="DrvStudio" Content="Driver Studio (criação) em vez de Game Ready" Margin="0,14,0,0"/>
                     <WrapPanel Margin="0,14,0,0">
-                        <Button x:Name="BtnDrvInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvInstall_Click" IsEnabled="False"/>
-                        <Button x:Name="BtnDrvGpuPage" Style="{StaticResource OutlineButton}" Content="ABRIR PÁGINA OFICIAL" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvGpuPage_Click"/>
+                        <Button x:Name="BtnDrvInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvInstall_Click" IsEnabled="False" auto:AutomationProperties.Name="Baixar e instalar driver da placa de vídeo"/>
+                        <Button x:Name="BtnDrvGpuPage" Style="{StaticResource OutlineButton}" Content="ABRIR PÁGINA OFICIAL" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvGpuPage_Click" auto:AutomationProperties.Name="Abrir página oficial da placa de vídeo"/>
                     </WrapPanel>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                        NVIDIA: o instalador é baixado do servidor oficial, a assinatura digital é conferida e um ponto de restauração é criado antes de abrir.
-                        AMD: o programa procura o instalador na página oficial do seu modelo (RX série 4000 a 9000); se o site bloquear, use ABRIR PÁGINA OFICIAL. Intel: só a página oficial.
+                        NVIDIA: o instalador oficial é baixado e verificado antes de abrir. AMD: quando possível, o PurgeX encontra o instalador oficial; se não conseguir, use a página oficial. Intel: use a página oficial.
                     </TextBlock>
                 </StackPanel>
             </Border>
@@ -60,12 +61,11 @@
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="PLACA-MÃE / FABRICANTE" Style="{StaticResource Label}"/>
-                    <TextBlock x:Name="DrvBoard" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DrvBoard" Margin="0,10,0,0" TextWrapping="Wrap" Text="Clique em VERIFICAR TUDO para ver as informações da placa-mãe."/>
                     <Button x:Name="BtnDrvBoardPage" Style="{StaticResource OutlineButton}" Content="ABRIR SUPORTE DO FABRICANTE" Padding="18,8" Margin="0,14,0,8"
-                            HorizontalAlignment="Left" Click="BtnDrvBoardPage_Click" IsEnabled="False"/>
+                            HorizontalAlignment="Left" Click="BtnDrvBoardPage_Click" IsEnabled="False" auto:AutomationProperties.Name="Abrir suporte do fabricante da placa-mãe"/>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                        ASUS, MSI, Gigabyte e outros não têm API pública de versões. Abrimos o suporte oficial do fabricante detectado
-                        (chipset, áudio, rede, BIOS). Se a página não abrir no seu modelo, digite o modelo mostrado acima na busca do site.
+                        Abrimos o suporte oficial do fabricante para você procurar chipset, áudio, rede e BIOS. Se necessário, pesquise pelo modelo mostrado acima.
                     </TextBlock>
                 </StackPanel>
             </Border>
@@ -75,8 +75,8 @@
                     <TextBlock Text="WINDOWS UPDATE (DRIVERS CERTIFICADOS)" Style="{StaticResource Label}"/>
                     <TextBlock x:Name="DrvWuList" Margin="0,10,0,0" TextWrapping="Wrap" Text="Ainda não pesquisado."/>
                     <WrapPanel Margin="0,14,0,0">
-                        <Button x:Name="BtnDrvWuSearch" Style="{StaticResource OutlineButton}" Content="PROCURAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvWuSearch_Click"/>
-                        <Button x:Name="BtnDrvWuInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR TODOS" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvWuInstall_Click" IsEnabled="False"/>
+                        <Button x:Name="BtnDrvWuSearch" Style="{StaticResource OutlineButton}" Content="PROCURAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvWuSearch_Click" auto:AutomationProperties.Name="Procurar drivers no Windows Update"/>
+                        <Button x:Name="BtnDrvWuInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR TODOS" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvWuInstall_Click" IsEnabled="False" auto:AutomationProperties.Name="Instalar todos os drivers do Windows Update"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>
@@ -87,7 +87,7 @@
                     <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"
                                Text="Exporta todos os drivers de terceiros para Documentos\PurgeX-Drivers. Útil antes de formatar ou de trocar um driver."/>
                     <Button x:Name="BtnDrvBackup" Style="{StaticResource OutlineButton}" Content="FAZER BACKUP" Padding="18,8" Margin="0,14,0,0"
-                            HorizontalAlignment="Left" Click="BtnDrvBackup_Click"/>
+                            HorizontalAlignment="Left" Click="BtnDrvBackup_Click" auto:AutomationProperties.Name="Fazer backup dos drivers"/>
                 </StackPanel>
             </Border>
 
@@ -96,7 +96,7 @@
                     <TextBlock Text="PERIFÉRICOS DETECTADOS" Style="{StaticResource Label}"/>
                     <TextBlock x:Name="PeriphHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Text="Detectando mouse, teclado, headset e outros periféricos conectados..."/>
-                    <ItemsControl x:Name="PeriphList">
+                    <ItemsControl x:Name="PeriphList" auto:AutomationProperties.Name="Periféricos detectados">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
@@ -110,7 +110,7 @@
                                             <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                         </StackPanel>
                                         <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="10"
-                                                Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center"/>
+                                                Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center" auto:AutomationProperties.Name="Abrir suporte do periférico"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -121,8 +121,12 @@
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="DRIVERS INSTALADOS" Style="{StaticResource Label}"/>
-                    <ItemsControl x:Name="DrvList" Margin="0,10,0,0">
+                    <Grid Margin="0,0,0,0">
+                        <TextBlock Text="DRIVERS INSTALADOS" Style="{StaticResource Label}"/>
+                        <TextBlock x:Name="DrvCountText" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock x:Name="NoDrvText" Text="Clique em VERIFICAR TUDO para listar os drivers instalados." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="DrvList" Margin="0,10,0,0" auto:AutomationProperties.Name="Drivers instalados">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid Margin="0,0,0,8">

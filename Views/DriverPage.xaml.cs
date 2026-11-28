@@ -57,7 +57,11 @@ public partial class DriverPage : UserControl
         {
             await Task.Run(DriverManager.PruneDownloads);
             SetStatus("Lendo drivers instalados…", 0.1);
-            DrvList.ItemsSource = await Task.Run(DriverManager.Inventory);
+            var inv = await Task.Run(DriverManager.Inventory);
+            DrvList.ItemsSource = inv;
+            DrvCountText.Text = inv.Count > 0 ? $"{inv.Count} drivers" : "";
+            NoDrvText.Visibility = inv.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoDrvText.Text = inv.Count == 0 ? "Nenhum driver instalado encontrado." : "";
 
             SetStatus("Lendo placa de vídeo e placa-mãe…", 0.3);
             _gpus = await Task.Run(DriverManager.ReadGpus);
@@ -77,7 +81,9 @@ public partial class DriverPage : UserControl
             }
             DrvGpus.ItemsSource = null;
             DrvGpus.ItemsSource = _gpus;
-            SetStatus($"Pronto às {DateTime.Now:HH:mm:ss}.", 1);
+            NoGpuText.Visibility = _gpus.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoGpuText.Text = _gpus.Count == 0 ? "Nenhuma placa de vídeo detectada." : "";
+            SetStatus($"Verificação concluída às {DateTime.Now:HH:mm:ss}.", 1);
         }
         catch (Exception ex) { SetStatus("Não foi possível buscar drivers. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
