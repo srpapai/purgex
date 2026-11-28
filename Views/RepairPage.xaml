@@ -18,9 +18,8 @@
             <StackPanel>
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
-                <TextBlock Text="15 ferramentas para conectividade, dispositivos e reparos do Windows" Style="{StaticResource Sub}"/>
-                <TextBlock Text="Enter confirma a ferramenta selecionada &#183; R desfaz a última correção &#183; Esc cancela."
-                           Style="{StaticResource Hint}"/>
+                <TextBlock Text="Ferramentas para corrigir problemas comuns do Windows, rede e dispositivos" Style="{StaticResource Sub}"/>
+                <TextBlock Text="Selecione uma ferramenta, confira os detalhes e confirme antes de executar. Quando possível, você pode desfazer." Style="{StaticResource Hint}"/>
             </StackPanel>
             <TextBlock x:Name="UndoSummary" Text="Nada para desfazer." Foreground="{DynamicResource Muted}"
                        FontSize="11" FontFamily="{StaticResource Mono}" TextWrapping="Wrap" TextAlignment="Right"
@@ -64,7 +63,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Text="FERRAMENTAS" Style="{StaticResource Label}" Margin="0,0,0,8"/>
-                <TextBlock Grid.Column="1" Text="DETALHES DA CORREÇÃO" Style="{StaticResource Label}" Margin="16,0,0,8"/>
+                <TextBlock Grid.Column="1" Text="DETALHES" Style="{StaticResource Label}" Margin="16,0,0,8"/>
 
                 <ListBox x:Name="ToolList" Grid.Row="1" SelectionChanged="ToolList_SelectionChanged"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -98,9 +97,10 @@
                                         <TextBlock Text="{Binding LastStatus}" Foreground="{DynamicResource Accent}" FontSize="10.5"
                                                    TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="R" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Muted}"
-                                               VerticalAlignment="Center" ToolTip="Reversível com R"
-                                               Visibility="{Binding Reversible, Converter={StaticResource BoolVis}}"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center"
+                                            Visibility="{Binding Reversible, Converter={StaticResource BoolVis}}">
+                                        <TextBlock Text="Pode desfazer" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" ToolTip="Você pode desfazer esta correção depois (tecla R)."/>
+                                    </Border>
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -134,18 +134,18 @@
                         <TextBlock x:Name="DetailImpact" Grid.Row="3" Text="Impacto: —" Foreground="{DynamicResource Faint}"
                                    FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
                         <Grid Grid.Row="4" Margin="0,0,0,8">
-                            <TextBlock Text="ALVO" Style="{StaticResource Label}" Margin="0"/>
+                            <TextBlock Text="O QUE SERÁ MEXIDO" Style="{StaticResource Label}" Margin="0"/>
                             <TextBlock x:Name="DetailTarget" Text="—" Foreground="{DynamicResource Muted}" FontFamily="{StaticResource Mono}"
-                                       FontSize="10.5" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="40,0,0,0"/>
+                                       FontSize="10.5" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="132,0,0,0"/>
                         </Grid>
                         <Grid Grid.Row="5">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Text="ESTADO ATUAL (SOMENTE LEITURA)" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="ESTADO ATUAL (ANTES DE CONFIRMAR)" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <TextBlock x:Name="DetailPreview" Text="Selecione uma ferramenta para ler o que ela vai tocar."
+                                <TextBlock x:Name="DetailPreview" Text="Selecione uma ferramenta para ver o que será alterado."
                                            Foreground="{DynamicResource Muted}" FontSize="11.5" FontFamily="{StaticResource Mono}"
                                            TextWrapping="Wrap"/>
                             </ScrollViewer>
@@ -169,7 +169,7 @@
         <StackPanel Grid.Row="3" Margin="0,12,0,0">
             <TextBlock x:Name="RepairStatus" Text="Nenhuma ferramenta executada." TextWrapping="Wrap"
                        Foreground="{DynamicResource Muted}" FontSize="12"/>
-            <Expander Header="LOG DE EXECUÇÃO" Style="{StaticResource SectionExpander}" IsExpanded="True" Margin="0,10,0,0">
+            <Expander Header="Registro do que foi feito" Style="{StaticResource SectionExpander}" IsExpanded="False" Margin="0,10,0,0">
                 <TextBox x:Name="RepairLog" auto:AutomationProperties.Name="Registro das correções" IsReadOnly="True" AcceptsReturn="True" Height="124"
                          FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="NoWrap"
                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"

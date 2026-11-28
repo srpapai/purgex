@@ -71,7 +71,7 @@ public partial class RepairPage : UserControl
         UpdateRevertButton();
         if (_snapshotProblem.Length > 0) SetStatus("Atenção: " + _snapshotProblem);
         else if (!_snapshot.IsEmpty) SetStatus("Há uma correção anterior que ainda pode ser desfeita com R.");
-        else SetStatus("Nada para desfazer. Selecione uma ferramenta e confirme com Enter.");
+        else SetStatus("Selecione uma ferramenta para ver os detalhes e confirmar.");
         Focus();
     }
 
@@ -146,7 +146,7 @@ public partial class RepairPage : UserControl
 
         if (tool is null)
         {
-            DetailPreview.Text = "Selecione uma ferramenta para ler o que ela vai tocar.";
+            DetailPreview.Text = "Selecione uma ferramenta para ver o que será alterado.";
             return;
         }
 
@@ -160,10 +160,10 @@ public partial class RepairPage : UserControl
         {
             DetailTitle.Text = "Selecione uma ferramenta";
             DetailCategory.Text = "Nenhuma seleção";
-            DetailDescription.Text = "A descrição e o impacto aparecem aqui antes de confirmar.";
+            DetailDescription.Text = "Escolha uma ferramenta na lista para ver a descrição e o impacto.";
             DetailImpact.Text = "Impacto: —";
             DetailTarget.Text = "—";
-            DetailPreview.Text = "Selecione uma ferramenta para ler o que ela vai tocar.";
+            DetailPreview.Text = "Selecione uma ferramenta para ver o que será alterado.";
             return;
         }
 
@@ -224,7 +224,7 @@ public partial class RepairPage : UserControl
         }
 
         string preview = string.IsNullOrWhiteSpace(_previewText) ? "" : $"\nEstado atual:\n{_previewText}\n";
-        string question = $"Executar \"{tool.Title}\"?\n\n{tool.Description}\n\nImpacto: {tool.Impact}{preview}\nAlvo: {tool.TargetText}";
+        string question = $"Executar \"{tool.Title}\"?\n\n{tool.Description}\n\nImpacto: {tool.Impact}{preview}\nO que será mexido: {tool.TargetText}";
         if (ThemedDialog.Show(question, "PURGEX \u00B7 Corrigir erros", MessageBoxButton.YesNo,
                             MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
