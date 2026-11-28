@@ -20,6 +20,8 @@ public sealed class Tweak : INotifyPropertyChanged
     public bool NeedsRestart { get; init; }
     /// <summary>Grupo para a UI: "Jogos" (PURGEX OTIMIZA) ou "Limpeza" (telemetria/serviços/recursos).</summary>
     public string Category { get; init; } = "Jogos";
+    /// <summary>Impacto percebido: Baixo, Médio.</summary>
+    public string Impact { get; init; } = "Baixo";
     internal Func<bool?> Read { get; init; } = () => null;
     /// <summary>Recursos do DISM que este ajuste lê. Usado para pré-carregá-los em paralelo.</summary>
     internal string[] Features { get; init; } = Array.Empty<string>();
@@ -31,6 +33,9 @@ public sealed class Tweak : INotifyPropertyChanged
     private string _status = "";
     public string Status { get => _status; set { _status = value; Changed(nameof(Status)); } }
     public string Badge => NeedsRestart ? "REQUER REINICIAR" : "";
+    public string RestartBadge => NeedsRestart ? "Pode pedir reinício" : "Sem reinício";
+    public string ImpactBadge => $"Impacto {Impact.ToLower()}";
+    public string SafetyBadge => "Seguro · Reversível";
 
     public void Refresh() => IsOn = Read() ?? false;
 
@@ -335,9 +340,10 @@ public static class WindowsTweaks
     // ------------------------------------------------------------------ registro
 
     private static Tweak RegTweak(string id, string title, string desc, string effect, RegistryKey hive, string path, string name,
-                                  int on, int off, bool absentMeansOn, bool needsRestart = false, string category = "Jogos") => new()
+                                  int on, int off, bool absentMeansOn, bool needsRestart = false, string category = "Jogos", string impact = "") => new()
     {
         Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category,
+        Impact = string.IsNullOrEmpty(impact) ? (needsRestart ? "Médio" : "Baixo") : impact,
         Read = () => (ReadDword(hive, path, name) is int v) ? v == on : absentMeansOn,
         Write = (enable, s) => SetDword(s, id, hive, path, name, enable ? on : off),
         Restore = s => RestoreDword(s, id, hive, path, name),
@@ -398,7 +404,7 @@ public static class WindowsTweaks
         var services = new[] { serviceName }.Concat(extraServices ?? Array.Empty<string>()).ToArray();
         return new Tweak
         {
-            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = false, Category = category,
+            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = false, Category = category, Impact = "Médio",
             Read = () => services.All(s => !ServiceExists(s) || ServiceStartType(s) == 4),
             Write = (disable, s) =>
             {
@@ -466,7 +472,7 @@ public static class WindowsTweaks
         var features = new[] { featureName }.Concat(extraFeatures ?? Array.Empty<string>()).ToArray();
         return new Tweak
         {
-            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category,
+            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category, Impact = "Médio",
             Features = features,
             Read = () => features.All(f => !FeatureEnabled(f)),
             Write = (disable, s) =>
