@@ -991,13 +991,13 @@ internal static class Program
             // Só então os avisos de hardware, com plural correto.
             Assert.True(Step(2, 100 * gb, 50 * gb, 50, 0, false).Contains("2 avisos de hardware"));
             // Sem avisos: texto antes do preset, benchmark depois dele.
-            Assert.True(Step(0, 100 * gb, 50 * gb, 50, 0, false).Contains("OTIMIZAR AGORA"));
+            Assert.True(Step(0, 100 * gb, 50 * gb, 50, 0, false).Contains("OTIMIZAR COM ESTE PERFIL"));
             Assert.True(Step(0, 100 * gb, 50 * gb, 50, 0, true).Contains("benchmark"));
             // Tudo pronto.
             Assert.True(Step(0, 100 * gb, 50 * gb, 50, 1, true).Contains("Tudo em ordem"));
             // Limites nao disparam aviso; sem leitura de RAM tambem nao inventa um.
-            Assert.True(Step(0, 100 * gb, 10 * gb, 15, 0, false).Contains("OTIMIZAR AGORA"));
-            Assert.True(Step(0, 0, 0, null, 0, false).Contains("OTIMIZAR AGORA"));
+            Assert.True(Step(0, 100 * gb, 10 * gb, 15, 0, false).Contains("OTIMIZAR COM ESTE PERFIL"));
+            Assert.True(Step(0, 0, 0, null, 0, false).Contains("OTIMIZAR COM ESTE PERFIL"));
         });
 
         r.Test("Iniciante: tom dos indicadores por estado", () =>

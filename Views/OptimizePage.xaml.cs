@@ -496,9 +496,10 @@ public partial class OptimizePage : UserControl
             return "Cancelado.";
 
         var failed = ApplyPreset(tweaks, $"Perfil {profile.Name}");
+        int restart = tweaks.Count(t => t.NeedsRestart);
         string status = failed.Count == 0
-            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})."
-            : $"{tweaks.Count - failed.Count} ajustes aplicados; {failed.Count} falharam: {string.Join(" | ", failed)}";
+            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + " Você pode desfazer em 'Desfazer última ação'."
+            : $"{tweaks.Count - failed.Count} ajustes aplicados, {failed.Count} falharam ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + " Veja detalhes em Otimização.";
         PresetStatus.Text = status;
         AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", $"Perfil {profile.Name}", status);
         RefreshChangeHistory();

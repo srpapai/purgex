@@ -144,10 +144,10 @@ public static class CoreLogic
 
         if (benchRuns == 0)
             return presetApplied
-                ? "Rode o benchmark para medir a nota do seu PC."
-                : "Clique em OTIMIZAR AGORA para aplicar ajustes seguros e reversíveis.";
+                ? "Rode o benchmark para medir a nota do seu PC. Sugestão: perfil Jogos para testar desempenho."
+                : "Clique em OTIMIZAR COM ESTE PERFIL para aplicar ajustes seguros e reversíveis. Sugestão: Uso normal para começar.";
 
-        return "Tudo em ordem. Explore as páginas para ver gráficos e detalhes.";
+        return "Tudo em ordem. Sugestão: use Jogos antes de jogar ou Edição/Criação para trabalho pesado.";
     }
 
     /// <summary>Tom visual de um indicador do cartão iniciante.</summary>
