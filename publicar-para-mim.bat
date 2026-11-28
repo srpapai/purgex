@@ -49,6 +49,7 @@ if errorlevel 1 (
 
 copy /y LEIA-ME.txt "%OUT%\LEIA-ME.txt" >nul
 copy /y LICENSE "%OUT%\LICENSE" >nul
+if exist EULA.txt copy /y EULA.txt "%OUT%\EULA.txt" >nul
 copy /y instalar.bat "%OUT%\instalar.bat" >nul
 copy /y instalar.ps1 "%OUT%\instalar.ps1" >nul
 copy /y desinstalar.bat "%OUT%\desinstalar.bat" >nul

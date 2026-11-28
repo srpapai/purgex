@@ -4,98 +4,205 @@ param(
     [switch]$NoDesktop,
     [switch]$NoStartMenu,
     [switch]$NoRegistry,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$Quiet,
+    [switch]$NoLaunch
 )
 
-# Instala o PURGEX a partir do .exe publicado. Nunca apaga %AppData%\PurgeX (backups e historico).
+# Instalador do PURGEX. Nunca apaga %AppData%\PurgeX.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSCommandPath
-$customInstallDir = -not [string]::IsNullOrWhiteSpace($InstallDir)
-if (-not $customInstallDir) { $InstallDir = Join-Path $env:ProgramFiles "PurgeX" }
+$logPath = Join-Path $env:TEMP "purgex-install.log"
+$transcriptStarted = $false
+try { Start-Transcript -Path $logPath -Append -ErrorAction SilentlyContinue | Out-Null; $transcriptStarted = $true } catch {}
 
-$id = [Security.Principal.WindowsIdentity]::GetCurrent()
-$admin = (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if ((-not $NoRegistry -or -not $NoStartMenu -or -not $NoDesktop -or -not $customInstallDir) -and -not $admin) {
-    throw "Execute instalar.bat (ele pede administrador) para instalar no Program Files."
+function Write-Ui([string]$Text, [ConsoleColor]$Color = [ConsoleColor]::Gray) {
+    if (-not $Quiet) { Write-Host $Text -ForegroundColor $Color }
 }
+function Write-Ok([string]$Text) { Write-Ui $Text ([ConsoleColor]::Green) }
+function Write-WarnUi([string]$Text) { Write-Ui $Text ([ConsoleColor]::Yellow) }
+function Write-ErrUi([string]$Text) { Write-Ui $Text ([ConsoleColor]::Red) }
+function Fail([string]$Text) { Write-ErrUi "ERRO: $Text"; throw $Text }
 
-if ([string]::IsNullOrWhiteSpace($Exe)) {
-    foreach ($candidate in @(
-        (Join-Path $root "PurgeX.exe"),
-        (Join-Path $root "..\PurgeX-dist\PurgeX.exe"),
-        (Join-Path $root "dist\PurgeX.exe"),
-        (Join-Path $root "bin\Release\net8.0-windows\PurgeX.exe"),
-        (Join-Path $root "bin\Debug\net8.0-windows\PurgeX.exe")
-    )) { if (Test-Path $candidate) { $Exe = $candidate; break } }
-}
-if ([string]::IsNullOrWhiteSpace($Exe) -or -not (Test-Path $Exe)) {
-    throw "Executavel nao encontrado. Rode publicar.bat ou informe -Exe."
-}
-$Exe = (Resolve-Path $Exe).Path
-$targetExe = Join-Path $InstallDir "PurgeX.exe"
+try {
+    $customInstallDir = -not [string]::IsNullOrWhiteSpace($InstallDir)
+    if (-not $customInstallDir) { $InstallDir = Join-Path $env:ProgramFiles "PurgeX" }
 
-if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
-    if (-not $Force) { throw "O PURGEX esta aberto. Feche-o ou rode com -Force." }
-    Start-Process -FilePath "taskkill" -ArgumentList "/f /im PurgeX.exe" -Verb RunAs -Wait
-    Start-Sleep -Milliseconds 600
-}
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $admin = (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if ((-not $NoRegistry -or -not $NoStartMenu -or -not $NoDesktop -or -not $customInstallDir) -and -not $admin) {
+        Fail "Execute instalar.bat como administrador para instalar no Program Files."
+    }
 
-New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-Copy-Item $Exe $targetExe -Force
-# O marcador de atualizacao (sem-update.txt / update-feed.txt) viaja junto com o .exe publicado.
-foreach ($extra in @("LEIA-ME.txt", "LICENSE", "sem-update.txt", "update-feed.txt")) {
-    $sourceExtra = Join-Path (Split-Path -Parent $Exe) $extra
-    if (Test-Path $sourceExtra) { Copy-Item $sourceExtra (Join-Path $InstallDir $extra) -Force }
-}
-Write-Host "Arquivos copiados para: $InstallDir"
+    if ([string]::IsNullOrWhiteSpace($Exe)) {
+        foreach ($candidate in @(
+            (Join-Path $root "PurgeX.exe"),
+            (Join-Path $root "..\PurgeX-dist\PurgeX.exe"),
+            (Join-Path $root "dist\PurgeX.exe"),
+            (Join-Path $root "bin\Release\net8.0-windows\PurgeX.exe"),
+            (Join-Path $root "bin\Debug\net8.0-windows\PurgeX.exe")
+        )) { if (Test-Path $candidate) { $Exe = $candidate; break } }
+    }
+    if ([string]::IsNullOrWhiteSpace($Exe) -or -not (Test-Path $Exe)) {
+        Fail "Executavel nao encontrado. Rode publicar.bat ou informe -Exe."
+    }
+    $Exe = (Resolve-Path $Exe).Path
+    $sourceDir = Split-Path -Parent $Exe
+    $targetExe = Join-Path $InstallDir "PurgeX.exe"
 
-if (-not $NoStartMenu) {
-    $menu = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\PurgeX"
-    New-Item -ItemType Directory -Path $menu -Force | Out-Null
-    $shell = New-Object -ComObject WScript.Shell
-    $link = $shell.CreateShortcut((Join-Path $menu "PURGEX.lnk"))
-    $link.TargetPath = $targetExe
-    $link.WorkingDirectory = $InstallDir
-    $link.IconLocation = "$targetExe,0"
-    $link.Description = "PURGEX - diagnostico e otimizacao de hardware"
-    $link.Save()
-    $un = $shell.CreateShortcut((Join-Path $menu "Desinstalar PURGEX.lnk"))
-    $un.TargetPath = "powershell.exe"
-    $un.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $root 'desinstalar.ps1')`""
-    $un.WorkingDirectory = $root
-    $un.Description = "Remover o PURGEX deste computador"
-    $un.Save()
-    Write-Host "Atalhos do menu Iniciar criados."
-}
-
-if (-not $NoDesktop) {
-    $desktop = [Environment]::GetFolderPath("DesktopDirectory")
-    $shell = New-Object -ComObject WScript.Shell
-    $link = $shell.CreateShortcut((Join-Path $desktop "PURGEX.lnk"))
-    $link.TargetPath = $targetExe
-    $link.WorkingDirectory = $InstallDir
-    $link.IconLocation = "$targetExe,0"
-    $link.Description = "PURGEX"
-    $link.Save()
-    Write-Host "Atalho da area de trabalho criado."
-}
-
-if (-not $NoRegistry) {
-    $version = (Get-Item $targetExe).VersionInfo.ProductVersion
+    $version = (Get-Item $Exe).VersionInfo.ProductVersion
     if ([string]::IsNullOrWhiteSpace($version)) { $version = "0.0.0" }
-    $sizeKb = [int]((Get-ChildItem $InstallDir -Recurse -File | Measure-Object -Sum Length).Sum / 1KB)
-    $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PurgeX"
-    New-Item -Path $key -Force | Out-Null
-    Set-ItemProperty $key DisplayName "PURGEX"
-    Set-ItemProperty $key DisplayVersion $version
-    Set-ItemProperty $key Publisher "PURGEX"
-    Set-ItemProperty $key InstallLocation $InstallDir
-    Set-ItemProperty $key DisplayIcon $targetExe
-    Set-ItemProperty $key UninstallString "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $root 'desinstalar.ps1')`""
-    Set-ItemProperty $key EstimatedSize $sizeKb
-    Set-ItemProperty $key NoModify 1
-    Set-ItemProperty $key NoRepair 1
-    Write-Host "Registro de desinstalacao criado (v$version)."
-}
+    $installedVersion = $null
+    if (Test-Path $targetExe) {
+        try { $installedVersion = (Get-Item $targetExe).VersionInfo.ProductVersion } catch {}
+    }
 
-Write-Host "Pronto. Configuracoes e historico permanecem em %AppData%\PurgeX."
+    if (-not $Quiet) {
+        Write-Host ""
+        Write-Host "  PURGEX - Instalador" -ForegroundColor White
+        Write-Host "  ----------------------------------------" -ForegroundColor DarkGray
+        Write-Ui "  Versao do pacote: v$version"
+        if ($installedVersion) { Write-Ui "  Versao instalada: v$installedVersion" }
+        Write-Ui "  Destino: $InstallDir"
+        Write-Ui "  Origem:  $Exe"
+        Write-Host ""
+    }
+
+    # Verificacao de integridade (SHA256.txt ao lado do exe)
+    $shaFile = Join-Path $sourceDir "SHA256.txt"
+    if (Test-Path $shaFile) {
+        $expected = (Get-Content $shaFile -TotalCount 1 -ErrorAction SilentlyContinue | ForEach-Object { ($_ -split '\s+')[0].ToLower() })
+        $actual = (Get-FileHash -LiteralPath $Exe -Algorithm SHA256).Hash.ToLower()
+        if ($expected -and $actual -ne $expected) {
+            Fail "SHA-256 nao confere. Esperado: $expected. Atual: $actual."
+        }
+        Write-Ok "  [OK] Integridade SHA-256 verificada."
+    } else {
+        Write-WarnUi "  [!] SHA256.txt nao encontrado; verificacao de integridade ignorada."
+    }
+
+    # Verificacao de assinatura (aviso)
+    try {
+        $sig = Get-AuthenticodeSignature -LiteralPath $Exe -ErrorAction Stop
+        if ($sig.Status -eq 'Valid') { Write-Ok "  [OK] Assinatura digital valida ($($sig.SignerCertificate.Subject))." }
+        else { Write-WarnUi "  [!] Assinatura digital: $($sig.Status). O arquivo pode nao ser confiavel." }
+    } catch {
+        Write-WarnUi "  [!] Nao foi possivel verificar a assinatura digital."
+    }
+
+    if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
+        if (-not $Force -and -not $Quiet) {
+            Write-WarnUi "  O PurgeX esta aberto e sera fechado para continuar a instalacao."
+        }
+        if (-not $Force -and $Quiet) { Fail "O PURGEX esta aberto. Feche-o ou rode com -Force." }
+        try {
+            Get-Process PurgeX -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 800
+        } catch {}
+        if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
+            Start-Process -FilePath "taskkill" -ArgumentList "/f /im PurgeX.exe" -Wait -WindowStyle Hidden
+            Start-Sleep -Milliseconds 600
+        }
+    }
+
+    # Backup simples para rollback
+    $backupExe = Join-Path $env:TEMP "PurgeX-backup-$([Guid]::NewGuid().ToString('N')).exe"
+    $hadBackup = $false
+    if (Test-Path $targetExe) { Copy-Item $targetExe $backupExe -Force; $hadBackup = $true }
+
+    try {
+        New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
+        Copy-Item $Exe $targetExe -Force
+
+        foreach ($extra in @("LEIA-ME.txt", "LICENSE", "EULA.txt", "sem-update.txt", "update-feed.txt", "SHA256.txt")) {
+            $sourceExtra = Join-Path $sourceDir $extra
+            if (Test-Path $sourceExtra) { Copy-Item $sourceExtra (Join-Path $InstallDir $extra) -Force }
+        }
+
+        # Copiar desinstalador para a pasta instalada (evita atalho quebrado)
+        foreach ($unFile in @("desinstalar.ps1", "desinstalar.bat")) {
+            $src = Join-Path $root $unFile
+            if (Test-Path $src) { Copy-Item $src (Join-Path $InstallDir $unFile) -Force }
+        }
+
+        Write-Ok "  [OK] Arquivos copiados para $InstallDir"
+    } catch {
+        if ($hadBackup -and (Test-Path $backupExe)) {
+            try { Copy-Item $backupExe $targetExe -Force; Write-WarnUi "  [!] Falha na instalacao; versao anterior restaurada." } catch {}
+        }
+        throw
+    } finally {
+        if ($hadBackup -and (Test-Path $backupExe)) { Remove-Item $backupExe -Force -ErrorAction SilentlyContinue }
+    }
+
+    $installedUninstallPs1 = Join-Path $InstallDir "desinstalar.ps1"
+    $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$installedUninstallPs1`""
+    $quietUninstallCmd = "$uninstallCmd -Force"
+
+    if (-not $NoStartMenu) {
+        $menu = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\PurgeX"
+        New-Item -ItemType Directory -Path $menu -Force | Out-Null
+        $shell = New-Object -ComObject WScript.Shell
+        $link = $shell.CreateShortcut((Join-Path $menu "PURGEX.lnk"))
+        $link.TargetPath = $targetExe
+        $link.WorkingDirectory = $InstallDir
+        $link.IconLocation = "$targetExe,0"
+        $link.Description = "PURGEX - Diagnostico e otimizacao para Windows"
+        $link.Save()
+        $un = $shell.CreateShortcut((Join-Path $menu "Desinstalar PURGEX.lnk"))
+        $un.TargetPath = "powershell.exe"
+        $un.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$installedUninstallPs1`""
+        $un.WorkingDirectory = $InstallDir
+        $un.IconLocation = "$targetExe,0"
+        $un.Description = "Remover o PURGEX deste computador"
+        $un.Save()
+        Write-Ok "  [OK] Atalhos do Menu Iniciar criados."
+    }
+
+    if (-not $NoDesktop) {
+        $desktop = [Environment]::GetFolderPath("DesktopDirectory")
+        $shell = New-Object -ComObject WScript.Shell
+        $link = $shell.CreateShortcut((Join-Path $desktop "PURGEX.lnk"))
+        $link.TargetPath = $targetExe
+        $link.WorkingDirectory = $InstallDir
+        $link.IconLocation = "$targetExe,0"
+        $link.Description = "PURGEX - Diagnostico e otimizacao para Windows"
+        $link.Save()
+        Write-Ok "  [OK] Atalho da area de trabalho criado."
+    }
+
+    if (-not $NoRegistry) {
+        $sizeKb = [int]((Get-ChildItem $InstallDir -Recurse -File | Measure-Object -Sum Length).Sum / 1KB)
+        $key = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PurgeX"
+        New-Item -Path $key -Force | Out-Null
+        Set-ItemProperty $key DisplayName "PURGEX"
+        Set-ItemProperty $key DisplayVersion $version
+        Set-ItemProperty $key Publisher "Srpapai"
+        Set-ItemProperty $key URLInfoAbout "https://github.com/srpapai/purgex"
+        Set-ItemProperty $key HelpLink "https://github.com/srpapai/purgex/issues"
+        Set-ItemProperty $key InstallLocation $InstallDir
+        Set-ItemProperty $key InstallDate (Get-Date -Format 'yyyyMMdd')
+        Set-ItemProperty $key DisplayIcon $targetExe
+        Set-ItemProperty $key UninstallString $uninstallCmd
+        Set-ItemProperty $key QuietUninstallString $quietUninstallCmd
+        Set-ItemProperty $key EstimatedSize $sizeKb
+        Set-ItemProperty $key NoModify 1 -Type DWord
+        Set-ItemProperty $key NoRepair 1 -Type DWord
+        Write-Ok "  [OK] Registro de desinstalacao criado (v$version)."
+    }
+
+    Write-Host ""
+    Write-Ok "  Instalacao concluida com sucesso."
+    Write-Ui "  Configuracoes e historico permanecem em %AppData%\PurgeX."
+    Write-Ui "  Log: $logPath"
+    Write-Host ""
+
+    if (-not $Quiet -and -not $NoLaunch) {
+        $answer = Read-Host "  Abrir o PurgeX agora? (S/N)"
+        if ($answer -match '^(s|sim|y|yes)$') {
+            try { Start-Process -FilePath $targetExe -WorkingDirectory $InstallDir } catch { Write-WarnUi "  Nao foi possivel abrir o PurgeX: $($_.Exception.Message)" }
+        }
+    }
+} finally {
+    if ($transcriptStarted) { try { Stop-Transcript | Out-Null } catch {} }
+}

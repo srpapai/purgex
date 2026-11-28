@@ -1,0 +1,24 @@
+PURGEX - TERMOS DE USO (v1.0)
+Titular: Srpapai
+
+1. ACEITAÇÃO. Ao usar este programa você concorda com estes termos. Se não concordar, não use o PURGEX.
+
+2. LICENÇA. O uso é pessoal, intransferível e limitado aos computadores de sua propriedade ou sob sua responsabilidade. A chave de ativação é vinculada ao hardware e não pode ser compartilhada.
+
+3. PERMISSÕES. Você pode usar o app para inspecionar hardware, limpar arquivos temporários, ajustar configurações do Windows e receber recomendações. Toda alteração é precedida de confirmação quando aplicável.
+
+4. RESTRIÇÕES. É proibido engenharia reversa, redistribuição do executável, remoção da trava de licença, ou uso do programa para danificar sistemas de terceiros. O código-fonte pode ser disponibilizado sob licença separada; os termos desta seção valem para o executável distribuído.
+
+5. VOCÊ TEM O CONTROLE. Sugestões de overclock/ajustes são informativas: o app não escreve na BIOS nem aplica mudanças sem sua decisão. Aplicar qualquer sugestão é de sua responsabilidade. Overclock pode anular garantia, causar instabilidade ou perda de dados.
+
+6. BACKUP. Antes de usar funções que mexem em registro, serviços, drivers, inicialização ou arquivos, faça backup e crie um ponto de restauração. Revise sempre o resumo antes de confirmar.
+
+7. PRIVACIDADE. O PURGEX funciona principalmente offline. Não há telemetria escondida. Configurações, chave, histórico e registros de erro ficam em %AppData%\PurgeX neste computador. A verificação de atualizações é opcional e pode ser desativada.
+
+8. TERCEIROS. Componentes de terceiros (LibreHardwareMonitor, NVML, PawnIO, winget e utilitários do Windows) têm licenças próprias. O PURGEX não é afiliado à AMD, NVIDIA, Microsoft ou fabricantes de placas-mãe.
+
+9. SEM GARANTIA. O programa é fornecido "como está", sem garantias de qualquer natureza, dentro do permitido pela lei. O titular não se responsabiliza por perdas decorrentes do uso, incluindo perda de dados ou instabilidade de hardware.
+
+10. ALTERAÇÕES. Estes termos podem mudar em versões futuras; a aceitação vale para a versão exibida no momento do aceite.
+
+11. LEI. Este contrato é regido pela legislação brasileira.
