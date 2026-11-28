@@ -23,14 +23,14 @@ public partial class GpuPage : UserControl
         {
             _gpu = null;
             GpuName.Text = "Nenhuma placa de vídeo detectada";
-            GpuSubtitle.Text = "Verifique se os drivers da GPU estão instalados.";
+            GpuSubtitle.Text = "Verifique se os drivers da placa de vídeo estão instalados e tente novamente.";
             GpuVendor.Text = "";
             GpuSections.ItemsSource = null;
             GpuLive.ItemsSource = null;
             GpuExtras.ItemsSource = null;
             NoSpecsText.Visibility = Visibility.Visible;
             NoLiveText.Visibility = Visibility.Visible;
-            GpuStatus.Text = "Não foi possível detectar uma placa de vídeo.";
+            GpuStatus.Text = "Nenhuma placa de vídeo foi detectada.";
             return;
         }
 
@@ -45,13 +45,14 @@ public partial class GpuPage : UserControl
                 IsChecked = i == 0,
                 ToolTip = g.Name
             };
+            System.Windows.Automation.AutomationProperties.SetName(chip, "Selecionar placa de vídeo: " + g.Name);
             chip.Checked += (_, _) => ShowGpu(g);
             GpuChips.Children.Add(chip);
         }
         ShowGpu(gpus[0]);
         GpuStatus.Text = gpus.Count > 1
             ? $"{gpus.Count} placas de vídeo detectadas. Selecione uma acima."
-            : "Veja os detalhes da sua placa de vídeo e as leituras ao vivo";
+            : "Detalhes e leituras ao vivo da sua placa de vídeo.";
     }
 
     private void ShowGpu(GpuInfo g)
@@ -80,7 +81,9 @@ public partial class GpuPage : UserControl
             GpuLive.ItemsSource = null;
             NoLiveText.Visibility = Visibility.Visible;
         }
-        GpuExtras.ItemsSource = g.LiveExtras();
+        var extras = g.LiveExtras();
+        GpuExtras.ItemsSource = extras;
+        GpuExtras.Visibility = extras is System.Collections.ICollection c && c.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateLiveEmpty(ListCollectionView? live = null)
@@ -94,7 +97,9 @@ public partial class GpuPage : UserControl
     public void UpdateLive()
     {
         if (_gpu == null || !IsVisible) return;
-        GpuExtras.ItemsSource = _gpu.LiveExtras();
+        var extras = _gpu.LiveExtras();
+        GpuExtras.ItemsSource = extras;
+        GpuExtras.Visibility = extras is System.Collections.ICollection c && c.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         UpdateLiveEmpty();
     }
 }
