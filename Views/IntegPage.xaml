@@ -12,7 +12,8 @@
                                 <TextBlock Text="Iluminação e efeitos do PC &#183; Corsair iCUE, OpenRGB (MSI, Gigabyte, ASUS...) e Razer Chroma (em teste)" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                             </StackPanel>
                             <Button x:Name="BtnLightConnect" Style="{StaticResource OutlineButton}" Content="CONECTAR TUDO" Padding="20,9"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnLightConnect_Click"/>
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnLightConnect_Click"
+                                    auto:AutomationProperties.Name="Conectar todas as integrações de iluminação"/>
                         </Grid>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
@@ -20,9 +21,10 @@
                                 <TextBlock Text="INTEGRAÇÕES" Style="{StaticResource Label}"/>
 
                                 <TextBlock Text="Corsair iCUE / iCUE LINK" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,2"/>
-                                <TextBlock x:Name="LightStatus" Text="Aguardando…" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock x:Name="LightStatus" Text="Aguardando conexão..." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Status da integração Corsair iCUE"/>
                                 <Button x:Name="BtnLightSdk" Style="{StaticResource OutlineButton}" Content="BAIXAR O SDK DA CORSAIR" Visibility="Collapsed"
-                                        HorizontalAlignment="Left" Padding="20,9" Margin="0,10,0,0" Click="BtnLightSdk_Click"/>
+                                        HorizontalAlignment="Left" Padding="20,9" Margin="0,10,0,0" Click="BtnLightSdk_Click"
+                                        auto:AutomationProperties.Name="Baixar SDK da Corsair"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
                                     Requer o iCUE aberto com o SDK ativado nas configurações (manual, dentro do iCUE). A DLL do SDK é baixada pelo botão acima.
                                 </TextBlock>
@@ -30,9 +32,10 @@
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
                                     <StackPanel>
                                         <TextBlock Text="OpenRGB &#183; MSI Mystic Light, Gigabyte RGB Fusion, ASUS Aura, RAM, Razer, Logitech e outras" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"/>
-                                        <TextBlock x:Name="OrgbStatus" Text="Aguardando…" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                                        <TextBlock x:Name="OrgbStatus" Text="Aguardando conexão..." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Status da integração OpenRGB"/>
                                         <Button x:Name="BtnOrgbOpen" Style="{StaticResource OutlineButton}" Content="ABRIR O OPENRGB"
-                                                HorizontalAlignment="Left" Padding="20,9" Margin="0,10,0,0" Click="BtnOrgbOpen_Click"/>
+                                                HorizontalAlignment="Left" Padding="20,9" Margin="0,10,0,0" Click="BtnOrgbOpen_Click"
+                                                auto:AutomationProperties.Name="Abrir OpenRGB"/>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
                                             A MSI, a Gigabyte e a ASUS não oferecem SDK público; o OpenRGB (gratuito, openrgb.org) conversa com os controladores delas.
                                             Ele precisa estar aberto com o servidor SDK ligado, e o MSI Center, o Armoury Crate e o RGB Fusion devem estar fechados.
@@ -43,7 +46,7 @@
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
                                     <StackPanel>
                                         <TextBlock Text="Razer Chroma" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                        <TextBlock x:Name="RazerStatus" Text="Aguardando…" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                                        <TextBlock x:Name="RazerStatus" Text="Aguardando conexão..." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Status da integração Razer Chroma"/>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
                                             Requer o Razer Synapse instalado e aberto. Controla cada categoria (teclado, mouse, headset...) com uma cor só.
                                         </TextBlock>
@@ -55,8 +58,8 @@
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="DISPOSITIVOS" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="LightDevicesHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                <ItemsControl x:Name="LightDevices">
+                                <TextBlock x:Name="LightDevicesHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status dos dispositivos de iluminação"/>
+                                <ItemsControl x:Name="LightDevices" auto:AutomationProperties.Name="Dispositivos de iluminação">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
@@ -79,8 +82,9 @@
                             <StackPanel>
                                 <TextBlock Text="PERIFÉRICOS DETECTADOS" Style="{StaticResource Label}"/>
                                 <TextBlock x:Name="PeriphHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                           Text="Detectando mouse, teclado, headset e outros periféricos conectados..."/>
-                                <ItemsControl x:Name="PeriphList">
+                                           Text="Detectando mouse, teclado, headset e outros periféricos conectados..."
+                                           auto:AutomationProperties.Name="Status da detecção de periféricos"/>
+                                <ItemsControl x:Name="PeriphList" auto:AutomationProperties.Name="Periféricos detectados">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
@@ -94,7 +98,8 @@
                                                         <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                                     </StackPanel>
                                                     <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="10"
-                                                            Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center"/>
+                                                            Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center"
+                                                            auto:AutomationProperties.Name="{Binding Name, StringFormat=Abrir suporte de {0}}"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -107,13 +112,13 @@
                             <StackPanel>
                                 <TextBlock Text="EFEITO" Style="{StaticResource Label}"/>
                                 <WrapPanel x:Name="LightFxPanel" Margin="0,4,0,12">
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Cor fixa" Tag="static" IsChecked="True" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Respiração" Tag="breath" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Arco-íris" Tag="rainbow" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Temperatura da CPU" Tag="cpu" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Temperatura da GPU" Tag="gpu" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Carga da CPU" Tag="load" Checked="LightFx_Checked"/>
-                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Apagar" Tag="off" Checked="LightFx_Checked"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Cor fixa" Tag="static" IsChecked="True" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito cor fixa"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Respiração" Tag="breath" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito respiração"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Arco-íris" Tag="rainbow" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito arco-íris"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Temperatura da CPU" Tag="cpu" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito temperatura da CPU"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Temperatura da GPU" Tag="gpu" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito temperatura da GPU"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Carga da CPU" Tag="load" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito carga da CPU"/>
+                                    <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Apagar" Tag="off" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito apagar luzes"/>
                                 </WrapPanel>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,16">
                                     Temperatura e carga mudam a cor sozinhas (azul = frio/ocioso, verde, amarelo, vermelho = quente/carga alta).
@@ -148,14 +153,16 @@
                                 <Slider x:Name="LightSpeed" Minimum="1" Maximum="10" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="LightColor_Changed"
                                         auto:AutomationProperties.Name="Velocidade da animação, de 1 a 10"/>
 
-                                <CheckBox x:Name="LightExclusive" Content="Controle exclusivo (Corsair: se não mudar nada, desmarque e tente de novo)" IsChecked="True" Margin="0,16,0,0"/>
+                                <CheckBox x:Name="LightExclusive" Content="Controle exclusivo (Corsair: se não mudar nada, desmarque e tente de novo)" IsChecked="True" Margin="0,16,0,0"
+                                          auto:AutomationProperties.Name="Controle exclusivo para iluminação Corsair"/>
 
                                 <WrapPanel Margin="0,14,0,0">
                                     <Button x:Name="BtnLightRun" Style="{StaticResource PrimaryButton}" Content="ATIVAR CONTROLE"
-                                            Padding="24,10" Margin="0,0,14,0" Click="BtnLightRun_Click"/>
-                                    <TextBlock x:Name="LightLive" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" FontFamily="{StaticResource Mono}"/>
+                                            Padding="24,10" Margin="0,0,14,0" Click="BtnLightRun_Click"
+                                            auto:AutomationProperties.Name="Ativar controle de iluminação"/>
+                                    <TextBlock x:Name="LightLive" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" FontFamily="{StaticResource Mono}" auto:AutomationProperties.Name="Status ao vivo do efeito"/>
                                 </WrapPanel>
-                                <TextBlock x:Name="LightRunHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <TextBlock x:Name="LightRunHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0" auto:AutomationProperties.Name="Status do controle de iluminação"/>
                             </StackPanel>
                         </Border>
 

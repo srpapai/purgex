@@ -89,7 +89,9 @@ public partial class IntegPage : UserControl
         _lightTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
         _lightTimer.Tick += LightTick;
         LightColor_Changed(null, null!);
-        BtnOrgbOpen.Content = FindOpenRgb() != null ? "ABRIR O OPENRGB" : "BAIXAR O OPENRGB";
+        bool hasOrgb = FindOpenRgb() != null;
+        BtnOrgbOpen.Content = hasOrgb ? "ABRIR O OPENRGB" : "BAIXAR O OPENRGB";
+        System.Windows.Automation.AutomationProperties.SetName(BtnOrgbOpen, hasOrgb ? "Abrir OpenRGB" : "Baixar OpenRGB");
         _ = ConnectAllAsync(); // primeira abertura da aba: tenta conectar em tudo
         _ = DetectPeripheralsAsync();
     }
@@ -268,21 +270,32 @@ public partial class IntegPage : UserControl
 
     private async void BtnOrgbOpen_Click(object sender, RoutedEventArgs e)
     {
-        string? exe = await Task.Run(FindOpenRgb);
-        if (exe == null)
-        {
-            try { Process.Start(new ProcessStartInfo("https://openrgb.org/") { UseShellExecute = true }); } catch { }
-            OrgbStatus.Text = "OpenRGB: abri o site openrgb.org no navegador. Baixe, descompacte (pode ser em Downloads ou Documentos), e volte aqui.";
-            return;
-        }
+        if (!BtnOrgbOpen.IsEnabled) return;
+        BtnOrgbOpen.IsEnabled = false;
         try
         {
+            string? exe = await Task.Run(FindOpenRgb);
+            if (exe == null)
+            {
+                try { Process.Start(new ProcessStartInfo("https://openrgb.org/") { UseShellExecute = true }); } catch { }
+                OrgbStatus.Text = "OpenRGB: abri o site openrgb.org no navegador. Baixe, descompacte e volte aqui para conectar.";
+                BtnOrgbOpen.Content = "BAIXAR O OPENRGB";
+                System.Windows.Automation.AutomationProperties.SetName(BtnOrgbOpen, "Baixar OpenRGB");
+                return;
+            }
             Process.Start(new ProcessStartInfo(exe, "--server --startminimized") { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe)! });
-            OrgbStatus.Text = "OpenRGB: abrindo o servidor…";
+            OrgbStatus.Text = "OpenRGB: abrindo o servidor...";
             await Task.Delay(4000);
             await ConnectAllAsync();
         }
-        catch (Exception ex) { OrgbStatus.Text = "OpenRGB: não consegui abrir: " + ex.Message; }
+        catch (Exception ex) { OrgbStatus.Text = "Não foi possível abrir o OpenRGB. (" + ex.Message + ")"; }
+        finally
+        {
+            bool hasOrgb = FindOpenRgb() != null;
+            BtnOrgbOpen.Content = hasOrgb ? "ABRIR O OPENRGB" : "BAIXAR O OPENRGB";
+            System.Windows.Automation.AutomationProperties.SetName(BtnOrgbOpen, hasOrgb ? "Abrir OpenRGB" : "Baixar OpenRGB");
+            BtnOrgbOpen.IsEnabled = true;
+        }
     }
 
     private async void BtnLightSdk_Click(object sender, RoutedEventArgs e)
@@ -340,6 +353,7 @@ public partial class IntegPage : UserControl
         _smoothValue = float.NaN;
         _lightRunning = true;
         BtnLightRun.Content = "DEVOLVER AO ORIGINAL";
+        System.Windows.Automation.AutomationProperties.SetName(BtnLightRun, "Devolver controle de iluminação ao original");
         LightRunHint.Text = problems.Count == 0
             ? $"Controlando {sel.Count} dispositivo(s)."
             : "Controle ativo, mas com avisos: " + string.Join("; ", problems);
@@ -351,6 +365,7 @@ public partial class IntegPage : UserControl
         _lightTimer?.Stop();
         _lightRunning = false;
         BtnLightRun.Content = "ATIVAR CONTROLE";
+        System.Windows.Automation.AutomationProperties.SetName(BtnLightRun, "Ativar controle de iluminação");
         LightLive.Text = "";
         if (!release) return;
         var backends = new HashSet<ILightBackend>();
@@ -359,7 +374,7 @@ public partial class IntegPage : UserControl
             try { v.Device.Backend.Release(v.Device); backends.Add(v.Device.Backend); } catch { }
         }
         foreach (var b in backends) { try { b.EndSession(); } catch { } }
-        LightRunHint.Text = "Controle devolvido: o iCUE, o OpenRGB e o Synapse reassumem as luzes.";
+        LightRunHint.Text = "Controle devolvido: iCUE, OpenRGB e Synapse podem reassumir as luzes.";
     }
 
     private static string? GuessSupportUrl(string name)
@@ -382,7 +397,8 @@ public partial class IntegPage : UserControl
     {
         if (sender is FrameworkElement fe && fe.Tag is string url && !string.IsNullOrWhiteSpace(url))
         {
-            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { PeriphHint.Text = "Não foi possível abrir o link de suporte. Tente novamente."; }
         }
     }
 
@@ -436,7 +452,7 @@ public partial class IntegPage : UserControl
         }
         catch (Exception ex)
         {
-            Dispatcher.Invoke(() => PeriphHint.Text = "Não foi possível detectar periféricos: " + ex.Message);
+            Dispatcher.Invoke(() => PeriphHint.Text = "Não foi possível detectar periféricos agora. (" + ex.Message + ")");
         }
     }
 
