@@ -121,7 +121,7 @@ public partial class MakerDrvPage : UserControl
         {
             MakerBusy(true, $"Instalando o driver do {c.Name}…");
             try { results.Add(await MakerDrivers.InstallBundledAsync(c)); }
-            catch (Exception ex) { results.Add($"{c.Name}: falhou ({ex.Message})"); }
+            catch (Exception ex) { results.Add($"{c.Name}: não foi possível instalar ({ex.Message})"); }
         }
         await Task.Delay(1000);
         RefreshDevices();
