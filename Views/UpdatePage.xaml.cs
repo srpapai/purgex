@@ -263,7 +263,7 @@ public partial class UpdatePage : UserControl
         {
             _localPackage = null;
             BtnLocalInstall.IsEnabled = false;
-            UpdLocalStatus.Text = "Falha ao procurar pacote local: " + ex.Message;
+            UpdLocalStatus.Text = "Não foi possível procurar o pacote local. (" + ex.Message + ")";
         }
         finally
         {

@@ -189,7 +189,7 @@ public partial class IntegPage : UserControl
                 ? "Conectado ao iCUE, mas nenhum dispositivo foi listado. Confira se o iCUE LINK System Hub aparece no iCUE."
                 : $"Conectado ao iCUE \u00B7 {devs.Count} dispositivo(s), {devs.Sum(d => d.LedCount)} LEDs.";
         }
-        catch (Exception ex) { LightStatus.Text = "Falhou: " + ex.Message; }
+        catch (Exception ex) { LightStatus.Text = "Não foi possível conectar à iluminação. (" + ex.Message + ")"; }
     }
 
     private async Task ConnectOrgbAsync()

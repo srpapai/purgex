@@ -141,7 +141,7 @@ public partial class CleanPage : UserControl
             MaintProgress.Text = "cancelado";
             AddEvent("!", "PURGEX", "Manutenção", $"{title}: cancelado");
         }
-        catch (Exception ex) { AppendMaint($"\nFalhou: {ex.Message}\n"); MaintProgress.Text = "falhou"; }
+        catch (Exception ex) { AppendMaint($"\nNão foi possível concluir a manutenção. ({ex.Message})\n"); MaintProgress.Text = "erro"; }
         finally
         {
             _maintCts?.Dispose();
@@ -279,7 +279,7 @@ public partial class CleanPage : UserControl
             RunCmdQuiet("ipconfig /flushdns");
             QuickCleanStatus.Text = "Cache de DNS limpo.";
         }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível limpar o cache de DNS. (" + ex.Message + ")"; }
     }
 
     private void BtnClearClipboard_Click(object sender, RoutedEventArgs e)
@@ -289,7 +289,7 @@ public partial class CleanPage : UserControl
             System.Windows.Clipboard.Clear();
             QuickCleanStatus.Text = "Área de transferência limpa.";
         }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível limpar a área de transferência. (" + ex.Message + ")"; }
     }
 
     private void BtnRestartExplorer_Click(object sender, RoutedEventArgs e)
@@ -303,7 +303,7 @@ public partial class CleanPage : UserControl
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
             QuickCleanStatus.Text = "Explorer reiniciado.";
         }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível reiniciar o Explorer. (" + ex.Message + ")"; }
     }
 
     private void BtnEmptyRecycle_Click(object sender, RoutedEventArgs e)
@@ -317,14 +317,14 @@ public partial class CleanPage : UserControl
             long freeAfter = ReadyFreeBytes();
             QuickCleanStatus.Text = error == null
                 ? $"Lixeira esvaziada. {DiskDelta(freeBefore, freeAfter)}"
-                : $"Falhou: {error}";
+                : "Não foi possível esvaziar a lixeira. (" + error + ")";
             ChangeJournal.Record(Settings, "Cleanup", "Esvaziar lixeira",
-                error == null ? "Arquivos excluídos definitivamente" : "Falhou: " + error);
+                error == null ? "Arquivos excluídos definitivamente" : "Não foi possível esvaziar: " + error);
             if (error != null) AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", error);
         }
         catch (Exception ex)
         {
-            QuickCleanStatus.Text = $"Falhou: {ex.Message}";
+            QuickCleanStatus.Text = "Não foi possível esvaziar a lixeira. (" + ex.Message + ")";
             AddEvent("!", "PURGEX LIMPEZA", "Esvaziar lixeira", ex.Message);
         }
     }
@@ -341,7 +341,7 @@ public partial class CleanPage : UserControl
             long freeAfter = ReadyFreeBytes();
             QuickCleanStatus.Text = $"Pontos de restauração antigos removidos. {DiskDelta(freeBefore, freeAfter)}";
         }
-        catch (Exception ex) { QuickCleanStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível remover os pontos de restauração. (" + ex.Message + ")"; }
     }
 
     /// <summary>Soma o espaco livre das unidades prontas: leitura pura, sem gravar nada.</summary>

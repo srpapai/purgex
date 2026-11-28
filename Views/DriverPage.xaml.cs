@@ -79,7 +79,7 @@ public partial class DriverPage : UserControl
             DrvGpus.ItemsSource = _gpus;
             SetStatus($"Pronto às {DateTime.Now:HH:mm:ss}.", 1);
         }
-        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        catch (Exception ex) { SetStatus("Não foi possível buscar drivers. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
     }
 
@@ -122,7 +122,7 @@ public partial class DriverPage : UserControl
             string r = await DriverManager.DownloadAndLaunchAsync(g, (t, f) => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, f))), _cts.Token);
             SetStatus(r, 1);
         }
-        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        catch (Exception ex) { SetStatus("Não foi possível baixar/abrir o instalador. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
     }
 
@@ -139,7 +139,7 @@ public partial class DriverPage : UserControl
                 : string.Join("\n", _wu.Select(w => "• " + w.Title + (w.SizeBytes > 0 ? $" ({w.SizeBytes / 1048576.0:F0} MB)" : "")));
             SetStatus($"{_wu.Count} driver(s) encontrados.", 1);
         }
-        catch (Exception ex) { DrvWuList.Text = "Falhou: " + ex.Message; SetStatus("Falhou: " + ex.Message, 0); }
+        catch (Exception ex) { DrvWuList.Text = "Não foi possível procurar drivers. (" + ex.Message + ")"; SetStatus("Não foi possível procurar drivers no Windows Update. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
     }
 
@@ -156,7 +156,7 @@ public partial class DriverPage : UserControl
             _wu = new();
             DrvWuList.Text = r;
         }
-        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        catch (Exception ex) { SetStatus("Não foi possível instalar os drivers do Windows Update. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
     }
 
@@ -170,7 +170,7 @@ public partial class DriverPage : UserControl
             string r = await DriverManager.BackupAsync(t => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, 0.5))), _cts.Token);
             SetStatus(r, 1);
         }
-        catch (Exception ex) { SetStatus("Falhou: " + ex.Message, 0); }
+        catch (Exception ex) { SetStatus("Não foi possível fazer o backup dos drivers. (" + ex.Message + ")", 0); }
         finally { Busy(false); }
     }
 

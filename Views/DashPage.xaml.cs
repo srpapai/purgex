@@ -159,7 +159,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         catch (Exception ex)
         {
-            BeginnerStatus.Text = "Falha ao exportar relatório: " + ex.Message;
+            BeginnerStatus.Text = "Não foi possível exportar o relatório. (" + ex.Message + ")";
         }
     }
 
@@ -360,7 +360,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             System.IO.File.WriteAllText(dlg.FileName, json);
             BeginnerStatus.Text = "Perfil exportado.";
         }
-        catch (Exception ex) { BeginnerStatus.Text = "Falha ao exportar: " + ex.Message; }
+        catch (Exception ex) { BeginnerStatus.Text = "Não foi possível exportar o perfil. (" + ex.Message + ")"; }
     }
 
     private void BtnImportProfile_Click(object sender, RoutedEventArgs e)
@@ -385,7 +385,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateProfileSummary("custom");
             BeginnerStatus.Text = $"Meu perfil importado com {ids.Count} ajustes.";
         }
-        catch (Exception ex) { BeginnerStatus.Text = "Falha ao importar: " + ex.Message; }
+        catch (Exception ex) { BeginnerStatus.Text = "Não foi possível importar o perfil. (" + ex.Message + ")"; }
     }
 
     private sealed record ProfileCompareRow(string Perfil, int Ajustes, int Reinicio, string Impacto, string NaoMexem, string Destaques);
@@ -433,7 +433,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             };
             win.ShowDialog();
         }
-        catch (Exception ex) { BeginnerStatus.Text = "Falha ao comparar perfis: " + ex.Message; }
+        catch (Exception ex) { BeginnerStatus.Text = "Não foi possível comparar os perfis. (" + ex.Message + ")"; }
     }
 
     private static readonly (string Id, string Label)[] QuickActionCatalog =
@@ -470,7 +470,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         switch (id)
         {
             case "cleanram":
-                try { var r = Optimizer.CleanMemory(); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Falha: " + ex.Message; }
+                try { var r = Optimizer.CleanMemory(); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Não foi possível liberar a RAM. (" + ex.Message + ")"; }
                 break;
             case "profile_games":
                 _selectedProfileId = "games";

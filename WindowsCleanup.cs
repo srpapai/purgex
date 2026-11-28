@@ -144,7 +144,7 @@ public static class WindowsCleanup
             catch (Exception ex)
             {
                 errors++;
-                it.Status = $"Falhou: {ex.Message}";
+                it.Status = "Não foi possível concluir: " + ex.Message;
                 messages.Add($"{it.Title}: {it.Status}");
             }
             finally { it.IsBusy = false; }

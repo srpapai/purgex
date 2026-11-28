@@ -476,7 +476,7 @@ public partial class OptimizePage : UserControl
         }
         catch (Exception ex)
         {
-            HistoryStatus.Text = $"Falhou: {ex.Message}";
+            HistoryStatus.Text = "Não foi possível desfazer a ação. (" + ex.Message + ")";
             AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
         }
     }
@@ -523,7 +523,7 @@ public partial class OptimizePage : UserControl
             if (SnapshotNameBox != null) SnapshotNameBox.Text = "";
             HistoryStatus.Text = $"Snapshot '{name}' criado com {states.Count} ajustes.";
         }
-        catch (Exception ex) { HistoryStatus.Text = "Falha ao criar snapshot: " + ex.Message; }
+        catch (Exception ex) { HistoryStatus.Text = "Não foi possível criar o snapshot. (" + ex.Message + ")"; }
     }
 
     private void BtnRestoreSnapshot_Click(object sender, RoutedEventArgs e)
@@ -552,7 +552,7 @@ public partial class OptimizePage : UserControl
             HistoryStatus.Text = failed.Count == 0 ? $"Snapshot '{snap.Name}' restaurado." : $"Snapshot restaurado parcialmente: {string.Join(" | ", failed)}";
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Snapshot", $"Restaurado: {snap.Name}");
         }
-        catch (Exception ex) { HistoryStatus.Text = "Falha ao restaurar snapshot: " + ex.Message; }
+        catch (Exception ex) { HistoryStatus.Text = "Não foi possível restaurar o snapshot. (" + ex.Message + ")"; }
     }
 
     private void BtnDeleteSnapshot_Click(object sender, RoutedEventArgs e)
@@ -601,7 +601,7 @@ public partial class OptimizePage : UserControl
         }
         catch (Exception ex)
         {
-            string status = $"Falhou: {ex.Message}";
+            string status = "Não foi possível desfazer a ação. (" + ex.Message + ")";
             HistoryStatus.Text = status;
             AddEvent("!", "PURGEX", "Desfazer ação", ex.Message);
             return status;
@@ -632,7 +632,7 @@ public partial class OptimizePage : UserControl
             {
                 string msg = $"{t.Title}: {ex.Message}";
                 failed.Add(msg);
-                t.Status = "Falhou: " + ex.Message;
+                t.Status = "Não foi possível aplicar: " + ex.Message;
             }
         }
         if (actionName != null && Settings.ActionHistory.Count > 0)
@@ -727,7 +727,7 @@ public partial class OptimizePage : UserControl
             ReportFailures(failed, PresetStatus, "\"Máximo desempenho\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Máximo desempenho");
         }
-        catch (Exception ex) { PresetStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { PresetStatus.Text = "Não foi possível aplicar o preset. (" + ex.Message + ")"; }
     }
 
     private void BtnBattery_Click(object sender, RoutedEventArgs e)
@@ -744,7 +744,7 @@ public partial class OptimizePage : UserControl
             ReportFailures(failed, PresetStatus, "\"Economia de bateria\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Economia de bateria");
         }
-        catch (Exception ex) { PresetStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { PresetStatus.Text = "Não foi possível aplicar o preset. (" + ex.Message + ")"; }
     }
 
     private async void BtnGameOpt_Click(object sender, RoutedEventArgs e)
@@ -773,7 +773,7 @@ public partial class OptimizePage : UserControl
             bool allOk = failed.Count == 0 && closed.NotClosed.Count == 0 && string.IsNullOrWhiteSpace(mem.StandbyError);
             AddEvent(allOk ? "?" : "!", "PURGEX", "Otimizar para jogos", GameOptStatus.Text);
         }
-        catch (Exception ex) { GameOptStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { GameOptStatus.Text = "Não foi possível otimizar para jogos. (" + ex.Message + ")"; }
         finally
         {
             BtnGameOpt.IsEnabled = true;
@@ -848,7 +848,7 @@ public partial class OptimizePage : UserControl
         catch (Exception ex)
         {
             t.Refresh();
-            t.Status = $"Falhou: {ex.Message}";
+            t.Status = "Não foi possível aplicar: " + ex.Message;
         }
         box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
     }

@@ -431,7 +431,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             System.IO.File.WriteAllText(dlg.FileName, json);
             OvStatus.Text = "Perfis de overlay exportados.";
         }
-        catch (Exception ex) { OvStatus.Text = "Falha ao exportar: " + ex.Message; }
+        catch (Exception ex) { OvStatus.Text = "Não foi possível exportar os perfis. (" + ex.Message + ")"; }
     }
 
     private void BtnImportOverlayProfiles_Click(object sender, RoutedEventArgs e)
@@ -449,7 +449,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             OvStatus.Text = $"Perfis importados: {imported.Count}.";
             UpdateProfileStatus();
         }
-        catch (Exception ex) { OvStatus.Text = "Falha ao importar: " + ex.Message; }
+        catch (Exception ex) { OvStatus.Text = "Não foi possível importar os perfis. (" + ex.Message + ")"; }
     }
 
     public void Shutdown()

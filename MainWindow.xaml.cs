@@ -1230,7 +1230,7 @@ public partial class MainWindow : Window
                         Toast("Relatório exportado", "Diagnóstico sanitizado salvo.", "\uE8C8");
                     }
                 }
-                catch (Exception ex) { Toast("Falha ao exportar", ex.Message, "\uE7BA"); }
+                catch (Exception ex) { Toast("Não foi possível exportar", ex.Message, "\uE7BA"); }
                 return;
             case "__cleanram__":
                 try
@@ -1238,7 +1238,7 @@ public partial class MainWindow : Window
                     var r = Optimizer.CleanMemory();
                     Toast("Limpeza de RAM", $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos.", "\uE964");
                 }
-                catch (Exception ex) { Toast("Falha ao limpar RAM", ex.Message, "\uE7BA"); }
+                catch (Exception ex) { Toast("Não foi possível limpar a RAM", ex.Message, "\uE7BA"); }
                 return;
             case "__undo__":
                 PageOptimize.UndoLastAction();

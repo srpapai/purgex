@@ -87,7 +87,7 @@ public partial class MakerDrvPage : UserControl
         if (!RequireAdmin()) return;
         MakerBusy(true, $"Reinstalando {row.Name}…");
         try { MakerStatus.Text = await MakerDrivers.ReinstallAsync(row.Device); }
-        catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MakerStatus.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
         await Task.Delay(1500); // dá tempo do Windows terminar a instalação antes de reler
         RefreshDevices();
         MakerBusy(false);
@@ -145,7 +145,7 @@ public partial class MakerDrvPage : UserControl
             MakerStatus.Text = await MakerDrivers.RemovePackageAsync(p);
             ChangeJournal.Record(Settings, "Driver", p.Title, p.PublishedName, "MakerDrivers");
         }
-        catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MakerStatus.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
         await Task.Delay(1000);
         RefreshDevices();
         await RefreshPackagesAsync();
@@ -160,7 +160,7 @@ public partial class MakerDrvPage : UserControl
         if (r != MessageBoxResult.Yes) return;
         MakerBusy(true, "Restaurando drivers…");
         try { MakerStatus.Text = await MakerDrivers.RestoreBackupsAsync(); }
-        catch (Exception ex) { MakerStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MakerStatus.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
         RefreshDevices();
         await RefreshPackagesAsync();
         MakerBusy(false);
@@ -189,7 +189,7 @@ public partial class MakerDrvPage : UserControl
             // "upgrade" sem versão nova responde com o código de "nada para atualizar"
             MakerIdeResult.Text = installed && ok && msg != "Instalado." ? "A IDE já está na versão mais recente." : msg;
         }
-        catch (Exception ex) { MakerIdeResult.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MakerIdeResult.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
         RefreshMakerIde();
         MakerBusy(false);
     }
@@ -213,6 +213,6 @@ public partial class MakerDrvPage : UserControl
     {
         if (MakerDrivers.IdeRunning) { MakerIdeResult.Text = "Feche a Arduino IDE antes de limpar o cache."; return; }
         try { MakerIdeResult.Text = MakerDrivers.ClearIdeCache(); }
-        catch (Exception ex) { MakerIdeResult.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MakerIdeResult.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
     }
 }

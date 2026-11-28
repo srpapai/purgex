@@ -104,7 +104,7 @@ public partial class MakerPortsPage : UserControl
                 string.Join(", ", freed.Select(n => $"COM{n}")), "ComDbBackup", binaryBackup: old);
             UsbResult.Text = $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}. Plugue a placa de novo para ela pegar um número baixo.";
         }
-        catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { UsbResult.Text = "Não foi possível liberar os números COM. (" + ex.Message + ")"; }
         ScanUsb();
     }
 
@@ -119,7 +119,7 @@ public partial class MakerPortsPage : UserControl
             ChangeJournal.Record(Settings, "ComDb", "Desfazer liberação de COM", "Reservas originais devolvidas");
             UsbResult.Text = "Reservas de números COM restauradas para como estavam.";
         }
-        catch (Exception ex) { UsbResult.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { UsbResult.Text = "Não foi possível liberar os números COM. (" + ex.Message + ")"; }
         ScanUsb();
     }
 }

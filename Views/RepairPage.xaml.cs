@@ -321,7 +321,7 @@ public partial class RepairPage : UserControl
         }
         catch (Exception ex)
         {
-            SetStatus($"Falhou: {ex.Message}");
+            SetStatus("Não foi possível concluir o reparo. (" + ex.Message + ")");
             AppendLog($"{DateTime.Now:HH:mm:ss}  FALHA  {ex.Message}");
         }
         finally

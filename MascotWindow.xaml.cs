@@ -911,7 +911,7 @@ public partial class MascotWindow : Window
             AppendChat("Krats", "Resumo exportado: " + file);
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true }); } catch { }
         }
-        catch (Exception ex) { AppendChat("Krats", "Falha ao exportar: " + ex.Message); }
+        catch (Exception ex) { AppendChat("Krats", "Não foi possível exportar: " + ex.Message); }
     }
 
     private void BtnSkin_Click(object sender, RoutedEventArgs e)
@@ -924,7 +924,7 @@ public partial class MascotWindow : Window
             AppendChat("Krats", "Adicione PNGs: idle_001.png, alert_001.png, happy_001.png, thinking_001.png (sequências suportadas).");
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dir) { UseShellExecute = true });
         }
-        catch (Exception ex) { AppendChat("Krats", "Falha ao abrir pasta de skin: " + ex.Message); }
+        catch (Exception ex) { AppendChat("Krats", "Não foi possível abrir a pasta de skin: " + ex.Message); }
     }
 
     private void BtnPresentation_Click(object sender, RoutedEventArgs e)

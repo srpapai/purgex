@@ -73,7 +73,7 @@ public partial class StartupPage : UserControl
             StartupManager.SetEnabled(item, turnOn);
             StartupResult.Text = $"{item.Name}: {(turnOn ? "ativado" : "desativado")}. Vale na próxima inicialização do Windows.";
         }
-        catch (Exception ex) { StartupResult.Text = $"{item.Name}: falhou ({ex.Message})."; }
+        catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível alterar. ({ex.Message})"; }
         Scan();
     }
 
@@ -94,7 +94,7 @@ public partial class StartupPage : UserControl
             ChangeJournal.Record(Settings, "Startup", item.Name, item.Command, "StartupRemoved");
             StartupResult.Text = $"{item.Name} removido da inicialização.";
         }
-        catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover ({ex.Message})."; }
+        catch (Exception ex) { StartupResult.Text = $"{item.Name}: não foi possível remover. ({ex.Message})"; }
         Scan();
     }
 

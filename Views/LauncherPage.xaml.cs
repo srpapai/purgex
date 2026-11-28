@@ -80,7 +80,7 @@ public partial class LauncherPage : UserControl
                 ? "Nenhum jogo encontrado. Use + ADICIONAR .EXE para incluir um à mão."
                 : $"{_libGames.Count} jogos \u00B7 {string.Join(" \u00B7 ", byStore)}";
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             LGameCount.Text = "Não foi possível procurar seus jogos. Tente novamente.";
             UpdateNoGamesText(_libGames.Count, LGameSearch?.Text.Trim().Length > 0);

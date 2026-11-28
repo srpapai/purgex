@@ -215,7 +215,7 @@ public static class GameLauncher
             status($"{g.Name} encerrado. Ajustes temporários desfeitos.");
         }
         catch (OperationCanceledException) { status("Acompanhamento cancelado."); }
-        catch (Exception ex) { status("Falhou: " + ex.Message); }
+        catch (Exception ex) { status("Não foi possível iniciar o jogo. (" + ex.Message + ")"); }
         finally
         {
             if (oldPlan != null) { try { PowerCfg($"/setactive {oldPlan}"); } catch { } }

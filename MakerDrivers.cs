@@ -191,7 +191,7 @@ public static class MakerDrivers
     public static async Task<string> RestoreBackupsAsync()
     {
         var (c, o) = await RunAsync("pnputil.exe", $"/add-driver \"{Path.Combine(BackupFolder, "*.inf")}\" /subdirs /install");
-        return c is 0 or 3010 ? "Drivers restaurados." + (c == 3010 ? " Reinicie o PC para finalizar." : "") : $"Falhou: {LastLine(o)}";
+        return c is 0 or 3010 ? "Drivers restaurados." + (c == 3010 ? " Reinicie o PC para finalizar." : "") : "Não foi possível restaurar: " + LastLine(o);
     }
 
     // ------------------------------------------------------------------ drivers oficiais embutidos no .exe

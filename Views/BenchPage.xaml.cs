@@ -284,7 +284,7 @@ public void Init()
 
         if (r == null)
         {
-            GbStatus.Text = bench.Cancelled ? "Cancelado" : $"Falhou: {bench.Error}";
+            GbStatus.Text = bench.Cancelled ? "Cancelado" : "Não foi possível concluir o teste. (" + bench.Error + ")";
             return;
         }
         GbStatus.Text = $"Concluído \u00B7 {r.Adapter}";
@@ -410,7 +410,7 @@ public void Init()
                             $"{lat:0} ns \u00B7 {bw.Read:0} GB/s \u00B7 mapa {load.MapLoadSeconds:0.00} s");
         }
         catch (OperationCanceledException) { MemStatus.Text = "Cancelado (arquivos de teste apagados)"; }
-        catch (Exception ex) { MemStatus.Text = $"Falhou: {ex.Message}"; }
+        catch (Exception ex) { MemStatus.Text = "Não foi possível concluir o teste de memória. (" + ex.Message + ")"; }
         finally
         {
             timer.Stop();
@@ -486,7 +486,7 @@ public void Init()
 
         if (r == null)
         {
-            RtStatus.Text = bench.Cancelled ? "Cancelado" : $"Falhou: {bench.Error}";
+            RtStatus.Text = bench.Cancelled ? "Cancelado" : "Não foi possível concluir o teste de Ray Tracing. (" + bench.Error + ")";
             return;
         }
         string driver = await Task.Run(() => DriverVersionOf(r.Adapter));
@@ -596,7 +596,7 @@ public void Init()
         catch (Exception ex)
         {
             var inner = (ex as AggregateException)?.InnerException ?? ex;
-            DiskStatus.Text = $"Falhou: {inner.Message}";
+            DiskStatus.Text = "Não foi possível concluir o teste de disco. (" + inner.Message + ")";
         }
         finally
         {
@@ -659,7 +659,7 @@ public void Init()
         catch (Exception ex)
         {
             var inner = (ex as AggregateException)?.InnerException ?? ex;
-            DiskStatus.Text = $"Falhou: {inner.Message}";
+            DiskStatus.Text = "Não foi possível concluir o teste de disco. (" + inner.Message + ")";
         }
         finally
         {
