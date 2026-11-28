@@ -19,6 +19,21 @@ public partial class GpuPage : UserControl
     public void SetGpus(IReadOnlyList<GpuInfo> gpus)
     {
         GpuChips.Children.Clear();
+        if (gpus.Count == 0)
+        {
+            _gpu = null;
+            GpuName.Text = "Nenhuma placa de vídeo detectada";
+            GpuSubtitle.Text = "Verifique se os drivers da GPU estão instalados.";
+            GpuVendor.Text = "";
+            GpuSections.ItemsSource = null;
+            GpuLive.ItemsSource = null;
+            GpuExtras.ItemsSource = null;
+            NoSpecsText.Visibility = Visibility.Visible;
+            NoLiveText.Visibility = Visibility.Visible;
+            GpuStatus.Text = "Não foi possível detectar uma placa de vídeo.";
+            return;
+        }
+
         for (int i = 0; i < gpus.Count && gpus.Count > 1; i++)
         {
             var g = gpus[i];
@@ -27,12 +42,16 @@ public partial class GpuPage : UserControl
                 Content = g.Name,
                 GroupName = "Gpu",
                 Style = (Style)FindResource("Chip"),
-                IsChecked = i == 0
+                IsChecked = i == 0,
+                ToolTip = g.Name
             };
             chip.Checked += (_, _) => ShowGpu(g);
             GpuChips.Children.Add(chip);
         }
-        if (gpus.Count > 0) ShowGpu(gpus[0]);
+        ShowGpu(gpus[0]);
+        GpuStatus.Text = gpus.Count > 1
+            ? $"{gpus.Count} placas de vídeo detectadas. Selecione uma acima."
+            : "Veja os detalhes da sua placa de vídeo e as leituras ao vivo";
     }
 
     private void ShowGpu(GpuInfo g)
@@ -42,6 +61,7 @@ public partial class GpuPage : UserControl
         GpuSubtitle.Text = g.Subtitle;
         GpuVendor.Text = g.Vendor;
         GpuSections.ItemsSource = g.Sections;
+        NoSpecsText.Visibility = g.Sections.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         // Sensores do LibreHardwareMonitor deste hardware, em ordem fixa (clock, temperatura, carga...).
         if (Monitor is not null)
@@ -53,13 +73,28 @@ public partial class GpuPage : UserControl
             live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Order), ListSortDirection.Ascending));
             live.SortDescriptions.Add(new SortDescription(nameof(SensorRow.Name), ListSortDirection.Ascending));
             GpuLive.ItemsSource = live;
+            UpdateLiveEmpty(live);
+        }
+        else
+        {
+            GpuLive.ItemsSource = null;
+            NoLiveText.Visibility = Visibility.Visible;
         }
         GpuExtras.ItemsSource = g.LiveExtras();
+    }
+
+    private void UpdateLiveEmpty(ListCollectionView? live = null)
+    {
+        live ??= GpuLive.ItemsSource as ListCollectionView;
+        bool has = live != null && !live.IsEmpty;
+        NoLiveText.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Chamado pelo timer da janela para atualizar os extras da GPU selecionada.</summary>
     public void UpdateLive()
     {
-        if (_gpu != null && IsVisible) GpuExtras.ItemsSource = _gpu.LiveExtras();
+        if (_gpu == null || !IsVisible) return;
+        GpuExtras.ItemsSource = _gpu.LiveExtras();
+        UpdateLiveEmpty();
     }
 }

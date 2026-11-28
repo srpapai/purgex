@@ -27,6 +27,7 @@ public partial class DisksPage : UserControl
             var sensors = Monitor.Rows.ToList();
             var cards = await Task.Run(() => DiskHealth.Read(sensors));
             DiskCards.ItemsSource = cards;
+            NoDisksText.Visibility = cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             int bad = cards.Count(c => c.Verdict is DiskVerdict.Warning or DiskVerdict.Critical);
             DiskHealthStatus.Text = cards.Count == 0
                 ? "Nenhum disco encontrado."
