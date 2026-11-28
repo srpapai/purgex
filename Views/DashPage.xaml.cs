@@ -143,13 +143,19 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         {
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
-                FileName = "purgex-relatorio-suporte.txt",
-                Filter = "Texto|*.txt"
+                FileName = "purgex-diagnostico.html",
+                Filter = "HTML|*.html|JSON|*.json|Texto|*.txt"
             };
             if (dlg.ShowDialog() != true) return;
-            string report = SupportReport.Capture(Runtime?.Settings != null ? "Visão geral" : "—");
-            System.IO.File.WriteAllText(dlg.FileName, report, System.Text.Encoding.UTF8);
-            BeginnerStatus.Text = "Relatório de suporte exportado (sanitizado).";
+            string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
+            string content = ext switch
+            {
+                ".json" => SupportReport.CaptureJson("Visão geral"),
+                ".html" or ".htm" => SupportReport.CaptureHtml("Visão geral"),
+                _ => SupportReport.Capture(Runtime?.Settings != null ? "Visão geral" : "—")
+            };
+            System.IO.File.WriteAllText(dlg.FileName, content, System.Text.Encoding.UTF8);
+            BeginnerStatus.Text = "Relatório de diagnóstico exportado (sanitizado).";
         }
         catch (Exception ex)
         {

@@ -1170,11 +1170,18 @@ public partial class MainWindow : Window
             case "__exportreport__":
                 try
                 {
-                    var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "purgex-relatorio-suporte.txt", Filter = "Texto|*.txt" };
+                    var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "purgex-diagnostico.html", Filter = "HTML|*.html|JSON|*.json|Texto|*.txt" };
                     if (dlg.ShowDialog() == true)
                     {
-                        System.IO.File.WriteAllText(dlg.FileName, SupportReport.Capture(_currentPage ?? "—"), System.Text.Encoding.UTF8);
-                        Toast("Relatório exportado", "Relatório sanitizado salvo.", "\uE8C8");
+                        string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
+                        string content = ext switch
+                        {
+                            ".json" => SupportReport.CaptureJson(_currentPage ?? "—"),
+                            ".html" or ".htm" => SupportReport.CaptureHtml(_currentPage ?? "—"),
+                            _ => SupportReport.Capture(_currentPage ?? "—")
+                        };
+                        System.IO.File.WriteAllText(dlg.FileName, content, System.Text.Encoding.UTF8);
+                        Toast("Relatório exportado", "Diagnóstico sanitizado salvo.", "\uE8C8");
                     }
                 }
                 catch (Exception ex) { Toast("Falha ao exportar", ex.Message, "\uE7BA"); }

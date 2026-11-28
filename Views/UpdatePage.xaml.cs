@@ -163,6 +163,8 @@ public partial class UpdatePage : UserControl
                     ? "Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA."
                     : (notes.Length > 2000 ? notes[..2000] + "\n..." : notes);
             }
+            SupportReportContext.LastUpdateTag = Settings.LastUpdateTag ?? "";
+            SupportReportContext.LastUpdateCheckUtc = Settings.LastUpdateCheckUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "";
         }
         finally { _refreshingUpdateUi = false; }
     }

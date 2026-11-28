@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace PurgeX;
@@ -17,6 +18,8 @@ internal static class SupportReportContext
     public static string LastResult { get; set; } = "nenhum nesta sessão";
     public static string HealthSummary { get; set; } = "";
     public static string LastProfileAction { get; set; } = "";
+    public static string LastUpdateTag { get; set; } = "";
+    public static string LastUpdateCheckUtc { get; set; } = "";
 }
 
 /// <summary>
@@ -85,5 +88,51 @@ internal static class SupportReport
         text = Regex.Replace(text, @"\s+", " ").Trim();
 
         return text.Length <= ResultLimit ? text : text[..(ResultLimit - 3)] + "...";
+    }
+
+    public static string CaptureJson(string currentPage)
+    {
+        var obj = BuildDiagnosticObject(currentPage);
+        return JsonSerializer.Serialize(obj, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    public static string CaptureHtml(string currentPage)
+    {
+        var o = BuildDiagnosticObject(currentPage);
+        static string E(string? s) => System.Net.WebUtility.HtmlEncode(s ?? "");
+        var sb = new StringBuilder();
+        sb.AppendLine("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>");
+        sb.AppendLine("<title>PurgeX Diagnóstico</title><style>body{font-family:Segoe UI,Arial,sans-serif;background:#111;color:#eee;margin:24px} .card{background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:14px;margin:0 0 12px} h1{font-size:20px;margin:0 0 12px} h2{font-size:13px;color:#aaa;margin:0 0 8px;text-transform:uppercase} .k{color:#aaa} pre{white-space:pre-wrap;word-break:break-word;margin:0}</style></head><body>");
+        sb.AppendLine("<h1>PurgeX · Diagnóstico (sanitizado)</h1>");
+        void Card(string title, params (string k, string v)[] rows)
+        {
+            sb.AppendLine("<div class='card'><h2>" + E(title) + "</h2>");
+            foreach (var (k, v) in rows) sb.AppendLine("<div><span class='k'>" + E(k) + ":</span> " + E(v) + "</div>");
+            sb.AppendLine("</div>");
+        }
+        Card("App", ("Versão", o.Version), ("Windows", o.Windows), ("Página atual", o.CurrentPage), ("Gerado em", o.GeneratedAt));
+        Card("Estado", ("Saúde do PC", o.HealthSummary), ("Última ação/perfil", o.LastProfileAction), ("Último resultado", o.LastResult), ("Página do último erro", o.LastErrorPage));
+        Card("Atualização", ("Tag conhecida", o.LastUpdateTag), ("Última verificação", o.LastUpdateCheckUtc));
+        sb.AppendLine("<div class='card'><h2>Observação</h2><div>Nada foi enviado; nenhum arquivo foi gravado por esta ação além do export escolhido.</div></div>");
+        sb.AppendLine("</body></html>");
+        return sb.ToString();
+    }
+
+    private sealed record DiagnosticObject(string Version, string Windows, string CurrentPage, string GeneratedAt, string HealthSummary, string LastProfileAction, string LastResult, string LastErrorPage, string LastUpdateTag, string LastUpdateCheckUtc);
+
+    private static DiagnosticObject BuildDiagnosticObject(string currentPage)
+    {
+        string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "desconhecida";
+        return new DiagnosticObject(
+            Short(version, 40),
+            Short(Environment.OSVersion.VersionString, 80),
+            Short(currentPage, 60),
+            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            Short(Sanitize(SupportReportContext.HealthSummary), 120),
+            Short(Sanitize(SupportReportContext.LastProfileAction), 160),
+            Sanitize(SupportReportContext.LastResult),
+            Short(Sanitize(SupportReportContext.LastErrorPage), 60),
+            Short(Sanitize(SupportReportContext.LastUpdateTag ?? ""), 40),
+            Short(Sanitize(SupportReportContext.LastUpdateCheckUtc ?? ""), 40));
     }
 }
