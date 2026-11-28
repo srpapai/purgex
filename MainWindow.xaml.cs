@@ -732,8 +732,26 @@ public partial class MainWindow : Window
         EnsurePage(name);
         foreach (var p in _createdPages.Values.Append(PageDash))
         {
-            Visibility desired = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
-            if (p.Visibility != desired) p.Visibility = desired;
+            bool isTarget = p.Name == name;
+            Visibility desired = isTarget ? Visibility.Visible : Visibility.Collapsed;
+            if (p.Visibility != desired)
+            {
+                p.Visibility = desired;
+                if (isTarget)
+                {
+                    p.BeginAnimation(UIElement.OpacityProperty, null);
+                    p.Opacity = 0;
+                    p.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+                    {
+                        EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+                    });
+                }
+            }
+            else if (isTarget && p.Opacity < 1)
+            {
+                p.BeginAnimation(UIElement.OpacityProperty, null);
+                p.Opacity = 1;
+            }
         }
     }
 
@@ -1211,7 +1229,12 @@ public partial class MainWindow : Window
     private void OpenSearch()
     {
         if (SearchOverlay == null) return;
+        SearchOverlay.Opacity = 0;
         SearchOverlay.Visibility = Visibility.Visible;
+        SearchOverlay.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+        {
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        });
         SearchBox.Text = "";
         FilterSearch("");
         SearchBox.Focus();
@@ -1220,6 +1243,8 @@ public partial class MainWindow : Window
     private void CloseSearch()
     {
         if (SearchOverlay == null) return;
+        SearchOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+        SearchOverlay.Opacity = 1;
         SearchOverlay.Visibility = Visibility.Collapsed;
     }
 

@@ -7,15 +7,32 @@
                     <StackPanel Margin="20,6,24,20">
 
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
-                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,0,0,16">
-                            <StackPanel>
+                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
+                            <Grid>
+                                <Border Height="3" VerticalAlignment="Top" CornerRadius="20,20,0,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#EF4444" Offset="0"/>
+                                            <GradientStop Color="#7F1D1D" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <StackPanel Margin="22,20,22,18">
                                 <Grid>
-                                    <TextBlock x:Name="BeginnerTitle" Text="COMECE AQUI" Style="{StaticResource Label}"
-                                               FontSize="13" Foreground="{DynamicResource Accent}" Margin="0"/>
-                                    <TextBlock x:Name="BeginnerBadge" Text="simples" Style="{StaticResource Label}"
-                                               HorizontalAlignment="Right" Margin="0"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0">
+                                            <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock x:Name="BeginnerTitle" Text="COMECE AQUI" Style="{StaticResource Label}" FontSize="13" Foreground="{DynamicResource Accent}" Margin="0"/>
+                                            <TextBlock Text="Seu PC, mais rápido e seguro" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource AccentSoft}" CornerRadius="10" Padding="10,4">
+                                        <TextBlock x:Name="BeginnerBadge" Text="simples" Style="{StaticResource Label}" Margin="0" Foreground="{DynamicResource Accent}"/>
+                                    </Border>
                                 </Grid>
-                                <TextBlock x:Name="BeginnerIntro" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock x:Name="BeginnerIntro" Margin="0,12,0,0" FontSize="12.5" TextWrapping="Wrap"
                                            Foreground="{DynamicResource Muted}"
                                            Text="Escolha o que você quer melhorar e clique em otimizar. Tudo pode ser desfeito."/>
                                 <TextBlock x:Name="BeginnerStatus" Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap"
@@ -153,6 +170,7 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
+                            </Grid>
                         </Border>
 
                         <!-- Detalhes técnicos opcionais -->
