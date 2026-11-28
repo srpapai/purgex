@@ -14,7 +14,7 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                     <CheckBox x:Name="ChkShowAdvancedOpt" Content="Mostrar opções avançadas" VerticalAlignment="Center" Margin="0,0,12,0"
-                              Foreground="{DynamicResource Muted}" Checked="ChkShowAdvancedOpt_Changed" Unchecked="ChkShowAdvancedOpt_Changed"/>
+                              Foreground="{DynamicResource Muted}" Checked="ChkShowAdvancedOpt_Changed" Unchecked="ChkShowAdvancedOpt_Changed" auto:AutomationProperties.Name="Mostrar opções avançadas"/>
                     <StackPanel x:Name="AdvancedTopButtons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button x:Name="BtnExportTweakReport" Style="{StaticResource OutlineButton}"
                                 Content="Exportar relatório" Padding="10,4" FontSize="11"
@@ -23,7 +23,7 @@
                                 ToolTip="Somente leitura: título, ID, estado atual e valor salvo no backup. Não escreve registry nem altera o backup."/>
                         <Button x:Name="BtnCompact" Style="{StaticResource OutlineButton}" Content="Modo compacto" Padding="10,4" FontSize="11"
                                 Click="BtnCompact_Click"
-                                ToolTip="Mostra menos detalhes para caber mais na tela"/>
+                                ToolTip="Mostra menos detalhes para caber mais na tela" auto:AutomationProperties.Name="Alternar modo compacto"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -37,16 +37,16 @@
                                  auto:AutomationProperties.Name="Buscar ajuste por nome, descrição ou efeito"
                                  TextChanged="TweakSearch_TextChanged" KeyUp="TweakSearch_KeyUp"/>
                         <Button x:Name="BtnClearFilter" Style="{StaticResource OutlineButton}" Content="LIMPAR"
-                                Padding="10,4" FontSize="11" Margin="8,0,0,0" Click="BtnClearFilter_Click"/>
+                                Padding="10,4" FontSize="11" Margin="8,0,0,0" Click="BtnClearFilter_Click" auto:AutomationProperties.Name="Limpar filtro de ajustes"/>
                         <TextBlock x:Name="TweakFilterStatus" Foreground="{DynamicResource Faint}" FontSize="11"
                                    VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button x:Name="ChipAll" Style="{StaticResource FilterChip}" Content="TODOS" Tag="True" Click="FilterChip_Click"/>
-                        <Button x:Name="ChipGames" Style="{StaticResource FilterChip}" Content="JOGOS" Click="FilterChip_Click"/>
-                        <Button x:Name="ChipSystem" Style="{StaticResource FilterChip}" Content="SISTEMA" Click="FilterChip_Click"/>
-                        <Button x:Name="ChipPrivacy" Style="{StaticResource FilterChip}" Content="PRIVACIDADE" Click="FilterChip_Click"/>
-                        <Button x:Name="ChipApps" Style="{StaticResource FilterChip}" Content="PROGRAMAS" Click="FilterChip_Click"/>
+                        <Button x:Name="ChipAll" Style="{StaticResource FilterChip}" Content="TODOS" Tag="True" Click="FilterChip_Click" auto:AutomationProperties.Name="Filtrar todos os ajustes"/>
+                        <Button x:Name="ChipGames" Style="{StaticResource FilterChip}" Content="JOGOS" Click="FilterChip_Click" auto:AutomationProperties.Name="Filtrar ajustes de jogos"/>
+                        <Button x:Name="ChipSystem" Style="{StaticResource FilterChip}" Content="SISTEMA" Click="FilterChip_Click" auto:AutomationProperties.Name="Filtrar ajustes de sistema"/>
+                        <Button x:Name="ChipPrivacy" Style="{StaticResource FilterChip}" Content="PRIVACIDADE" Click="FilterChip_Click" auto:AutomationProperties.Name="Filtrar ajustes de privacidade"/>
+                        <Button x:Name="ChipApps" Style="{StaticResource FilterChip}" Content="PROGRAMAS" Click="FilterChip_Click" auto:AutomationProperties.Name="Filtrar ajustes de programas"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -84,7 +84,7 @@
                             </Border>
                         </StackPanel>
                         <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA"
-                                FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click"/>
+                                FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click" auto:AutomationProperties.Name="Executar PurgeX Otimiza"/>
                     </Grid>
                 </Border>
             </Expander>
@@ -104,13 +104,13 @@
                                 <Grid Margin="0,0,0,6">
                                     <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource Label}"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="10,4" FontSize="11"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRefreshApps_Click"/>
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRefreshApps_Click" auto:AutomationProperties.Name="Atualizar lista de programas"/>
                                 </Grid>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                     Marcados = seguros de fechar durante o jogo. Programas com janela recebem o pedido de
                                     fechar (como clicar no X) e não são forçados, para não perder nada não salvo.
                                 </TextBlock>
-                                <ItemsControl x:Name="OptApps">
+                                <ItemsControl x:Name="OptApps" auto:AutomationProperties.Name="Lista de programas para fechar">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
@@ -142,13 +142,13 @@
                                 <Grid Margin="0,0,0,6">
                                     <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource Label}"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click"/>
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de jogos"/>
                                 </Grid>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                     O interruptor mostra o estado atual e aplica na hora. O valor original é guardado na primeira
                                     alteração. Não mexemos em segurança (Defender, Integridade de Memória, UAC, Windows Update).
                                 </TextBlock>
-                                <ItemsControl x:Name="OptTweaks">
+                                <ItemsControl x:Name="OptTweaks" auto:AutomationProperties.Name="Ajustes do Windows para jogos">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
@@ -197,13 +197,13 @@
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click"/>
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de sistema e segurança"/>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Desempenho visual, serviços em segundo plano e recursos legados. Não mexemos em segurança
                                 (Defender, Integridade de Memória, UAC, Windows Update).
                             </TextBlock>
-                            <ItemsControl x:Name="OptSystemTweaks">
+                            <ItemsControl x:Name="OptSystemTweaks" auto:AutomationProperties.Name="Ajustes de sistema e segurança">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
@@ -253,13 +253,13 @@
                                 <TextBlock Text="5 ajustes" Foreground="{DynamicResource Faint}" FontSize="10.5"
                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,150,0"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click"/>
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de privacidade"/>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original
                                 é guardado na primeira alteração.
                             </TextBlock>
-                            <ItemsControl x:Name="OptPrivacyTweaks">
+                            <ItemsControl x:Name="OptPrivacyTweaks" auto:AutomationProperties.Name="Ajustes de privacidade e telemetria">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
@@ -318,10 +318,10 @@
                                     Aplica os ajustes de jogos (sem hibernação nem CompactOS), limpa a memória e fecha os programas marcados.
                                     Para liberar espaço em disco e compactar o sistema, use "Máximo desempenho".
                                 </TextBlock>
-                                <TextBlock x:Name="GameOptStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock x:Name="GameOptStatus" TextWrapping="Wrap" Margin="0,8,0,0" auto:AutomationProperties.Name="Status de otimizar para jogos"/>
                             </StackPanel>
                             <Button x:Name="BtnGameOpt" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="OTIMIZAR PARA JOGOS"
-                                    FontSize="14" Padding="24,14" VerticalAlignment="Center" Click="BtnGameOpt_Click"/>
+                                    FontSize="14" Padding="24,14" VerticalAlignment="Center" Click="BtnGameOpt_Click" auto:AutomationProperties.Name="Otimizar para jogos"/>
                         </Grid>
                     </Border>
 
@@ -333,10 +333,10 @@
                                 Aplica vários ajustes de uma vez. Você confirma antes e pode desfazer depois.
                             </TextBlock>
                             <WrapPanel>
-                                <Button Style="{StaticResource OutlineButton}" Content="MÁXIMO DESEMPENHO" Padding="12,7" Margin="0,0,8,8" Click="BtnMaxPerf_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="ECONOMIA DE BATERIA" Padding="12,7" Margin="0,0,8,8" Click="BtnBattery_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="MÁXIMO DESEMPENHO" Padding="12,7" Margin="0,0,8,8" Click="BtnMaxPerf_Click" auto:AutomationProperties.Name="Aplicar preset Máximo desempenho"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="ECONOMIA DE BATERIA" Padding="12,7" Margin="0,0,8,8" Click="BtnBattery_Click" auto:AutomationProperties.Name="Aplicar preset Economia de bateria"/>
                             </WrapPanel>
-                            <TextBlock x:Name="PresetStatus" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="PresetStatus" TextWrapping="Wrap" Margin="0,8,0,0" auto:AutomationProperties.Name="Status de presets"/>
                         </StackPanel>
                     </Border>
 
@@ -347,31 +347,31 @@
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Aqui ficam as mudanças feitas. Você pode desfazer a última ação ou escolher uma ação específica.
                             </TextBlock>
-                            <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10" SelectionChanged="ActionHistoryList_SelectionChanged"/>
+                            <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10" SelectionChanged="ActionHistoryList_SelectionChanged" auto:AutomationProperties.Name="Histórico de ações de otimização"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnUndoLastAction" Style="{StaticResource OutlineButton}" Content="DESFAZER ÚLTIMA AÇÃO"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnUndoLastAction_Click"
-                                        ToolTip="Volta somente a última ação aplicada, mantendo as anteriores."/>
+                                        ToolTip="Volta somente a última ação aplicada, mantendo as anteriores." auto:AutomationProperties.Name="Desfazer última ação de otimização"/>
                                 <Button x:Name="BtnUndoSelectedAction" Style="{StaticResource OutlineButton}" Content="DESFAZER AÇÃO SELECIONADA"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnUndoSelectedAction_Click"
-                                        ToolTip="Desfaz a ação selecionada no histórico (melhor esforço)."/>
+                                        ToolTip="Desfaz a ação selecionada no histórico (melhor esforço)." auto:AutomationProperties.Name="Desfazer ação selecionada"/>
                                 <Button x:Name="BtnClearHistory" Style="{StaticResource OutlineButton}" Content="LIMPAR HISTÓRICO"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnClearHistory_Click"
-                                        ToolTip="Apaga o histórico exibido. Não altera nenhum ajuste já aplicado."/>
+                                        ToolTip="Apaga o histórico exibido. Não altera nenhum ajuste já aplicado." auto:AutomationProperties.Name="Limpar histórico de ações"/>
                             </StackPanel>
-                            <TextBlock x:Name="HistoryStatus" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="HistoryStatus" TextWrapping="Wrap" auto:AutomationProperties.Name="Status do histórico"/>
 
                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
                                 <StackPanel>
                                     <TextBlock Text="SNAPSHOTS PURGEX" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <TextBox x:Name="SnapshotNameBox" Width="220" Margin="0,0,8,0" ToolTip="Nome do snapshot"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="CRIAR SNAPSHOT" Padding="10,6" Click="BtnCreateSnapshot_Click"/>
+                                        <TextBox x:Name="SnapshotNameBox" Width="220" Margin="0,0,8,0" ToolTip="Nome do snapshot" auto:AutomationProperties.Name="Nome do snapshot"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="CRIAR SNAPSHOT" Padding="10,6" Click="BtnCreateSnapshot_Click" auto:AutomationProperties.Name="Criar snapshot"/>
                                     </StackPanel>
-                                    <ListBox x:Name="SnapshotList" Height="72" Margin="0,0,0,8"/>
+                                    <ListBox x:Name="SnapshotList" Height="72" Margin="0,0,0,8" auto:AutomationProperties.Name="Lista de snapshots"/>
                                     <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR SNAPSHOT" Padding="10,6" Margin="0,0,8,8" Click="BtnRestoreSnapshot_Click"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="EXCLUIR SNAPSHOT" Padding="10,6" Margin="0,0,8,8" Click="BtnDeleteSnapshot_Click"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR SNAPSHOT" Padding="10,6" Margin="0,0,8,8" Click="BtnRestoreSnapshot_Click" auto:AutomationProperties.Name="Restaurar snapshot selecionado"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="EXCLUIR SNAPSHOT" Padding="10,6" Margin="0,0,8,8" Click="BtnDeleteSnapshot_Click" auto:AutomationProperties.Name="Excluir snapshot selecionado"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
