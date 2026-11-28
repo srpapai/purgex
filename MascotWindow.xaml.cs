@@ -176,6 +176,13 @@ public partial class MascotWindow : Window
         };
         if (Settings == null || Settings.MascotReminderEnabled) _reminderTimer.Start();
 
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) ResumeMascotTimers();
+            else PauseMascotTimers();
+        };
+        if (!IsVisible) PauseMascotTimers();
+
         MouseMove += Mascot_MouseMove;
 
         Loaded += (_, _) =>
@@ -1310,6 +1317,21 @@ public partial class MascotWindow : Window
         }
         _mascotStateStoryboard = sb;
         if (sb.Children.Count > 0) sb.Begin();
+    }
+
+    private void PauseMascotTimers()
+    {
+        try { _lookTimer.Stop(); } catch { }
+        try { _blinkTimer.Stop(); } catch { }
+        try { _animTimer.Stop(); } catch { }
+    }
+
+    private void ResumeMascotTimers()
+    {
+        if (!IsVisible) return;
+        try { _lookTimer.Start(); } catch { }
+        try { _blinkTimer.Start(); } catch { }
+        try { _animTimer.Start(); } catch { }
     }
 
     private void TryLoadMascotSpriteSheet()

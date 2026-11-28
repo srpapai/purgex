@@ -130,47 +130,8 @@ public partial class MainWindow : Window
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
-        _mascot = new MascotWindow(_monitor);
-        if (_settings.MascotLeft.HasValue) _mascot.Left = _settings.MascotLeft.Value;
-        if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
-        // Mascote só aparece quando o usuário clica no botão do topo.
-        _mascot.Settings = _settings;
-        _mascot.Frames = _frames;
-        _mascot.ApplyAction = key =>
-        {
-            try
-            {
-                switch (key)
-                {
-                    case "highperf":
-                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powercfg.exe", "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
-                        { CreateNoWindow = true, UseShellExecute = false });
-                        return "Plano Alto desempenho ativado.";
-                    case "clean":
-                        NavigateToPage("PageClean");
-                        return "Abrindo Limpeza para liberar RAM/espaço.";
-                    case "sensors":
-                        NavigateToPage("PageSensors");
-                        return "Abrindo Sensores.";
-                    case "drivers":
-                        NavigateToPage("PageDriver");
-                        return "Abrindo Drivers.";
-                    case "startup":
-                        NavigateToPage("PageStartup");
-                        return "Abrindo Inicialização.";
-                    case "net":
-                        NavigateToPage("PageNet");
-                        return "Abrindo Rede.";
-                    case "disks":
-                        NavigateToPage("PageDisks");
-                        return "Abrindo Discos.";
-                    default:
-                        NavigateToPage("PageOptimize");
-                        return "Abrindo Otimização.";
-                }
-            }
-            catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
-        };        // Bandeja do sistema
+        // Mascote é criado sob demanda para deixar a inicialização mais leve.
+        // Bandeja do sistema
         try
         {
             void ShowFromTray() { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); }
@@ -186,7 +147,7 @@ public partial class MainWindow : Window
             };
             var menu = new WinForms.ContextMenuStrip();
             menu.Items.Add("Abrir", null, (_, _) => ShowFromTray());
-            menu.Items.Add("Mostrar mascote", null, (_, _) => { if (_mascot != null) { _mascot.Show(); _mascot.Update(); } });
+            menu.Items.Add("Mostrar mascote", null, (_, _) => { var m = EnsureMascot(); m.Show(); m.Update(); });
             menu.Items.Add("Ocultar mascote", null, (_, _) => { _mascot?.Hide(); });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("Sair", null, (_, _) => ExitApplication());
@@ -405,9 +366,13 @@ public partial class MainWindow : Window
                 _settings.MascotEnabled = _mascot.IsVisible;
                 _settings.MascotLeft = _mascot.Left;
                 _settings.MascotTop = _mascot.Top;
-                _settings.Save();
                 _mascot.Close();
             }
+            else
+            {
+                _settings.MascotEnabled = false;
+            }
+            _settings.Save();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
             _toast?.Close();
             _frames.Dispose();
@@ -563,22 +528,68 @@ public partial class MainWindow : Window
 
     public void MascotCelebrate(string msg)
     {
-        if (_mascot == null) return;
-        if (!_mascot.IsVisible) { _mascot.Show(); }
-        _mascot.Celebrate(msg);
+        var m = EnsureMascot();
+        if (!m.IsVisible) { m.Show(); }
+        m.Celebrate(msg);
+    }
+
+    private MascotWindow EnsureMascot()
+    {
+        if (_mascot != null) return _mascot;
+        _mascot = new MascotWindow(_monitor);
+        if (_settings.MascotLeft.HasValue) _mascot.Left = _settings.MascotLeft.Value;
+        if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
+        _mascot.Settings = _settings;
+        _mascot.Frames = _frames;
+        _mascot.ApplyAction = key =>
+        {
+            try
+            {
+                switch (key)
+                {
+                    case "highperf":
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powercfg.exe", "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
+                        { CreateNoWindow = true, UseShellExecute = false });
+                        return "Plano Alto desempenho ativado.";
+                    case "clean":
+                        NavigateToPage("PageClean");
+                        return "Abrindo Limpeza para liberar RAM/espaço.";
+                    case "sensors":
+                        NavigateToPage("PageSensors");
+                        return "Abrindo Sensores.";
+                    case "drivers":
+                        NavigateToPage("PageDriver");
+                        return "Abrindo Drivers.";
+                    case "startup":
+                        NavigateToPage("PageStartup");
+                        return "Abrindo Inicialização.";
+                    case "net":
+                        NavigateToPage("PageNet");
+                        return "Abrindo Rede.";
+                    case "disks":
+                        NavigateToPage("PageDisks");
+                        return "Abrindo Discos.";
+                    default:
+                        NavigateToPage("PageOptimize");
+                        return "Abrindo Otimização.";
+                }
+            }
+            catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
+        };
+        return _mascot;
     }
 
     private void BtnMascot_Click(object sender, RoutedEventArgs e)
     {
-        if (_mascot == null) return;
-        if (_mascot.IsVisible) _mascot.Hide();
+        var m = EnsureMascot();
+        if (m.IsVisible) m.Hide();
         else
         {
-            if (double.IsNaN(_mascot.Left)) { var w = SystemParameters.WorkArea; _mascot.Left = w.Right - _mascot.Width - 16; _mascot.Top = w.Bottom - _mascot.Height - 16; }
-            _mascot.Show();
-            _mascot.Update();
+            if (double.IsNaN(m.Left)) { var w = SystemParameters.WorkArea; m.Left = w.Right - m.Width - 16; m.Top = w.Bottom - m.Height - 16; }
+            m.Show();
+            m.Update();
         }
-        _settings.MascotEnabled = _mascot.IsVisible;
+        _settings.MascotEnabled = m.IsVisible;
         _settings.Save();
     }
 
@@ -1067,10 +1078,8 @@ public partial class MainWindow : Window
         }
         else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdKrats)
         {
-            if (_mascot != null)
-            {
-                if (_mascot.IsVisible) _mascot.Hide(); else { _mascot.Show(); _mascot.Update(); }
-            }
+            var m = EnsureMascot();
+            if (m.IsVisible) m.Hide(); else { m.Show(); m.Update(); }
             handled = true;
         }
         else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdOverlayProfile)
