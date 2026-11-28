@@ -15,6 +15,8 @@ internal static class SupportReportContext
     public static string CurrentPage { get; set; } = "—";
     public static string LastErrorPage { get; set; } = "nenhuma nesta sessão";
     public static string LastResult { get; set; } = "nenhum nesta sessão";
+    public static string HealthSummary { get; set; } = "";
+    public static string LastProfileAction { get; set; } = "";
 }
 
 /// <summary>
@@ -26,7 +28,8 @@ internal static class SupportReport
     private const int ResultLimit = 160;
 
     public static string Build(string version, string windows, string currentPage,
-                               string lastErrorPage, string lastResult)
+                               string lastErrorPage, string lastResult,
+                               string healthSummary = "", string lastProfileAction = "")
     {
         var sb = new StringBuilder();
         sb.AppendLine("PURGEX \u00B7 RELATÓRIO DE SUPORTE (sanitizado)");
@@ -34,6 +37,10 @@ internal static class SupportReport
         sb.AppendLine("Windows: " + Short(windows, 80));
         sb.AppendLine("Página atual: " + Short(currentPage, 60));
         sb.AppendLine("Página do último erro: " + Short(lastErrorPage, 60));
+        if (!string.IsNullOrWhiteSpace(healthSummary))
+            sb.AppendLine("Saúde do PC: " + Short(Sanitize(healthSummary), 120));
+        if (!string.IsNullOrWhiteSpace(lastProfileAction))
+            sb.AppendLine("Última ação/perfil: " + Short(Sanitize(lastProfileAction), 120));
         sb.AppendLine("Último resultado: " + Sanitize(lastResult));
         sb.Append("Nada foi enviado; nenhum arquivo foi gravado por esta ação.");
         return sb.ToString();
@@ -43,7 +50,8 @@ internal static class SupportReport
     {
         string version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "desconhecida";
         return Build(version, Environment.OSVersion.VersionString, currentPage,
-                     SupportReportContext.LastErrorPage, SupportReportContext.LastResult);
+                     SupportReportContext.LastErrorPage, SupportReportContext.LastResult,
+                     SupportReportContext.HealthSummary, SupportReportContext.LastProfileAction);
     }
 
     private static string Short(string? value, int limit)

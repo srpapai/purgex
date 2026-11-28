@@ -681,9 +681,11 @@ public partial class MainWindow : Window
 
     // ---------------- Atalhos globais: Ctrl+F abre o filtro; Alt+setas navega o histórico ----------------
 
-    /// <summary>Ctrl+F abre Otimização no filtro; Alt+←/Alt+→ repetem os botões de histórico.</summary>
+    /// <summary>Ctrl+F abre Otimização no filtro; Alt+←/Alt+→ repetem os botões de histórico; Ctrl+K abre busca global.</summary>
     private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (SearchOverlay?.Visibility == Visibility.Visible && e.Key == Key.Escape)
+        { CloseSearch(); e.Handled = true; return; }
         // Alt+setas chegam como Key.System: a tecla real está em SystemKey.
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
@@ -691,6 +693,8 @@ public partial class MainWindow : Window
             if (key == Key.Left && BtnBack.IsEnabled) { GoBack(); e.Handled = true; return; }
             if (key == Key.Right && BtnForward.IsEnabled) { GoForward(); e.Handled = true; return; }
         }
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        { OpenSearch(); e.Handled = true; return; }
         if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control) return;
         e.Handled = true;
         if (_currentPage != "PageOptimize") NavigateToPage("PageOptimize");
@@ -1063,6 +1067,89 @@ public partial class MainWindow : Window
     private static extern uint RegisterWindowMessage(string lpString);
 
     private static readonly uint ShowMessage = RegisterWindowMessage("PurgeX.Show");
+
+    // ---------------- Busca global ----------------
+
+    private sealed record SearchCommand(string Title, string Detail, string Page);
+
+    private static readonly SearchCommand[] SearchCommands =
+    {
+        new("Visão geral", "Dashboard, perfis e saúde do PC", "PageDash"),
+        new("Otimização", "Perfis, tweaks e histórico de ações", "PageOptimize"),
+        new("Limpeza", "Arquivos temporários e manutenção", "PageClean"),
+        new("Corrigir erros", "Reparos do Windows", "PageRepair"),
+        new("Sensores", "Temperaturas e leituras", "PageSensors"),
+        new("Discos", "Uso e saúde dos discos", "PageDisks"),
+        new("Drivers", "Drivers e dispositivos", "PageDriver"),
+        new("Overlay", "OSD em jogos", "PageOverlay"),
+        new("Gargalo", "CPU/GPU bottleneck", "PageBottleneck"),
+        new("Jogos", "Biblioteca e FPS estimado", "PageGames"),
+        new("Benchmark", "Teste de desempenho", "PageBench"),
+        new("Stress test", "Estabilidade CPU/GPU", "PageStress"),
+        new("Overclock", "Análise e recomendações", "PageOc"),
+        new("Inicialização", "Apps na inicialização", "PageStartup"),
+        new("Instalar apps", "Winget pós-formatação", "PageApps"),
+        new("Rede", "Testes e informações de rede", "PageNet"),
+        new("Energia", "Planos e consumo", "PageEnergy"),
+        new("Atualizações", "Versão e update", "PageUpdate"),
+        new("Diagnóstico", "Logs e diagnósticos", "PageDiag"),
+        new("Relatório de suporte", "Copiar relatório sanitizado", "__support__"),
+    };
+
+    private void OpenSearch()
+    {
+        if (SearchOverlay == null) return;
+        SearchOverlay.Visibility = Visibility.Visible;
+        SearchBox.Text = "";
+        FilterSearch("");
+        SearchBox.Focus();
+    }
+
+    private void CloseSearch()
+    {
+        if (SearchOverlay == null) return;
+        SearchOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    private void SearchOverlay_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource == SearchOverlay) CloseSearch();
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => FilterSearch(SearchBox.Text);
+
+    private void FilterSearch(string query)
+    {
+        query = (query ?? "").Trim();
+        var items = string.IsNullOrWhiteSpace(query)
+            ? SearchCommands.ToList()
+            : SearchCommands.Where(c => (c.Title + " " + c.Detail).Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        SearchResults.ItemsSource = items;
+        if (items.Count > 0) SearchResults.SelectedIndex = 0;
+    }
+
+    private void RunSearchCommand(SearchCommand? cmd)
+    {
+        if (cmd == null) return;
+        CloseSearch();
+        if (cmd.Page == "__support__") { BtnCopySupportReport_Click(this, new RoutedEventArgs()); return; }
+        NavigateToPage(cmd.Page);
+    }
+
+    private void SearchResults_MouseDoubleClick(object sender, MouseButtonEventArgs e) => RunSearchCommand(SearchResults.SelectedItem as SearchCommand);
+
+    private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) { CloseSearch(); e.Handled = true; }
+        else if (e.Key == Key.Down) { SearchResults.Focus(); if (SearchResults.Items.Count > 0) SearchResults.SelectedIndex = Math.Min(SearchResults.SelectedIndex + 1, SearchResults.Items.Count - 1); e.Handled = true; }
+        else if (e.Key == Key.Enter) { RunSearchCommand(SearchResults.SelectedItem as SearchCommand); e.Handled = true; }
+    }
+
+    private void SearchResults_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) { CloseSearch(); e.Handled = true; }
+        else if (e.Key == Key.Enter) { RunSearchCommand(SearchResults.SelectedItem as SearchCommand); e.Handled = true; }
+    }
 
     // ---------------- Sensores ----------------
 

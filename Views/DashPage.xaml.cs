@@ -223,9 +223,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (last == null)
         {
             LastProfileStatus.Text = "Nenhum perfil/ação aplicado ainda.";
+            SupportReportContext.LastProfileAction = "";
             return;
         }
         LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
+        SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes)";
     }
 
     private void UpdateCustomProfileVisibility()
@@ -666,5 +668,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
         _health = list;
         DashHealth.ItemsSource = _health;
+        int ok = list.Count(h => h.Ok);
+        int total = list.Count;
+        if (DashHealthSummary != null)
+            DashHealthSummary.Text = total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.");
+        SupportReportContext.HealthSummary = total == 0 ? "" : $"{ok}/{total} OK";
     }
 }

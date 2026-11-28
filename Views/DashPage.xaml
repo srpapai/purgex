@@ -349,7 +349,8 @@
                                     <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13"
                                             Margin="0,14,0,0" Click="DashOptimize_Click"/>
                                     <StackPanel>
-                                        <TextBlock Text="Saúde do PC" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                        <TextBlock Text="Saúde do PC" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="DashHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                                         <ItemsControl x:Name="DashHealth">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
