@@ -9,33 +9,31 @@
                 <StackPanel Margin="0,0,250,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Os essenciais depois de formatar o PC &#183; versão oficial mais recente, instalação silenciosa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Instale os programas essenciais depois de formatar o PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnAppsInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR SELECIONADOS" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnAppsInstall_Click"/>
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnAppsInstall_Click" auto:AutomationProperties.Name="Instalar aplicativos selecionados"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="AppsProgress" ScaleX="0"/></Border.RenderTransform>
                 </Border>
             </Grid>
-            <TextBlock x:Name="AppsStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <TextBlock x:Name="AppsStatus" Text="Verificando apps instalados..." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16"/>
 
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">
-                        <TextBlock Text="APPS" Style="{StaticResource Label}"/>
+                        <TextBlock Text="APPS DISPONÍVEIS" Style="{StaticResource Label}"/>
                         <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-                            <Button Style="{StaticResource OutlineButton}" Content="MARCAR TODOS" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnAppsAll_Click"/>
-                            <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="BtnAppsNone_Click"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="MARCAR TODOS" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnAppsAll_Click" auto:AutomationProperties.Name="Marcar todos os apps"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="DESMARCAR" Padding="10,4" FontSize="11" Click="BtnAppsNone_Click" auto:AutomationProperties.Name="Desmarcar todos os apps"/>
                         </WrapPanel>
                     </Grid>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                        Usa o winget, o instalador de pacotes da Microsoft que já vem no Windows 10/11: baixa do site oficial de
-                        cada fabricante e confere o arquivo antes de instalar. Os apps são instalados um de cada vez, sem janelas.
-                        O que já está instalado aparece marcado como INSTALADO.
+                        O PurgeX baixa a versão oficial de cada programa e instala um por vez. O que já está instalado aparece como INSTALADO.
                     </TextBlock>
-                    <ItemsControl x:Name="AppsList">
+                    <ItemsControl x:Name="AppsList" auto:AutomationProperties.Name="Lista de aplicativos para instalar">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
@@ -87,8 +85,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Button x:Name="BtnAppsStore" Style="{StaticResource OutlineButton}" Content="ATUALIZAR O INSTALADOR DE APLICATIVO (MICROSOFT STORE)"
-                            Padding="14,7" Margin="0,12,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="BtnAppsStore_Click"/>
+                    <Button x:Name="BtnAppsStore" Style="{StaticResource OutlineButton}" Content="ABRIR MICROSOFT STORE PARA ATUALIZAR INSTALADOR"
+                            Padding="14,7" Margin="0,12,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="BtnAppsStore_Click" auto:AutomationProperties.Name="Abrir Microsoft Store para atualizar instalador de aplicativos"/>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -22,25 +22,35 @@ public partial class AppsPage : UserControl
     private async Task InitAppsAsync()
     {
         if (_appsBusy) return;
-        // Registry dos 3 hives fora da thread da interface; só a atribuição final volta para a UI.
-        var names = await Task.Run(AppInstaller.InstalledNames);
-        if (_installApps == null)
+        AppsStatus.Text = "Verificando apps instalados...";
+        BtnAppsInstall.IsEnabled = false;
+        try
         {
-            _installApps = AppInstaller.Catalog();
-            AppsList.ItemsSource = _installApps;
-            AppInstaller.ApplyInstalled(_installApps, names);
-            foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;
-        }
-        else AppInstaller.ApplyInstalled(_installApps, names);
+            // Registry dos 3 hives fora da thread da interface; só a atribuição final volta para a UI.
+            var names = await Task.Run(AppInstaller.InstalledNames);
+            if (_installApps == null)
+            {
+                _installApps = AppInstaller.Catalog();
+                AppsList.ItemsSource = _installApps;
+                AppInstaller.ApplyInstalled(_installApps, names);
+                foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;
+            }
+            else AppInstaller.ApplyInstalled(_installApps, names);
 
-        bool winget = AppInstaller.WingetAvailable;
-        BtnAppsStore.Visibility = winget ? Visibility.Collapsed : Visibility.Visible;
-        BtnAppsInstall.IsEnabled = winget;
-        int installed = _installApps.Count(a => a.Installed);
-        AppsStatus.Text = winget
-            ? $"{installed} de {_installApps.Count} já instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
-            : "O winget não foi encontrado. Em PC recém-formatado ele aparece depois que a Microsoft Store atualiza o " +
-              "\"Instalador de Aplicativo\": use o botão abaixo, espere atualizar e abra esta página de novo.";
+            bool winget = AppInstaller.WingetAvailable;
+            BtnAppsStore.Visibility = winget ? Visibility.Collapsed : Visibility.Visible;
+            BtnAppsInstall.IsEnabled = winget;
+            int installed = _installApps.Count(a => a.Installed);
+            AppsStatus.Text = winget
+                ? $"{installed} de {_installApps.Count} já instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
+                : "O instalador de aplicativos da Microsoft não foi encontrado. Abra a Microsoft Store pelo botão abaixo, atualize o “Instalador de Aplicativo” e depois volte a esta página.";
+        }
+        catch (Exception ex)
+        {
+            BtnAppsStore.Visibility = Visibility.Collapsed;
+            BtnAppsInstall.IsEnabled = false;
+            AppsStatus.Text = "Não foi possível verificar os apps. Tente atualizar a página. (" + ex.Message + ")";
+        }
     }
 
     private void BtnAppsAll_Click(object sender, RoutedEventArgs e)
@@ -67,10 +77,10 @@ public partial class AppsPage : UserControl
     private async Task InstallAppsAsync()
     {
         if (_installApps == null) return;
-        if (_appsBusy) { _appsStop = true; BtnAppsInstall.IsEnabled = false; AppsStatus.Text = "Parando depois do app atual…"; return; }
+        if (_appsBusy) { _appsStop = true; BtnAppsInstall.IsEnabled = false; AppsStatus.Text = "Parando após o app atual..."; return; }
 
         var sel = _installApps.Where(a => a.Selected && !a.Installed).ToList();
-        if (sel.Count == 0) { AppsStatus.Text = "Nenhum app selecionado."; return; }
+        if (sel.Count == 0) { AppsStatus.Text = "Selecione pelo menos um app para instalar."; return; }
         if (sel.Any(a => a.WingetId == "RARLab.WinRAR") && sel.Any(a => a.WingetId == "7zip.7zip"))
         {
             var r = ThemedDialog.Show("WinRAR e 7-Zip fazem a mesma coisa. Instalar os dois mesmo assim?", "Instalar apps",
@@ -88,8 +98,8 @@ public partial class AppsPage : UserControl
         foreach (var app in sel)
         {
             if (_appsStop) { app.Status = "Não instalado (parado)."; continue; }
-            AppsStatus.Text = $"Instalando {app.Name} ({done + 1} de {sel.Count})… baixando do site oficial, pode levar alguns minutos.";
-            app.Status = "Instalando…";
+            AppsStatus.Text = $"Instalando {app.Name} ({done + 1} de {sel.Count})... Isso pode levar alguns minutos.";
+            app.Status = "Instalando...";
             try
             {
                 var (success, msg) = await AppInstaller.InstallAsync(app, CancellationToken.None);
@@ -97,7 +107,7 @@ public partial class AppsPage : UserControl
                 if (success) { ok++; app.Selected = false; }
                 else failed.Add(app.Name);
             }
-            catch (Exception ex) { app.Status = $"Falhou: {ex.Message}"; failed.Add(app.Name); }
+            catch (Exception ex) { app.Status = "Não foi possível instalar: " + ex.Message; failed.Add(app.Name); }
             done++;
             AppsProgress.ScaleX = (double)done / sel.Count;
         }
@@ -107,8 +117,8 @@ public partial class AppsPage : UserControl
         BtnAppsInstall.Content = "INSTALAR SELECIONADOS";
         BtnAppsInstall.IsEnabled = true;
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
-                          (failed.Count > 0 ? $" Falharam: {string.Join(", ", failed)} (veja o motivo na lista)." : "") +
-                          (_appsStop ? " Instalação interrompida." : "");
+                          (failed.Count > 0 ? $" Não foi possível instalar: {string.Join(", ", failed)}." : "") +
+                          (_appsStop ? " Instalação interrompida." : ok == sel.Count ? " Tudo pronto." : "");
         ChangeJournal.Record(Settings, "App", "Instalar aplicativos",
             $"{string.Join(", ", sel.Select(a => a.Name))} \u00B7 {ok}/{sel.Count} instalados");
     }
