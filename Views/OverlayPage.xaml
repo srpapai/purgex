@@ -7,8 +7,8 @@
             <StackPanel Margin="0,0,0,20">
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Overlay" Style="{StaticResource H1}"/>
-                <TextBlock Text="FPS, frametime e sensores por cima do jogo" Style="{StaticResource Sub}"/>
-                <TextBlock Text="As escolhas são aplicadas na hora e valem também para a prévia abaixo." Style="{StaticResource Hint}"/>
+                <TextBlock Text="Mostra informações na tela durante o jogo" Style="{StaticResource Sub}"/>
+                <TextBlock Text="Escolha o que aparecer e veja a prévia. As mudanças valem na hora." Style="{StaticResource Hint}"/>
             </StackPanel>
 
             <Grid>
@@ -31,7 +31,10 @@
 
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="APARÊNCIA" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Text="APARÊNCIA" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Escolha onde aparece, o tamanho e a transparência.
+                            </TextBlock>
                             <TextBlock Text="POSIÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvCornerPanel" Margin="0,0,0,14">
                                 <RadioButton x:Name="OvCornerTL" Style="{StaticResource Chip}" GroupName="OvCorner" Content="Sup. esq." Tag="TL" Margin="0,0,6,0" Checked="OvOption_Changed"/>
@@ -62,6 +65,9 @@
                             </WrapPanel>
 
                             <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6">
+                                Rápida atualiza mais vezes; Economia usa menos recursos.
+                            </TextBlock>
                             <WrapPanel x:Name="OvRefreshPanel">
                                 <RadioButton x:Name="OvRefreshFast" Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Rápida &#183; 250 ms" Tag="250" Margin="0,0,6,0" Checked="OvOption_Changed"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvRefresh" Content="Padrão &#183; 500 ms" Tag="500" Margin="0,0,6,0" Checked="OvOption_Changed"/>
@@ -106,27 +112,27 @@
                                     </Border>
                                 </Grid>
                             </Border>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="10.5" TextWrapping="Wrap" Margin="0,8,0,0">
+                                A prévia mostra posição e tamanho. O layout (Padrão/Vertical/Barra) aparece no jogo.
+                            </TextBlock>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                         <StackPanel>
-                            <Grid Margin="0,0,0,6">
-                                <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource Label}" Margin="0"/>
-                                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <Button Style="{StaticResource OutlineButton}" Content="SÓ FPS" Tag="min" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="PADRÃO" Tag="default" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="COMPETITIVO" Tag="competitive" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="STREAMING" Tag="streaming" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                    <Button Style="{StaticResource OutlineButton}" Content="DIAGNÓSTICO" Tag="diagnostic" Padding="10,4" FontSize="11" Margin="0,0,6,0" Click="OvPreset_Click"/>
-                                    <Button x:Name="OvPresetAll" Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Click="OvPreset_Click"/>
-                                </WrapPanel>
-                            </Grid>
-                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
-                                Marque o que quer ver por cima do jogo; a mudança vale na hora e fica salva. Cada componente vira uma linha
-                                (GPU, VRAM, CPU, RAM) só com os itens escolhidos. Clock e temperatura da CPU precisam do app como administrador.
+                            <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                Escolha o que aparece na tela durante o jogo. "Só FPS" é o mais simples; "Padrão" é o recomendado.
                             </TextBlock>
-                            <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource Label}" Margin="0,10,0,6"/>
+                            <WrapPanel Margin="0,0,0,10">
+                                <Button Style="{StaticResource OutlineButton}" Content="SÓ FPS" Tag="min" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="PADRÃO" Tag="default" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="COMPETITIVO" Tag="competitive" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="STREAMING" Tag="streaming" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="DIAGNÓSTICO" Tag="diagnostic" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                                <Button x:Name="OvPresetAll" Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click"/>
+                            </WrapPanel>
+                            <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource Label}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvQuickPanel" Margin="0,0,0,2">
                                 <CheckBox x:Name="OvQuickFps" Content="FPS" Tag="fps" Margin="0,0,14,6" Click="OvQuick_Click"/>
                                 <CheckBox x:Name="OvQuickFt" Content="Frametime" Tag="frametime" Margin="0,0,14,6" Click="OvQuick_Click"/>
@@ -135,28 +141,41 @@
                                 <CheckBox x:Name="OvQuickRam" Content="RAM" Tag="ram_used" Margin="0,0,14,6" Click="OvQuick_Click"/>
                                 <CheckBox x:Name="OvQuickGame" Content="Jogo" Tag="game" Margin="0,0,14,6" Click="OvQuick_Click"/>
                             </WrapPanel>
-                            <StackPanel x:Name="OvItemsPanel" Margin="0,6,0,0"/>
+                            <Expander Header="Mostrar todas as métricas (avançado)" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6">
+                                        "TUDO" pode poluir a tela. Algumas leituras de temperatura/clock da CPU podem precisar de administrador.
+                                    </TextBlock>
+                                    <StackPanel x:Name="OvItemsPanel" Margin="0,0,0,0"/>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="DETECÇÃO DE FPS" Style="{StaticResource Label}"/>
-                            <TextBlock x:Name="OvStatus" FontSize="15"/>
+                            <TextBlock Text="STATUS E PERFIS" Style="{StaticResource Label}"/>
+                            <TextBlock x:Name="OvStatus" FontSize="15" Text="Overlay desligado"/>
                             <TextBlock x:Name="OvProfileStatus" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" Text="Perfil ativo: padrão"/>
                             <CheckBox x:Name="OvAutoProfile" Content="Aplicar perfil automaticamente por jogo" Foreground="{DynamicResource Fg}" Margin="0,8,0,0" Checked="OvAutoProfile_Changed" Unchecked="OvAutoProfile_Changed"/>
                             <WrapPanel Margin="0,10,0,0">
-                                <Button Style="{StaticResource OutlineButton}" Content="SALVAR PERFIL PARA ESTE JOGO" Padding="12,6" Margin="0,0,8,8" Click="BtnSaveOverlayProfile_Click"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="SALVAR PERFIL DESTE JOGO" Padding="12,6" Margin="0,0,8,8" Click="BtnSaveOverlayProfile_Click" ToolTip="Guarda posição, tamanho e métricas para o jogo atual (Ctrl+Shift+P)."/>
                                 <Button Style="{StaticResource OutlineButton}" Content="REMOVER PERFIL DESTE JOGO" Padding="12,6" Margin="0,0,8,8" Click="BtnRemoveOverlayProfile_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnExportOverlayProfiles_Click"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnImportOverlayProfiles_Click"/>
                             </WrapPanel>
-                            <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0">
-                                O FPS é medido pelo rastreamento de eventos do Windows (ETW), a mesma técnica do PresentMon:
-                                nada é injetado no jogo, então é seguro com anti-cheat. Funciona com DirectX 9 a 12; jogos em
-                                Vulkan/OpenGL só aparecem se o driver apresentar via DXGI. O overlay aparece em tela cheia
-                                "sem bordas" e na maioria dos jogos DX11/12 em tela cheia, mas não em tela cheia exclusiva antiga.
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,0">
+                                Atalho: Ctrl+Shift+P salva o perfil do jogo em primeiro plano.
                             </TextBlock>
+                            <Expander Header="Perfis avançados" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnExportOverlayProfiles_Click"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnImportOverlayProfiles_Click"/>
+                                </WrapPanel>
+                            </Expander>
+                            <Expander Header="Detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                                <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0">
+                                    Seguro: o PurgeX não injeta nada no jogo e funciona com anti-cheat. Funciona na maioria dos jogos (DirectX 9–12). Em alguns jogos em tela cheia exclusiva antiga, ou em Vulkan/OpenGL sem apresentação DXGI, o overlay pode não aparecer.
+                                </TextBlock>
+                            </Expander>
                         </StackPanel>
                     </Border>
                 </StackPanel>

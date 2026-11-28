@@ -36,6 +36,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         {
             _overlayTimer?.Stop();
             _overlay?.Hide();
+            if (OvStatus != null) OvStatus.Text = "Overlay desligado";
         }
     }
 
@@ -137,9 +138,10 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
 
     private void UpdateOverlayStatus(FrameStats? f)
     {
-        if (Runtime.Frames.Error != null) OvStatus.Text = $"Detecção de FPS indisponível: {Runtime.Frames.Error}";
-        else if (f != null) OvStatus.Text = $"Ativa \u00B7 {f.ProcessName}: {f.Fps:0} FPS ({f.FrameTimeMs:0.0} ms) \u00B7 1% low {f.Low1Fps:0}";
-        else OvStatus.Text = "Ativa \u00B7 aguardando um jogo em primeiro plano";
+        if (ChkOverlay?.IsChecked != true) { OvStatus.Text = "Overlay desligado"; return; }
+        if (Runtime.Frames.Error != null) OvStatus.Text = $"Não foi possível detectar FPS: {Runtime.Frames.Error}";
+        else if (f != null) OvStatus.Text = $"Ligado — mostrando em {f.ProcessName}: {f.Fps:0} FPS";
+        else OvStatus.Text = "Ligado — esperando um jogo em primeiro plano";
     }
 
     private HashSet<string>? _ovShow;
@@ -386,13 +388,13 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             && Runtime.Settings.OverlayProfiles != null
             && Runtime.Settings.OverlayProfiles.ContainsKey(proc);
         if (string.IsNullOrWhiteSpace(proc))
-            OvProfileStatus.Text = "Perfil ativo: padrão";
+            OvProfileStatus.Text = "Nenhum jogo detectado — usando perfil padrão.";
         else if (has)
             OvProfileStatus.Text = Runtime.Settings.OverlayAutoProfile
-                ? $"Perfil ativo: {proc}"
-                : $"Perfil salvo para {proc} (auto-aplicar desligado)";
+                ? $"Usando perfil de: {proc}"
+                : $"Perfil salvo para {proc} (auto-aplicar desligado).";
         else
-            OvProfileStatus.Text = $"Perfil ativo: padrão ({proc})";
+            OvProfileStatus.Text = $"Usando perfil padrão para {proc}.";
     }
 
     private void OvAutoProfile_Changed(object sender, RoutedEventArgs e)
