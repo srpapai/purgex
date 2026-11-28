@@ -18,6 +18,12 @@ public sealed class LightDeviceVm
     public bool Selected { get; set; } = true;
 }
 
+public sealed class PeriphVm
+{
+    public string Name { get; init; } = "";
+    public string Kind { get; init; } = "";
+}
+
 /// <summary>
 /// Aba PURGEX INTEGRAÇÃO: controle de iluminação e efeitos. Pontes: Corsair iCUE (SDK), OpenRGB (MSI Mystic Light, Gigabyte RGB Fusion,
 /// ASUS Aura e outras marcas) e Razer Chroma. Todos os dispositivos aparecem numa lista só e recebem o mesmo efeito.
@@ -83,6 +89,7 @@ public partial class IntegPage : UserControl
         LightColor_Changed(null, null!);
         BtnOrgbOpen.Content = FindOpenRgb() != null ? "ABRIR O OPENRGB" : "BAIXAR O OPENRGB";
         _ = ConnectAllAsync(); // primeira abertura da aba: tenta conectar em tudo
+        _ = DetectPeripheralsAsync();
     }
 
     private static ControlTemplate SwatchTemplate()
@@ -351,6 +358,54 @@ public partial class IntegPage : UserControl
         }
         foreach (var b in backends) { try { b.EndSession(); } catch { } }
         LightRunHint.Text = "Controle devolvido: o iCUE, o OpenRGB e o Synapse reassumem as luzes.";
+    }
+
+    private async Task DetectPeripheralsAsync()
+    {
+        try
+        {
+            var list = new List<PeriphVm>();
+            async Task AddSelector(string selector, string kind)
+            {
+                var devs = await Windows.Devices.Enumeration.DeviceInformation.FindAllAsync(selector);
+                foreach (var d in devs)
+                {
+                    string name = d.Name?.Trim() ?? "";
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    list.Add(new PeriphVm { Name = name, Kind = kind });
+                }
+            }
+            // GUID_DEVINTERFACE_MOUSE / KEYBOARD
+            await AddSelector("{378DE44C-56EF-11D1-BC8C-00A0C91405DD}", "Mouse");
+            await AddSelector("{884b96c3-56ef-11d1-bc8c-00a0c91405dd}", "Teclado");
+            // HID Gamepad/Joystick (usage page 1, usage 4/5)
+            try
+            {
+                string gp = Windows.Devices.HumanInterfaceDevice.HidDevice.GetDeviceSelector(0x01, 0x05);
+                string js = Windows.Devices.HumanInterfaceDevice.HidDevice.GetDeviceSelector(0x01, 0x04);
+                await AddSelector(gp, "Controle / Gamepad");
+                await AddSelector(js, "Controle / Joystick");
+            }
+            catch { }
+
+            var unique = list
+                .GroupBy(x => x.Kind + "|" + x.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .OrderBy(x => x.Kind).ThenBy(x => x.Name)
+                .ToList();
+
+            Dispatcher.Invoke(() =>
+            {
+                PeriphList.ItemsSource = unique;
+                PeriphHint.Text = unique.Count == 0
+                    ? "Nenhum periférico detectado automaticamente. Conecte um mouse, teclado ou controle."
+                    : $"{unique.Count} periférico(s) detectado(s) automaticamente.";
+            });
+        }
+        catch (Exception ex)
+        {
+            Dispatcher.Invoke(() => PeriphHint.Text = "Não foi possível detectar periféricos: " + ex.Message);
+        }
     }
 
     public void Shutdown()
