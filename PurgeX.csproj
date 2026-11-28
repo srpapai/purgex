@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>PurgeX</AssemblyName>
     <Product>PURGEX</Product>
-    <Version>0.73.21</Version>
+    <Version>0.73.22</Version>
     <!-- Sempre otimizado: o PURGEX BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -30,6 +30,9 @@
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo-badge.png" />
     <Resource Include="Assets\logo-dark.png" />
+    <Content Include="Assets\mascot-sprite-sheet.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <!-- Drivers seriais oficiais embutidos (PURGEX MAKER): cada pasta Drivers\<chip> vira recurso e é extraída na hora de instalar.
