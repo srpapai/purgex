@@ -78,7 +78,9 @@ Localmente:
 
 Também dá para usar um arquivo PFX local: `set PURGEX_CERT_PFX=C:\caminho\cert.pfx` e
 `set PURGEX_CERT_PASSWORD=senha`, seguidos de `assinar.bat`. O script pega automaticamente os `.exe` gerados por
-`publicar.bat`, `dist\` e `dist32\`, assina com carimbo de data/hora SHA-256 e verifica cada um.
+`publicar.bat`, `dist\` e `dist32\`, assina com carimbo de data/hora SHA-256 e verifica cada um. Para distribuição pública
+com melhor reputação no SmartScreen/Defender, use `assinar-azure.ps1` (Azure Trusted Signing) — veja
+`docs/ASSINATURA-AZURE.md`.
 
 Para conferir um arquivo recebido: `verificar-assinatura.bat C:\caminho\PurgeX.exe` mostra o resultado da verificação
 e o SHA-256. Sem o Windows SDK instalado ele não consegue verificar a assinatura, mas ainda mostra o hash.
