@@ -151,7 +151,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _freshInstall = fresh;
         BeginnerTitle.Text = "VISÃO GERAL";
         UpdateBeginnerBadge(fresh);
-        BeginnerIntro.Text = "Um clique aplica ajustes seguros e reversíveis. Nada de BIOS, drivers ou energia.";
+        BeginnerIntro.Text = "Escolha um perfil e aplique otimizações reversíveis. Nada de BIOS, drivers ou segurança.";
         BeginnerStatus.Text = _beginnerStatus;
         BeginnerNext.Text = _beginnerRecommendation;
         BeginnerQuick.Visibility = Visibility.Visible;
@@ -166,14 +166,23 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(false, fresh ?? _freshInstall, presetApplied);
     }
 
+    private string _selectedProfileId = "normal";
+
+    private void Profile_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.RadioButton rb || rb.Tag is not string id) return;
+        _selectedProfileId = id;
+        var profile = CoreLogic.GetOptimizationProfile(id);
+        if (ProfileDesc != null && profile != null) ProfileDesc.Text = profile.Description;
+    }
+
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
     {
-        string result = Runtime.ApplyBeginnerPreset();
-        if (result is "Cancelado." or "") return;
+        string result = Runtime.ApplyOptimizationProfile(_selectedProfileId);
+        if (result is "Cancelado." or "" || result.StartsWith("Perfil não encontrado", StringComparison.Ordinal)) return;
         _beginnerStatus = result;
         BeginnerStatus.Text = result;
-        if (!result.StartsWith("Preset indisponível", StringComparison.Ordinal) &&
-            !result.StartsWith("Nenhum ajuste", StringComparison.Ordinal))
+        if (!result.StartsWith("Nenhum ajuste", StringComparison.Ordinal))
         {
             Runtime.Settings.MarkOnboardingSeen();
             UpdateBeginnerBadge();

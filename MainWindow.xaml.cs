@@ -215,6 +215,13 @@ public partial class MainWindow : Window
                 _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) ? "idle" : "done");
                 return result;
             },
+            ApplyOptimizationProfile = profileId =>
+            {
+                _mascot?.SetMascotVisualState("purging");
+                string result = PageOptimize.ApplyOptimizationProfile(profileId);
+                _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) || result.StartsWith("Perfil", StringComparison.Ordinal) ? "idle" : "done");
+                return result;
+            },
         };
         App.Mark("ctor: servicos");
         PageSensors.Monitor = _monitor;

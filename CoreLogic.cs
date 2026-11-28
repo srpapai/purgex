@@ -633,6 +633,33 @@ public static class CoreLogic
         return problems;
     }
 
+    public sealed record OptimizationProfile(string Id, string Name, string Description, string[] TweakIds);
+
+    public static readonly OptimizationProfile[] OptimizationProfiles =
+    {
+        new("games", "Jogos", "Foco em FPS e latência: modo de jogo, DVR/barra, prioridade multimídia e rede. Sem hibernação/CompactOS.", new[]
+        {
+            "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","power_throttling_off","network_throttle_off",
+            "mmcss_games_priority","win32_priority","mouse_no_accel","gamebar_overlay_off","keyboard_fast","sticky_keys_off","toggle_keys_off"
+        }),
+        new("editing", "Edição/Criação", "Menos interrupções e mais resposta para editar vídeo, imagem ou áudio. Mantém visual estável.", new[]
+        {
+            "backgroundapps","transparency_off","keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off",
+            "widgets_off","copilot_off","recall_off","wer_off","start_recommendations_off","show_extensions","power_throttling_off","win32_priority"
+        }),
+        new("normal", "Uso normal", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança.", BeginnerPresetIds),
+        new("aggressive", "Agressivo (seguro)", "Mais otimizações reversíveis para desempenho máximo, sem segurança, BIOS, drivers, hibernação ou CompactOS.", new[]
+        {
+            "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","transparency_off","aeropeek_off","animations_off",
+            "keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off","widgets_off","copilot_off","recall_off",
+            "start_recommendations_off","show_extensions","power_throttling_off","hiberboot_off","win32_priority","network_throttle_off",
+            "mmcss_games_priority","mouse_no_accel","gamebar_overlay_off","sticky_keys_off","toggle_keys_off","wer_off"
+        }),
+    };
+
+    public static OptimizationProfile? GetOptimizationProfile(string? id) =>
+        OptimizationProfiles.FirstOrDefault(p => p.Id.Equals(id ?? "", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Verifica se uma janela ocupa o monitor onde está (jogo em tela cheia/sem bordas).</summary>
     public static bool IsFullscreen(int width, int height, int monitorWidth, int monitorHeight, int tolerance = 8)
     {

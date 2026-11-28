@@ -463,28 +463,38 @@ public partial class OptimizePage : UserControl
     /// Só entram IDs curados e reversíveis — nunca HAGS, energia, BIOS, rede ou segurança.
     /// Devolve o texto de status para o dashboard exibir; nada é escrito se o usuário cancelar.
     /// </summary>
-    public string ApplyBeginnerPreset()
+    public string ApplyBeginnerPreset() => ApplyOptimizationProfile("normal");
+
+    public string ApplyOptimizationProfile(string profileId)
     {
-        var problems = CoreLogic.BeginnerPresetProblems(CoreLogic.OptimizationAdditions);
-        if (problems.Count > 0) return "Preset indisponível: " + string.Join(" | ", problems);
+        var profile = CoreLogic.GetOptimizationProfile(profileId);
+        if (profile == null) return "Perfil não encontrado.";
 
         var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
             .GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        var tweaks = CoreLogic.BeginnerPresetIds
+        var tweaks = profile.TweakIds
             .Where(all.ContainsKey).Select(id => all[id]).ToList();
-        if (tweaks.Count == 0) return "Nenhum ajuste seguro disponível.";
+        if (tweaks.Count == 0) return "Nenhum ajuste disponível para este perfil.";
 
-        if (!ConfirmImpact("Iniciante", tweaks,
-                "Somente ajustes do usuário, reversíveis. Nada de BIOS, drivers, energia (HAGS/powercfg), rede ou segurança."))
+        string note = profile.Id switch
+        {
+            "games" => "Foco em jogos. Ajustes reversíveis; sem hibernação, CompactOS, BIOS, drivers ou segurança.",
+            "editing" => "Foco em edição/criação. Ajustes reversíveis; sem mexer em segurança, BIOS ou drivers.",
+            "normal" => "Somente ajustes do usuário, reversíveis. Nada de BIOS, drivers, energia (HAGS/powercfg), rede ou segurança.",
+            "aggressive" => "Perfil agressivo, mas seguro e reversível. Sem segurança, BIOS, drivers, hibernação ou CompactOS. Pode exigir reinício em alguns ajustes.",
+            _ => "Ajustes reversíveis. Nada de segurança, BIOS ou drivers."
+        };
+
+        if (!ConfirmImpact(profile.Name, tweaks, note))
             return "Cancelado.";
 
-        var failed = ApplyPreset(tweaks, "Preset iniciante");
+        var failed = ApplyPreset(tweaks, $"Perfil {profile.Name}");
         string status = failed.Count == 0
-            ? $"{tweaks.Count} ajustes seguros aplicados."
+            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})."
             : $"{tweaks.Count - failed.Count} ajustes aplicados; {failed.Count} falharam: {string.Join(" | ", failed)}";
         PresetStatus.Text = status;
-        AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset iniciante", status);
+        AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", $"Perfil {profile.Name}", status);
         RefreshChangeHistory();
         return status;
     }
