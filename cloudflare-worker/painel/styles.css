@@ -941,6 +941,10 @@ tbody tr {
   .skel-line { animation: none; }
 }
 
+.actions-cell { white-space: nowrap; }
+.actions-cell .button { margin: 2px 6px 2px 0; }
+.actions-cell .button:last-child { margin-right: 0; }
+
 @media (max-width: 640px) {
   .topbar-inner { width: min(100% - 24px, 1180px); gap: 12px; }
   .shell { width: min(100% - 20px, 1180px); padding-top: 26px; }
@@ -951,6 +955,7 @@ tbody tr {
   .grid { grid-template-columns: 1fr; }
   .actions { flex-direction: column; align-items: stretch; }
   .button { width: 100%; }
+  .actions-cell .button { width: auto; display: inline-flex; }
   .card-heading { flex-direction: column; }
   .card-heading .button { width: auto; }
   .stat--wide,

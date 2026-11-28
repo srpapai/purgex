@@ -769,6 +769,14 @@ function renderKeys() {
     tr.append(situationCell);
 
     const actions = document.createElement('td');
+    actions.className = 'actions-cell';
+
+    const regenBtn = document.createElement('button');
+    regenBtn.type = 'button';
+    regenBtn.className = 'button button--outline button--small';
+    regenBtn.textContent = 'REGENERAR';
+    regenBtn.addEventListener('click', () => regenerateKey(row, regenBtn));
+
     const revokeBtn = document.createElement('button');
     revokeBtn.type = 'button';
     revokeBtn.className = 'button button--danger button--small';
@@ -779,7 +787,7 @@ function renderKeys() {
     if (!revoked && (dados.id || dados.hashChave)) {
       revokeBtn.addEventListener('click', () => revoke({ licenseId: dados.id, keyHash: dados.hashChave }, revokeBtn, row));
     }
-    actions.append(revokeBtn);
+    actions.append(regenBtn, revokeBtn);
     tr.append(actions);
 
     fragmento.append(tr);
@@ -997,6 +1005,64 @@ async function loadKeys(notice = '') {
     el.refreshBtn.disabled = false;
     el.refreshTopBtn.disabled = false;
     delete el.dashboard.dataset.skeleton;
+  }
+}
+
+async function regenerateKey(row, button) {
+  const name = (row?.holder_name ?? '').trim();
+  const machineId = (row?.machine_id ?? '').trim();
+  if (!name || !machineId) {
+    setStatus(el.listStatus, 'Não foi possível regenerar: nome ou ID da máquina ausente.', 'error');
+    return;
+  }
+
+  const expRaw = row?.expires_utc;
+  let days = 0;
+  if (expRaw) {
+    const diff = Math.ceil((new Date(expRaw).getTime() - Date.now()) / 86400000);
+    days = diff > 0 ? diff : 30;
+  }
+
+  const prazo = days === 0 ? 'perpétua' : `${days} dia(s)`;
+  const ok = window.confirm(`Gerar nova chave para ${name} (${machineId})?\n\nPrazo: ${prazo}.\nA chave antiga continua válida até você revogar.`);
+  if (!ok) return;
+
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'GERANDO...';
+  setStatus(el.listStatus, 'Gerando nova chave...');
+
+  try {
+    const body = { name, machineId, days };
+    if (row?.note) body.note = String(row.note);
+    const data = await invoke('emitir-chave', body);
+    const code = extractCode(data);
+    if (!code) throw new Error('A chave foi gerada, mas o código não veio na resposta.');
+
+    el.generatedKey.value = code;
+    setStatus(el.issueStatus, `Nova chave gerada para ${name}. Copie abaixo e envie ao cliente.`, 'ok');
+    setStatus(el.listStatus, 'Nova chave gerada. Copie o código no card “Emitir chave”.', 'ok');
+    document.querySelector('[data-view-target="issue"]')?.click();
+    setTimeout(() => el.generatedKey.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+
+    const revogarAntiga = !row?.revoked_at && row?.id
+      ? window.confirm('Deseja revogar a chave antiga agora? (recomendado para evitar duas chaves válidas)')
+      : false;
+    if (revogarAntiga) {
+      try {
+        await revoke({ licenseId: row.id }, button, row);
+        setStatus(el.issueStatus, `Nova chave gerada para ${name}. A chave antiga foi revogada. Copie a nova chave abaixo.`, 'ok');
+      } catch {
+        setStatus(el.listStatus, 'Nova chave gerada, mas não foi possível revogar a antiga. Revogue manualmente se quiser.', 'error');
+      }
+    }
+
+    await loadKeys();
+  } catch (error) {
+    handleError(error, el.listStatus, 'Não foi possível regenerar a chave.');
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
   }
 }
 
