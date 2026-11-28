@@ -14,21 +14,47 @@ public partial class StartupPage : UserControl
     /// <summary>Permissão de administrador, fornecida pela janela; evita referência de volta ao MainWindow.</summary>
     public Func<bool> RequireAdmin { get; set; } = () => false;
 
+    private bool _busy;
+    private bool _pendingScan;
+
     public void Scan() => _ = ScanAsync();
 
     private async Task ScanAsync()
     {
+        if (_busy) { _pendingScan = true; return; }
+        _busy = true;
+        _pendingScan = false;
+        if (BtnStartupScan != null) BtnStartupScan.IsEnabled = false;
+        if (StartupStatusText != null) StartupStatusText.Text = "Carregando programas...";
         List<StartupEntry> list;
         try { list = await Task.Run(StartupManager.List); }
-        catch (Exception ex) { StartupResult.Text = $"Não foi possível listar: {ex.Message}"; return; }
+        catch (Exception ex)
+        {
+            if (StartupStatusText != null) StartupStatusText.Text = "Não foi possível carregar a lista. Tente novamente.";
+            StartupResult.Text = "Detalhe: " + ex.Message;
+            if (NoStartupText != null) NoStartupText.Visibility = Visibility.Collapsed;
+            _busy = false;
+            if (BtnStartupScan != null) BtnStartupScan.IsEnabled = true;
+            if (_pendingScan) { _pendingScan = false; _ = ScanAsync(); }
+            return;
+        }
 
         StartupList.ItemsSource = list;
         int on = list.Count(e => e.Enabled);
         StartupSummary.Text = list.Count == 0 ? "NENHUM PROGRAMA NA INICIALIZAÇÃO"
                             : $"{list.Count} PROGRAMAS \u00B7 {on} ATIVADOS \u00B7 {list.Count - on} DESATIVADOS";
+        if (StartupStatusText != null)
+            StartupStatusText.Text = list.Count == 0
+                ? "Nenhum programa encontrado na inicialização."
+                : $"{list.Count} programa(s) · {on} ativado(s) · {list.Count - on} desativado(s)";
+        if (NoStartupText != null)
+            NoStartupText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         BtnStartupRestore.IsEnabled = Settings.StartupRemoved.Count > 0;
         BtnStartupRestore.Content = Settings.StartupRemoved.Count > 0
             ? $"RESTAURAR REMOVIDOS ({Settings.StartupRemoved.Count})" : "RESTAURAR REMOVIDOS";
+        _busy = false;
+        if (BtnStartupScan != null) BtnStartupScan.IsEnabled = true;
+        if (_pendingScan) { _pendingScan = false; _ = ScanAsync(); }
     }
 
     private void BtnStartupScan_Click(object sender, RoutedEventArgs e)

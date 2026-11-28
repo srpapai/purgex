@@ -9,10 +9,11 @@
                 <StackPanel Margin="0,0,190,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Programas que abrem junto com o Windows &#183; desative ou remova o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Veja o que abre junto com o Windows e desative o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="StartupStatusText" Text="Carregando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupScan_Click"/>
+                <Button x:Name="BtnStartupScan" Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupScan_Click" auto:AutomationProperties.Name="Atualizar lista de inicialização"/>
             </Grid>
 
             <Border Style="{StaticResource CardBorder}">
@@ -27,7 +28,8 @@
                         lá e pode ser religada). REMOVER apaga a entrada da inicialização; o programa continua instalado e
                         dá para desfazer em "Restaurar removidos". Vale na próxima vez que o Windows iniciar.
                     </TextBlock>
-                    <ItemsControl x:Name="StartupList">
+                    <TextBlock x:Name="NoStartupText" Text="Nenhum programa encontrado na inicialização." Visibility="Collapsed" Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl x:Name="StartupList" auto:AutomationProperties.Name="Programas de inicialização">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
@@ -85,13 +87,13 @@
                                             <TextBlock Text="{Binding Source}" Foreground="{DynamicResource Faint}" FontSize="10.5" Margin="0,1,0,0"/>
                                         </StackPanel>
                                         <Button Grid.Column="2" Style="{StaticResource OutlineButton}" Content="REMOVER" Padding="12,5" FontSize="11"
-                                                Tag="{Binding}" Click="StartupRemove_Click" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                                                Tag="{Binding}" Click="StartupRemove_Click" VerticalAlignment="Center" Margin="14,0,0,0" auto:AutomationProperties.Name="Remover da inicialização"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock x:Name="StartupResult" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="StartupResult" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" FontSize="12"/>
                 </StackPanel>
             </Border>
         </StackPanel>
