@@ -392,13 +392,25 @@ public partial class CleanPage : UserControl
         CleanupStatus.Text = "Limpando…";
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
         long freeBefore = ReadyFreeBytes();
+        var (ramTotalB, ramAvailB) = Optimizer.MemoryStatus();
         var result = await WindowsCleanup.CleanAsync(sel, progress);
         long freeAfter = ReadyFreeBytes();
+        var (ramTotalA, ramAvailA) = Optimizer.MemoryStatus();
         BtnCleanCleanup.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
         long freedMb = result.FreedBytes / 1048576;
         CleanupStatus.Text = $"Liberados: {freedMb:N0} MB \u00B7 {result.Errors} erro(s). " + string.Join(" ", result.Messages);
         CleanupStatus.Text += $" \u00B7 {DiskDelta(freeBefore, freeAfter)}";
+        if (CleanupResultCard != null && CleanupResultText != null)
+        {
+            long diskDelta = freeAfter - freeBefore;
+            string disk = $"Disco: {DriveCard.Fmt(freeBefore)} → {DriveCard.Fmt(freeAfter)} ({(diskDelta >= 0 ? "+" : "")}{DriveCard.Fmt(Math.Abs(diskDelta))})";
+            string ram = (ramTotalB > 0 && ramTotalA > 0)
+                ? $"RAM: {(ramTotalB - ramAvailB) / 1073741824.0:0.0} → {(ramTotalA - ramAvailA) / 1073741824.0:0.0} / {ramTotalA / 1073741824.0:0.0} GB"
+                : "RAM: —";
+            CleanupResultText.Text = $"{disk}\n{ram}\nItens: {sel.Count} selecionados · {result.Errors} erro(s) · {freedMb:N0} MB reportados";
+            CleanupResultCard.Visibility = Visibility.Visible;
+        }
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
         ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
             $"{sel.Count} item(ns) \u00B7 {freedMb:N0} MB liberados \u00B7 {result.Errors} erro(s)");
