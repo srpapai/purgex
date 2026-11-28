@@ -21,7 +21,7 @@
                     <Grid Margin="0,0,0,6">
                         <TextBlock x:Name="StartupSummary" Text="PROGRAMAS DE INICIALIZAÇÃO" Style="{StaticResource Label}"/>
                         <Button x:Name="BtnStartupRestore" Style="{StaticResource OutlineButton}" Content="RESTAURAR REMOVIDOS" Padding="10,4" FontSize="11"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupRestore_Click"/>
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupRestore_Click" auto:AutomationProperties.Name="Restaurar programas removidos da inicialização"/>
                     </Grid>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                         O interruptor ativa ou desativa na hora, do mesmo jeito que o Gerenciador de Tarefas (a entrada continua

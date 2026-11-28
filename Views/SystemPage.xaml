@@ -105,7 +105,7 @@
                              TextChanged="InfoSearch_TextChanged"/>
                     <Grid Grid.Row="2">
                         <ListBox x:Name="InfoCategories" ItemContainerStyle="{StaticResource SystemNavItem}"
-                                 SelectionChanged="InfoCategories_Changed">
+                                 SelectionChanged="InfoCategories_Changed" auto:AutomationProperties.Name="Categorias de informações do sistema">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Header}" TextTrimming="CharacterEllipsis"/>
@@ -135,7 +135,7 @@
                                 <TextBlock Text="UNIDADES" Style="{StaticResource Label}" Margin="0"/>
                                 <TextBlock x:Name="DrivesSummary" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
                             </Grid>
-                            <ItemsControl x:Name="DriveCards">
+                            <ItemsControl x:Name="DriveCards" auto:AutomationProperties.Name="Unidades de armazenamento">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <UniformGrid Columns="2"/>
@@ -178,7 +178,7 @@
 
                         <TextBlock x:Name="NoDetailsText" Text="Nenhum detalhe para mostrar." Visibility="Collapsed"
                                    Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,8"/>
-                        <ItemsControl x:Name="InfoDetails"/>
+                        <ItemsControl x:Name="InfoDetails" auto:AutomationProperties.Name="Detalhes da categoria selecionada"/>
                     </StackPanel>
                 </ScrollViewer>
             </Border>

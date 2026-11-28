@@ -23,7 +23,7 @@
                 <TextBlock x:Name="SensorCountText" Text="" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,6,0,0" HorizontalAlignment="Right"/>
             </StackPanel>
         </Grid>
-        <WrapPanel x:Name="CategoryChips" Grid.Row="1" Margin="0,0,0,14"/>
+        <WrapPanel x:Name="CategoryChips" Grid.Row="1" Margin="0,0,0,14" auto:AutomationProperties.Name="Filtros de categoria de sensores"/>
         <Border x:Name="SensorSourcesPanel" Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,12,12,4" Margin="0,0,0,14">
             <StackPanel>
                 <TextBlock Text="FONTES DE LEITURA" Style="{StaticResource Label}"/>

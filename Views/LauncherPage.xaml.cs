@@ -334,6 +334,7 @@ public partial class LauncherPage : UserControl
 
         _launchCts = new CancellationTokenSource();
         BtnPlay.Content = "PARAR ACOMPANHAMENTO";
+        System.Windows.Automation.AutomationProperties.SetName(BtnPlay, "Parar acompanhamento do jogo");
         try
         {
             await GameLauncher.RunAsync(g, p,
@@ -354,6 +355,7 @@ public partial class LauncherPage : UserControl
             _launchCts?.Dispose();
             _launchCts = null;
             BtnPlay.Content = "JOGAR";
+            System.Windows.Automation.AutomationProperties.SetName(BtnPlay, "Jogar ou parar acompanhamento");
         }
     }
 

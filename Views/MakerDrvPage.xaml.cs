@@ -76,6 +76,7 @@ public partial class MakerDrvPage : UserControl
         string? v = MakerDrivers.IdeVersion();
         MakerIde.Text = v != null ? $"Arduino IDE {v} instalada{(MakerDrivers.IdeRunning ? " \u00B7 aberta agora" : "")}." : "Arduino IDE não instalada.";
         BtnMakerIde.Content = v != null ? "ATUALIZAR A IDE" : "INSTALAR A IDE";
+        System.Windows.Automation.AutomationProperties.SetName(BtnMakerIde, v != null ? "Atualizar Arduino IDE" : "Instalar Arduino IDE");
         var holders = MakerDrivers.RunningPortHolders();
         MakerHolders.Text = holders.Count == 0 ? "Nenhum programa conhecido prendendo portas COM agora."
                           : "Podem estar prendendo a porta: " + string.Join(", ", holders.Select(p => p.ProcessName).Distinct()) + ".";
