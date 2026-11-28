@@ -113,13 +113,33 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <ScrollViewer x:Name="ChatScroll" MaxHeight="90" VerticalScrollBarVisibility="Auto">
-                        <StackPanel x:Name="ChatLog">
-                            <Border Background="#22EF4444" CornerRadius="10" Padding="8,5" Margin="0,0,24,4" HorizontalAlignment="Left">
-                                <TextBlock Foreground="#F0F0F0" FontSize="10" TextWrapping="Wrap" Text="Olá! Pergunte algo ou clique em Dica."/>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <Grid>
+                        <ScrollViewer x:Name="ChatScroll" MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ChatLog">
+                                <Border Background="#22EF4444" CornerRadius="10" Padding="8,5" Margin="0,0,24,4" HorizontalAlignment="Left">
+                                    <TextBlock Foreground="#F0F0F0" FontSize="10" TextWrapping="Wrap" Text="Olá! Pergunte algo ou clique em Dica."/>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border x:Name="AlertsPanel" Visibility="Collapsed" Background="#22000000" CornerRadius="6" Padding="6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button x:Name="AlertFilterAll" Content="Todos" Tag="Todos" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#44FFFFFF" Foreground="White" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterCpu" Content="CPU" Tag="CPU" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterDisk" Content="Disco" Tag="Disco" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterFps" Content="FPS" Tag="FPS" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterRam" Content="RAM" Tag="RAM" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
+                                </WrapPanel>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="160">
+                                    <StackPanel x:Name="AlertsList"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <WrapPanel Grid.Row="1" Margin="0,4,0,0">
                         <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Status" FontSize="9" Tag="status" Click="QuickChip_Click"/>
                         <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="9" Tag="ram" Click="QuickChip_Click"/>
@@ -149,7 +169,7 @@
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Velocidade" FontSize="10" Click="BtnAnimSpeed_Click"/>
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Voz" FontSize="10" Click="BtnVoice_Click"/>
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Lembrete" FontSize="10" Click="BtnReminder_Click"/>
-                    <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Histórico" FontSize="10" Click="BtnHistory_Click"/>
+                    <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="10" Click="BtnHistory_Click"/>
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Resumo" FontSize="10" Click="BtnSummary_Click"/>
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Exportar" FontSize="10" Click="BtnExport_Click"/>
                     <Button Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Skin" FontSize="10" Click="BtnSkin_Click"/>

@@ -115,10 +115,24 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         }
         if (_overlay != null && _overlay.IsVisible)
         {
-            _overlay.Update(f, BuildOverlayLines(f), OvShow, OvShow.Contains("clock") ? DateTime.Now.ToString("HH:mm") : null);
+            var extras = new List<string>();
+            if (OvShow.Contains("clock")) extras.Add(DateTime.Now.ToString("HH:mm"));
+            extras.Add(GetOverlayProfileLabel(f?.ProcessName));
+            _overlay.Update(f, BuildOverlayLines(f), OvShow, string.Join("  ·  ", extras));
             _overlay.KeepOnTop(); // o jogo pode ter passado na frente (janela sem borda "sempre no topo")
         }
         UpdateOverlayStatus(f);
+    }
+
+    private string GetOverlayProfileLabel(string? processName)
+    {
+        string proc = processName ?? _lastOverlayProcess ?? "";
+        bool has = !string.IsNullOrWhiteSpace(proc)
+            && Runtime.Settings.OverlayProfiles != null
+            && Runtime.Settings.OverlayProfiles.ContainsKey(proc);
+        if (string.IsNullOrWhiteSpace(proc)) return "Perfil: padrão";
+        if (has) return Runtime.Settings.OverlayAutoProfile ? $"Perfil: {proc}" : $"Perfil salvo: {proc}";
+        return $"Perfil: padrão ({proc})";
     }
 
     private void UpdateOverlayStatus(FrameStats? f)
@@ -154,12 +168,33 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             }
             OvItemsPanel.Children.Add(wrap);
         }
+        SyncQuickToggles();
+    }
+
+    private void SyncQuickToggles()
+    {
+        if (OvQuickFps == null) return;
+        OvQuickFps.IsChecked = OvShow.Contains("fps");
+        OvQuickFt.IsChecked = OvShow.Contains("frametime");
+        OvQuickGpuTemp.IsChecked = OvShow.Contains("gpu_temp");
+        OvQuickCpuTemp.IsChecked = OvShow.Contains("cpu_temp");
+        OvQuickRam.IsChecked = OvShow.Contains("ram_used");
+        OvQuickGame.IsChecked = OvShow.Contains("game");
+    }
+
+    private void OvQuick_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_overlayReady || sender is not CheckBox cb || cb.Tag is not string key) return;
+        if (cb.IsChecked == true) OvShow.Add(key); else OvShow.Remove(key);
+        SaveOverlayItems();
+        BuildOverlayPicker();
     }
 
     private void SaveOverlayItems()
     {
         Runtime.Settings.OverlayItems = OverlayMetrics.All.Select(m => m.Key).Where(OvShow.Contains).ToList();
         Runtime.Settings.Save();
+        SyncQuickToggles();
         UpdatePreview();
         UpdateOverlay();
     }
@@ -316,7 +351,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         UpdateProfileStatus();
     }
 
-    private void BtnSaveOverlayProfile_Click(object sender, RoutedEventArgs e)
+    public void SaveCurrentGameProfile()
     {
         var f = Runtime.Frames.GetForegroundStats();
         if (f == null || string.IsNullOrWhiteSpace(f.ProcessName))
@@ -336,9 +371,12 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         };
         Runtime.Settings.Save();
         _activeProfileProcess = f.ProcessName;
-        OvStatus.Text = $"Perfil salvo para {f.ProcessName} (ativo).";
+        OvStatus.Text = $"Perfil salvo para {f.ProcessName} (ativo). Ctrl+Shift+P salva rápido.";
         UpdateProfileStatus();
+        UpdateOverlay();
     }
+
+    private void BtnSaveOverlayProfile_Click(object sender, RoutedEventArgs e) => SaveCurrentGameProfile();
 
     private void UpdateProfileStatus()
     {

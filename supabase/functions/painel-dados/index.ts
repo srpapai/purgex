@@ -35,8 +35,9 @@ async function db<T = any>(path: string): Promise<T> {
   const res = await fetch(`${supabaseUrl}${path}`, {
     headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
   });
-  if (!res.ok) throw new HttpError(500, 'db_error');
-  return await res.json() as T;
+  if (!res.ok) throw new HttpError(500, 'db_error_500');
+  const text = await res.text();
+  return text ? JSON.parse(text) as T : (null as T);
 }
 
 // MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o

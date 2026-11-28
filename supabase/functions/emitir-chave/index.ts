@@ -80,8 +80,9 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   headers.set('Authorization', `Bearer ${serviceKey}`);
   headers.set('Content-Type', 'application/json');
   const res = await fetch(`${supabaseUrl}${path}`, { ...init, headers });
-  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error');
-  return await res.json() as T;
+  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error_' + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) as T : (null as T);
 }
 
 // MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
@@ -178,19 +179,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const code = `${bytesToBase64(payloadBytes)}.${bytesToBase64(signature)}`;
     const keyHash = await sha256Hex(code); // só o hash é persistido
 
-    const inseridos = await db<Array<Json>>('/rest/v1/licenses', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({
-        key_hash: keyHash,
-        holder_name: name,
-        machine_id: machineId,
-        expires_utc: expires ? expires.toISOString() : null,
-        issued_by: actor,
-        note: note || null,
-      }),
-    });
-    const id = inseridos[0]?.id;
+    let id: string | null = null;
+    try {
+      const inseridos = await db<Array<Json>>('/rest/v1/licenses', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          key_hash: keyHash,
+          holder_name: name,
+          machine_id: machineId,
+          expires_utc: expires ? expires.toISOString() : null,
+          issued_by: actor,
+          note: note || null,
+        }),
+      });
+      id = inseridos[0]?.id ?? null;
+    } catch (err) {
+      if (err instanceof HttpError && err.status === 409) {
+        const existing = await db<Array<Json>>(
+          `/rest/v1/licenses?select=id&key_hash=eq.${encodeURIComponent(keyHash)}&issued_by=eq.${encodeURIComponent(actor)}&limit=1`,
+        );
+        id = existing[0]?.id ?? null;
+      } else {
+        throw err;
+      }
+    }
     if (!id) throw new HttpError(500, 'db_error');
 
     await db('/rest/v1/audit', {

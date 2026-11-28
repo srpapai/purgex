@@ -1,0 +1,36 @@
+name: UIA smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      exe_path:
+        description: 'Caminho do PurgeX.exe (vazio = build Release local do runner)'
+        required: false
+        default: ''
+
+jobs:
+  uia-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Release
+        if: ${{ inputs.exe_path == '' }}
+        shell: pwsh
+        run: dotnet build PurgeX.csproj -c Release -nologo
+
+      - name: UIA smoke (requer sessão interativa/desbloqueada)
+        shell: pwsh
+        run: |
+          $exe = '${{ inputs.exe_path }}'
+          if ([string]::IsNullOrWhiteSpace($exe)) { $exe = Join-Path $PWD 'bin\Release\net8.0-windows10.0.17763\win-x64\PurgeX.exe' }
+          if (-not (Test-Path $exe)) { $exe = Join-Path $PWD 'bin\Release\net8.0-windows10.0.17763\PurgeX.exe' }
+          Write-Host "Exe: $exe"
+          Write-Host "OBS: UIAutomation em runners hosted pode falhar por falta de sessão interativa/desbloqueada."
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\testar-uia.ps1 -Exe $exe

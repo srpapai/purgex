@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private readonly FrameMonitor _frames;
     private const int HotkeyId = 0x5245; // "RE"
     private const int HotkeyIdKrats = 0x4B52; // "KR"
+    private const int HotkeyIdOverlayProfile = 0x4F50; // "OP"
 
     // PURGEX BENCH
     private readonly BenchRenderer _bench;
@@ -130,7 +131,7 @@ public partial class MainWindow : Window
         _mascot = new MascotWindow(_monitor);
         if (_settings.MascotLeft.HasValue) _mascot.Left = _settings.MascotLeft.Value;
         if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
-        if (_settings.MascotEnabled) _mascot.Show();
+        // Mascote só aparece quando o usuário clica no botão do topo.
         _mascot.Settings = _settings;
         _mascot.Frames = _frames;
         _mascot.ApplyAction = key =>
@@ -380,6 +381,7 @@ public partial class MainWindow : Window
             _frames.Dispose();
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdKrats);
+            UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdOverlayProfile);
             PageInteg.Shutdown();
             PageLauncher.Shutdown();
             PageNet.Cancel();
@@ -973,6 +975,7 @@ public partial class MainWindow : Window
         // Ctrl + Shift + O, sem repetição ao segurar
         RegisterHotKey(hwnd, HotkeyId, 0x0002 | 0x0004 | 0x4000, 0x4F);
         RegisterHotKey(hwnd, HotkeyIdKrats, 0x0002 | 0x0004 | 0x4000, 0x4B); // Ctrl+Shift+K
+        RegisterHotKey(hwnd, HotkeyIdOverlayProfile, 0x0002 | 0x0004 | 0x4000, 0x50); // Ctrl+Shift+P
     }
 
     // ---- Maximizar sem cobrir a barra de tarefas (em qualquer lado da tela e em qualquer monitor) ----
@@ -1032,6 +1035,11 @@ public partial class MainWindow : Window
             {
                 if (_mascot.IsVisible) _mascot.Hide(); else { _mascot.Show(); _mascot.Update(); }
             }
+            handled = true;
+        }
+        else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdOverlayProfile)
+        {
+            PageOverlay?.SaveCurrentGameProfile();
             handled = true;
         }
         else if (msg == 0x0219) // WM_DEVICECHANGE

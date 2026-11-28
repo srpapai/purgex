@@ -36,8 +36,9 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   headers.set('Authorization', `Bearer ${serviceKey}`);
   headers.set('Content-Type', 'application/json');
   const res = await fetch(`${supabaseUrl}${path}`, { ...init, headers });
-  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error');
-  return await res.json() as T;
+  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error_' + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) as T : (null as T);
 }
 
 // MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
@@ -132,7 +133,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       throw new HttpError(400, 'invalid_request');
     }
     const action = typeof body.action === 'string' ? body.action.trim() : '';
-    if (action !== 'revoke' && action !== 'reset_activation') {
+    if (action !== 'revoke' && action !== 'reset_activation' && action !== 'update') {
       throw new HttpError(400, 'invalid_request');
     }
 
@@ -153,6 +154,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
           action: 'revoke',
           license_id: licenseId,
           detail: { reason: reason || null },
+        }),
+      });
+    } else if (action === 'update') {
+      const patch: Json = {};
+      if (typeof body.holderName === 'string') patch.holder_name = body.holderName.trim().slice(0, 200);
+      if (typeof body.note === 'string') patch.note = body.note.trim().slice(0, 1000) || null;
+      if (Object.prototype.hasOwnProperty.call(body, 'expiresUtc')) {
+        const raw = body.expiresUtc;
+        if (raw === null || raw === '' || raw === undefined) patch.expires_utc = null;
+        else if (typeof raw === 'string' && !Number.isNaN(Date.parse(raw))) patch.expires_utc = new Date(raw).toISOString();
+        else throw new HttpError(400, 'invalid_expires');
+      }
+      if (Object.keys(patch).length === 0) throw new HttpError(400, 'nothing_to_update');
+      await db(`/rest/v1/licenses?id=eq.${encodeURIComponent(licenseId)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify(patch),
+      });
+      await db('/rest/v1/audit', {
+        method: 'POST',
+        body: JSON.stringify({
+          actor: ator,
+          action: 'update',
+          license_id: licenseId,
+          detail: patch,
         }),
       });
     } else {

@@ -37,12 +37,22 @@ public partial class MascotWindow : Window
     private DateTime _lastAlert = DateTime.MinValue;
     private DateTime _lastFpsAlert = DateTime.MinValue;
     private DateTime _lastDiskAlert = DateTime.MinValue;
+    private DateTime _lastRamAlert = DateTime.MinValue;
     private DateTime _lastDailySample = DateTime.MinValue;
     private DateTime _lastInteraction = DateTime.Now;
     private bool _sleeping;
     private Point _dragStart;
     private readonly List<string> _tipHistory = new();
-    private readonly List<string> _alertHistory = new();
+    private readonly List<MascotAlert> _alertHistory = new();
+
+    private sealed class MascotAlert
+    {
+        public DateTime Time { get; init; } = DateTime.Now;
+        public string Type { get; init; } = "Sistema";
+        public string Message { get; init; } = "";
+        public string? ActionLabel { get; init; }
+        public Action? Action { get; init; }
+    }
     private readonly DispatcherTimer _blinkTimer;
     private readonly DispatcherTimer _reminderTimer;
     private readonly DispatcherTimer _lookTimer;
@@ -279,9 +289,7 @@ public partial class MascotWindow : Window
                 if (stats.Fps < 30 && (DateTime.Now - _lastFpsAlert).TotalSeconds > 60)
                 {
                     _lastFpsAlert = DateTime.Now;
-                    Message.Text = $"⚠ FPS baixo em {stats.ProcessName}: {stats.Fps:0} FPS (1% low {stats.Low1Fps:0}). Feche apps, reduza gráficos ou ative Alto desempenho.";
-                    SetAnimState("alert");
-                    AppendChat("Krats", Message.Text);
+                    ShowAlert($"⚠ FPS baixo em {stats.ProcessName}: {stats.Fps:0} FPS (1% low {stats.Low1Fps:0}). Feche apps, reduza gráficos ou ative Alto desempenho.", "Ir para correção", () => ApplyAction?.Invoke("overlay"), "FPS");
                 }
             }
         }
@@ -316,11 +324,11 @@ public partial class MascotWindow : Window
         Avatar.Text = "🤖";
     }
 
-    private void ShowAlert(string msg, string? actionLabel = null, Action? action = null)
+    private void ShowAlert(string msg, string? actionLabel = null, Action? action = null, string type = "Sistema")
     {
-        _alertHistory.Add($"[{DateTime.Now:HH:mm}] {msg}");
-        if (_alertHistory.Count > 20) _alertHistory.RemoveAt(0);
-        if (Settings?.MascotSilentMode == true) return;
+        _alertHistory.Add(new MascotAlert { Time = DateTime.Now, Type = type, Message = msg, ActionLabel = actionLabel, Action = action });
+        if (_alertHistory.Count > 30) _alertHistory.RemoveAt(0);
+        if (Settings?.MascotSilentMode == true) { RefreshAlertsPanel(); return; }
         Message.Text = msg;
         Avatar.Text = "😰";
         _lastTip = DateTime.Now;
@@ -328,6 +336,7 @@ public partial class MascotWindow : Window
         SetAnimState("alert");
         Speak(msg);
         AppendChat("Krats", msg, actionLabel, action);
+        RefreshAlertsPanel();
         try
         {
             var content = new ToastContentBuilder().AddText("Krats").AddText(msg).GetToastContent();
@@ -346,7 +355,7 @@ public partial class MascotWindow : Window
             var ct = _monitor.CpuTemperature;
             if (ct.HasValue && ct.Value >= 85)
             {
-                ShowAlert($"⚠ CPU quente: {ct:0}°C. Verifique cooler e fluxo de ar.", "Corrigir", () => ApplyAction?.Invoke("sensors"));
+                ShowAlert($"⚠ CPU quente: {ct:0}°C. Verifique cooler e fluxo de ar.", "Ir para correção", () => ApplyAction?.Invoke("sensors"), "CPU");
                 return;
             }
             if ((DateTime.Now - _lastDiskAlert).TotalMinutes > 60)
@@ -355,8 +364,22 @@ public partial class MascotWindow : Window
                 if (c.IsReady && c.AvailableFreeSpace < 10L * 1024 * 1024 * 1024)
                 {
                     _lastDiskAlert = DateTime.Now;
-                    ShowAlert($"⚠ Pouco espaço no C: {c.AvailableFreeSpace / 1073741824.0:0.0} GB livres. Use a Limpeza.", "Corrigir", () => ApplyAction?.Invoke("clean"));
+                    ShowAlert($"⚠ Pouco espaço no C: {c.AvailableFreeSpace / 1073741824.0:0.0} GB livres. Use a Limpeza.", "Ir para correção", () => ApplyAction?.Invoke("clean"), "Disco");
                     return;
+                }
+            }
+            if ((DateTime.Now - _lastRamAlert).TotalMinutes > 30)
+            {
+                var mem = PurgeX.Optimizer.MemoryStatus();
+                if (mem.Total > 0)
+                {
+                    double pct = 100.0 * (mem.Total - mem.Available) / mem.Total;
+                    if (pct >= 92)
+                    {
+                        _lastRamAlert = DateTime.Now;
+                        ShowAlert($"⚠ RAM alta: {pct:0}% em uso. Feche apps ou use Limpar RAM.", "Ir para correção", () => ApplyAction?.Invoke("clean"), "RAM");
+                        return;
+                    }
                 }
             }
         }
@@ -772,11 +795,71 @@ public partial class MascotWindow : Window
         catch { }
     }
 
+    private string _alertFilter = "Todos";
+
     private void BtnHistory_Click(object sender, RoutedEventArgs e)
     {
-        if (_tipHistory.Count == 0) { AppendChat("Krats", "Sem dicas ainda."); return; }
-        AppendChat("Krats", "Últimas dicas:");
-        foreach (var t in _tipHistory) AppendChat("Krats", "• " + t);
+        if (AlertsPanel == null) return;
+        bool show = AlertsPanel.Visibility != Visibility.Visible;
+        AlertsPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ChatScroll.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+        if (show) RefreshAlertsPanel();
+    }
+
+    private void AlertFilter_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button b || b.Tag is not string tag) return;
+        _alertFilter = tag;
+        foreach (var btn in new[] { AlertFilterAll, AlertFilterCpu, AlertFilterDisk, AlertFilterFps, AlertFilterRam })
+        {
+            if (btn == null) continue;
+            btn.Background = new SolidColorBrush(Color.FromArgb(btn == b ? (byte)0x44 : (byte)0x22, 0xFF, 0xFF, 0xFF));
+        }
+        RefreshAlertsPanel();
+    }
+
+    private void RefreshAlertsPanel()
+    {
+        if (AlertsList == null) return;
+        AlertsList.Children.Clear();
+        IEnumerable<MascotAlert> items = _alertHistory;
+        if (_alertFilter != "Todos") items = items.Where(a => string.Equals(a.Type, _alertFilter, StringComparison.OrdinalIgnoreCase));
+        var list = items.OrderByDescending(a => a.Time).Take(20).ToList();
+        if (list.Count == 0)
+        {
+            AlertsList.Children.Add(new TextBlock { Text = "Sem alertas para este filtro.", Foreground = Brushes.White, FontSize = 10, TextWrapping = TextWrapping.Wrap });
+            return;
+        }
+        foreach (var a in list)
+        {
+            var card = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+            card.Children.Add(new TextBlock
+            {
+                Text = $"[{a.Time:HH:mm}] [{a.Type}] {a.Message}",
+                Foreground = Brushes.White,
+                FontSize = 10,
+                TextWrapping = TextWrapping.Wrap
+            });
+            if (!string.IsNullOrWhiteSpace(a.ActionLabel) && a.Action != null)
+            {
+                var btn = new Button
+                {
+                    Content = a.ActionLabel,
+                    Background = new SolidColorBrush(Color.FromArgb(0x44, 0xEF, 0x44, 0x44)),
+                    Foreground = Brushes.White,
+                    BorderThickness = new Thickness(0),
+                    Padding = new Thickness(8, 3, 8, 3),
+                    Margin = new Thickness(0, 4, 0, 0),
+                    FontSize = 9,
+                    Cursor = Cursors.Hand,
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                var act = a.Action;
+                btn.Click += (_, _) => { try { act(); } catch { } };
+                card.Children.Add(btn);
+            }
+            AlertsList.Children.Add(card);
+        }
     }
 
     private void BtnSummary_Click(object sender, RoutedEventArgs e)
@@ -994,7 +1077,17 @@ public partial class MascotWindow : Window
                 break;
             case "alerts":
                 AppendChat("Você", "Alertas");
-                AppendChat("Krats", _alertHistory.Count == 0 ? "Sem alertas recentes." : string.Join("\n", _alertHistory.TakeLast(8)));
+                if (AlertsPanel != null)
+                {
+                    AlertsPanel.Visibility = Visibility.Visible;
+                    ChatScroll.Visibility = Visibility.Collapsed;
+                    RefreshAlertsPanel();
+                    AppendChat("Krats", _alertHistory.Count == 0 ? "Sem alertas recentes." : "Central de alertas aberta.");
+                }
+                else
+                {
+                    AppendChat("Krats", _alertHistory.Count == 0 ? "Sem alertas recentes." : string.Join("\n", _alertHistory.TakeLast(8).Select(a => $"[{a.Time:HH:mm}] [{a.Type}] {a.Message}")));
+                }
                 break;
         }
         _bubbleHideTimer.Stop();

@@ -109,8 +109,9 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   headers.set('Authorization', `Bearer ${serviceKey}`);
   headers.set('Content-Type', 'application/json');
   const res = await fetch(`${supabaseUrl}${path}`, { ...init, headers });
-  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error');
-  return await res.json() as T;
+  if (!res.ok) throw new HttpError(res.status === 409 ? 409 : 500, 'db_error_' + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) as T : (null as T);
 }
 
 function daysRemaining(expires: Date | null, now: Date): number {

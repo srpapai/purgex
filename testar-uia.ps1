@@ -32,7 +32,7 @@ function Stop-PurgeX {
     }
 }
 
-# Modo avançado foi removido; função mantida como no-op para compatibilidade.
+# Compatibilidade: função mantida como no-op.
 function Set-AdvancedMode([bool]$value) { }
 
 function Find-ById($parent, [string]$automationId) {
@@ -454,7 +454,7 @@ try {
             }
         }
     }
-    # Modo avançado removido: verificação de desbloqueio não se aplica.
+    # Verificação de desbloqueio legada não se aplica.
 } finally {
     Stop-PurgeX
 }

@@ -143,7 +143,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     // ---------------- modo iniciante ----------------
 
     /// <summary>
-    /// Mantém o cartão do dashboard atualizado. Modo avançado removido: tudo fica visível e organizado.
+    /// Mantém o cartão do dashboard atualizado.
     /// </summary>
     public void RefreshBeginnerMode(bool beginner, bool fresh = false)
     {
@@ -222,7 +222,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _beginnerRecommendation = CoreLogic.BeginnerNextStep(
             _health.Count(h => !h.Ok), ram.Total, ram.Available, cFreeGb,
             Runtime.Settings.BenchRuns.Count, Runtime.Settings.FirstRunUtc.HasValue);
-        // Em modo avançado o texto é controlado por RefreshBeginnerMode; não sobrescrever aqui.
         if (_beginnerMode) BeginnerNext.Text = _beginnerRecommendation;
     }
 
