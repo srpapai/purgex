@@ -157,12 +157,8 @@ public partial class MainWindow
             _settings.Save();
         }
         if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
-        if (collapsed) HideNavPill();
-        else Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
-        {
-            var checkedNav = FindVisualChildren<RadioButton>(NavScroll).FirstOrDefault(r => r.IsChecked == true && r.GroupName == "Nav");
-            if (checkedNav != null) UpdateNavPill(checkedNav);
-        });
+        if (collapsed) { HideNavPill(); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { var r = FindVisualChildren<RadioButton>(NavRailItems).FirstOrDefault(x => x.IsChecked == true); if (r != null) UpdateRailPill(r); }); }
+        else { HideRailPill(); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { var checkedNav = FindVisualChildren<RadioButton>(NavScroll).FirstOrDefault(r => r.IsChecked == true && r.GroupName == "Nav"); if (checkedNav != null) UpdateNavPill(checkedNav); }); }
     }
 
     private void SyncRailSelection(string page)
@@ -194,6 +190,7 @@ public partial class MainWindow
     private void WireCategoryAnimations()
     {
         NavScroll.ScrollChanged += (_, __) => RefreshNavPillPosition();
+        NavRail.ScrollChanged += (_, __) => RefreshRailPillPosition();
         foreach (var sp in FindVisualChildren<StackPanel>(NavScroll))
         {
             if (sp.Name?.StartsWith("Grp", StringComparison.Ordinal) == true && sp.Name.EndsWith("Items", StringComparison.Ordinal))
@@ -260,6 +257,55 @@ public partial class MainWindow
                 Canvas.SetTop(NavActivePill, y);
                 Canvas.SetLeft(NavActivePill, x);
                 if (NavActivePill.Opacity < 1) NavActivePill.Opacity = 1;
+            }
+        }
+        catch { }
+    }
+
+    private RadioButton? _railPillTarget;
+
+    private void UpdateRailPill(RadioButton? nav)
+    {
+        if (nav == null || NavRail.Visibility != Visibility.Visible) { HideRailPill(); return; }
+        _railPillTarget = nav;
+        RefreshRailPillPosition(animate: true);
+    }
+
+    private void HideRailPill()
+    {
+        _railPillTarget = null;
+        if (NavRailActivePill == null) return;
+        NavRailActivePill.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(NavRailActivePill.Opacity, 0, TimeSpan.FromMilliseconds(120)));
+    }
+
+    private void RefreshRailPillPosition(bool animate = false)
+    {
+        if (_railPillTarget == null || NavRailActivePill == null || NavRailPillCanvas == null || NavRail.Visibility != Visibility.Visible) return;
+        try
+        {
+            if (!_railPillTarget.IsVisible) { HideRailPill(); return; }
+            var pos = _railPillTarget.TranslatePoint(new Point(0, 0), NavRailPillCanvas);
+            double y = pos.Y;
+            double w = Math.Max(0, _railPillTarget.ActualWidth - 16);
+            double x = 8;
+            double h = _railPillTarget.ActualHeight > 0 ? _railPillTarget.ActualHeight : 38;
+            NavRailActivePill.Width = w;
+            NavRailActivePill.Height = h;
+            if (animate)
+            {
+                NavRailActivePill.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(NavRailActivePill.Opacity, 1, TimeSpan.FromMilliseconds(180)));
+                var ty = Canvas.GetTop(NavRailActivePill);
+                if (double.IsNaN(ty)) ty = y;
+                NavRailActivePill.BeginAnimation(Canvas.TopProperty, new DoubleAnimation(ty, y, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                var tx = Canvas.GetLeft(NavRailActivePill);
+                if (double.IsNaN(tx)) tx = x;
+                NavRailActivePill.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(tx, x, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            }
+            else
+            {
+                Canvas.SetTop(NavRailActivePill, y);
+                Canvas.SetLeft(NavRailActivePill, x);
+                if (NavRailActivePill.Opacity < 1) NavRailActivePill.Opacity = 1;
             }
         }
         catch { }

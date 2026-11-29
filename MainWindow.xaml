@@ -418,7 +418,13 @@
                         </StackPanel>
                     </ScrollViewer>
                     <ScrollViewer x:Name="NavRail" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,6,0,10">
-                        <StackPanel x:Name="NavRailItems"/>
+                        <Grid>
+                            <Canvas x:Name="NavRailPillCanvas" IsHitTestVisible="False" Panel.ZIndex="0" ClipToBounds="True">
+                                <Border x:Name="NavRailActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
+                                        Background="{DynamicResource SidebarActiveBg}"/>
+                            </Canvas>
+                            <StackPanel x:Name="NavRailItems" Panel.ZIndex="1"/>
+                        </Grid>
                     </ScrollViewer>
                     </Grid>
                 </DockPanel>
