@@ -78,15 +78,6 @@ const el = {
   refreshTopBtn: document.getElementById('refreshTopBtn'),
 };
 
-// Mascote byte: o elemento vem do HTML e o componente vem de CDN. Se o CDN
-// falhar, ele não registra e setAttribute nele é inofensivo — o painel segue funcionando.
-const adminMascot = document.getElementById('adminMascot');
-function setMascotState(state) {
-  if (adminMascot && typeof adminMascot.setAttribute === 'function') {
-    adminMascot.setAttribute('state', state);
-  }
-}
-
 const SETE_DIAS = 7 * 86400000;
 
 // Formatos e valores derivados são cacheados: a renderização acontece a cada
@@ -279,11 +270,9 @@ async function submitMfa(event) {
     const { data } = await supabase.auth.getSession();
     const ativou = mfaMode === 'enroll';
     revealDashboard(data?.session ?? null);
-    setMascotState('done');
     if (ativou) setStatus(el.topbarStatus, 'Verificação em duas etapas ativada.', 'ok');
   } catch {
     setStatus(el.mfaStatus, 'Código inválido ou expirado. Tente novamente.', 'error');
-    setMascotState('attention');
   } finally {
     el.mfaSubmitBtn.disabled = false;
   }
@@ -323,8 +312,6 @@ function isAuthError(error) {
 }
 
 function handleError(error, statusNode, fallback) {
-  // Qualquer erro (mfa_required, 4xx/5xx, rede) coloca o mascote em atenção.
-  setMascotState('attention');
   if (String(error?.message ?? '').toLowerCase().includes('mfa_required')) {
     setStatus(statusNode, 'Confirme o autenticador para continuar.', 'error');
     setStatus(el.mfaStatus, 'Confirme o autenticador para continuar.', 'error');
@@ -996,13 +983,11 @@ async function loadKeys(notice = '') {
     skeletonRows(el.recentBody, 5);
   }
   setStatus(el.listStatus, 'Carregando dados...');
-  setMascotState('working');
   try {
     const data = await invoke('painel-dados');
     state.rows = normalizeRows(data);
     state.activations = flattenActivations(state.rows);
     renderAll();
-    setMascotState('done');
     setStatus(
       el.listStatus,
       notice || (state.rows.length ? '' : 'Nenhuma chave emitida ainda.'),
@@ -1046,7 +1031,6 @@ async function regenerateKey(row, button) {
   button.disabled = true;
   button.textContent = 'GERANDO...';
   setStatus(el.listStatus, 'Gerando nova chave...');
-  setMascotState('working');
 
   try {
     const body = { name, machineId, days };
@@ -1054,7 +1038,6 @@ async function regenerateKey(row, button) {
     const data = await invoke('emitir-chave', body);
     const code = extractCode(data);
     if (!code) throw new Error('A chave foi gerada, mas o código não veio na resposta.');
-    setMascotState('done');
 
     el.generatedKey.value = code;
     setStatus(el.issueStatus, `Nova chave gerada para ${name}. Copie abaixo e envie ao cliente.`, 'ok');
@@ -1097,10 +1080,8 @@ async function revoke(ids, button, row) {
   }
   button.disabled = true;
   setStatus(el.listStatus, 'Revogando chave...');
-  setMascotState('working');
   try {
     await invoke('administrar', body);
-    setMascotState('done');
     await loadKeys('Chave revogada.');
   } catch (error) {
     if (anterior) {
@@ -1124,14 +1105,12 @@ async function resetActivation(a, button) {
   const badgeCell = button.closest('tr')?.children[5];
   if (badgeCell) badgeCell.replaceChildren(badge(activationSituation(a)));
   setStatus(el.activeStatus, 'Liberando ativação...');
-  setMascotState('working');
   try {
     await invoke('administrar', {
       action: 'reset_activation',
       licenseId: a.license_id,
       machineId: a.machine_id,
     });
-    setMascotState('done');
     await loadKeys('Ativação liberada. A máquina precisará validar novamente.');
   } catch (error) {
     a.active = anterior;
@@ -1205,12 +1184,10 @@ async function issueKey(event) {
 
   el.issueBtn.disabled = true;
   setStatus(el.issueStatus, 'Gerando chave...');
-  setMascotState('working');
   try {
     const data = await invoke('emitir-chave', body);
     const code = extractCode(data);
     if (!code) throw new Error('A chave foi emitida, mas o código não veio na resposta.');
-    setMascotState('done');
     el.generatedKey.value = code;
     setStatus(el.issueStatus, 'Chave gerada. Copie e envie ao cliente.', 'ok');
     await loadKeys();
@@ -1274,7 +1251,6 @@ async function applySession(session) {
       showView(null);
       ultimaCarga = false;
       clearData();
-      setMascotState('idle');
       return;
     }
     if (await maybeRequireMfa(session)) {
@@ -1298,7 +1274,6 @@ async function signOut() {
 }
 
 async function init() {
-  setMascotState('idle');
   if (!configurado) {
     document.querySelectorAll('input, textarea, button').forEach((node) => {
       node.disabled = true;
