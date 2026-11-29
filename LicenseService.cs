@@ -53,7 +53,9 @@ public static class LicenseService
             if (!File.Exists(path)) return null;
             string url = File.ReadAllText(path).Trim();
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return null;
-            return uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp ? url : null;
+            if (uri.Scheme == Uri.UriSchemeHttps) return url;
+            if (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback) return url; // apenas localhost em desenvolvimento
+            return null;
         }
         catch { return null; }
     }

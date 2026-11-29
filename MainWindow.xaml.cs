@@ -291,6 +291,7 @@ public partial class MainWindow : Window
             // Durante a cena de GPU as leituras de sensores (NVML/driver) ficam pausadas: cada consulta trava o driver
             // por um instante e aparecia como engasgo no 1% low do benchmark.
             if (_gpuBenchActive) return;
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
             _monitor.Refresh();
             _pageSensors?.UpdateStatus();
             _pageStress?.UpdateSidebar();
@@ -311,6 +312,8 @@ public partial class MainWindow : Window
         {
             bool max = WindowState == WindowState.Maximized;
             Root.Margin = new Thickness(0); // MaximizeHook limita a janela à área útil: não há mais sobra de 7 px
+            Root.CornerRadius = new CornerRadius(max ? 0 : 20);
+            if (AppBackground != null) AppBackground.CornerRadius = new CornerRadius(max ? 0 : 20);
             BtnMax.Content = max ? "" : "";
             if (WindowState == WindowState.Minimized)
             {
@@ -720,8 +723,8 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
     private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Status = "Detectando o hardware…"; p.Bind(); if (_monitor.Rows.Count > 0) p.AddCategoryChips(); });
     private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); }, new Thickness(36,30,36,30));
     private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
-    private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; }, new Thickness(36,30,36,30));
-    private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { }, new Thickness(36,30,36,30));
+    private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; });
+    private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { });
     private OptimizePage PageOptimize => GetOrCreatePage("PageOptimize", ref _pageOptimize, p => { p.Settings = _settings; p.GameTweaks = _tweaks; p.SystemTweaks = _systemTweaks; p.PrivacyTweaks = _cleanTweaks; p.AddEvent = AddEvent; p.RefreshChangeHistory = () => PageUpdate.RefreshChangeHistory(); p.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); }; });
     private CleanPage PageClean => GetOrCreatePage("PageClean", ref _pageClean, p => { p.Settings = _settings; p.AddEvent = AddEvent; p.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null; });
     private StartupPage PageStartup => GetOrCreatePage("PageStartup", ref _pageStartup, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });

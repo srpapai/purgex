@@ -14,9 +14,28 @@ public partial class LicenseWindow : Window
         InitializeComponent();
         _machineId = Licensing.MachineId();
         MachineIdText.Text = _machineId;
+        string hint = string.IsNullOrWhiteSpace(reason) ? "" : HintFor(reason);
         StatusText.Text = string.IsNullOrWhiteSpace(reason)
             ? "Sem chave o PURGEX não abre. O ID acima identifica somente este computador."
-            : reason + " Envie o ID acima para receber a chave.";
+            : reason + (string.IsNullOrWhiteSpace(hint) ? "" : " " + hint);
+    }
+
+    private static string HintFor(string reason)
+    {
+        if (reason.Contains("inválida", StringComparison.OrdinalIgnoreCase) ||
+            reason.Contains("outro computador", StringComparison.OrdinalIgnoreCase) ||
+            reason.Contains("não encontrada", StringComparison.OrdinalIgnoreCase))
+            return "Envie o ID acima para receber a chave.";
+        if (reason.Contains("expirada", StringComparison.OrdinalIgnoreCase) ||
+            reason.Contains("revogada", StringComparison.OrdinalIgnoreCase))
+            return "Peça uma renovação ao vendedor.";
+        if (reason.Contains("conexão", StringComparison.OrdinalIgnoreCase) ||
+            reason.Contains("indisponível", StringComparison.OrdinalIgnoreCase) ||
+            reason.Contains("temporariamente", StringComparison.OrdinalIgnoreCase))
+            return "Conecte-se à internet e tente novamente.";
+        if (reason.Contains("Muitas tentativas", StringComparison.OrdinalIgnoreCase))
+            return "Aguarde um minuto antes de tentar de novo.";
+        return "";
     }
 
     private void StoreLink_Click(object sender, RoutedEventArgs e)
@@ -33,13 +52,28 @@ public partial class LicenseWindow : Window
 
     private void BtnActivate_Click(object sender, RoutedEventArgs e)
     {
-        if (Licensing.Activate(TxtKey.Text, out string message))
+        if (BtnActivate != null) BtnActivate.IsEnabled = false;
+        if (BtnActivate != null) BtnActivate.Content = "VALIDANDO...";
+        StatusText.Text = "Validando a chave...";
+        try
         {
-            DialogResult = true;
-            Close();
-            return;
+            if (Licensing.Activate(TxtKey.Text, out string message))
+            {
+                DialogResult = true;
+                Close();
+                return;
+            }
+            StatusText.Text = message;
         }
-        StatusText.Text = message;
+        catch (Exception ex)
+        {
+            StatusText.Text = "Não foi possível validar agora. Tente novamente. (" + ex.Message + ")";
+        }
+        finally
+        {
+            if (BtnActivate != null) BtnActivate.IsEnabled = true;
+            if (BtnActivate != null) BtnActivate.Content = "ATIVAR";
+        }
     }
 
     private void BtnExit_Click(object sender, RoutedEventArgs e)

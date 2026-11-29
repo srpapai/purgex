@@ -88,6 +88,7 @@ public partial class MainWindow
                 }
             };
             AutomationProperties.SetAutomationId(railItem, "Rail" + page);
+            AutomationProperties.SetName(railItem, label);
             railItem.Checked += RailNav_Checked;
             NavRailItems.Children.Add(railItem);
             _railByPage[page] = railItem;
@@ -157,16 +158,21 @@ public partial class MainWindow
             _settings.Save();
         }
         if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
-        if (collapsed) { HideNavPill(); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { var r = FindVisualChildren<RadioButton>(NavRailItems).FirstOrDefault(x => x.IsChecked == true); if (r != null) UpdateRailPill(r); }); }
+        if (collapsed) { HideNavPill(); Dispatcher.BeginInvoke(DispatcherPriority.Background, () => { NavRail.UpdateLayout(); var r = FindVisualChildren<RadioButton>(NavRailItems).FirstOrDefault(x => x.IsChecked == true); if (r != null) UpdateRailPill(r); }); }
         else { HideRailPill(); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { var checkedNav = FindVisualChildren<RadioButton>(NavScroll).FirstOrDefault(r => r.IsChecked == true && r.GroupName == "Nav"); if (checkedNav != null) UpdateNavPill(checkedNav); }); }
     }
 
     private void SyncRailSelection(string page)
     {
-        if (!_railByPage.TryGetValue(page, out RadioButton? rail) || rail.IsChecked == true) return;
-        _syncingRail = true;
-        try { rail.IsChecked = true; }
-        finally { _syncingRail = false; }
+        if (!_railByPage.TryGetValue(page, out RadioButton? rail)) return;
+        if (rail.IsChecked != true)
+        {
+            _syncingRail = true;
+            try { rail.IsChecked = true; }
+            finally { _syncingRail = false; }
+        }
+        if (NavRail.Visibility == Visibility.Visible)
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () => { NavRail.UpdateLayout(); UpdateRailPill(rail); });
     }
 
     private void RailNav_Checked(object sender, RoutedEventArgs e)
@@ -286,9 +292,10 @@ public partial class MainWindow
             if (!_railPillTarget.IsVisible) { HideRailPill(); return; }
             var pos = _railPillTarget.TranslatePoint(new Point(0, 0), NavRailPillCanvas);
             double y = pos.Y;
-            double w = Math.Max(0, _railPillTarget.ActualWidth - 16);
+            double itemW = _railPillTarget.ActualWidth > 0 ? _railPillTarget.ActualWidth : (NavRail.ActualWidth > 0 ? NavRail.ActualWidth : 76);
+            double w = Math.Max(0, itemW - 16);
             double x = 8;
-            double h = _railPillTarget.ActualHeight > 0 ? _railPillTarget.ActualHeight : 38;
+            double h = 38;
             NavRailActivePill.Width = w;
             NavRailActivePill.Height = h;
             if (animate)
@@ -308,6 +315,6 @@ public partial class MainWindow
                 if (NavRailActivePill.Opacity < 1) NavRailActivePill.Opacity = 1;
             }
         }
-        catch { }
+        catch { _railPillTarget = null; if (NavRailActivePill != null) NavRailActivePill.Opacity = 0; }
     }
 }

@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:PurgeX"
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20,6,24,20">
+                    <StackPanel Margin="36,30,36,30">
 
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
                         <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">

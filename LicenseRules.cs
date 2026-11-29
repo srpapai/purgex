@@ -70,6 +70,13 @@ public static class LicenseRules
         "server_unavailable" => "Servidor de licenças indisponível. Tente novamente em instantes.",
         "service_unavailable" => "Servidor de licenças indisponível. Tente novamente em instantes.",
         "offline_unreachable" => "Sem conexão com o servidor de licenças. Conecte-se e tente novamente.",
-        _ => "Não foi possível validar a chave agora."
+        "upstream_error" => "O serviço de licenças está temporariamente indisponível. Tente em instantes.",
+        "internal_error" => "Houve um problema no serviço de licenças. Tente em instantes.",
+        "unauthorized" => "Não foi possível identificar o serviço de licenças. Atualize o PurgeX.",
+        "server_misconfigured" => "A configuração do serviço de licenças está incompleta. Contate o vendedor.",
+        "mfa_required" => "Confirme o autenticador no painel e tente novamente.",
+        "challenge_failed" => "A verificação de segurança não passou. Tente novamente.",
+        "not_found" => "Chave não encontrada. Confira se copiou tudo e peça outra se necessário.",
+        _ => "Não foi possível validar a chave agora. Tente novamente em instantes."
     };
 }
