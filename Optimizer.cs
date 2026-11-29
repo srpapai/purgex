@@ -170,10 +170,15 @@ public static class Optimizer
             if (window == IntPtr.Zero || !GetWindowRect(window, out var r)) return false;
 
             var area = System.Windows.SystemParameters.WorkArea;
-            int width = r.Right - r.Left, height = r.Bottom - r.Top;
+            // GetWindowRect devolve pixels físicos; WorkArea do WPF está em DIPs.
+            // Converte a janela para DIPs para não confundir maximizada com fullscreen em escalas > 100%.
+            double scale = 1.0;
+            try { uint dpi = GetDpiForWindow(window); if (dpi > 0) scale = dpi / 96.0; } catch { }
+            double left = r.Left / scale, top = r.Top / scale;
+            double width = (r.Right - r.Left) / scale, height = (r.Bottom - r.Top) / scale;
             // Cobre ~todo o work area (margem de 5%) → trate como jogo em fullscreen.
             return width >= area.Width * 0.95 && height >= area.Height * 0.95
-                && r.Left <= area.Left + area.Width * 0.05 && r.Top <= area.Top + area.Height * 0.05;
+                && left <= area.Left + area.Width * 0.05 && top <= area.Top + area.Height * 0.05;
         }
         catch { return true; }
     }
@@ -263,6 +268,7 @@ public static class Optimizer
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hWnd);
     [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
     [DllImport("ntdll.dll")] private static extern int NtSetSystemInformation(int infoClass, ref int info, int length);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
