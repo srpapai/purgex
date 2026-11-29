@@ -49,6 +49,7 @@ public partial class GamesPage : UserControl
         _gameView = new ListCollectionView(_gameRows);
         GameList.ItemsSource = _gameView;
         RefreshGames();
+        UpdateNoGamesText();
     }
 
     /// <summary>Cancela a consulta à API quando a janela fecha.</summary>
@@ -64,6 +65,14 @@ public partial class GamesPage : UserControl
         if (_gameView == null) return;
         string q = GameSearch.Text.Trim();
         _gameView.Filter = q.Length == 0 ? null : o => ((GameRow)o).Name.Contains(q, StringComparison.OrdinalIgnoreCase);
+        UpdateNoGamesText();
+    }
+
+    private void UpdateNoGamesText()
+    {
+        if (NoGamesText == null) return;
+        int visible = _gameView?.Cast<object>().Count() ?? _gameRows.Count;
+        NoGamesText.Visibility = visible == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ApiKeyBox_Changed(object sender, RoutedEventArgs e)
@@ -115,6 +124,7 @@ public partial class GamesPage : UserControl
                                   "peça uma chave da API em info@howmanyfps.com e cole ao lado.";
             BtnApiKey.Content = "SALVAR CHAVE";
         }
+        UpdateNoGamesText();
     }
 
     private async Task FetchGamesAsync(string res, string up, CancellationToken ct)

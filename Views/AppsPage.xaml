@@ -90,6 +90,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock x:Name="NoAppsText" Text="Nenhum aplicativo disponível no momento. Tente atualizar a página." Visibility="Collapsed"
+                               Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                     <Button x:Name="BtnAppsStore" Style="{StaticResource OutlineButton}" Content="ABRIR MICROSOFT STORE PARA ATUALIZAR INSTALADOR"
                             Padding="14,7" Margin="0,12,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="BtnAppsStore_Click" auto:AutomationProperties.Name="Abrir Microsoft Store para atualizar instalador de aplicativos"/>
                 </StackPanel>

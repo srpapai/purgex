@@ -22,11 +22,18 @@ public partial class DiagPage : UserControl
     public SensorMonitor? Monitor { get; set; }
     /// <summary>Atualiza o indicador do menu lateral quando houver problemas.</summary>
     public Action<bool>? SetDiagDot { get; set; }
+    /// <summary>Solicita instalação do PawnIO (fluxo já existente na janela principal).</summary>
+    public Action? RequestPawnIoInstall { get; set; }
 
     /// <summary>Força uma nova leitura. Usado pelo botão da página e pela navegação.</summary>
     public void Reload() => _ = LoadAsync();
 
     private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => Reload();
+
+    private void BtnDiagInstallPawnIO_Click(object sender, RoutedEventArgs e)
+    {
+        RequestPawnIoInstall?.Invoke();
+    }
 
     private async Task LoadAsync()
     {
@@ -54,6 +61,23 @@ public partial class DiagPage : UserControl
                 (i.Name.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) && i.Value.Contains("não instalado", StringComparison.OrdinalIgnoreCase)) ||
                 (i.Name.Contains("Erros de hardware", StringComparison.OrdinalIgnoreCase) && (i.Value.Contains("WHEA") && !i.Value.StartsWith("0 WHEA", StringComparison.OrdinalIgnoreCase) || i.Value.Contains("resets") && !i.Value.Contains("0 resets", StringComparison.OrdinalIgnoreCase))));
             SetDiagDot?.Invoke(hasIssue);
+
+            var actions = new System.Collections.Generic.List<string>();
+            bool pawnMissing = items.Any(i => i.Name.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) && i.Value.Contains("não instalado", StringComparison.OrdinalIgnoreCase));
+            bool notAdmin = items.Any(i => i.Name.Contains("Administrador", StringComparison.OrdinalIgnoreCase) && i.Value.Equals("não", StringComparison.OrdinalIgnoreCase));
+            if (notAdmin) actions.Add("Abra o PurgeX como administrador para liberar leituras e correções que precisam dessa permissão.");
+            if (pawnMissing) actions.Add("O PawnIO não está instalado. Instale-o para liberar leituras de sensores da CPU.");
+            if (actions.Count > 0)
+            {
+                DiagActionCard.Visibility = Visibility.Visible;
+                DiagActionText.Text = string.Join(" ", actions);
+                BtnDiagInstallPawnIO.Visibility = pawnMissing ? Visibility.Visible : Visibility.Collapsed;
+            }
+            else
+            {
+                DiagActionCard.Visibility = Visibility.Collapsed;
+                BtnDiagInstallPawnIO.Visibility = Visibility.Collapsed;
+            }
         }
         catch (Exception ex)
         {

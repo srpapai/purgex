@@ -38,11 +38,12 @@ public partial class AppsPage : UserControl
             else AppInstaller.ApplyInstalled(_installApps, names);
 
             bool winget = AppInstaller.WingetAvailable;
+            NoAppsText.Visibility = (_installApps?.Count ?? 0) == 0 ? Visibility.Visible : Visibility.Collapsed;
             BtnAppsStore.Visibility = winget ? Visibility.Collapsed : Visibility.Visible;
             BtnAppsInstall.IsEnabled = winget;
-            int installed = _installApps.Count(a => a.Installed);
+            int installed = _installApps?.Count(a => a.Installed) ?? 0;
             AppsStatus.Text = winget
-                ? $"{installed} de {_installApps.Count} já instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
+                ? $"{installed} de {_installApps?.Count ?? 0} já instalados. Marque o que quer e clique em INSTALAR SELECIONADOS."
                 : "O instalador de aplicativos da Microsoft não foi encontrado. Abra a Microsoft Store pelo botão abaixo, atualize o “Instalador de Aplicativo” e depois volte a esta página.";
         }
         catch (Exception ex)

@@ -79,7 +79,8 @@
 
         <!-- Cartões dos jogos -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
-            <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados">
+            <StackPanel>
+                <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="4"/>
@@ -117,7 +118,10 @@
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </ItemsControl>
+                <TextBlock x:Name="NoGamesText" Text="Nenhum jogo encontrado para este filtro." Visibility="Collapsed"
+                           Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>
