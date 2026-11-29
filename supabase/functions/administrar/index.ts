@@ -2,6 +2,8 @@
 // Ações: revoke (por license_id ou key_hash) e reset_activation.
 // Exige JWT + profile role = 'seller'. Deploy: supabase functions deploy administrar
 
+import { checkMfa, jwtAal } from '../_shared/auth.ts';
+
 type Json = Record<string, any>;
 
 const corsHeaders: Record<string, string> = {
@@ -43,22 +45,11 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
 
 // MFA é obrigatório: configuração ausente é erro de servidor (fail-closed),
 // nunca uma autorização implícita com sessão aal1.
-function jwtAal(token: string): string {
-  try {
-    const segment = token.split('.')[1];
-    if (!segment) return 'aal1';
-    const claims = JSON.parse(atob(segment.replace(/-/g, '+').replace(/_/g, '/'))) as Json;
-    return typeof claims.aal === 'string' ? claims.aal : 'aal1';
-  } catch {
-    return 'aal1';
-  }
-}
-
+// checkMfa avalia o env PRIMEIRO (503) e o aal depois (403), sempre sem trim.
 function requireMfa(token: string): void {
-  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') {
-    throw new HttpError(503, 'server_misconfigured');
-  }
-  if (jwtAal(token) !== 'aal2') throw new HttpError(403, 'mfa_required');
+  const resultado = checkMfa(jwtAal(token), Deno.env.get('MFA_REQUIRED'));
+  if (resultado === 'server_misconfigured') throw new HttpError(503, 'server_misconfigured');
+  if (resultado === 'mfa_required') throw new HttpError(403, 'mfa_required');
 }
 
 // Verificação manual do JWT via /auth/v1/user; role conferido em profiles.

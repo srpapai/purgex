@@ -12,9 +12,17 @@ import {
   json,
   sha256Hex,
   signLicense,
-  timingSafeEqual,
   sendLicenseEmail,
 } from '../_shared/loja.ts';
+
+import {
+  authenticityOk,
+  currencyOk,
+  extractCharge,
+  extractReference,
+  paymentDecision,
+  rawAmountToCents,
+} from '../_shared/pagamento.ts';
 
 const pagbankToken = Deno.env.get('PAGBANK_TOKEN') ?? '';
 
@@ -57,9 +65,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const raw = await req.text();
     if (!raw) return json({ received: false }, 400);
 
-    const expected = await sha256Hex(`${pagbankToken}-${raw}`);
-    const provided = (req.headers.get('x-authenticity-token') ?? '').trim().toLowerCase();
-    if (!provided || !timingSafeEqual(provided, expected)) return json({ received: false }, 401);
+    if (!(await authenticityOk(pagbankToken, raw, req.headers.get('x-authenticity-token')))) {
+      return json({ received: false }, 401);
+    }
 
     let payload: Json;
     try {
@@ -70,12 +78,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // O webhook pode trazer o pedido inteiro ou apenas a cobrança.
-    const charge: Json = Array.isArray(payload.charges) ? (payload.charges[0] ?? {}) : payload;
+    const charge: Json = extractCharge(payload);
     if (!charge || typeof charge !== 'object') return ack();
 
-    const chargeRef = typeof charge.reference_id === 'string' ? charge.reference_id : '';
-    const orderRef = typeof payload.reference_id === 'string' ? payload.reference_id : '';
-    const reference = chargeRef || orderRef;
+    const reference = extractReference(payload);
     if (!reference) return ack();
 
     const encoded = encodeURIComponent(reference);
@@ -87,30 +93,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!order) return ack(); // notificação de outro pedido; nada a fazer.
 
     const status = typeof charge.status === 'string' ? charge.status : '';
-    if (status !== 'PAID') {
-      if (order.status === 'WAITING' && (status === 'DECLINED' || status === 'CANCELED')) {
-        await updateOrder(order.reference_id, { status: status === 'DECLINED' ? 'DECLINED' : 'CANCELED' });
-      }
-      return ack();
-    }
 
     // PagBank pode enviar "10.00" (reais) ou 1000 (centavos). Normalizar antes de comparar.
-    const rawValue = charge?.amount?.value;
-    const rawAmount = Number(rawValue);
-    const paidCents = Number.isFinite(rawAmount)
-      ? (String(rawValue).includes('.') ? Math.round(rawAmount * 100) : Math.round(rawAmount))
-      : NaN;
-    const currency = charge?.amount?.currency;
-    const currencyOk = typeof currency === 'string' && currency.toUpperCase() === 'BRL';
-    if (!Number.isInteger(paidCents) || paidCents !== order.price_cents || !currencyOk) {
-      // Valor/moeda diferente do plano comprado: não emite chave; deixa para conferência manual.
-      if (order.status === 'WAITING' || order.status === 'PAID') {
-        await updateOrder(order.reference_id, { status: 'REVIEW', paid_at: new Date().toISOString() });
-      }
+    const paidCents = rawAmountToCents(charge?.amount?.value);
+    const brl = currencyOk(charge?.amount?.currency);
+    const decision = paymentDecision(status, paidCents, order.price_cents, brl, order.status);
+
+    if (decision === 'declined') {
+      await updateOrder(order.reference_id, { status: 'DECLINED' });
       return ack();
     }
+    if (decision === 'canceled') {
+      await updateOrder(order.reference_id, { status: 'CANCELED' });
+      return ack();
+    }
+    if (decision === 'review') {
+      // Valor/moeda diferente do plano comprado: não emite chave; deixa para conferência manual.
+      await updateOrder(order.reference_id, { status: 'REVIEW', paid_at: new Date().toISOString() });
+      return ack();
+    }
+    if (decision === 'ignore') return ack();
 
-    if (['ISSUED', 'EMAIL_SENT', 'EMAIL_FAILED', 'REVIEW'].includes(order.status as string)) return ack();
+    // decision === 'issue': segue para a reserva atômica, assinatura e e-mail.
 
     const now = new Date();
 
