@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace PurgeX;
@@ -41,6 +42,7 @@ public partial class MainWindow
     private void BuildNavRail()
     {
         if (NavRailItems.Children.Count > 0) return;
+        WireCategoryAnimations();
 
         string? lastGroup = null;
         foreach (RadioButton nav in FindVisualChildren<RadioButton>(NavScroll))
@@ -174,5 +176,27 @@ public partial class MainWindow
         LoadPageData(page);
         CancelSidebarHover();
         ApplySidebarCollapsed(true);
+    }
+
+    private void WireCategoryAnimations()
+    {
+        foreach (var sp in FindVisualChildren<StackPanel>(NavScroll))
+        {
+            if (sp.Name?.StartsWith("Grp", StringComparison.Ordinal) == true && sp.Name.EndsWith("Items", StringComparison.Ordinal))
+            {
+                sp.IsVisibleChanged += (_, e) =>
+                {
+                    if (e.NewValue is true)
+                    {
+                        sp.BeginAnimation(UIElement.OpacityProperty, null);
+                        sp.Opacity = 0;
+                        var t = new TranslateTransform(0, -6);
+                        sp.RenderTransform = t;
+                        sp.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                        t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                    }
+                };
+            }
+        }
     }
 }
