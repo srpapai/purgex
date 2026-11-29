@@ -11,7 +11,7 @@ namespace PurgeX;
 /// </summary>
 internal static class LicenseStorage
 {
-    /// <summary>Lê o código salvo e migra silenciosamente o formato antigo em texto puro.</summary>
+    /// <summary>Lê o código salvo e migra o formato antigo em texto puro, registrando falhas sem expor o valor.</summary>
     public static string? ReadCode(string path, Func<byte[], byte[]>? unprotect = null)
     {
         try
@@ -34,8 +34,14 @@ internal static class LicenseStorage
             {
                 string? code = plainCode.GetString();
                 if (string.IsNullOrWhiteSpace(code)) return null;
+                // O arquivo legado permanece intacto se falhar; a próxima leitura repete a migração.
                 try { Save(path, code); }
-                catch { /* migração falhou: o valor antigo continua servindo por enquanto */ }
+                catch
+                {
+                    // Sem o valor da chave: não reaproveitamos a mensagem da exceção original.
+                    ErrorLog.Append("licenca.migracao",
+                        new InvalidOperationException("Migração do código legado para o formato protegido falhou; nova tentativa na próxima leitura."));
+                }
                 return code;
             }
             return null;

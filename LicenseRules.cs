@@ -55,6 +55,10 @@ public static class LicenseRules
     /// </summary>
     public static bool OfflineWithoutTicketAllowsLocal(bool localOk) => localOk;
 
+    /// <summary>Offline: a RSA local válida autoriza mesmo com ticket vencido/ausente.</summary>
+    public static bool OfflineAllowsLocal(bool localOk, bool ticketPresent, bool ticketExpired, bool graceExpired)
+        => localOk; // ticket expirado nunca revoga a autoridade local já provada pela RSA
+
     /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão infere pelo status.</summary>
     public static string ServerFailureReason(int statusCode, string? serverReason)
     {
@@ -71,6 +75,10 @@ public static class LicenseRules
             _ => "server_unavailable"
         };
     }
+
+    /// <summary>502/5xx e 429 não são recusa de licença: liberam com a validação local.</summary>
+    public static bool FailOpenOnServerFailure(int status, string? reason)
+        => status >= 500 || string.Equals(ServerFailureReason(status, reason), "rate_limited", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
     // Espelho documental da regra da RPC SQL px_registrar_validacao; a regra real vive lá.

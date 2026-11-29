@@ -1321,6 +1321,61 @@ internal static class Program
         r.Test("Licença: abertura offline com chave local inválida bloqueia", () =>
             Assert.False(LicenseRules.OfflineWithoutTicketAllowsLocal(false)));
 
+        r.Test("Licença (regressão): ticket vencido com RSA local válida libera", () =>
+            Assert.True(LicenseRules.OfflineAllowsLocal(true, true, true, true)));
+
+        r.Test("Licença (regressão): ticket vencido sem RSA local válida bloqueia", () =>
+            Assert.False(LicenseRules.OfflineAllowsLocal(false, true, true, true)));
+
+        r.Test("Licença (regressão): sem ticket depende só da RSA local", () =>
+        {
+            Assert.True(LicenseRules.OfflineAllowsLocal(true, false, false, false));
+            Assert.False(LicenseRules.OfflineAllowsLocal(false, false, false, false));
+        });
+
+        r.Test("Licença (regressão): 429 rate_limited libera, recusa explícita bloqueia", () =>
+        {
+            Assert.True(LicenseRules.FailOpenOnServerFailure(429, "rate_limited"));
+            Assert.False(LicenseRules.FailOpenOnServerFailure(429, "revoked"));
+        });
+
+        r.Test("Licença (regressão): 502 sem reason libera, 403 mfa_required bloqueia", () =>
+        {
+            Assert.True(LicenseRules.FailOpenOnServerFailure(502, null));
+            Assert.False(LicenseRules.FailOpenOnServerFailure(403, "mfa_required"));
+        });
+
+        r.Test("Licença (regressão): validade, graça e relógio efetivo com data fixa", () =>
+        {
+            var agora = new DateTime(2026, 11, 29, 12, 0, 0, DateTimeKind.Utc);
+            Assert.True(LicenseRules.TicketExpired(agora, agora.AddMinutes(-1)));
+            Assert.False(LicenseRules.TicketExpired(agora, agora.AddMinutes(1)));
+            Assert.True(LicenseRules.GraceExpired(agora, agora.AddDays(-1)));
+            Assert.False(LicenseRules.GraceExpired(agora, agora.AddDays(1)));
+            Assert.Equal(agora.AddDays(2), LicenseRules.EffectiveUtc(agora, agora.AddDays(2), agora.AddDays(1)));
+        });
+
+        r.Test("Licença (regressão): reason de rate_limited é amigável em português", () =>
+            Assert.True(LicenseRules.ReasonMessage("rate_limited").Contains("Muitas tentativas")));
+
+        r.Test("Otimizador (regressão): tela cheia exata cobre a work area", () =>
+            Assert.True(OptimizationGeometry.CoversWorkArea(0, 0, 1920, 1080, 0, 0, 1920, 1080)));
+
+        r.Test("Otimizador (regressão): janela pequena não cobre a work area", () =>
+            Assert.False(OptimizationGeometry.CoversWorkArea(100, 100, 500, 400, 0, 0, 1920, 1080)));
+
+        r.Test("Otimizador (regressão): rect físico convertido a 150% cobre a work area em DIPs", () =>
+            Assert.True(OptimizationGeometry.CoversWorkArea(0, 0, 1280, 720, 0, 0, 1280, 720)));
+
+        r.Test("Otimizador (regressão): rect 1920x1080 sem converter também passa (por isso converter)", () =>
+            Assert.True(OptimizationGeometry.CoversWorkArea(0, 0, 1920, 1080, 0, 0, 1280, 720)));
+
+        r.Test("Otimizador (regressão): margem inválida 0.9 cai para 0.05", () =>
+        {
+            Assert.True(OptimizationGeometry.CoversWorkArea(0, 0, 1920, 1080, 0, 0, 1920, 1080, 0.9));
+            Assert.False(OptimizationGeometry.CoversWorkArea(200, 0, 1900, 1080, 0, 0, 1920, 1080, 0.9));
+        });
+
         return r.Finish();
     }
 }

@@ -999,8 +999,20 @@ public partial class MainWindow : Window
         System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.AddHook(HotkeyHook);
         System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.AddHook(MaximizeHook);
         // Ctrl + Shift + O, sem repetição ao segurar
-        RegisterHotKey(hwnd, HotkeyId, 0x0002 | 0x0004 | 0x4000, 0x4F);
-        RegisterHotKey(hwnd, HotkeyIdOverlayProfile, 0x0002 | 0x0004 | 0x4000, 0x50); // Ctrl+Shift+P
+        if (!RegisterHotKey(hwnd, HotkeyId, 0x0002 | 0x0004 | 0x4000, 0x4F))
+            NotifyHotkeyConflict("Ctrl + Shift + O");
+        if (!RegisterHotKey(hwnd, HotkeyIdOverlayProfile, 0x0002 | 0x0004 | 0x4000, 0x50)) // Ctrl+Shift+P
+            NotifyHotkeyConflict("Ctrl + Shift + P");
+    }
+
+    private void NotifyHotkeyConflict(string combo)
+    {
+        // Aviso depois da inicialização: nunca bloqueia a abertura da janela.
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try { Toast("Atalho já em uso", $"O atalho {combo} está ocupado por outro programa e não vai funcionar até ser liberado.", "\uE7BA"); }
+            catch { /* o aviso nunca pode travar o app */ }
+        }));
     }
 
     // ---- Maximizar sem cobrir a barra de tarefas (em qualquer lado da tela e em qualquer monitor) ----

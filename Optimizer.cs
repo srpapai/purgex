@@ -177,8 +177,8 @@ public static class Optimizer
             double left = r.Left / scale, top = r.Top / scale;
             double width = (r.Right - r.Left) / scale, height = (r.Bottom - r.Top) / scale;
             // Cobre ~todo o work area (margem de 5%) → trate como jogo em fullscreen.
-            return width >= area.Width * 0.95 && height >= area.Height * 0.95
-                && left <= area.Left + area.Width * 0.05 && top <= area.Top + area.Height * 0.05;
+            return OptimizationGeometry.CoversWorkArea(left, top, left + width, top + height,
+                area.Left, area.Top, area.Width, area.Height);
         }
         catch { return true; }
     }

@@ -192,7 +192,8 @@ public static class Licensing
             {
                 // Ativação offline não grava ticket. Não travar a próxima abertura só por isso:
                 // Status() já conferiu assinatura RSA, máquina e validade antes de chegar aqui (P1).
-                if (LicenseRules.OfflineWithoutTicketAllowsLocal(local.Ok))
+                if (LicenseRules.OfflineAllowsLocal(local.Ok, ticketPresent: false,
+                                                    ticketExpired: false, graceExpired: false))
                     return new LicenseStatus(true, local.MachineId,
                         LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, CurrentUtc()) + " (offline)",
                         local.Name, local.ExpiresUtc);
@@ -201,11 +202,13 @@ public static class Licensing
                     local.Name, local.ExpiresUtc);
             }
             DateTime nowOffline = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), ticket.ServerUtc);
-            if (LicenseRules.TicketExpired(nowOffline, ticket.ExpiresUtc) ||
-                LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
+            bool ticketExpired = LicenseRules.TicketExpired(nowOffline, ticket.ExpiresUtc);
+            bool graceExpired = LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc);
+            if (ticketExpired || graceExpired)
             {
                 // Ticket vencido não revoga a licença: a assinatura RSA local continua sendo a autoridade.
-                if (LicenseRules.OfflineWithoutTicketAllowsLocal(local.Ok))
+                if (LicenseRules.OfflineAllowsLocal(local.Ok, ticketPresent: true,
+                                                    ticketExpired: ticketExpired, graceExpired: graceExpired))
                     return new LicenseStatus(true, local.MachineId,
                         LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, nowOffline) + " (offline)",
                         local.Name, local.ExpiresUtc);
@@ -218,16 +221,12 @@ public static class Licensing
                 local.Name, local.ExpiresUtc);
         }
 
-        // O servidor respondeu com erro interno (502/5xx): a validação local (RSA) já provou a licença.
-        // Não bloqueia o uso só porque o backend está com problema.
-        if (!answer.Ok && answer.Outcome == LicenseValidationOutcome.ServerError)
-            return new LicenseStatus(true, local.MachineId,
-                LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, DateTime.UtcNow) + " (local)",
-                local.Name, local.ExpiresUtc);
-
-        // 429/limite de requisições é problema do serviço, não recusa da licença:
-        // segue a mesma regra de erro do servidor e mantém a autoridade da RSA local.
-        if (!answer.Ok && string.Equals((answer.Reason ?? "").Trim(), "rate_limited", StringComparison.OrdinalIgnoreCase))
+        // Erro do servidor (502/5xx) e 429 não são recusa de licença: a RSA local já provou a chave.
+        // OnlineLicenseResult não carrega o status HTTP: o outcome ServerError representa a classe
+        // não-2xx (cujo reason já vem de ServerFailureReason), então 502 é o stand-in dessa classe
+        // na regra pura. Recusa explícita traz reason próprio e cai no bloqueio abaixo.
+        int failureStatus = answer.Outcome == LicenseValidationOutcome.ServerError ? 502 : 0;
+        if (!answer.Ok && LicenseRules.FailOpenOnServerFailure(failureStatus, answer.Reason))
             return new LicenseStatus(true, local.MachineId,
                 LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, DateTime.UtcNow) + " (local)",
                 local.Name, local.ExpiresUtc);
