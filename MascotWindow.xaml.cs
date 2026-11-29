@@ -336,6 +336,31 @@ public partial class MascotWindow : Window
         Avatar.Text = "🤖";
     }
 
+    /// <summary>
+    /// Mostra um alerta no balão ao abrir o mascote — sem Toast (evita dupla notificação).
+    /// </summary>
+    public void AnnounceOnOpen(string msg, string? actionLabel = null, Action? action = null, string type = "Sistema")
+    {
+        _alertHistory.Add(new MascotAlert { Time = DateTime.Now, Type = type, Message = msg, ActionLabel = actionLabel, Action = action });
+        if (_alertHistory.Count > 30) _alertHistory.RemoveAt(0);
+        if (Settings?.MascotSilentMode == true) { RefreshAlertsPanel(); return; }
+
+        // Abre o balão de verdade (o ShowAlert só trocava o texto, passava despercebido).
+        if (Bubble != null)
+        {
+            Bubble.Visibility = Visibility.Visible;
+            _bubbleHideTimer?.Stop();
+            _bubbleHideTimer?.Start();
+        }
+        Message.Text = msg;
+        Avatar.Text = "!";
+        _lastTip = DateTime.Now;
+        _lastAlert = DateTime.Now;
+        SetAnimState("alert");
+        AppendChat("Krats", msg, actionLabel, action);
+        RefreshAlertsPanel();
+    }
+
     private void ShowAlert(string msg, string? actionLabel = null, Action? action = null, string type = "Sistema")
     {
         _alertHistory.Add(new MascotAlert { Time = DateTime.Now, Type = type, Message = msg, ActionLabel = actionLabel, Action = action });

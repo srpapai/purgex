@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer;
     private string _lastGameSuggestProcess = "";
     private DateTime _lastGameSuggestAt = DateTime.MinValue;
+    private readonly HashSet<string> _mascotAnnouncedThisSession = new(StringComparer.OrdinalIgnoreCase);
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
@@ -562,7 +563,52 @@ public partial class MainWindow : Window
             }
             catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
         };
+        AnnounceMascotOnOpen();
         return _mascot;
+    }
+
+    /// <summary>
+    /// Balão do mascote ao abrir: um alerta por sessão, priorizado, sem rede e sem repetir.
+    /// </summary>
+    private void AnnounceMascotOnOpen()
+    {
+        var m = _mascot;
+        if (m == null || _mascotAnnouncedThisSession.Contains("open")) return;
+
+        // 1) Sensores da CPU sem leitura (local, tem correção clicável).
+        try
+        {
+            string problem = (_monitor?.DiagnoseCpuSensors() ?? SensorMonitor.CpuSensorProblem.None).ToString();
+            if (!string.Equals(problem, "None", StringComparison.OrdinalIgnoreCase))
+            {
+                _mascotAnnouncedThisSession.Add("open");
+                m.AnnounceOnOpen("Sensores da CPU sem leitura. Abra Diagnóstico para corrigir.", "Abrir Sensores",
+                    () => { try { m.ApplyAction?.Invoke("sensors"); } catch { } }, "Aviso");
+                return;
+            }
+        }
+        catch { }
+
+        // 2) Nova versão em cache (sem rede na abertura).
+        try
+        {
+            string? last = _settings.LastUpdateTag;
+            if (_settings.UpdateNotify && !string.IsNullOrWhiteSpace(last) &&
+                CoreLogic.IsNewerVersion(AppVersionText(), last))
+            {
+                _mascotAnnouncedThisSession.Add("open");
+                m.AnnounceOnOpen("Nova versão disponível. Abra Atualizações para ver.", "Atualizações",
+                    () => { try { NavigateToPage("PageUpdate"); } catch { } }, "Atualização");
+                return;
+            }
+        }
+        catch { }
+    }
+
+    private static string AppVersionText()
+    {
+        try { return Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0"; }
+        catch { return "0.0.0"; }
     }
 
 private void BtnMascot_Click(object sender, RoutedEventArgs e)
