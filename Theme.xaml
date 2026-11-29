@@ -522,7 +522,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="activeBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                                <DoubleAnimation Storyboard.TargetName="activeBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
                                 <DoubleAnimation Storyboard.TargetName="accentBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard><Storyboard>
@@ -626,7 +626,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="activeBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                                <DoubleAnimation Storyboard.TargetName="activeBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard><Storyboard>
                                 <DoubleAnimation Storyboard.TargetName="activeBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>

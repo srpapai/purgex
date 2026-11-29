@@ -151,7 +151,7 @@ public partial class SystemPage : UserControl
             {
                 if (!self && children.Count > 0)
                 {
-                    var clone = new InfoNode { Header = n.Header, Value = n.Value };
+                    var clone = new InfoNode { Header = n.Header, Value = n.Value ?? "" };
                     foreach (var c in children) clone.Children.Add(c);
                     yield return clone;
                 }

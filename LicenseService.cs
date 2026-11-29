@@ -40,7 +40,7 @@ public static class LicenseService
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(4) };
 
     /// <summary>Ponto de injeção para testes de fluxo: quando definido, substitui a chamada de rede.</summary>
-    internal static Func<string, string, Task<OnlineLicenseResult?>>? ValidatorOverride;
+    internal static Func<string, string, Task<OnlineLicenseResult?>>? ValidatorOverride = null;
 
     private static string DataFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX");

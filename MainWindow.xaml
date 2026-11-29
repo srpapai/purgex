@@ -226,10 +226,6 @@
 
                     <!-- Navegação: lista completa ou barra de ícones (a escolha de uma página recolhe sozinha) -->
                     <Grid x:Name="NavArea">
-                        <Canvas x:Name="NavPillCanvas" IsHitTestVisible="False" Panel.ZIndex="0" Margin="0,2,0,0" ClipToBounds="True">
-                            <Border x:Name="NavActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
-                                    Background="{DynamicResource SidebarActiveBg}"/>
-                        </Canvas>
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0" Panel.ZIndex="1">
                         <StackPanel Margin="0,0,0,10">
                             <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True">
@@ -413,10 +409,6 @@
                     </ScrollViewer>
                     <ScrollViewer x:Name="NavRail" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,6,0,10">
                         <Grid>
-                            <Canvas x:Name="NavRailPillCanvas" IsHitTestVisible="False" Panel.ZIndex="0" ClipToBounds="True">
-                                <Border x:Name="NavRailActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
-                                        Background="{DynamicResource SidebarActiveBg}"/>
-                            </Canvas>
                             <StackPanel x:Name="NavRailItems" Panel.ZIndex="1"/>
                         </Grid>
                     </ScrollViewer>
