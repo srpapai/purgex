@@ -5,7 +5,7 @@
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
               Focusable="True"
              PreviewKeyDown="Page_PreviewKeyDown">
-    <Grid Margin="28,24,28,18">
+    <Grid Margin="36,30,36,30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>

@@ -319,12 +319,14 @@ public partial class MainWindow : Window
             Root.CornerRadius = new CornerRadius(max ? 0 : 20);
             if (AppBackground != null) AppBackground.CornerRadius = new CornerRadius(max ? 0 : 20);
             BtnMax.Content = max ? "" : "";
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyContentFrame);
             if (WindowState == WindowState.Minimized)
             {
                 Hide();
                 ShowInTaskbar = false;
             }
         };
+        SizeChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, ApplyContentFrame);
         Closing += (_, e) =>
         {
             if (_exiting) return;
@@ -496,7 +498,21 @@ public partial class MainWindow : Window
     {
         if (ContentFrame == null || BtnFrame == null) return;
         bool framed = _settings.FramedContent;
-        ContentFrame.MaxWidth = framed ? 1480 : 1600;
+        // Teto proporcional: acompanha a janela (evita faixas vazias em 4K/ultrawide).
+        double avail = ContentFrame.Parent is Grid g && g.ColumnDefinitions.Count > 1
+            ? g.ColumnDefinitions[1].ActualWidth
+            : 0;
+        double cap;
+        if (avail <= 0 || double.IsNaN(avail))
+        {
+            cap = framed ? 1480 : 1600; // fallback antes do primeiro layout
+        }
+        else
+        {
+            cap = framed ? Math.Max(900, Math.Min(avail - 96, avail * 0.82))
+                         : Math.Max(900, avail - 48);
+        }
+        ContentFrame.MaxWidth = cap;
         BtnFrame.SetResourceReference(Control.ForegroundProperty, framed ? "Accent" : "Muted");
         BtnFrame.Opacity = framed ? 1 : 0.6;
         BtnFrame.ToolTip = framed ? "Conteúdo enquadrado: clicar para ampliar" : "Enquadrar conteúdo";
