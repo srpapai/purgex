@@ -126,7 +126,7 @@ public partial class MainWindow : Window
         if (!double.IsNaN(top)) Top = top;
     }
 
-    public MainWindow(string? startPage = null, string? licenseNote = null, bool showFirstRunGuide = false)
+    public MainWindow(string? startPage = null, string? licenseNote = null, bool showFirstRunGuide = false, string? themeOverride = null)
     {
         _showFirstRunGuide = showFirstRunGuide;
         InitializeComponent();
@@ -149,10 +149,11 @@ public partial class MainWindow : Window
         }
         _settings.UpdateFeedUrl = CoreLogic.EffectiveFeedUrl(_settings.UpdateFeedUrl,
             _settings.UpdateFeedConfigured, buildFeed, privateBuild, CoreLogic.DefaultUpdateFeedUrl);
+        if (!string.IsNullOrWhiteSpace(themeOverride)) _settings.ThemePreference = themeOverride;
         var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
         LicenseStatusText.Text = licenseNote ?? "";
-        ThemeManager.Apply();
+        ThemeManager.Apply(_settings.ThemePreference);
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
@@ -548,6 +549,13 @@ public partial class MainWindow : Window
             catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
         };
         return _mascot;
+    }
+
+    private void BtnTheme_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.ThemePreference = ThemeManager.Current == ThemeManager.Warm ? ThemeManager.Dark : ThemeManager.Warm;
+        ThemeManager.Apply(_settings.ThemePreference);
+        _settings.Save();
     }
 
     private void BtnMascot_Click(object sender, RoutedEventArgs e)

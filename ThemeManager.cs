@@ -4,79 +4,110 @@ using System.Windows.Media;
 namespace PurgeX;
 
 /// <summary>
-/// Tema visual único: Dark Glassmorphism.
-/// Fundo atmosférico escuro (gradiente + luz vermelha difusa em Theme.xaml) + superfícies de "vidro fosco"
-/// (translúcido + borda branca sutil + cantos arredondados). Acento vermelho (#EF4444 / #DC2626).
-/// Não há modo claro nem botão para alternar tema: a paleta escura é reaplicada na inicialização.
-/// Barra lateral flutuante de vidro; item ativo com vidro branco sutil + texto/ícone vermelho (#DC2626).
-/// Overlay e aviso de dispositivo ficam sempre escuros (aparecem sobre jogos).
-/// Apenas visual: nenhuma chave, gate, registry ou telemetria foi alterada.
+/// Temas visuais: Dark Glassmorphism (padrão) e Warm Glassmorphism.
+/// ThemeManager troca os recursos DynamicResource em runtime; Overlay/avisos de dispositivo
+/// permanecem escuros por conta própria. Apenas visual.
 /// </summary>
 public static class ThemeManager
 {
-    private const string Bg = "#09090B";
-    private const string Panel = "#990A0A0A";      // neutral-950 / 60%
-    private const string Card = "#990A0A0A";       // vidro fosco translúcido
-    private const string Hover = "#1AFFFFFF";      // branco 10%
-    private const string Line = "#26FFFFFF";       // border-white/15
-    private const string LineStrong = "#33FFFFFF"; // border-white/20
-    private const string Fg = "#FFFFFF";
-    private const string Muted = "#A1A1AA";        // zinc-400
-    private const string Faint = "#71717A";        // zinc-500
-    private const string Accent = "#EF4444";       // red-500
-    private const string OnAccent = "#FFFFFF";
-    private const string AccentSoft = "#33DC2626"; // red-600 20%
-    private const string AccentButton = "#DC2626"; // red-600
-    private const string AccentButtonHover = "#B91C1C"; // red-700
-    private const string Info = "#59C7E8"; private const string InfoSoft = "#122A33";
-    private const string Warn = "#FFB347"; private const string WarnSoft = "#33260F";
-    private const string Success = "#7BDE9F"; private const string SuccessSoft = "#12291C";
-    private const string Ink = "#000000";
-    private const string Thumb = "#3F3F46"; private const string ThumbHover = "#52525B";
-    private const string SysBg = "#09090B"; private const string SysHover = "#27272A";
+    public const string Dark = "dark";
+    public const string Warm = "warm";
 
-    private static readonly (object Key, string Color)[] Palette =
+    public static string Current { get; private set; } = Dark;
+
+    private static readonly (object Key, string Color)[] DarkPalette =
     {
-        ("Bg", Bg),
-        ("Panel", Panel),
-        ("Card", Card),
-        ("Hover", Hover),
-        ("Line", Line),
-        ("LineStrong", LineStrong),
-        ("Fg", Fg),
-        ("Muted", Muted),
-        ("Faint", Faint),
-        ("SidebarActiveBg", "#33FFFFFF"),
-        ("SidebarActiveFg", AccentButton),
-        ("SidebarRailBg", "#1AFFFFFF"),
-        ("Accent", Accent),
-        ("OnAccent", OnAccent),
-        ("AccentSoft", AccentSoft),
-        ("AccentButton", AccentButton),
-        ("AccentButtonHover", AccentButtonHover),
-        ("Info", Info),
-        ("InfoSoft", InfoSoft),
-        ("Warn", Warn),
-        ("WarnSoft", WarnSoft),
-        ("Success", Success),
-        ("SuccessSoft", SuccessSoft),
-        ("Ink", Ink),
-        ("ThumbBrush", Thumb),
-        ("ThumbHover", ThumbHover),
-        ("ThumbDrag", Accent),
-        (SystemColors.ControlBrushKey, SysBg),
-        (SystemColors.HighlightBrushKey, SysHover),
-        (SystemColors.InactiveSelectionHighlightBrushKey, SysHover),
+        ("Bg", "#09090B"), ("Panel", "#990A0A0A"), ("Card", "#990A0A0A"),
+        ("Hover", "#1AFFFFFF"), ("Line", "#26FFFFFF"), ("LineStrong", "#33FFFFFF"),
+        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#71717A"),
+        ("Accent", "#EF4444"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#33DC2626"),
+        ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
+        ("Info", "#59C7E8"), ("InfoSoft", "#122A33"),
+        ("Warn", "#FFB347"), ("WarnSoft", "#33260F"),
+        ("Success", "#7BDE9F"), ("SuccessSoft", "#12291C"),
+        ("Ink", "#000000"), ("ThumbBrush", "#3F3F46"), ("ThumbHover", "#52525B"), ("ThumbDrag", "#EF4444"),
+        ("SidebarBg", "#990A0A0A"), ("SidebarCard", "#1AFFFFFF"), ("SidebarFg", "#FFFFFF"),
+        ("SidebarMuted", "#A1A1AA"), ("SidebarFaint", "#71717A"), ("SidebarLine", "#26FFFFFF"),
+        ("SidebarHover", "#1AFFFFFF"), ("SidebarCategory", "#EF4444"),
+        ("SidebarActiveBg", "#33FFFFFF"), ("SidebarActiveFg", "#DC2626"), ("SidebarRailBg", "#1AFFFFFF"),
+        ("RenderBackdrop", "#050505"),
+        (SystemColors.ControlBrushKey, "#09090B"), (SystemColors.HighlightBrushKey, "#27272A"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#27272A"),
     };
 
-    public static void Apply()
+    private static readonly (object Key, string Color)[] WarmPalette =
     {
+        ("Bg", "#EDE2DC"), ("Panel", "#8CFFFFFF"), ("Card", "#8CFFFFFF"),
+        ("Hover", "#14000000"), ("Line", "#80FFFFFF"), ("LineStrong", "#99FFFFFF"),
+        ("Fg", "#1F1A18"), ("Muted", "#5C524D"), ("Faint", "#7A706A"),
+        ("Accent", "#E0533C"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#1FE0533C"),
+        ("AccentButton", "#E0533C"), ("AccentButtonHover", "#C83E28"),
+        ("Info", "#2A7FA8"), ("InfoSoft", "#1A2A7FA8"),
+        ("Warn", "#B45309"), ("WarnSoft", "#1FB45309"),
+        ("Success", "#2F855A"), ("SuccessSoft", "#1A2F855A"),
+        ("Ink", "#FFFFFF"), ("ThumbBrush", "#B8AAA2"), ("ThumbHover", "#9C8D85"), ("ThumbDrag", "#E0533C"),
+        ("SidebarBg", "#D93A2D28"), ("SidebarCard", "#33FFFFFF"), ("SidebarFg", "#F5EDE8"),
+        ("SidebarMuted", "#C9BBB2"), ("SidebarFaint", "#A8988F"), ("SidebarLine", "#26FFFFFF"),
+        ("SidebarHover", "#1AFFFFFF"), ("SidebarCategory", "#E0533C"),
+        ("SidebarActiveBg", "#E0533C"), ("SidebarActiveFg", "#FFFFFF"), ("SidebarRailBg", "#CC352922"),
+        ("RenderBackdrop", "#DFC7BC"),
+        (SystemColors.ControlBrushKey, "#EDE2DC"), (SystemColors.HighlightBrushKey, "#E5D5CD"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#E5D5CD"),
+    };
+
+    public static void Apply(string? theme = null)
+    {
+        Current = string.Equals(theme, Warm, StringComparison.OrdinalIgnoreCase) ? Warm : Dark;
         var res = Application.Current.Resources;
-        foreach (var (key, hex) in Palette)
+        var palette = Current == Warm ? WarmPalette : DarkPalette;
+        foreach (var (key, hex) in palette)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
             brush.Freeze();
-            res[key] = brush; // o XAML usa DynamicResource: trocar o pincel atualiza todos os controles na hora
+            res[key] = brush;
         }
+        res["BgGradient"] = Current == Warm ? CreateWarmBg() : CreateDarkBg();
+    }
+
+    private static Brush CreateDarkBg()
+    {
+        var g = new DrawingGroup();
+        g.Children.Add(new GeometryDrawing(new LinearGradientBrush(
+            (Color)ColorConverter.ConvertFromString("#D909090B"),
+            (Color)ColorConverter.ConvertFromString("#CC18181B"), new Point(0, 0), new Point(0, 1)),
+            null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        g.Children.Add(new GeometryDrawing(new RadialGradientBrush
+        {
+            Center = new Point(0.12, 0.08), GradientOrigin = new Point(0.12, 0.08), RadiusX = 0.55, RadiusY = 0.55,
+            GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#247F1D1D"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#007F1D1D"), 1) }
+        }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        g.Children.Add(new GeometryDrawing(new RadialGradientBrush
+        {
+            Center = new Point(0.9, 0.95), GradientOrigin = new Point(0.9, 0.95), RadiusX = 0.5, RadiusY = 0.5,
+            GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#1A7F1D1D"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#007F1D1D"), 1) }
+        }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
+        b.Freeze(); return b;
+    }
+
+    private static Brush CreateWarmBg()
+    {
+        var g = new DrawingGroup();
+        g.Children.Add(new GeometryDrawing(new LinearGradientBrush(
+            (Color)ColorConverter.ConvertFromString("#F2E8E2"),
+            (Color)ColorConverter.ConvertFromString("#DFC7BC"), new Point(0, 0), new Point(1, 1)),
+            null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        g.Children.Add(new GeometryDrawing(new RadialGradientBrush
+        {
+            Center = new Point(0.15, 0.1), GradientOrigin = new Point(0.15, 0.1), RadiusX = 0.55, RadiusY = 0.55,
+            GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#33E0533C"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#00E0533C"), 1) }
+        }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        g.Children.Add(new GeometryDrawing(new RadialGradientBrush
+        {
+            Center = new Point(0.9, 0.92), GradientOrigin = new Point(0.9, 0.92), RadiusX = 0.5, RadiusY = 0.5,
+            GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#22C83E28"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#00C83E28"), 1) }
+        }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
+        b.Freeze(); return b;
     }
 }

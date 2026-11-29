@@ -2,23 +2,23 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:PurgeX">
 
-    <!-- ===== Paleta: Dark Glassmorphism =====
-         Fundo atmosférico escuro + superfícies de vidro fosco translúcido + acento vermelho.
-         Apenas visual: nenhuma chave removida; ThemeManager reatribui as cores em runtime. -->
+    <!-- ===== Paleta: Dark Glassmorphism (padrão) =====
+         Fundo escuro + superfícies de vidro fosco + acento vermelho.
+         ThemeManager reatribui as cores em runtime (Dark/Warm). -->
     <SolidColorBrush x:Key="Bg" Color="#09090B"/>
-    <SolidColorBrush x:Key="Panel" Color="#990A0A0A"/>   <!-- neutral-950 / 60% -->
-    <SolidColorBrush x:Key="Card" Color="#990A0A0A"/>    <!-- vidro fosco translúcido -->
+    <SolidColorBrush x:Key="Panel" Color="#990A0A0A"/>
+    <SolidColorBrush x:Key="Card" Color="#990A0A0A"/>
     <SolidColorBrush x:Key="Hover" Color="#1AFFFFFF"/>
-    <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>    <!-- border-white/15 -->
+    <SolidColorBrush x:Key="Line" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="LineStrong" Color="#33FFFFFF"/>
     <SolidColorBrush x:Key="Fg" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Muted" Color="#A1A1AA"/>     <!-- zinc-400 -->
-    <SolidColorBrush x:Key="Faint" Color="#71717A"/>     <!-- zinc-500 -->
-    <SolidColorBrush x:Key="Accent" Color="#EF4444"/>    <!-- red-500 -->
+    <SolidColorBrush x:Key="Muted" Color="#A1A1AA"/>
+    <SolidColorBrush x:Key="Faint" Color="#71717A"/>
+    <SolidColorBrush x:Key="Accent" Color="#EF4444"/>
     <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="AccentSoft" Color="#33DC2626"/>
-    <SolidColorBrush x:Key="AccentButton" Color="#DC2626"/>      <!-- red-600 -->
-    <SolidColorBrush x:Key="AccentButtonHover" Color="#B91C1C"/> <!-- red-700 -->
+    <SolidColorBrush x:Key="AccentButton" Color="#DC2626"/>
+    <SolidColorBrush x:Key="AccentButtonHover" Color="#B91C1C"/>
     <SolidColorBrush x:Key="Info" Color="#59C7E8"/>
     <SolidColorBrush x:Key="InfoSoft" Color="#122A33"/>
     <SolidColorBrush x:Key="Warn" Color="#FFB347"/>
@@ -31,7 +31,20 @@
     <SolidColorBrush x:Key="ThumbDrag" Color="#EF4444"/>
     <SolidColorBrush x:Key="RenderBackdrop" Color="#050505"/>
 
-    <!-- Fundo atmosférico: gradiente escuro semitransparente + pontos de luz difusa em vermelho escuro (#7f1d1d) -->
+    <!-- Recursos Warm Glass (disponíveis para páginas/componentes) -->
+    <LinearGradientBrush x:Key="WarmBgGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#EDE2DC" Offset="0"/>
+        <GradientStop Color="#DFC7BC" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#8CFFFFFF"/>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#80FFFFFF"/>
+    <LinearGradientBrush x:Key="CoralAccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E0533C" Offset="0"/>
+        <GradientStop Color="#C83E28" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DarkTextBrush" Color="#1F1A18"/>
+
+    <!-- Fundo atmosférico (padrão dark; ThemeManager troca em runtime) -->
     <DrawingBrush x:Key="BgGradient" Stretch="Fill" TileMode="None">
         <DrawingBrush.Drawing>
             <DrawingGroup>
@@ -44,7 +57,6 @@
                     </GeometryDrawing.Brush>
                     <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1,1"/></GeometryDrawing.Geometry>
                 </GeometryDrawing>
-                <!-- luz difusa vermelho escuro, sutil, canto superior esquerdo -->
                 <GeometryDrawing>
                     <GeometryDrawing.Brush>
                         <RadialGradientBrush Center="0.12,0.08" GradientOrigin="0.12,0.08" RadiusX="0.55" RadiusY="0.55">
@@ -54,7 +66,6 @@
                     </GeometryDrawing.Brush>
                     <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1,1"/></GeometryDrawing.Geometry>
                 </GeometryDrawing>
-                <!-- luz difusa vermelho escuro, sutil, canto inferior direito -->
                 <GeometryDrawing>
                     <GeometryDrawing.Brush>
                         <RadialGradientBrush Center="0.9,0.95" GradientOrigin="0.9,0.95" RadiusX="0.5" RadiusY="0.5">
@@ -69,18 +80,16 @@
     </DrawingBrush>
 
     <!-- ===== Barra lateral flutuante de vidro ===== -->
-    <SolidColorBrush x:Key="SidebarBg" Color="#990A0A0A"/>   <!-- vidro fosco escuro -->
+    <SolidColorBrush x:Key="SidebarBg" Color="#990A0A0A"/>
     <SolidColorBrush x:Key="SidebarCard" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="SidebarFg" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SidebarMuted" Color="#A1A1AA"/>
     <SolidColorBrush x:Key="SidebarFaint" Color="#71717A"/>
-    <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/> <!-- border-white/15 -->
+    <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="SidebarHover" Color="#1AFFFFFF"/>
-    <SolidColorBrush x:Key="SidebarCategory" Color="#EF4444"/> <!-- caixa alta + vermelho red-500 -->
-    <!-- Item selecionado: vidro branco sutil + texto/ícone vermelho (red-600), rounded-xl -->
+    <SolidColorBrush x:Key="SidebarCategory" Color="#EF4444"/>
     <SolidColorBrush x:Key="SidebarActiveBg" Color="#33FFFFFF"/>
     <SolidColorBrush x:Key="SidebarActiveFg" Color="#DC2626"/>
-    <!-- Barra de ações da lateral: vidro, nunca branco sólido -->
     <SolidColorBrush x:Key="SidebarRailBg" Color="#1AFFFFFF"/>
 
     <FontFamily x:Key="Mono">Cascadia Mono, Consolas</FontFamily>
@@ -93,7 +102,6 @@
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#09090B"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#27272A"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#27272A"/>
-
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">
         <Setter Property="FontSize" Value="26"/>
@@ -135,7 +143,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>
 
-    <!-- ===== Cartão: vidro escuro, borda sutil, sombra suave + elevação no hover ===== -->
+    <!-- ===== Cartão: vidro fosco quente, borda sutil, sombra suave + elevação no hover ===== -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -175,7 +183,63 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Tile de ícone KPI: quadrado arredondado vermelho suave (red-50) + ícone vermelho (red-600) -->
+    <!-- Estilos solicitados: Warm Glassmorphism -->
+    <Style x:Key="GlassCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource GlassSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.08" Color="#1F1A18"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AccentCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource CoralAccentGradient}"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.30" Color="#E0533C"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassPillButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource DarkTextBrush}"/>
+        <Setter Property="Background" Value="#99FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#99FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="18" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#CCFFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.92"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tile de ícone KPI: quadrado arredondado coral suave + ícone coral -->
     <Style x:Key="IconTile" TargetType="Border">
         <Setter Property="Width" Value="28"/>
         <Setter Property="Height" Value="28"/>
