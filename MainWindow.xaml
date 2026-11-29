@@ -229,7 +229,15 @@
 
                     <!-- NavegaÃ§Ã£o: lista completa ou barra de Ã­cones (a escolha de uma pÃ¡gina recolhe sozinha) -->
                     <Grid x:Name="NavArea">
-                    <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0">
+                        <Canvas x:Name="NavPillCanvas" IsHitTestVisible="False" Panel.ZIndex="0" Margin="0,2,0,0" ClipToBounds="True">
+                            <Border x:Name="NavActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
+                                    Background="{DynamicResource SidebarActiveBg}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.18" Color="#000000"/>
+                                </Border.Effect>
+                            </Border>
+                        </Canvas>
+                    <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0" Panel.ZIndex="1">
                         <StackPanel Margin="0,0,0,10">
                             <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True">
                                 <StackPanel Orientation="Horizontal">

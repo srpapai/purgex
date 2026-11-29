@@ -61,6 +61,8 @@ public partial class MainWindow
 
             // O tooltip também vale no menu aberto: útil quando o usuário ainda não decorou os ícones.
             nav.ToolTip = label;
+            nav.Checked += (_, __) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => UpdateNavPill(nav));
+            nav.Unchecked += (_, __) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { if (NavScroll.Visibility == Visibility.Visible && !FindVisualChildren<RadioButton>(NavScroll).Any(r => r.IsChecked == true && r.GroupName == "Nav")) HideNavPill(); });
 
             string group = (nav.Parent as FrameworkElement)?.Name ?? "";
             if (_railByPage.Count > 0 && group != lastGroup)
@@ -90,6 +92,11 @@ public partial class MainWindow
             NavRailItems.Children.Add(railItem);
             _railByPage[page] = railItem;
         }
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            var checkedNav = FindVisualChildren<RadioButton>(NavScroll).FirstOrDefault(r => r.IsChecked == true && r.GroupName == "Nav");
+            if (checkedNav != null) UpdateNavPill(checkedNav);
+        });
     }
 
     private void BtnSidebarToggle_Click(object sender, RoutedEventArgs e)
@@ -150,6 +157,12 @@ public partial class MainWindow
             _settings.Save();
         }
         if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
+        if (collapsed) HideNavPill();
+        else Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            var checkedNav = FindVisualChildren<RadioButton>(NavScroll).FirstOrDefault(r => r.IsChecked == true && r.GroupName == "Nav");
+            if (checkedNav != null) UpdateNavPill(checkedNav);
+        });
     }
 
     private void SyncRailSelection(string page)
@@ -180,6 +193,7 @@ public partial class MainWindow
 
     private void WireCategoryAnimations()
     {
+        NavScroll.ScrollChanged += (_, __) => RefreshNavPillPosition();
         foreach (var sp in FindVisualChildren<StackPanel>(NavScroll))
         {
             if (sp.Name?.StartsWith("Grp", StringComparison.Ordinal) == true && sp.Name.EndsWith("Items", StringComparison.Ordinal))
@@ -198,5 +212,56 @@ public partial class MainWindow
                 };
             }
         }
+    }
+
+    private RadioButton? _pillTarget;
+
+    private void UpdateNavPill(RadioButton? nav)
+    {
+        if (nav == null || NavScroll.Visibility != Visibility.Visible) { HideNavPill(); return; }
+        _pillTarget = nav;
+        RefreshNavPillPosition(animate: true);
+    }
+
+    private void HideNavPill()
+    {
+        _pillTarget = null;
+        if (NavActivePill == null) return;
+        NavActivePill.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(NavActivePill.Opacity, 0, TimeSpan.FromMilliseconds(120)));
+    }
+
+    private void RefreshNavPillPosition(bool animate = false)
+    {
+        if (_pillTarget == null || NavActivePill == null || NavPillCanvas == null || NavScroll.Visibility != Visibility.Visible) return;
+        try
+        {
+            if (!_pillTarget.IsVisible) { HideNavPill(); return; }
+            var pos = _pillTarget.TranslatePoint(new Point(0, 0), NavPillCanvas);
+            double y = pos.Y;
+            double w = Math.Max(0, _pillTarget.ActualWidth - 24);
+            double x = 12;
+            double h = _pillTarget.ActualHeight > 0 ? _pillTarget.ActualHeight : 38;
+
+            NavActivePill.Width = w;
+            NavActivePill.Height = h;
+            if (animate)
+            {
+                NavActivePill.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(NavActivePill.Opacity, 1, TimeSpan.FromMilliseconds(180)));
+                var ty = Canvas.GetTop(NavActivePill);
+                if (double.IsNaN(ty)) ty = y;
+                var anim = new DoubleAnimation(ty, y, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
+                NavActivePill.BeginAnimation(Canvas.TopProperty, anim);
+                var tx = Canvas.GetLeft(NavActivePill);
+                if (double.IsNaN(tx)) tx = x;
+                NavActivePill.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(tx, x, TimeSpan.FromMilliseconds(180)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            }
+            else
+            {
+                Canvas.SetTop(NavActivePill, y);
+                Canvas.SetLeft(NavActivePill, x);
+                if (NavActivePill.Opacity < 1) NavActivePill.Opacity = 1;
+            }
+        }
+        catch { }
     }
 }
