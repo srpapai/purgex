@@ -57,9 +57,9 @@ public static class ThemeManager
 
     public static void Apply(string? theme = null)
     {
-        Current = string.Equals(theme, Warm, StringComparison.OrdinalIgnoreCase) ? Warm : Dark;
+        Current = Dark;
         var res = Application.Current.Resources;
-        var palette = Current == Warm ? WarmPalette : DarkPalette;
+        var palette = DarkPalette;
         foreach (var (key, hex) in palette)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));

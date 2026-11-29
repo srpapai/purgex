@@ -80,14 +80,13 @@ public partial class App : Application
 
         // --page=PageOptimize abre direto numa página (usado nos testes de UI e na captura de tela).
         // Lido antes da licença para que --profile também meça WMI/EULA, sem nenhum efeito colateral.
-        string? startPage = null, screenshot = null, themeOverride = null;
+        string? startPage = null, screenshot = null;
         (double Width, double Height)? windowSize = null;
         foreach (string arg in e.Args)
         {
             if (arg.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)) startPage = arg[7..];
             if (arg.StartsWith("--screenshot=", StringComparison.OrdinalIgnoreCase)) screenshot = arg[13..];
             if (arg.StartsWith("--window=", StringComparison.OrdinalIgnoreCase)) windowSize = CoreLogic.ParseWindowSize(arg[9..]);
-            if (arg.StartsWith("--theme=", StringComparison.OrdinalIgnoreCase)) themeOverride = arg[8..];
             if (arg.Equals("--profile", StringComparison.OrdinalIgnoreCase)) Profile = true;
         }
         if (Profile)
@@ -114,7 +113,7 @@ public partial class App : Application
         Mark("eula: ok");
 
         var window = new MainWindow(startPage, license.Message,
-                                    screenshot == null && startPage == null && !Profile, themeOverride);
+                                    screenshot == null && startPage == null && !Profile);
         // Só os testes de layout usam isto: aplicado depois do FitToWorkArea para simular um monitor
         // maior que o real, sem alterar o comportamento normal da janela.
         if (windowSize.HasValue)

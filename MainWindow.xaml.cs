@@ -551,14 +551,7 @@ public partial class MainWindow : Window
         return _mascot;
     }
 
-    private void BtnTheme_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.ThemePreference = ThemeManager.Current == ThemeManager.Warm ? ThemeManager.Dark : ThemeManager.Warm;
-        ThemeManager.Apply(_settings.ThemePreference);
-        _settings.Save();
-    }
-
-    private void BtnMascot_Click(object sender, RoutedEventArgs e)
+private void BtnMascot_Click(object sender, RoutedEventArgs e)
     {
         var m = EnsureMascot();
         if (m.IsVisible) m.Hide();

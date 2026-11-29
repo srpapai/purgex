@@ -117,9 +117,6 @@
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="BtnFrame" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
                         Content="â–£" Click="BtnFrame_Click" ToolTip="Enquadrar conteÃºdo"/>
-                <Button x:Name="BtnTheme" Style="{StaticResource CaptionButton}" Content="&#xE793;" Click="BtnTheme_Click"
-                        ToolTip="Alternar tema (escuro/quente)" WindowChrome.IsHitTestVisibleInChrome="True"
-                        auto:AutomationProperties.Name="Alternar tema"/>
                 <Button x:Name="BtnMascot" Style="{StaticResource CaptionButton}" Content="ðŸ¤–" Click="BtnMascot_Click"
                         ToolTip="Mostrar/ocultar mascote (monitora o PC)" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
