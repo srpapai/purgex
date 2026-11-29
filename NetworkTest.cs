@@ -146,7 +146,7 @@ public static class NetworkTest
         string link = nic.Speed > 0 ? $"{nic.Speed / 1_000_000.0:0} Mbps" : "—";
 
         // 1) Latência / jitter / perda: roteador e dois DNS públicos, em paralelo (30 pacotes cada)
-        progress("Medindo latência e perda de pacotes (˜ 7 s)…", 0.08);
+        progress("Medindo latência e perda de pacotes (≈ 7 s)…", 0.08);
         var targets = new (string Name, IPAddress Addr)[]
         {
             ("Roteador", gw), ("Internet \u00B7 Cloudflare", IPAddress.Parse("1.1.1.1")), ("Internet \u00B7 Google", IPAddress.Parse("8.8.8.8")),
@@ -171,7 +171,7 @@ public static class NetworkTest
         catch { }
 
         // 3) Download com ping em paralelo (latência sob carga)
-        progress("Medindo a velocidade de download (˜ 8 s)…", 0.36);
+        progress("Medindo a velocidade de download (≈ 8 s)…", 0.36);
         using var loadStop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var loadedPing = PingLoop(IPAddress.Parse("1.1.1.1"), 0, 200, loadStop.Token);
         double? down = null; string? netErr = null;
@@ -183,7 +183,7 @@ public static class NetworkTest
         double? loadedMs = lrtts.Count >= 5 ? lrtts.Average() : null;
 
         // 4) Upload
-        progress("Medindo a velocidade de upload (˜ 6 s)…", 0.66);
+        progress("Medindo a velocidade de upload (≈ 6 s)…", 0.66);
         double? up = null;
         try { up = await Upload(6, ct); }
         catch (OperationCanceledException) { throw; }
