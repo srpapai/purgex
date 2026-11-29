@@ -170,10 +170,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const now = new Date();
     const expires = days > 0 ? new Date(now.getTime() + days * 86_400_000) : null;
+    // Valor único para expires_utc e signed_expires_utc: a validade original assinada.
+    const expiresIso = expires ? expires.toISOString() : null;
 
     // Mesmo formato do gerador local: JSON compacto n/m/e, base64 . base64(assinatura).
     const payload: Json = { n: name, m: machineId };
-    if (expires) payload.e = expires.toISOString();
+    if (expiresIso) payload.e = expiresIso;
     const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
     const signature = new Uint8Array(
       await crypto.subtle.sign('RSASSA-PKCS1-v1_5', await getPrivateKey(), payloadBytes),
@@ -190,7 +192,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
           key_hash: keyHash,
           holder_name: name,
           machine_id: machineId,
-          expires_utc: expires ? expires.toISOString() : null,
+          expires_utc: expiresIso,
+          signed_expires_utc: expiresIso,
           issued_by: actor,
           note: note || null,
         }),
@@ -224,7 +227,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error('audit_issue_failed');
     }
 
-    return json({ id, code, expiresUtc: expires ? expires.toISOString() : null });
+    return json({ id, code, expiresUtc: expiresIso });
   } catch (err) {
     const status = err instanceof HttpError ? err.status : 500;
     const reason = err instanceof HttpError ? err.reason : 'internal_error';

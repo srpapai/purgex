@@ -36,6 +36,11 @@ SUPABASE_VALIDATE_URL = "https://<SEU-PROJETO>.supabase.co/functions/v1/validar-
 # URL da Edge Function da loja (planos, cobrança Pix e status do pedido).
 SUPABASE_LOJA_URL = "https://<SEU-PROJETO>.supabase.co/functions/v1/loja-api"
 
+# Chave PÚBLICA do Turnstile (mesmo valor de painel/loja/config.js: siteKey).
+# Não é segredo: pode ficar em texto claro. Descomente quando o desafio estiver ativo;
+# o segredo TURNSTILE_SECRET continua indo por `wrangler secret put`, nunca aqui.
+# TURNSTILE_SITE_KEY = "0x..."
+
 # WORKER_SECRET NÃO deve ficar em [vars] nem neste arquivo.
 # Configure como segredo (não aparece em logs nem no painel do Cloudflare):
 #   npx wrangler secret put WORKER_SECRET

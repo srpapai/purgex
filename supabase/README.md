@@ -43,6 +43,7 @@ Esta pasta contém a parte de servidor do sistema de licenças: schema Postgres,
 | Limite de ativações | 1 ativação ativa por licença (padrão). A transição para outro PC é feita por `reset_activation`. |
 | Chaves antigas (emitidas pelo painel local) | Continuam valendo online pela assinatura, mesmo sem linha no banco; por não terem registro, não entram na contagem de uso nem podem ser revogadas até serem reemitidas. |
 | `daysRemaining` | `-1` significa **perpétua**; casos com prazo usam dias inteiros arredondados para cima, nunca negativos. |
+| Validade assinada | `signed_expires_utc` guarda o `e` original da emissão e nunca é alterado por encurtamentos; nulo = perpétua. A migration `migrations\20261129_signed_expiry.sql` faz o backfill a partir de `expires_utc`. |
 | Status HTTP | `validar-chave` responde **200** para reasons de negócio (`invalid_signature`, `machine_mismatch`, `expired`, `revoked`, `activation_limit`); erros de transporte/configuração usam 4xx/5xx. As funções de vendedor usam 401/403/404/409/500 com `{ ok:false, reason }`. |
 | Verificação do JWT do app | `validar-chave` **não** usa JWT: exige header `x-worker-secret` igual a `WORKER_SECRET`. Por isso ela precisa ser deployada com `--no-verify-jwt`. |
 | Logs | Nenhum `console.log` com chave, hash completo ou token. Erros genéricos, sem vazar segredo. |
@@ -61,6 +62,10 @@ O script é idempotente (`create ... if not exists` e `drop policy if exists`). 
 - `profiles`, `licenses`, `activations`, `audit` (todas com RLS);
 - índices em `key_hash`, `machine_id`, `license_id` e afins;
 - a RPC atômica `px_registrar_validacao`, executável somente por `service_role`.
+
+Depois, aplique `migrations\20261129_signed_expiry.sql` para acrescentar `signed_expires_utc` (sem `not null`,
+pois perpétua usa nulo) e fazer o backfill a partir de `expires_utc`. Aplique a migration antes de publicar as
+Edge Functions que gravam e conferem a coluna.
 
 ## 4. Converter a chave e configurar segredos
 
@@ -226,10 +231,13 @@ curl -X POST "https://<REF>.supabase.co/functions/v1/administrar" `
   -d '{"action":"reset_activation","licenseId":"<UUID>","machineId":"PX-0123456789ABCDEF"}'
 ```
 
-Em `update`, `expiresUtc` só pode **encurtar** a validade: tentar estender responde `400 expiry_beyond_signed`.
-Enviar `null` restaura a validade original assinada na chave. `reset_activation` também zera `usage_count` e
-`last_counted_utc` da máquina liberada, para a próxima ativação recomeçar do zero. Falhas de auditoria não
-anulam a ação principal nem geram `500`.
+Em `update`, `expiresUtc` só pode **encurtar** a validade: o teto é `signed_expires_utc` (a validade original
+assinada na emissão), não a data atual do banco — assim um encurtamento anterior não pode ser desfeito aos poucos.
+Tentar estender responde `400 expiry_beyond_signed`. Enviar `null` (ou `""`) restaura `expires_utc` para
+`signed_expires_utc`, voltando a valer o `e` da chave assinada; se a licença for perpétua (`signed_expires_utc`
+nulo), volta a ser perpétua. Nesse caso, sem data original assinada, qualquer data informada é rejeitada.
+`reset_activation` também zera `usage_count` e `last_counted_utc` da máquina liberada, para a próxima ativação
+recomeçar do zero. Falhas de auditoria não anulam a ação principal nem geram `500`.
 
 **Painel:**
 

@@ -47,24 +47,26 @@ comment on column public.profiles.role is 'seller = vendedor; customer = cliente
 --   issued_by identifica o vendedor; owner_id identifica o cliente logado.
 -- ---------------------------------------------------------------------
 create table if not exists public.licenses (
-  id            uuid primary key default gen_random_uuid(),
-  key_hash      text not null unique,
-  holder_name   text not null,
-  machine_id    text not null,
-  expires_utc   timestamptz null,
-  issued_by     uuid null references auth.users(id) on delete set null,
-  owner_id      uuid null references auth.users(id) on delete set null,
-  issued_at     timestamptz not null default now(),
-  note          text null,
-  revoked_at    timestamptz null,
-  revoked_reason text null
+  id                 uuid primary key default gen_random_uuid(),
+  key_hash           text not null unique,
+  holder_name        text not null,
+  machine_id         text not null,
+  expires_utc        timestamptz null,
+  signed_expires_utc timestamptz null,
+  issued_by          uuid null references auth.users(id) on delete set null,
+  owner_id           uuid null references auth.users(id) on delete set null,
+  issued_at          timestamptz not null default now(),
+  note               text null,
+  revoked_at         timestamptz null,
+  revoked_reason     text null
 );
 
 comment on table public.licenses is 'Chaves emitidas. Nunca guardar o código em claro, apenas key_hash.';
 comment on column public.licenses.key_hash is 'SHA-256 hexadecimal do código completo; único.';
 comment on column public.licenses.issued_by is 'Vendedor que emitiu a chave; base do painel e da política de leitura.';
 comment on column public.licenses.owner_id is 'Cliente logado, quando houver conta; usado apenas para SELECT do cliente.';
-comment on column public.licenses.expires_utc is 'Nulo = chave perpétua (campo e ausente no JSON assinado).';
+comment on column public.licenses.expires_utc is 'Nulo = chave perpétua (campo e ausente no JSON assinado). Pode ser encurtado; nunca estendido além de signed_expires_utc.';
+comment on column public.licenses.signed_expires_utc is 'Validade original assinada na emissão; nunca alterada por encurtamentos. Nulo = perpétua.';
 
 -- ---------------------------------------------------------------------
 -- activations: no máximo uma linha por (licença, máquina).

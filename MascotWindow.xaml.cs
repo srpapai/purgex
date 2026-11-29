@@ -750,7 +750,7 @@ public partial class MascotWindow : Window
         if (Settings == null) return;
         Settings.MascotVoiceEnabled = !Settings.MascotVoiceEnabled;
         Settings.Save();
-        Message.Text = Settings.MascotVoiceEnabled ? "Voz ativada." : "Voz desativada.";
+        Message.Text = "Voz indisponível nesta versão.";
         if (Settings.MascotVoiceEnabled) Speak("Voz ativada");
     }
 

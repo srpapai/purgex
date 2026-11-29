@@ -168,23 +168,35 @@ Deno.serve(async (req: Request): Promise<Response> => {
       if (typeof body.holderName === 'string') patch.holder_name = body.holderName.trim().slice(0, 200);
       if (typeof body.note === 'string') patch.note = body.note.trim().slice(0, 1000) || null;
       if (Object.prototype.hasOwnProperty.call(body, 'expiresUtc')) {
+        // signed_expires_utc é a validade original assinada na emissão; expires_utc
+        // é a validade efetiva (já encurtada, quando houve encurtamento anterior).
+        const linhas = await db<Array<Json>>(
+          `/rest/v1/licenses?select=signed_expires_utc,expires_utc&id=eq.${encodeURIComponent(licenseId)}&limit=1`,
+        );
+        const linha = linhas[0] ?? {};
+        const signedRaw = typeof linha.signed_expires_utc === 'string' ? linha.signed_expires_utc : null;
+        const atualRaw = typeof linha.expires_utc === 'string' ? linha.expires_utc : null;
         const raw = body.expiresUtc;
+
         if (raw === null || raw === '' || raw === undefined) {
-          // Restaura a validade original: sem expires_utc no banco, validar-chave
-          // volta a usar o "e" do payload assinado.
-          patch.expires_utc = null;
+          // Restaura a validade assinada: sem expires_utc no banco, validar-chave
+          // volta a usar o "e" do payload assinado. signed nulo = perpétua.
+          patch.expires_utc = signedRaw;
         } else if (typeof raw === 'string' && !Number.isNaN(Date.parse(raw))) {
-          const atual = await db<Array<Json>>(
-            `/rest/v1/licenses?select=expires_utc&id=eq.${encodeURIComponent(licenseId)}&limit=1`,
-          );
-          const atualMs = typeof atual[0]?.expires_utc === 'string'
-            ? Date.parse(atual[0].expires_utc)
-            : NaN;
           const novoMs = Date.parse(raw);
-          // A validade original só existe dentro da chave assinada (o banco guarda
-          // o hash). Nunca estender silenciosamente: encurtar é permitido, e uma
-          // licença perpétua (sem data atual) pode receber uma data = encurtamento.
-          if (Number.isFinite(atualMs) && novoMs > atualMs) {
+          let limiteMs = NaN;
+          if (signedRaw) {
+            // Compara com a ASSINADA, não com a atual: assim um encurtamento
+            // anterior não pode ser desfeito aos poucos (extensão incremental).
+            limiteMs = Date.parse(signedRaw);
+          } else if (atualRaw) {
+            // Estado legado sem validade assinada gravada: usa a atual (fail-closed).
+            limiteMs = Date.parse(atualRaw);
+          } else {
+            // Perpétua de verdade (assinada e atual nulas): qualquer data é extensão.
+            throw new HttpError(400, 'expiry_beyond_signed');
+          }
+          if (!Number.isFinite(limiteMs) || novoMs > limiteMs) {
             throw new HttpError(400, 'expiry_beyond_signed');
           }
           patch.expires_utc = new Date(novoMs).toISOString();

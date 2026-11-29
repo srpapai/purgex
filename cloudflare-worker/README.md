@@ -33,9 +33,11 @@ o `service_role` também fica apenas no servidor. O front-end usa exclusivamente
    Sem nenhum dos dois, o limite vale por isolado apenas (best-effort).
 5. Envie o segredo compartilhado: `npx wrangler secret put WORKER_SECRET`. Use o mesmo valor configurado na Edge
    Function `validar-chave`. **Nunca** coloque esse valor em `[vars]`, no repositório ou no painel web.
-6. Se o Turnstile da loja estiver ativo (chave pública em `painel/loja/config.js`), envie também
-   `npx wrangler secret put TURNSTILE_SECRET`. Sem o segredo, o Worker falha fechada em `criar`. Para cobrir também
-   chamadas diretas à API, espelhe a chave pública em `TURNSTILE_SITE_KEY` em `[vars]` — é pública, não é segredo.
+6. Se o Turnstile da loja estiver ativo, espelhe a chave pública de `painel/loja/config.js` (`siteKey`) em
+   `TURNSTILE_SITE_KEY` dentro de `[vars]` — é variável **pública** (não segredo), pode ficar em texto claro e cobre
+   também chamadas diretas à API. Envie o segredo separadamente com `npx wrangler secret put TURNSTILE_SECRET`
+   (nunca em `[vars]`). Sem o segredo, o Worker falha fechada em `criar`. Sem chave e sem segredo, o desafio fica
+   desligado e a loja funciona como antes.
 7. Confira `MFA_REQUIRED=true` nas Edge Functions do Supabase em produção (depois de inscrever o autenticador).
    Esse valor fica no Supabase, não no Worker nem no navegador.
 8. Publique manualmente com `npx wrangler deploy`, executado nesta pasta. Os `.bat` de publicação do aplicativo
@@ -195,9 +197,10 @@ do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seçã
 O desafio anti-bot do Turnstile também é **opt-in**: coloque a chave pública do site em `painel/loja/config.js`
 (`window.PURGEX_TURNSTILE_SITE_KEY`) e o segredo no Worker com `npx wrangler secret put TURNSTILE_SECRET`. Com os dois
 presentes, `/v1/loja` valida o token em `action === 'criar'` contra o `siteverify` da Cloudflare e devolve
-`challenge_failed` (400) se falhar. Sem chave **e** sem segredo o desafio fica desligado e a loja funciona como antes;
-com o desafio ativo no cliente e sem `TURNSTILE_SECRET`, o Worker falha fechada e recusa a criação da cobrança. O segredo
-nunca aparece no navegador, na URL ou em logs. Corrigido também o botão **GERAR COBRANÇA PIX**, que antes nascia
+`challenge_failed` (400) se falhar. Espelhe essa mesma chave pública em `TURNSTILE_SITE_KEY` em `[vars]` do Worker
+(variável pública, não segredo) para detectar o desafio também em chamadas diretas à API. Sem chave **e** sem segredo o
+desafio fica desligado e a loja funciona como antes; com o desafio ativo no cliente e sem `TURNSTILE_SECRET`, o Worker
+falha fechada e recusa a criação da cobrança. O segredo nunca aparece no navegador, na URL ou em logs. Corrigido também o botão **GERAR COBRANÇA PIX**, que antes nascia
 desabilitado e só era habilitado após carregar os planos; enquanto está desabilitado, exibe “Preencha os campos para
 continuar.”.
 

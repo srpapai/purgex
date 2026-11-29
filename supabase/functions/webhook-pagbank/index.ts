@@ -136,6 +136,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         holder_name: order.customer_name,
         machine_id: order.machine_id,
         expires_utc: expires,
+        signed_expires_utc: expires,
         issued_by: sellerId,
         note: `PagBank ${order.reference_id}`,
       }),
