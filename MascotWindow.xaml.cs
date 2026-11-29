@@ -43,6 +43,7 @@ public partial class MascotWindow : Window
     private DateTime _lastInteraction = DateTime.Now;
     private bool _sleeping;
     private Point _dragStart;
+    private bool _dragging;
     private readonly List<string> _tipHistory = new();
     private readonly List<MascotAlert> _alertHistory = new();
 
@@ -230,12 +231,17 @@ public partial class MascotWindow : Window
         MouseLeftButtonDown += (_, e) =>
         {
             _dragStart = PointToScreen(e.GetPosition(this));
+            _dragging = false;
             _lastInteraction = DateTime.Now;
             WakeUp();
-            if (e.ButtonState == MouseButtonState.Pressed) { try { DragMove(); } catch { } }
         };
         MouseLeftButtonUp += (_, e) =>
         {
+            if (_dragging)
+            {
+                _dragging = false;
+                return; // arrasto não conta como clique no balão
+            }
             var end = PointToScreen(e.GetPosition(this));
             if (Math.Abs(end.X - _dragStart.X) < 6 && Math.Abs(end.Y - _dragStart.Y) < 6)
             {
@@ -1182,6 +1188,17 @@ public partial class MascotWindow : Window
     {
         _lastInteraction = DateTime.Now;
         WakeUp();
+        // Arrastar só depois que o cursor sair da zona de clique (~6px):
+        // DragMove() captura o mouse, então chamá-lo no Down impediria o Up de abrir o balão.
+        if (e.LeftButton == MouseButtonState.Pressed && !_dragging)
+        {
+            var dragPos = PointToScreen(e.GetPosition(this));
+            if (Math.Abs(dragPos.X - _dragStart.X) >= 6 || Math.Abs(dragPos.Y - _dragStart.Y) >= 6)
+            {
+                _dragging = true;
+                try { DragMove(); } catch { }
+            }
+        }
         try
         {
             // Avatar fica Collapsed (ActualWidth/Height = 0): usar a janela como referência.
