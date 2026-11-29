@@ -292,14 +292,14 @@ public partial class CleanPage : UserControl
         catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível limpar a área de transferência. (" + ex.Message + ")"; }
     }
 
-    private void BtnRestartExplorer_Click(object sender, RoutedEventArgs e)
+    private async void BtnRestartExplorer_Click(object sender, RoutedEventArgs e)
     {
         var r = ThemedDialog.Show("Reiniciar o Explorer?\n\nA área de trabalho vai piscar por alguns segundos e janelas/pastas abertas podem fechar.", "PURGEX LIMPEZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         try
         {
             foreach (var p in Process.GetProcessesByName("explorer")) try { p.Kill(); } catch { }
-            System.Threading.Thread.Sleep(500);
+            await Task.Delay(500);
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
             QuickCleanStatus.Text = "Explorer reiniciado.";
         }

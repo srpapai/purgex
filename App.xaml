@@ -8,31 +8,43 @@
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Foco de teclado sem retângulo de cantos retos; não muda cores, fontes ou layout. -->
+            <!-- Foco visível global: retângulo tracejado arredondado na cor de acento. -->
+            <Style TargetType="Control">
+                <Setter Property="FocusVisualStyle">
+                    <Setter.Value>
+                        <Style>
+                            <Setter Property="Control.Template">
+                                <Setter.Value>
+                                    <ControlTemplate>
+                                        <Rectangle Margin="2" SnapsToDevicePixels="True"
+                                                   Stroke="{DynamicResource Accent}" StrokeThickness="1.5"
+                                                   StrokeDashArray="2 2" RadiusX="6" RadiusY="6"/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Demais estilos implícitos: sem supressão de foco. -->
             <Style TargetType="ScrollViewer">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                 <Setter Property="Focusable" Value="False"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Padding" Value="0"/>
             </Style>
             <Style TargetType="ListView">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
             <Style TargetType="ListBoxItem">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
             <Style TargetType="Button">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
             <Style TargetType="ToggleButton">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
             <Style TargetType="TabItem">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
             <Style TargetType="RadioButton">
-                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

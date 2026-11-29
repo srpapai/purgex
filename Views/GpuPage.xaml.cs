@@ -98,7 +98,7 @@ public partial class GpuPage : UserControl
     {
         if (_gpu == null || !IsVisible) return;
         var extras = _gpu.LiveExtras();
-        GpuExtras.ItemsSource = extras;
+        if (!ReferenceEquals(GpuExtras.ItemsSource, extras)) GpuExtras.ItemsSource = extras;
         GpuExtras.Visibility = extras is System.Collections.ICollection c && c.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         UpdateLiveEmpty();
     }

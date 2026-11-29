@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Management;
 using System.Security.Cryptography;
@@ -29,17 +30,22 @@ public static class Licensing
     private static readonly string MachineFile = Path.Combine(DataFolder, "machine-id.txt");
     private static readonly string ClockFile = Path.Combine(DataFolder, "license-clock.txt");
 
+    private static string? _machineIdCache;
+
     /// <summary>ID estável da máquina (placa-mãe + CPU + disco), gravado para o gerador de chaves ler.</summary>
     public static string MachineId()
     {
+        if (_machineIdCache is not null) return _machineIdCache;
         try
         {
             string id = ComputeMachineId();
             Directory.CreateDirectory(DataFolder);
-            CoreLogic.AtomicWriteAllText(MachineFile, id);
-            return id;
+            string? saved = File.Exists(MachineFile) ? File.ReadAllText(MachineFile).Trim() : null;
+            if (!string.Equals(saved, id, StringComparison.Ordinal))
+                CoreLogic.AtomicWriteAllText(MachineFile, id);
+            return _machineIdCache = id;
         }
-        catch { return "PX-DESCONHECIDO"; }
+        catch { return _machineIdCache ?? "PX-DESCONHECIDO"; }
     }
 
     private static string ComputeMachineId()
@@ -76,7 +82,8 @@ public static class Licensing
         try
         {
             string text = File.ReadAllText(ClockFile).Trim();
-            if (DateTime.TryParse(text, out var d)) return d.ToUniversalTime();
+            if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
+                                  DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var d)) return d;
         }
         catch { /* sem arquivo: primeira execução */ }
         return null;
@@ -209,11 +216,17 @@ public static class Licensing
             var root = doc.RootElement;
             string machine = root.TryGetProperty("m", out var m) ? m.GetString() ?? "" : "";
             if (!string.Equals(machine, machineId, StringComparison.OrdinalIgnoreCase)) return null;
-            if (!root.TryGetProperty("t", out var tValue) || !DateTime.TryParse(tValue.GetString(), out var t)) return null;
-            if (!root.TryGetProperty("g", out var gValue) || !DateTime.TryParse(gValue.GetString(), out var g)) return null;
+            if (!root.TryGetProperty("t", out var tValue) ||
+                !DateTime.TryParse(tValue.GetString(), CultureInfo.InvariantCulture,
+                                   DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var t)) return null;
+            if (!root.TryGetProperty("g", out var gValue) ||
+                !DateTime.TryParse(gValue.GetString(), CultureInfo.InvariantCulture,
+                                   DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var g)) return null;
             DateTime? expires = root.TryGetProperty("e", out var eValue) &&
-                DateTime.TryParse(eValue.GetString(), out var exp) ? exp.ToUniversalTime() : null;
-            return new LicenseTicket(machine, expires, t.ToUniversalTime(), g.ToUniversalTime());
+                DateTime.TryParse(eValue.GetString(), CultureInfo.InvariantCulture,
+                                  DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var exp)
+                ? exp : null;
+            return new LicenseTicket(machine, expires, t, g);
         }
         catch { return null; }
     }
@@ -267,7 +280,9 @@ public static class Licensing
             string name = root.TryGetProperty("n", out var n) ? n.GetString() ?? "" : "";
             DateTime? expires = null;
             if (root.TryGetProperty("e", out var e) && e.ValueKind == JsonValueKind.String &&
-                DateTime.TryParse(e.GetString(), out var d)) expires = d.ToUniversalTime();
+                DateTime.TryParse(e.GetString(), CultureInfo.InvariantCulture,
+                                  DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var d))
+                expires = d;
             return new LicensePayload(name, expires);
         }
         catch { return null; }

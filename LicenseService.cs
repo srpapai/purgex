@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
@@ -154,8 +155,9 @@ public static class LicenseService
 
     private static DateTime? ParseDate(JsonElement root, string name)
         => root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String &&
-           DateTime.TryParse(value.GetString(), out var date)
-            ? date.ToUniversalTime()
+           DateTime.TryParse(value.GetString(), CultureInfo.InvariantCulture,
+                             DateTimeStyles.RoundtripKind | DateTimeStyles.AdjustToUniversal, out var date)
+            ? date
             : null;
 
     private static string AppVersion()

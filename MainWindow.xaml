@@ -100,11 +100,11 @@
 
             <!-- ===== Barra de título (marca + página atual + botões da janela) ===== -->
             <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="18,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                <Button x:Name="BtnSidebarToggle" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
+                <Button x:Name="BtnSidebarToggle" auto:AutomationProperties.Name="Alternar menu lateral" Style="{StaticResource CaptionButton}" Content="&#xE700;" Click="BtnSidebarToggle_Click"
                         ToolTip="Recolher menu" WindowChrome.IsHitTestVisibleInChrome="True"/>
-                <Button x:Name="BtnBack" Style="{StaticResource CaptionButton}" Content="&#xE72B;" Click="BtnBack_Click"
+                <Button x:Name="BtnBack" auto:AutomationProperties.Name="Voltar" Style="{StaticResource CaptionButton}" Content="&#xE72B;" Click="BtnBack_Click"
                         ToolTip="Voltar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
-                <Button x:Name="BtnForward" Style="{StaticResource CaptionButton}" Content="&#xE72A;" Click="BtnForward_Click"
+                <Button x:Name="BtnForward" auto:AutomationProperties.Name="Avançar" Style="{StaticResource CaptionButton}" Content="&#xE72A;" Click="BtnForward_Click"
                         ToolTip="Avançar (botão lateral do mouse)" IsEnabled="False" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Image x:Name="TitleLogo" Source="Assets/logo.png" Width="22" Height="22" Margin="0,0,12,0" VerticalAlignment="Center"
                        RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -117,14 +117,14 @@
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="BtnFrame" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
                         Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo"/>
-                <Button x:Name="BtnMascot" Style="{StaticResource CaptionButton}" Content="🤖" Click="BtnMascot_Click"
+                <Button x:Name="BtnMascot" auto:AutomationProperties.Name="Mostrar ou ocultar mascote" Style="{StaticResource CaptionButton}" Content="🤖" Click="BtnMascot_Click"
                         ToolTip="Mostrar/ocultar mascote (monitora o PC)" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
                         ToolTip="Copiar relatório de suporte sanitizado (nada é enviado)"
                         auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado"/>
-                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
-                <Button x:Name="BtnMax" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click" ToolTip="Maximizar"/>
-                <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fechar"/>
+                <Button auto:AutomationProperties.Name="Minimizar" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
+                <Button x:Name="BtnMax" auto:AutomationProperties.Name="Maximizar" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click" ToolTip="Maximizar"/>
+                <Button auto:AutomationProperties.Name="Fechar" Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fechar"/>
             </StackPanel>
 
             <!-- ===== Menu lateral por categorias (painel arredondado, sempre visível) ===== -->
@@ -169,7 +169,7 @@
                         <StackPanel Margin="4,10,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="SideVersion" Text="v0.0.0" Foreground="{DynamicResource Accent}" FontSize="11"/>
-                                <TextBlock x:Name="UpdateDot" Text="•" Foreground="{DynamicResource SidebarFg}" FontSize="10"
+                                <TextBlock x:Name="UpdateDot" auto:AutomationProperties.Name="Nova versão disponível" Text="•" Foreground="{DynamicResource SidebarFg}" FontSize="10"
                                            Margin="6,0,0,0" Visibility="Collapsed" ToolTip="Nova versão disponível"/>
                             </StackPanel>
                             <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
@@ -238,14 +238,14 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Diagnóstico" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="DiagNavDot" Text="&#x2022;" Foreground="{DynamicResource Warn}" FontSize="14" Margin="6,-2,0,0" Visibility="Collapsed"/>
+                                <TextBlock x:Name="DiagNavDot" auto:AutomationProperties.Name="Diagnóstico com avisos" Text="&#x2022;" Foreground="{DynamicResource Warn}" FontSize="14" Margin="6,-2,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavUpdate" Style="{StaticResource NavItem}" Tag="PageUpdate" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE895;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Atualizações" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="UpdateNavDot" Text="•" Foreground="{DynamicResource Fg}" FontSize="10"
+                                    <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="•" Foreground="{DynamicResource Fg}" FontSize="10"
                                                Margin="6,0,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </RadioButton>
@@ -433,7 +433,7 @@
                         <TextBlock Text="Ctrl+K para abrir · Enter para ir · Esc para fechar" Foreground="{DynamicResource Faint}" FontSize="11" Margin="2,6,0,8"/>
                         <TextBlock x:Name="SearchNoResults" Text="Nenhuma página ou ação encontrada." Visibility="Collapsed"
                                    Foreground="{DynamicResource Muted}" FontSize="12" Margin="4,8,4,4"/>
-                        <ListBox x:Name="SearchResults" MaxHeight="300" MouseDoubleClick="SearchResults_MouseDoubleClick" KeyDown="SearchResults_KeyDown">
+                        <ListBox x:Name="SearchResults" auto:AutomationProperties.Name="Resultados da busca" MaxHeight="300" MouseDoubleClick="SearchResults_MouseDoubleClick" KeyDown="SearchResults_KeyDown">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2,4">

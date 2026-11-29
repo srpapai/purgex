@@ -464,13 +464,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
-    private void QuickAction_Click(object sender, RoutedEventArgs e)
+    private async void QuickAction_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
         switch (id)
         {
             case "cleanram":
-                try { var r = Optimizer.CleanMemory(); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Não foi possível liberar a RAM. (" + ex.Message + ")"; }
+                try { var r = await Task.Run(Optimizer.CleanMemory); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Não foi possível liberar a RAM. (" + ex.Message + ")"; }
                 break;
             case "profile_games":
                 _selectedProfileId = "games";

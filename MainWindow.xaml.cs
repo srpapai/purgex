@@ -292,12 +292,16 @@ public partial class MainWindow : Window
             // por um instante e aparecia como engasgo no 1% low do benchmark.
             if (_gpuBenchActive) return;
             if (!IsVisible || WindowState == WindowState.Minimized) return;
-            _monitor.Refresh();
-            _pageSensors?.UpdateStatus();
+            bool busy = TestRunning || AnyBenchRunning;
+            if (!busy)
+            {
+                _monitor.Refresh();
+                _pageSensors?.UpdateStatus();
+                UpdateGpuLive();
+                UpdateCpuSensorWarning();
+            }
             _pageStress?.UpdateSidebar();
             if (_pageStress != null && (_pageStress.IsVisible || TestRunning || _gpuBurnOn)) _pageStress.UpdatePanel();
-            UpdateGpuLive();
-            UpdateCpuSensorWarning();
             _mascot?.Update();
             CollectDashSample();
             if (_pageBottleneck != null && (_pageBottleneck.IsVisible || _pageBottleneck.SessionActive)) _pageBottleneck.Update();
@@ -1286,7 +1290,7 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
         if (items.Count > 0) SearchResults.SelectedIndex = 0;
     }
 
-    private void RunSearchCommand(SearchCommand? cmd)
+    private async void RunSearchCommand(SearchCommand? cmd)
     {
         if (cmd == null) return;
         CloseSearch();
@@ -1317,7 +1321,7 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
             case "__cleanram__":
                 try
                 {
-                    var r = Optimizer.CleanMemory();
+                    var r = await Task.Run(Optimizer.CleanMemory);
                     Toast("Limpeza de RAM", $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos.", "\uE964");
                 }
                 catch (Exception ex) { Toast("Não foi possível limpar a RAM", ex.Message, "\uE7BA"); }

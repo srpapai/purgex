@@ -51,15 +51,16 @@ public static class LicenseRules
 
     /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão usa o status.</summary>
     public static string ServerFailureReason(int statusCode, string? serverReason)
-        => string.IsNullOrWhiteSpace(serverReason)
-            ? (statusCode == 429 ? "rate_limited" : "server_unavailable")
-            : serverReason!;
+    {
+        string? reason = serverReason?.Trim().ToLowerInvariant();
+        return string.IsNullOrEmpty(reason) ? (statusCode == 429 ? "rate_limited" : "server_unavailable") : reason;
+    }
 
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
     public static readonly TimeSpan UsageCountInterval = TimeSpan.FromMinutes(15);
 
     /// <summary>Texto amigável para cada motivo de recusa do servidor de licenças.</summary>
-    public static string ReasonMessage(string reason) => reason switch
+    public static string ReasonMessage(string reason) => (reason ?? "").Trim().ToLowerInvariant() switch
     {
         "invalid_signature" => "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final.",
         "machine_mismatch" => "Chave emitida para outro computador.",

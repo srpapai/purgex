@@ -29,6 +29,7 @@ public class SensorRow : INotifyPropertyChanged
 
     public void Update(float? value, float? min, float? max)
     {
+        if (_value == value && _min == min && _max == max) return;
         _value = value; _min = min; _max = max;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Min)));

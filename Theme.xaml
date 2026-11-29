@@ -14,6 +14,7 @@
     <SolidColorBrush x:Key="Fg" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Muted" Color="#A1A1AA"/>
     <SolidColorBrush x:Key="Faint" Color="#71717A"/>
+    <SolidColorBrush x:Key="FaintReadable" Color="#8C8C94"/>
     <SolidColorBrush x:Key="Accent" Color="#EF4444"/>
     <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="AccentSoft" Color="#33DC2626"/>
@@ -85,6 +86,7 @@
     <SolidColorBrush x:Key="SidebarFg" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SidebarMuted" Color="#A1A1AA"/>
     <SolidColorBrush x:Key="SidebarFaint" Color="#71717A"/>
+    <SolidColorBrush x:Key="SidebarFaintReadable" Color="#9A9AA2"/>
     <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="SidebarHover" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="SidebarCategory" Color="#EF4444"/>
@@ -154,12 +156,12 @@
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform">
             <Setter.Value>
-                <TranslateTransform Y="0" po:Freeze="False"/>
+                <TranslateTransform Y="0"/>
             </Setter.Value>
         </Setter>
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.18" Color="#000000" po:Freeze="False"/>
+                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.18" Color="#000000"/>
             </Setter.Value>
         </Setter>
         <Style.Triggers>
@@ -301,7 +303,6 @@
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource AccentButton}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentButton}"/>
@@ -348,7 +349,6 @@
     </Style>
 
     <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
@@ -379,7 +379,6 @@
 
     <!-- Indicador clicável do dashboard: visual do cartão interno, com realce vermelho no hover. -->
     <Style x:Key="IndicatorButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Stretch"/>
@@ -407,7 +406,6 @@
 
     <!-- Chip do filtro rápido: apenas o selecionado ganha o acento vermelho. -->
     <Style x:Key="FilterChip" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="Padding" Value="12,4"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
@@ -421,7 +419,6 @@
 
     <!-- Botão de ação rápida na barra direita branca da barra lateral (ícone vermelho) -->
     <Style x:Key="RailQuick" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Width" Value="32"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -451,7 +448,6 @@
     </Style>
 
     <Style x:Key="CaptionButton" TargetType="Button">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Width" Value="46"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
@@ -475,7 +471,6 @@
     </Style>
 
     <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -495,7 +490,6 @@
 
     <!-- ===== Navegação lateral (barra escura): item selecionado = vermelho sólido + texto/ícone branco, rounded-xl ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -559,13 +553,11 @@
 
     <!-- Categoria recolhível do menu lateral: caixa alta + vermelho; clica e mostra/esconde as sub-abas -->
     <Style x:Key="NavGroup" TargetType="ToggleButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Margin" Value="12,8,12,2"/>
-        <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
@@ -599,13 +591,11 @@
 
     <!-- Item do menu recolhido: só ícone; selecionado = vermelho sólido + ícone branco -->
     <Style x:Key="NavRailItem" TargetType="RadioButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="GroupName" Value="NavRail"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Height" Value="42"/>
         <Setter Property="Margin" Value="8,1"/>
-        <Setter Property="Focusable" Value="False"/>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1" ScaleY="1"/></Setter.Value></Setter>
         <Setter Property="Template">
@@ -648,7 +638,6 @@
 
     <!-- ===== Abas superiores (na barra de título) ===== -->
     <Style x:Key="TopTab" TargetType="RadioButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -676,7 +665,6 @@
 
     <!-- ===== Chips (filtros / opções) ===== -->
     <Style x:Key="Chip" TargetType="RadioButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -709,7 +697,6 @@
 
     <!-- ===== CheckBox como interruptor ===== -->
     <Style TargetType="CheckBox">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -745,7 +732,6 @@
 
     <!-- ===== TextBox (Tag = placeholder): fundo claro, borda sutil, vermelho ao focar ===== -->
     <Style TargetType="TextBox">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -782,7 +768,6 @@
 
     <!-- ===== PasswordBox (mesmo visual do TextBox) ===== -->
     <Style TargetType="PasswordBox">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -805,17 +790,14 @@
 
     <!-- ===== Barras de rolagem finas ===== -->
     <Style TargetType="RepeatButton">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
     <Style TargetType="Thumb">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Focusable" Value="False"/>
     </Style>
     <Style x:Key="ScrollThumb" TargetType="Thumb">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -835,7 +817,6 @@
     </Style>
 
     <Style TargetType="ScrollBar">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -875,7 +856,6 @@
 
     <!-- ===== ComboBox (caixas de selecao) ===== -->
     <Style TargetType="ComboBox">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -925,7 +905,6 @@
     </Style>
 
     <Style TargetType="ComboBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Padding" Value="8,6"/>
@@ -952,7 +931,6 @@
 
     <!-- ===== ListBox ===== -->
     <Style TargetType="ListBox">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -960,7 +938,6 @@
     </Style>
 
     <Style x:Key="PlainItem" TargetType="ListBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
@@ -971,7 +948,6 @@
     </Style>
 
     <Style x:Key="ListNavItem" TargetType="ListBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -997,7 +973,6 @@
 
     <!-- ===== DataGrid ===== -->
     <Style TargetType="DataGrid">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderThickness" Value="0"/>
