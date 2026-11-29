@@ -1,6 +1,7 @@
 param(
     [string]$EnvFile = "$env:LOCALAPPDATA\PurgeX-segredos\pagbank-loja.env",
-    [string]$ProjectRef = "glvldfmsbkroeqkeyrac"
+    [string]$ProjectRef = "glvldfmsbkroeqkeyrac",
+    [switch]$Producao
 )
 
 # Lê credenciais de um arquivo LOCAL e publica os segredos/funções da loja.
@@ -43,6 +44,23 @@ foreach ($name in @('PLAN_30_CENTS', 'PLAN_90_CENTS', 'PLAN_365_CENTS')) {
     $number = 0
     if (-not [int]::TryParse($values[$name], [ref]$number) -or $number -lt 100) {
         throw "$name deve ser um inteiro em centavos, maior ou igual a 100."
+    }
+}
+
+# Trava de ambiente: por padrão a loja só pode apontar para o sandbox. A URL é
+# validada antes de qualquer segredo ser enviado, para um arquivo local trocado
+# não criar cobranças reais por engano. -Producao é opt-in explícito.
+$baseUrl = $values['PAGBANK_BASE_URL']
+if (-not [string]::IsNullOrWhiteSpace($baseUrl)) {
+    $isSandbox = $false
+    try {
+        $pagbankHost = ([uri]$baseUrl).Host.ToLowerInvariant()
+        $isSandbox = ($pagbankHost -eq 'sandbox.api.pagseguro.com')
+    } catch {
+        $isSandbox = $false
+    }
+    if (-not $isSandbox -and -not $Producao) {
+        throw 'PAGBANK_BASE_URL nao aponta para o sandbox (sandbox.api.pagseguro.com). Abortando para nao criar cobrancas reais por engano. Se a troca de ambiente for intencional, execute com -Producao.'
     }
 }
 

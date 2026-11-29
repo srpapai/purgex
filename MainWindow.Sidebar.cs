@@ -85,6 +85,7 @@ public partial class MainWindow
             };
             AutomationProperties.SetAutomationId(railItem, "Rail" + page);
             AutomationProperties.SetName(railItem, label);
+            railItem.ToolTip = label;
             railItem.Checked += RailNav_Checked;
             NavRailItems.Children.Add(railItem);
             _railByPage[page] = railItem;

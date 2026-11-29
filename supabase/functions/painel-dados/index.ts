@@ -65,12 +65,12 @@ async function requireSeller(req: Request): Promise<string> {
   const auth = req.headers.get('authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(auth.trim());
   if (!match) throw new HttpError(401, 'unauthorized');
-  requireMfa(match[1].trim());
+  const token = match[1].trim();
 
   let res: Response;
   try {
     res = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: { Authorization: `Bearer ${match[1].trim()}`, apikey: serviceKey },
+      headers: { Authorization: `Bearer ${token}`, apikey: serviceKey },
     });
   } catch {
     throw new HttpError(500, 'auth_unavailable');
@@ -85,6 +85,9 @@ async function requireSeller(req: Request): Promise<string> {
   }
   const id = typeof user.id === 'string' ? user.id : '';
   if (!id) throw new HttpError(401, 'unauthorized');
+
+  // O "aal" só é lido depois que o GoTrue confirmou a assinatura do token.
+  requireMfa(token);
 
   const perfis = await db<Array<Json>>(
     `/rest/v1/profiles?select=role&user_id=eq.${encodeURIComponent(id)}&limit=1`,

@@ -700,7 +700,7 @@ public partial class MainWindow : Window
     private void Root_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (SearchOverlay?.Visibility == Visibility.Visible && e.Key == Key.Escape)
-        { CloseSearch(); e.Handled = true; return; }
+        { CloseSearchAndRestoreFocus(); e.Handled = true; return; }
         // Alt+setas chegam como Key.System: a tecla real está em SystemKey.
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
@@ -1142,9 +1142,13 @@ public partial class MainWindow : Window
         new("Ações rápidas da Visão Geral", "Configuração · personalizar atalhos", "PageDash"),
     };
 
+    // Elemento que tinha o foco antes da busca; devolvido a ele quando o usuario fecha com Esc.
+    private IInputElement? _focusBeforeSearch;
+
     private void OpenSearch()
     {
         if (SearchOverlay == null) return;
+        _focusBeforeSearch = FocusManager.GetFocusedElement(this);
         SearchOverlay.Opacity = 0;
         SearchOverlay.Visibility = Visibility.Visible;
         SearchOverlay.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
@@ -1162,6 +1166,15 @@ public partial class MainWindow : Window
         SearchOverlay.BeginAnimation(UIElement.OpacityProperty, null);
         SearchOverlay.Opacity = 1;
         SearchOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    // Esc devolve o foco a quem abriu a busca; mouse/Enter nao (a navegacao ja troca de pagina).
+    private void CloseSearchAndRestoreFocus()
+    {
+        CloseSearch();
+        if (_focusBeforeSearch is UIElement previous && previous.IsVisible && previous.IsEnabled)
+            Keyboard.Focus(previous);
+        _focusBeforeSearch = null;
     }
 
     private void SearchOverlay_MouseDown(object sender, MouseButtonEventArgs e)
@@ -1247,14 +1260,14 @@ public partial class MainWindow : Window
 
     private void SearchBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) { CloseSearch(); e.Handled = true; }
+        if (e.Key == Key.Escape) { CloseSearchAndRestoreFocus(); e.Handled = true; }
         else if (e.Key == Key.Down) { SearchResults.Focus(); if (SearchResults.Items.Count > 0) SearchResults.SelectedIndex = Math.Min(SearchResults.SelectedIndex + 1, SearchResults.Items.Count - 1); e.Handled = true; }
         else if (e.Key == Key.Enter) { RunSearchCommand(SearchResults.SelectedItem as SearchCommand); e.Handled = true; }
     }
 
     private void SearchResults_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) { CloseSearch(); e.Handled = true; }
+        if (e.Key == Key.Escape) { CloseSearchAndRestoreFocus(); e.Handled = true; }
         else if (e.Key == Key.Enter) { RunSearchCommand(SearchResults.SelectedItem as SearchCommand); e.Handled = true; }
     }
 

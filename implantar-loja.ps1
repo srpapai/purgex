@@ -54,7 +54,8 @@ if ($code -ne 0) { throw 'Falha ao publicar as funções da loja.' }
 Step 'Publicando o Worker com a rota /v1/loja e os assets /loja/'
 Push-Location -LiteralPath (Join-Path $root 'cloudflare-worker')
 try {
-    $code = Invoke-Quiet 'npx.cmd' @('wrangler', 'deploy')
+    # A site key do Turnstile é pública: precisa ir junto do deploy ou o binding some.
+    $code = Invoke-Quiet 'npx.cmd' @('wrangler', 'deploy', '--var', 'TURNSTILE_SITE_KEY:0x4AAAAAAGUp1Hj_GHXr-rDK')
     if ($code -ne 0) { throw "Falha no deploy do Worker (exit=$code). Confira o token da Cloudflare." }
 }
 finally { Pop-Location }

@@ -119,6 +119,13 @@ function daysRemaining(expires: Date | null, now: Date): number {
   return Math.max(0, Math.ceil((expires.getTime() - now.getTime()) / 86_400_000));
 }
 
+// Datas inválidas no banco não podem virar "expira em Nan". Retorna a mais cedo.
+function minDate(...datas: Array<Date | null>): Date | null {
+  const validas = datas.filter((d): d is Date => !!d && !Number.isNaN(d.getTime()));
+  if (validas.length === 0) return null;
+  return validas.reduce((a, b) => (a.getTime() <= b.getTime() ? a : b));
+}
+
 function failure(reason: string, now: Date, name: string | null = null, expires: Date | null = null): Response {
   return json({
     ok: false,
@@ -199,7 +206,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // 3) Banco: revogação e dados oficiais da emissão.
     const keyHash = await sha256Hex(code);
     const rows = await db<Array<Json>>(
-      `/rest/v1/licenses?select=id,holder_name,machine_id,expires_utc,revoked_at&key_hash=eq.${encodeURIComponent(keyHash)}&limit=1`,
+      `/rest/v1/licenses?select=id,holder_name,machine_id,expires_utc,signed_expires_utc,revoked_at&key_hash=eq.${encodeURIComponent(keyHash)}&limit=1`,
     );
     const license = rows[0] ?? null;
 
@@ -210,7 +217,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const name = typeof license?.holder_name === 'string' && license.holder_name
       ? license.holder_name
       : signedName;
-    const expires = license?.expires_utc ? new Date(license.expires_utc) : signedExpiry;
+
+    // Teto efetivo: a validade nunca pode passar do contrato assinado na emissão.
+    // signed_expires_utc vem da migração 20261129 e é a validade original assinada;
+    // expires_utc é a validade gravada, que pode ter sido estendida direto no banco.
+    // Usamos o MENOR dos dois. signed_expires_utc nulo = sem teto assinado -> expires_utc.
+    const expiresUtc = license?.expires_utc ? new Date(license.expires_utc) : null;
+    const signedExpiresUtc = license?.signed_expires_utc ? new Date(license.signed_expires_utc) : null;
+    // Sem linha no banco (chave antiga), o teto é o "e" da própria chave assinada.
+    const expires = license
+      ? (minDate(expiresUtc, signedExpiresUtc) ?? signedExpiry)
+      : signedExpiry;
 
     // 4) Validade contra a hora do servidor (nunca a hora informada pelo cliente).
     if (expires && expires.getTime() < now.getTime()) {

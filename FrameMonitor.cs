@@ -124,7 +124,11 @@ public sealed class FrameMonitor : IDisposable
 
     private static string ProcessName(int pid)
     {
-        try { return Process.GetProcessById(pid).ProcessName; }
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return p.ProcessName;
+        }
         catch { return $"PID {pid}"; }
     }
 

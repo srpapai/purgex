@@ -121,21 +121,36 @@ public static class Licensing
     {
         string id = MachineId();
         DateTime now = nowUtc ?? CurrentUtc();
+        bool licenseFileCorrupt = false;
         try
         {
             if (File.Exists(LicenseFile))
             {
                 string code = SavedCode() ?? "";
-                var info = Verify(code, id);
-                if (info == null)
-                    return new LicenseStatus(false, id, "Chave inválida ou emitida para outro computador.", null, null);
-                if (info.ExpiresUtc is DateTime exp && exp < now)
-                    return new LicenseStatus(false, id, "Licença expirada. Peça uma chave nova.", info.Name, exp);
-                string msg = LicenseRules.StatusMessage(info.Name, info.ExpiresUtc, now);
-                return new LicenseStatus(true, id, msg, info.Name, info.ExpiresUtc);
+                if (string.IsNullOrWhiteSpace(code))
+                {
+                    // Arquivo existe, mas o conteúdo não pôde ser lido (JSON corrompido ou DPAPI de outro usuário).
+                    licenseFileCorrupt = true;
+                    ErrorLog.Append("licenca.arquivo",
+                        new InvalidDataException("Não foi possível ler o código salvo em " + LicenseFile));
+                }
+                else
+                {
+                    var info = Verify(code, id);
+                    if (info == null)
+                        return new LicenseStatus(false, id, "Chave inválida ou emitida para outro computador.", null, null);
+                    if (info.ExpiresUtc is DateTime exp && exp < now)
+                        return new LicenseStatus(false, id, "Licença expirada. Peça uma chave nova.", info.Name, exp);
+                    string msg = LicenseRules.StatusMessage(info.Name, info.ExpiresUtc, now);
+                    return new LicenseStatus(true, id, msg, info.Name, info.ExpiresUtc);
+                }
             }
         }
-        catch { /* arquivo corrompido cai no bloqueio abaixo */ }
+        catch (Exception ex)
+        {
+            licenseFileCorrupt = true;
+            ErrorLog.Append("licenca.arquivo", ex);
+        }
 
         if (TrialDays > 0)
         {
@@ -148,6 +163,8 @@ public static class Licensing
                 { IsTrial = true };
             return new LicenseStatus(false, id, "O período de teste terminou. Informe uma chave para continuar.", null, null);
         }
+        if (licenseFileCorrupt)
+            return new LicenseStatus(false, id, "Arquivo de licença corrompido. Reenvie sua chave para restaurar.", null, null);
         return new LicenseStatus(false, id, "PURGEX bloqueado. Informe a chave de ativação para continuar.", null, null);
     }
 
@@ -166,8 +183,8 @@ public static class Licensing
         var answer = LicenseService.ValidateAsync(code, local.MachineId).GetAwaiter().GetResult();
         if (answer is null) return local; // sem servidor configurado
 
-        // Sem resposta HTTP: aqui sim o ticket assinado pode autorizar a abertura,
-        // desde que nem a graça (g) nem a validade da chave (e) tenham passado.
+        // Sem resposta HTTP: o ticket assinado reforça a abertura enquanto vale; vencido,
+        // a assinatura RSA local válida continua sendo a autoridade e permite abrir.
         if (answer.Outcome == LicenseValidationOutcome.Unreachable)
         {
             var ticket = LicenseService.LoadTicket();
@@ -186,9 +203,16 @@ public static class Licensing
             DateTime nowOffline = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), ticket.ServerUtc);
             if (LicenseRules.TicketExpired(nowOffline, ticket.ExpiresUtc) ||
                 LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
+            {
+                // Ticket vencido não revoga a licença: a assinatura RSA local continua sendo a autoridade.
+                if (LicenseRules.OfflineWithoutTicketAllowsLocal(local.Ok))
+                    return new LicenseStatus(true, local.MachineId,
+                        LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, nowOffline) + " (offline)",
+                        local.Name, local.ExpiresUtc);
                 return new LicenseStatus(false, local.MachineId,
                     "Sem conexão e o prazo de validação offline terminou. Conecte-se para validar a licença.",
                     local.Name, local.ExpiresUtc);
+            }
             return new LicenseStatus(true, local.MachineId,
                 LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, nowOffline) + " (offline)",
                 local.Name, local.ExpiresUtc);
@@ -201,13 +225,27 @@ public static class Licensing
                 LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, DateTime.UtcNow) + " (local)",
                 local.Name, local.ExpiresUtc);
 
-        // Recusa explícita (revogada/expirada/máquina/limite) ou 429: bloqueia.
+        // 429/limite de requisições é problema do serviço, não recusa da licença:
+        // segue a mesma regra de erro do servidor e mantém a autoridade da RSA local.
+        if (!answer.Ok && string.Equals((answer.Reason ?? "").Trim(), "rate_limited", StringComparison.OrdinalIgnoreCase))
+            return new LicenseStatus(true, local.MachineId,
+                LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, DateTime.UtcNow) + " (local)",
+                local.Name, local.ExpiresUtc);
+
+        // Recusa explícita (revogada/expirada/máquina/limite): bloqueia.
         if (!answer.Ok)
-            return new LicenseStatus(false, local.MachineId, LicenseRules.ReasonMessage(answer.Reason),
+            return new LicenseStatus(false, local.MachineId, LicenseRules.ReasonMessage(answer.Reason ?? ""),
                 answer.Name ?? local.Name, answer.ExpiresUtc);
 
         DateTime now = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), answer.ServerUtc);
         WriteClockUtc(now);
+        // Renova o ticket em cada abertura online: sem isso a graça de 7 dias nunca se renova.
+        // Gravação é diagnóstico — a validação já passou e não pode ser desfeita por falha de disco.
+        if (answer.Ok && !string.IsNullOrWhiteSpace(answer.TicketText))
+        {
+            try { LicenseService.SaveTicket(answer.TicketText, local.MachineId); }
+            catch (Exception ex) { ErrorLog.Append("licenca.ticket", ex); }
+        }
         string name = string.IsNullOrWhiteSpace(answer.Name) ? local.Name ?? "" : answer.Name;
         return new LicenseStatus(true, local.MachineId,
             LicenseRules.StatusMessage(name, answer.ExpiresUtc, now) + " (online)", name, answer.ExpiresUtc);

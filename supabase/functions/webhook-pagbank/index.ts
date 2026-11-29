@@ -101,7 +101,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ? (String(rawValue).includes('.') ? Math.round(rawAmount * 100) : Math.round(rawAmount))
       : NaN;
     const currency = charge?.amount?.currency;
-    const currencyOk = typeof currency !== 'string' || currency.toUpperCase() === 'BRL';
+    const currencyOk = typeof currency === 'string' && currency.toUpperCase() === 'BRL';
     if (!Number.isInteger(paidCents) || paidCents !== order.price_cents || !currencyOk) {
       // Valor/moeda diferente do plano comprado: não emite chave; deixa para conferência manual.
       if (order.status === 'WAITING' || order.status === 'PAID') {

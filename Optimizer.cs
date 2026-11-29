@@ -69,15 +69,16 @@ public static class Optimizer
 
     public static List<BackgroundApp> ListApps()
     {
-        int session = Process.GetCurrentProcess().SessionId;
+        using var current = Process.GetCurrentProcess();
+        int session = current.SessionId;
         var groups = new Dictionary<string, List<Process>>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in Process.GetProcesses())
         {
             try
             {
                 if (p.SessionId != session || Protected.Contains(p.ProcessName)) continue;
-                if (!groups.TryGetValue(p.ProcessName, out var list)) groups[p.ProcessName] = list = new List<Process>();
-                list.Add(p);
+                if (!groups.TryGetValue(p.ProcessName, out var groupList)) groups[p.ProcessName] = groupList = new List<Process>();
+                groupList.Add(p);
             }
             catch { }
         }
@@ -101,7 +102,12 @@ public static class Optimizer
                 HasWindow = hasWindow, Suggested = suggested, Selected = suggested
             });
         }
-        return result.OrderByDescending(a => a.Suggested).ThenByDescending(a => a.MemoryBytes).ToList();
+        var list = result.OrderByDescending(a => a.Suggested).ThenByDescending(a => a.MemoryBytes).ToList();
+        // Os Process só podem ser liberados depois do segundo loop (MainModule, janelas e WorkingSet).
+        foreach (var procs in groups.Values)
+            foreach (var p in procs)
+                try { p.Dispose(); } catch { }
+        return list;
     }
 
     private static IntPtr SafeWindow(Process p) { try { return p.MainWindowHandle; } catch { return IntPtr.Zero; } }
@@ -115,15 +121,6 @@ public static class Optimizer
         var closed = new List<string>();
         var notClosed = new List<string>();
 
-        // Processo em primeiro plano (jogo na tela) nunca é fechado, nem mesmo por engano.
-        uint foregroundPid = 0;
-        try
-        {
-            var hwnd = GetForegroundWindow();
-            if (hwnd != IntPtr.Zero) GetWindowThreadProcessId(hwnd, out foregroundPid);
-        }
-        catch { }
-
         foreach (var app in apps)
         {
             var procs = Process.GetProcessesByName(app.ProcessName);
@@ -132,23 +129,61 @@ public static class Optimizer
             {
                 try
                 {
-                    // Defesa em profundidade: nomes protegidos e o app em primeiro plano ficam de fora.
+                    // Defesa em profundidade: nomes protegidos, foreground real e tela cheia ficam de fora.
                     if (Protected.Contains(p.ProcessName)) continue;
-                    if (foregroundPid != 0 && (uint)p.Id == foregroundPid) continue;
+                    // Releia o foreground AQUI, no instante da decisão: ao clicar em OTIMIZAR o jogo
+                    // deixa de ser foreground, e pode voltar durante os 4 s de espera.
+                    if (IsForegroundOrFullscreen(p)) continue;
                     if (SafeWindow(p) != IntPtr.Zero) { p.CloseMainWindow(); signaled = true; }
                     else if (app.Suggested) { p.Kill(); signaled = true; }
                 }
                 catch { }
+                finally { try { p.Dispose(); } catch { } }
             }
             if (!signaled) continue; // não esperar nem relatar como "não fechou" o que foi ignorado de propósito
 
             // Dá até 4 s para fecharem sozinhos.
             var sw = Stopwatch.StartNew();
-            while (sw.Elapsed.TotalSeconds < 4 && Process.GetProcessesByName(app.ProcessName).Length > 0) Thread.Sleep(200);
-            if (Process.GetProcessesByName(app.ProcessName).Length == 0) closed.Add(app.Title);
+            while (sw.Elapsed.TotalSeconds < 4 && AnyRunning(app.ProcessName)) Thread.Sleep(200);
+            if (!AnyRunning(app.ProcessName)) closed.Add(app.Title);
             else notClosed.Add(app.Title);
         }
         return new CloseResult(closed, notClosed);
+    }
+
+    /// <summary>
+    /// Releia o foreground no instante da decisão e detecta também janela em tela cheia (jogo).
+    /// Na dúvida não fecha: um falso positivo aqui pode encerrar um jogo em andamento.
+    /// </summary>
+    private static bool IsForegroundOrFullscreen(Process p)
+    {
+        try
+        {
+            var hwnd = GetForegroundWindow();
+            if (hwnd != IntPtr.Zero)
+            {
+                GetWindowThreadProcessId(hwnd, out uint fgPid);
+                if (fgPid != 0 && (uint)p.Id == fgPid) return true;
+            }
+
+            var window = SafeWindow(p);
+            if (window == IntPtr.Zero || !GetWindowRect(window, out var r)) return false;
+
+            var area = System.Windows.SystemParameters.WorkArea;
+            int width = r.Right - r.Left, height = r.Bottom - r.Top;
+            // Cobre ~todo o work area (margem de 5%) → trate como jogo em fullscreen.
+            return width >= area.Width * 0.95 && height >= area.Height * 0.95
+                && r.Left <= area.Left + area.Width * 0.05 && r.Top <= area.Top + area.Height * 0.05;
+        }
+        catch { return true; }
+    }
+
+    /// <summary>Consulta "ainda há processos com este nome?" sem vazar handles de Process.</summary>
+    private static bool AnyRunning(string name)
+    {
+        var procs = Process.GetProcessesByName(name);
+        try { return procs.Length > 0; }
+        finally { foreach (var p in procs) try { p.Dispose(); } catch { } }
     }
 
     /// <summary>
@@ -161,14 +196,18 @@ public static class Optimizer
         long before = AvailableBytes();
         int trimmed = 0;
         int self = Environment.ProcessId;
+        using var current = Process.GetCurrentProcess();
+        int session = current.SessionId;
         foreach (var p in Process.GetProcesses())
         {
             try
             {
                 if (p.Id == self || p.Id <= 4) continue;
+                if (p.SessionId != session || Protected.Contains(p.ProcessName)) continue;
                 if (EmptyWorkingSet(p.Handle)) trimmed++;
             }
             catch { }
+            finally { try { p.Dispose(); } catch { } }
         }
 
         bool purged = false;
@@ -218,8 +257,12 @@ public static class Optimizer
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct TOKEN_PRIVILEGES { public uint PrivilegeCount; public long Luid; public uint Attributes; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
     [DllImport("ntdll.dll")] private static extern int NtSetSystemInformation(int infoClass, ref int info, int length);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);

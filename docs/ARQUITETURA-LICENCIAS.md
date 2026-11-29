@@ -269,11 +269,13 @@ PagBank --POST webhook (x-authenticity-token)--> webhook-pagbank (Supabase)
 
 - **Planos:** 30, 90 e 365 dias. Preços em centavos vêm dos segredos `PLAN_30_CENTS`, `PLAN_90_CENTS` e
   `PLAN_365_CENTS`; a página só recebe os valores já convertidos pela `loja-api`.
-- **Ambiente:** `PAGBANK_BASE_URL` assume `https://sandbox.api.pagseguro.com`. Para produção, trocar o segredo e o token;
-  nenhum arquivo versionado muda.
-- **Migração suspensa (26/11/2026):** token de produção validado contra `https://api.pagseguro.com` e URL base já
-  registrada no arquivo local de segredos, mas **nada foi publicado**. A troca fica aguardando a verificação do domínio
-  `purgex.com.br` no Resend (registros DNS ainda `Pending`); até lá a loja continua em sandbox.
+- **Ambiente:** o código não "assume sandbox" — a trava é explícita no script. `configurar-loja.ps1` valida, antes de
+  enviar qualquer segredo, que `PAGBANK_BASE_URL` aponte para `https://sandbox.api.pagseguro.com` e aborta com erro se
+  apontar para outro host; a troca de ambiente só é permitida com o switch explícito `-Producao`. Isso evita que um
+  arquivo local trocado gere cobranças reais por engano.
+- **Migração suspensa (26/11/2026):** a troca de ambiente chegou a ser avaliada, mas **nada foi publicado**. A mudança
+  fica aguardando a verificação do domínio `purgex.com.br` no Resend (registros DNS ainda `Pending`); até lá a loja
+  continua em sandbox, protegida pela trava do script.
 - **Dados coletados:** nome, CPF/CNPJ, e-mail e `PX-ID`. CPF/CNPJ não é gravado no banco; e-mail é guardado apenas para
   a entrega da chave. O QR Code e o código Copia e Cola ficam em `store_orders` para o cliente recuperar o pedido.
 - **Idempotência:** a página gera um `requestId`; repetir o envio devolve a mesma cobrança, nunca uma segunda.

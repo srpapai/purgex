@@ -103,7 +103,7 @@ public sealed class SensorMonitor : IDisposable
                                      && r.Type == SensorType.Temperature
                                      && r.RawValue is > 0).ToList();
             var main = temps.FirstOrDefault(r => r.Name.Contains("Package") || r.Name.Contains("Tctl") || r.Name.Contains("Tdie"));
-            return main?.RawValue ?? temps.Max(r => r.RawValue);
+            return main?.RawValue ?? (temps.Count > 0 ? temps.Max(r => r.RawValue) : (float?)null);
         }
     }
 
