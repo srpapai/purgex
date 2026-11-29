@@ -146,6 +146,12 @@
     </Style>
 
     <!-- ===== Cartão: vidro fosco quente, borda sutil, sombra suave + elevação no hover ===== -->
+    <!-- ===== Gradiente sutil para hover de cards (congelado, sem custo extra) ===== -->
+    <LinearGradientBrush x:Key="CardActiveGradient" StartPoint="0,0" EndPoint="1,1" po:Freeze="True">
+        <GradientStop Color="#14FFFFFF" Offset="0"/>
+        <GradientStop Color="#05FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -352,7 +358,27 @@
     </Style>
 
     <!-- ===== Setas de navegação com micro-deslize ===== -->
-    <Style x:Key="NavArrowButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+    <Style x:Key="NavArrowButton" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform"><Setter.Value><TranslateTransform X="0"/></Setter.Value></Setter>
         <Style.Triggers>
@@ -370,7 +396,27 @@
             </MultiTrigger>
         </Style.Triggers>
     </Style>
-    <Style x:Key="NavArrowButtonBack" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+    <Style x:Key="NavArrowButtonBack" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Setter Property="RenderTransform"><Setter.Value><TranslateTransform X="0"/></Setter.Value></Setter>
         <Style.Triggers>
@@ -403,12 +449,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
         <Setter Property="TextBlock.Foreground" Value="{DynamicResource Warn}"/>
     </Style>
-
-    <!-- ===== Gradiente sutil para hover de cards (congelado, sem custo extra) ===== -->
-    <LinearGradientBrush x:Key="CardActiveGradient" StartPoint="0,0" EndPoint="1,1" po:Freeze="True">
-        <GradientStop Color="#14FFFFFF" Offset="0"/>
-        <GradientStop Color="#05FFFFFF" Offset="1"/>
-    </LinearGradientBrush>
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
