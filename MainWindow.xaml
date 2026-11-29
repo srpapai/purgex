@@ -228,11 +228,7 @@
                     <Grid x:Name="NavArea">
                         <Canvas x:Name="NavPillCanvas" IsHitTestVisible="False" Panel.ZIndex="0" Margin="0,2,0,0" ClipToBounds="True">
                             <Border x:Name="NavActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
-                                    Background="{DynamicResource SidebarActiveBg}">
-                                <Border.Effect>
-                                    <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.10" Color="#000000"/>
-                                </Border.Effect>
-                            </Border>
+                                    Background="{DynamicResource SidebarActiveBg}"/>
                         </Canvas>
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0" Panel.ZIndex="1">
                         <StackPanel Margin="0,0,0,10">

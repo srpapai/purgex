@@ -77,7 +77,6 @@ public partial class MainWindow
             {
                 Style = (Style)FindResource("NavRailItem"),
                 Tag = page,
-                ToolTip = label,
                 Content = new TextBlock
                 {
                     Text = icon,
