@@ -33,7 +33,13 @@ o `service_role` também fica apenas no servidor. O front-end usa exclusivamente
    Sem nenhum dos dois, o limite vale por isolado apenas (best-effort).
 5. Envie o segredo compartilhado: `npx wrangler secret put WORKER_SECRET`. Use o mesmo valor configurado na Edge
    Function `validar-chave`. **Nunca** coloque esse valor em `[vars]`, no repositório ou no painel web.
-6. Publique: `npx wrangler deploy`.
+6. Se o Turnstile da loja estiver ativo (chave pública em `painel/loja/config.js`), envie também
+   `npx wrangler secret put TURNSTILE_SECRET`. Sem o segredo, o Worker falha fechada em `criar`. Para cobrir também
+   chamadas diretas à API, espelhe a chave pública em `TURNSTILE_SITE_KEY` em `[vars]` — é pública, não é segredo.
+7. Confira `MFA_REQUIRED=true` nas Edge Functions do Supabase em produção (depois de inscrever o autenticador).
+   Esse valor fica no Supabase, não no Worker nem no navegador.
+8. Publique manualmente com `npx wrangler deploy`, executado nesta pasta. Os `.bat` de publicação do aplicativo
+   .NET publicam apenas o app desktop: **não** implantam o Worker nem o painel web.
 
 > Se o seu Wrangler der prioridade aos arquivos estáticos, descomente `run_worker_first = ["/v1/*"]` em `[assets]`
 > para garantir que as rotas da API sejam sempre processadas pelo Worker.
@@ -162,7 +168,8 @@ hardware é enviado — apenas o contador de aberturas já usado pela tranca.
 
 O painel aceita os nomes de campos mais comuns (`code`/`key`, `usage_count`/`usageCount`, `revoked_at`/`revokedAt` etc.).
 Se as Edge Functions usarem nomes diferentes, ajuste apenas os arrays de campos em `painel/app.js`. Erros 401/403 são
-apresentados como "Sua sessão expirou. Entre novamente."; não há `alert()` nem `confirm()` no painel.
+apresentados como "Sua sessão expirou. Entre novamente.". Não há `alert()`; o `window.confirm()` aparece apenas
+nas duas decisões explícitas de emissão (gerar nova chave e revogar a chave antiga).
 
 **Regra de segurança:** apenas URL e chave anon no navegador. Nunca coloque `service_role`, `WORKER_SECRET` ou a chave
 privada em `painel/app.js`, em `wrangler.toml` ou em qualquer arquivo versionado.
@@ -188,9 +195,11 @@ do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seçã
 O desafio anti-bot do Turnstile também é **opt-in**: coloque a chave pública do site em `painel/loja/config.js`
 (`window.PURGEX_TURNSTILE_SITE_KEY`) e o segredo no Worker com `npx wrangler secret put TURNSTILE_SECRET`. Com os dois
 presentes, `/v1/loja` valida o token em `action === 'criar'` contra o `siteverify` da Cloudflare e devolve
-`challenge_failed` (400) se falhar. Sem chave ou sem segredo, nada é carregado e a loja funciona como antes. O segredo
+`challenge_failed` (400) se falhar. Sem chave **e** sem segredo o desafio fica desligado e a loja funciona como antes;
+com o desafio ativo no cliente e sem `TURNSTILE_SECRET`, o Worker falha fechada e recusa a criação da cobrança. O segredo
 nunca aparece no navegador, na URL ou em logs. Corrigido também o botão **GERAR COBRANÇA PIX**, que antes nascia
-desabilitado e só era habilitado após carregar os planos.
+desabilitado e só era habilitado após carregar os planos; enquanto está desabilitado, exibe “Preencha os campos para
+continuar.”.
 
 A página também aceita `/loja/?ref=<uuid>`: a referência é validada no navegador (formato UUID) e a loja entra direto no cartão de acompanhamento; o status é consultado na hora e depois a cada 8 segundos. O botão **COPIAR LINK DE ACOMPANHAMENTO** guarda a URL com `?ref=`. Para isso, `status` passou a devolver `qrText`/`qrPngUrl` do pedido, então o QR reaparece em outro dispositivo; um `reference` inexistente devolve `not_found`. Nenhum dado do formulário (nome, CPF, e-mail) volta nessa rota.
 

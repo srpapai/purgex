@@ -49,6 +49,12 @@ public static class LicenseRules
     public static bool TicketExpired(DateTime nowUtc, DateTime? expiresUtc)
         => expiresUtc.HasValue && nowUtc >= expiresUtc.Value;
 
+    /// <summary>
+    /// Política de abertura sem conexão e sem ticket: a assinatura RSA já verificada pela
+    /// validação local continua sendo a autoridade; o ticket é apenas um reforço de graça.
+    /// </summary>
+    public static bool OfflineWithoutTicketAllowsLocal(bool localOk) => localOk;
+
     /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão infere pelo status.</summary>
     public static string ServerFailureReason(int statusCode, string? serverReason)
     {

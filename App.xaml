@@ -34,17 +34,17 @@
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Padding" Value="0"/>
             </Style>
-            <Style TargetType="ListView">
+            <Style TargetType="ListView" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
-            <Style TargetType="ListBoxItem">
+            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
-            <Style TargetType="Button">
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
-            <Style TargetType="ToggleButton">
+            <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
-            <Style TargetType="TabItem">
+            <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
-            <Style TargetType="RadioButton">
+            <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type Control}}">
             </Style>
         </ResourceDictionary>
     </Application.Resources>

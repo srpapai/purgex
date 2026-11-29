@@ -1308,6 +1308,19 @@ internal static class Program
             Assert.True(LicenseRules.ReasonMessage("  EXPIRED  ").Contains("expirada"));
         });
 
+        r.Test("Licença: abertura offline sem ticket não bloqueia chave local válida", () =>
+        {
+            var agora = new DateTime(2026, 11, 29, 12, 0, 0, DateTimeKind.Utc);
+            Assert.True(LicenseRules.OfflineWithoutTicketAllowsLocal(true));
+            string texto = LicenseRules.StatusMessage("Cliente", agora.AddDays(5), agora) + " (offline)";
+            Assert.True(texto.Contains("Cliente"), texto);
+            Assert.True(texto.Contains("5 dia(s)"), texto);
+            Assert.True(texto.Contains("(offline)"), texto);
+        });
+
+        r.Test("Licença: abertura offline com chave local inválida bloqueia", () =>
+            Assert.False(LicenseRules.OfflineWithoutTicketAllowsLocal(false)));
+
         return r.Finish();
     }
 }

@@ -6,7 +6,6 @@
     <UserControl.Resources>
         <!-- Seleção discreta: fundo suave e barra vermelha, no lugar do bloco vermelho inteiro. -->
         <Style x:Key="SystemNavItem" TargetType="ListBoxItem" BasedOn="{StaticResource ListNavItem}">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -123,7 +122,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="24,16,24,20">
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="24,16,24,20" MaxWidth="1400">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,14">

@@ -172,9 +172,17 @@ public static class Licensing
         {
             var ticket = LicenseService.LoadTicket();
             if (ticket is null)
+            {
+                // Ativação offline não grava ticket. Não travar a próxima abertura só por isso:
+                // Status() já conferiu assinatura RSA, máquina e validade antes de chegar aqui (P1).
+                if (LicenseRules.OfflineWithoutTicketAllowsLocal(local.Ok))
+                    return new LicenseStatus(true, local.MachineId,
+                        LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, CurrentUtc()) + " (offline)",
+                        local.Name, local.ExpiresUtc);
                 return new LicenseStatus(false, local.MachineId,
                     "Sem conexão com o servidor de licenças e nenhum ticket salvo. Conecte-se para validar.",
                     local.Name, local.ExpiresUtc);
+            }
             DateTime nowOffline = LicenseRules.EffectiveUtc(DateTime.UtcNow, ReadClockUtc(), ticket.ServerUtc);
             if (LicenseRules.TicketExpired(nowOffline, ticket.ExpiresUtc) ||
                 LicenseRules.GraceExpired(nowOffline, ticket.GraceUtc))
@@ -256,7 +264,9 @@ public static class Licensing
                 message = LicenseRules.ReasonMessage(answer.Reason);
                 return false;
             }
-            if (answer?.Ok == true) LicenseService.SaveTicket(answer.TicketText, id);
+            // Sem conexão não há ticket: a chave local já foi validada pela RSA e segue salva abaixo.
+            if (answer?.Ok == true && answer.Outcome != LicenseValidationOutcome.Unreachable)
+                LicenseService.SaveTicket(answer.TicketText, id);
         }
         try
         {

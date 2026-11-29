@@ -23,6 +23,9 @@
 
 * { box-sizing: border-box; }
 
+/* Foco sempre visível na navegação por teclado (WCAG 2.4.7). */
+:focus-visible { outline: 2px solid #EF4444; outline-offset: 2px; }
+
 html { scroll-behavior: smooth; }
 
 html, body { min-height: 100%; }
@@ -307,7 +310,7 @@ p { margin: 0; }
   gap: 7px;
   margin-bottom: 12px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -330,7 +333,6 @@ textarea {
   font-weight: 400;
   letter-spacing: 0;
   padding: 11px 13px;
-  outline: none;
   resize: vertical;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -881,10 +883,10 @@ body:has(#dashboard[hidden]) .app-only { display: none; }
     width: 100%;
     margin: 0;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .topnav::-webkit-scrollbar { display: none; }
-  .topnav a { white-space: nowrap; }
 }
 
 /* ---------- Desempenho ---------- */

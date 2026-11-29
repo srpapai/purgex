@@ -7,7 +7,7 @@
                     <StackPanel Margin="36,30,36,30">
 
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
-                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
+                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16" MaxWidth="1400">
                             <Grid>
                                 <Border Height="3" VerticalAlignment="Top" CornerRadius="20,20,0,0">
                                     <Border.Background>

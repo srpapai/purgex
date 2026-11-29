@@ -25,6 +25,7 @@ public partial class MascotWindow : Window
 {
     private readonly SensorMonitor _monitor;
     private readonly Random _rng = new();
+    private static readonly Random _blinkRng = new();
     private bool _pinned = true;
     private DateTime _lastTip = DateTime.MinValue;
     private string _lastForeground = "";
@@ -60,6 +61,9 @@ public partial class MascotWindow : Window
     private readonly DispatcherTimer _bubbleHideTimer;
     private readonly TranslateTransform _look = new();
     private readonly ScaleTransform _blink = new(1, 1);
+    // Cache do FPS: GetForegroundStats() ordena arrays, então no máximo 1x/s.
+    private DateTime _lastFpsSample = DateTime.MinValue;
+    private FrameStats? _lastForegroundStats;
 
     private sealed class ParticleDot
     {
@@ -123,7 +127,7 @@ public partial class MascotWindow : Window
         _blinkTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         _blinkTimer.Tick += (_, _) =>
         {
-            _blinkTimer.Interval = TimeSpan.FromSeconds(3 + new Random().NextDouble() * 4);
+            _blinkTimer.Interval = TimeSpan.FromSeconds(3 + _blinkRng.NextDouble() * 4);
             // piscar
             _blink.ScaleY = 0.15;
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
@@ -144,11 +148,18 @@ public partial class MascotWindow : Window
                 double dx = (screen.X - cx) / 200.0;
                 double dy = (screen.Y - cy) / 200.0;
                 double targetY = Math.Clamp(dy * 6, -6, 6);
+                // FPS amostrado no máximo 1x/s (GetForegroundStats() faz arrays/OrderBy).
+                if ((DateTime.Now - _lastFpsSample).TotalMilliseconds >= 1000)
+                {
+                    _lastFpsSample = DateTime.Now;
+                    _lastForegroundStats = Frames?.GetForegroundStats();
+                }
                 // se FPS ativo, dá uma olhadinha pra cima de vez em quando
-                if (Frames?.GetForegroundStats() != null && DateTime.Now.Second % 5 < 2)
+                if (_lastForegroundStats != null && DateTime.Now.Second % 5 < 2)
                     targetY = Math.Min(targetY, -3);
                 _look.X = Math.Clamp(dx * 6, -6, 6);
                 _look.Y = targetY;
+                ApplyEyeLook();
             }
             catch { }
         };
@@ -205,6 +216,7 @@ public partial class MascotWindow : Window
                 Top = work.Bottom - Height - 16;
             }
             ApplyPersonalization();
+            ApplyMood(); // tema inicial (claro/escuro) já aplicado ao abrir
             ApplyLayout();
             SetMascotVisualState("idle");
             TryLoadMascotSpriteSheet();
@@ -332,7 +344,7 @@ public partial class MascotWindow : Window
         if ((DateTime.Now - _lastInteraction).TotalMinutes >= 5)
         {
             _sleeping = true;
-            Message.Text = "Zzz… Krats está dormindo. Clique para acordar.";
+            Message.Text = "Zzz… Krats dormiu. Clique para acordar.";
             Avatar.Text = "😴";
             SetAnimState("idle");
         }
@@ -363,7 +375,8 @@ public partial class MascotWindow : Window
             _bubbleHideTimer?.Stop();
             _bubbleHideTimer?.Start();
         }
-        Message.Text = msg;
+        // Avatar está invisível: o "!" vai para o balão, sem apagar Avatar.Text.
+        Message.Text = "❗ " + msg;
         Avatar.Text = "!";
         _lastTip = DateTime.Now;
         _lastAlert = DateTime.Now;
@@ -1018,7 +1031,16 @@ public partial class MascotWindow : Window
         ApplyPersonalization();
     }
 
-    private void DrawFpsGraph(IReadOnlyList<double> frameTimes, Brush brush) { }
+    /// <summary>
+    /// Propaga a direção do olhar (_look) para os olhinhos, blindando contra NaN/Infinity.
+    /// </summary>
+    private void ApplyEyeLook()
+    {
+        double x = double.IsFinite(_look.X) ? _look.X : 0;
+        double y = double.IsFinite(_look.Y) ? _look.Y : 0;
+        if (EyeLookL != null) { EyeLookL.X = x; EyeLookL.Y = y; }
+        if (EyeLookR != null) { EyeLookR.X = x * 0.8; EyeLookR.Y = y * 0.8; }
+    }
 
     private void Mascot_MouseMove(object sender, MouseEventArgs e)
     {
@@ -1026,23 +1048,17 @@ public partial class MascotWindow : Window
         WakeUp();
         try
         {
-            var pos = e.GetPosition(Avatar);
-            double cx = Avatar.ActualWidth / 2, cy = Avatar.ActualHeight / 2;
+            // Avatar fica Collapsed (ActualWidth/Height = 0): usar a janela como referência.
+            var pos = e.GetPosition(this);
+            double w = ActualWidth, h = ActualHeight;
+            if (w <= 0 || h <= 0) { ApplyEyeLook(); return; }
+            double cx = w / 2, cy = h / 2;
             double dx = (pos.X - cx) / cx;
             double dy = (pos.Y - cy) / cy;
             _look.X = Math.Clamp(dx * 4, -4, 4);
             _look.Y = Math.Clamp(dy * 4, -4, 4);
             // Os olhinhos da esfera acompanham o cursor sem perder o pulso (ScaleTransform).
-            if (EyeLookL != null)
-            {
-                EyeLookL.X = _look.X;
-                EyeLookL.Y = _look.Y;
-            }
-            if (EyeLookR != null)
-            {
-                EyeLookR.X = _look.X * 0.8;
-                EyeLookR.Y = _look.Y * 0.8;
-            }
+            ApplyEyeLook();
         }
         catch { }
     }
@@ -1102,6 +1118,8 @@ public partial class MascotWindow : Window
         _blinkTimer.Stop();
         _reminderTimer.Stop();
         _lookTimer.Stop();
+        try { _animTimer.Stop(); } catch { }
+        try { _bubbleHideTimer.Stop(); } catch { }
         base.OnClosed(e);
     }
 
@@ -1341,8 +1359,8 @@ public partial class MascotWindow : Window
         if (ParticleSphere != null) ParticleSphere.Opacity = 0;
         if (FieldScale != null) { FieldScale.ScaleX = 1; FieldScale.ScaleY = 1; }
         if (FieldRotate != null) FieldRotate.Angle = 0;
-        if (EyeLookL != null) { EyeLookL.X = 0; EyeLookL.Y = 0; }
-        if (EyeLookR != null) { EyeLookR.X = 0; EyeLookR.Y = 0; }
+        // Não zerar os olhos: o olhar global (_lookTimer) é preservado entre estados.
+        ApplyEyeLook();
 
         var sb = new Storyboard();
         switch (state)
@@ -1638,6 +1656,7 @@ public partial class MascotWindow : Window
         try { _lookTimer.Stop(); } catch { }
         try { _blinkTimer.Stop(); } catch { }
         try { _animTimer.Stop(); } catch { }
+        try { _mascotStateStoryboard?.Stop(); } catch { }
     }
 
     private void ResumeMascotTimers()
@@ -1653,51 +1672,5 @@ public partial class MascotWindow : Window
         // Sprite antigo desativado: o avatar vetorial animado é a identidade atual do PurgeX.
         // (radar, cabelo, partículas e pulso — sempre nítido, sem fundo quadriculado)
         return;
-#pragma warning disable CS0162
-        try
-        {
-            string path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "mascot-sprite-sheet.png");
-            if (!System.IO.File.Exists(path))
-                path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "mascot-sprite-sheet.jpg");
-            if (!System.IO.File.Exists(path)) return;
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.UriSource = new Uri(path, UriKind.Absolute);
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.EndInit();
-
-            // Sprite sheet 4x2 (8 frames), 6 FPS.
-            _spriteFrames.Clear();
-            _frames.Clear();
-            _frameIndex = 0;
-            int cols = 4, rows = 2;
-            int fw = bmp.PixelWidth / cols;
-            int fh = bmp.PixelHeight / rows;
-            for (int r = 0; r < rows; r++)
-            {
-                for (int c = 0; c < cols; c++)
-                {
-                    var rect = new Int32Rect(c * fw, r * fh, fw, fh);
-                    var frame = new CroppedBitmap(bmp, rect);
-                    frame.Freeze();
-                    _spriteFrames.Add(frame);
-                }
-            }
-            if (_spriteFrames.Count > 0)
-            {
-                KratsImage.Source = _spriteFrames[0];
-                _animTimer.Interval = TimeSpan.FromMilliseconds(167); // ~6 FPS
-            }
-            else
-            {
-                KratsImage.Source = bmp;
-            }
-
-            KratsImage.Visibility = Visibility.Visible;
-            if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
-            LogoImage.Visibility = Visibility.Collapsed;
-            Avatar.Visibility = Visibility.Collapsed;
-        }
-        catch { }
     }
 }

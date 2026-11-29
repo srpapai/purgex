@@ -66,18 +66,17 @@ function upstreamError() {
 }
 
 function clientIp(request) {
+  // Somente o header injetado pela Cloudflare é confiável: x-forwarded-for pode
+  // ser forjado pelo cliente e nunca deve decidir a cota de rate limit.
   const cfIp = request.headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return 'unknown';
+  return cfIp ? cfIp.trim() : 'unknown';
 }
 
 function isHttpUrl(value) {
   if (typeof value !== 'string') return false;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
+    return url.protocol === 'https:';
   } catch {
     return false;
   }
@@ -193,13 +192,25 @@ async function enforceLojaRateLimit(env, ip) {
 }
 
 /**
- * Turnstile é opt-in: sem TURNSTILE_SECRET o fluxo permanece idêntico ao anterior.
- * O segredo vai no corpo da chamada ao siteverify, nunca na URL ou em logs.
+ * Turnstile é opt-in somente quando nada está configurado: sem chave pública e sem
+ * segredo, o fluxo permanece idêntico ao anterior. Com o desafio ativo no cliente
+ * (token enviado) ou a chave pública espelhada em TURNSTILE_SITE_KEY, a falta de
+ * TURNSTILE_SECRET falha fechada. O segredo vai no corpo do siteverify, nunca na
+ * URL ou em logs.
  */
 async function verifyTurnstile(env, token, ip) {
   const secret = env && env.TURNSTILE_SECRET;
-  if (typeof secret !== 'string' || !secret) return true;
-  if (typeof token !== 'string' || !token.trim()) return false;
+  const siteKey = env && env.TURNSTILE_SITE_KEY;
+  const hasSecret = typeof secret === 'string' && !!secret.trim();
+  const hasToken = typeof token === 'string' && !!token.trim();
+  const hasSiteKey = (typeof siteKey === 'string' && !!siteKey.trim()) || hasToken;
+
+  // Desligado de propósito: nem chave pública (cliente/Worker) nem segredo.
+  if (!hasSiteKey && !hasSecret) return true;
+  // Desafio ativo sem segredo configurado: nunca liberar a cobrança.
+  if (!hasSecret) return false;
+  if (!hasToken) return false;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
@@ -226,6 +237,7 @@ async function callSupabase(rawBody, env, url = env.SUPABASE_VALIDATE_URL) {
       'content-type': 'application/json',
       'x-worker-secret': env.WORKER_SECRET,
     },
+    signal: AbortSignal.timeout(8000), // nunca deixa o cliente esperando sem limite
     body: rawBody, // exatamente o corpo recebido do app
   });
 
@@ -323,14 +335,18 @@ export default {
       } catch {
         return badRequest();
       }
+      // Limite antes do tamanho/shape: até corpo malformado consome cota. O
+      // machineId é lido de forma leve só para a chave; a validação real vem depois.
+      const machineMatch = rawBody.match(/"machineId"\s*:\s*"([^"]{1,128})"/);
+      const machineId = machineMatch ? machineMatch[1] : 'unknown-machine';
+      if (!(await enforceRateLimit(env, clientIp(request), machineId))) {
+        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
+      }
+
       if (bodyTooLarge(rawBody)) return badRequest();
 
       const body = readBody(rawBody);
       if (!body) return badRequest();
-
-      if (!(await enforceRateLimit(env, clientIp(request), body.machineId))) {
-        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
-      }
 
       try {
         return await callSupabase(rawBody, env);
@@ -356,6 +372,12 @@ export default {
       } catch {
         return badRequest();
       }
+      // Cota primeiro: corpo inválido também consome, e o Turnstile (mais caro)
+      // só roda depois que o formato básico passa.
+      if (!(await enforceLojaRateLimit(env, clientIp(request)))) {
+        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
+      }
+
       if (bodyTooLarge(rawBody)) return badRequest();
 
       let shape;
@@ -369,15 +391,20 @@ export default {
       }
       if (!['planos', 'criar', 'status'].includes(shape.action)) return badRequest();
 
-      if (
-        shape.action === 'criar' &&
-        !(await verifyTurnstile(env, shape.turnstileToken, clientIp(request)))
-      ) {
-        return json({ ok: false, reason: 'challenge_failed', serverUtc: utcNow() }, 400);
-      }
+      if (shape.action === 'criar') {
+        const emailOk =
+          typeof shape.email === 'string' &&
+          shape.email.length <= 254 &&
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shape.email);
+        const machineOk = typeof shape.machineId === 'string' && /^PX-[A-Z0-9]{6,64}$/.test(shape.machineId);
+        const taxDigits = typeof shape.taxId === 'string' ? shape.taxId.replace(/\D/g, '') : '';
+        const taxOk = /^(\d{11}|\d{14})$/.test(taxDigits);
+        // badRequest() devolve 400 invalid_request (equivalente a HttpError(400)).
+        if (!emailOk || !machineOk || !taxOk) return badRequest();
 
-      if (!(await enforceLojaRateLimit(env, clientIp(request)))) {
-        return json({ ok: false, reason: 'rate_limited', serverUtc: utcNow() }, 429);
+        if (!(await verifyTurnstile(env, shape.turnstileToken, clientIp(request)))) {
+          return json({ ok: false, reason: 'challenge_failed', serverUtc: utcNow() }, 400);
+        }
       }
 
       try {

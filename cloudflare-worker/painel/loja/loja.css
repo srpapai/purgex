@@ -1,5 +1,8 @@
 /* PURGEX — loja pública. Sobre o design system do painel (../styles.css). */
 
+/* Foco visível também no escopo da loja (WCAG 2.4.7). */
+:focus-visible { outline: 2px solid #EF4444; outline-offset: 2px; }
+
 .hero--store { margin-bottom: 26px; }
 .hero--store .subtitle { max-width: 700px; }
 
@@ -178,6 +181,10 @@
 .form-card .grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 
 .form-card .actions .button { min-width: 210px; }
+
+/* Dica só enquanto o CTA está desabilitado; a habilitação continua só no app.js. */
+.pay-hint { display: none; color: var(--muted); font-size: 12px; }
+#payBtn:disabled + .pay-hint { display: block; }
 
 /* ---------- Pix ---------- */
 .pix {

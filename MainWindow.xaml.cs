@@ -492,23 +492,20 @@ public partial class MainWindow : Window
     // ---------------- Janela / navegação ----------------
 
     /// <summary>
-    /// Enquadramento: em vez de esticar as linhas, o conteúdo fica centralizado numa largura
-    /// confortável. Preferência local; não mexe em gates, ajustes nem backup do Windows.
+    /// Conteúdo sempre em tela cheia: sem teto de largura e sem centralização.
+    /// O antigo botão de enquadramento está oculto; a preferência FramedContent
+    /// continua sendo salva apenas por compatibilidade, sem efeito visual.
     /// </summary>
     private void ApplyContentFrame()
     {
-        if (ContentFrame == null || BtnFrame == null) return;
-        // O conteúdo ocupa toda a largura da janela — sem teto, sem centralização.
+        if (ContentFrame == null) return;
         ContentFrame.MaxWidth = double.PositiveInfinity;
         ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
-        BtnFrame.SetResourceReference(Control.ForegroundProperty, "Muted");
-        BtnFrame.Opacity = 0.6;
-        BtnFrame.ToolTip = "Conteúdo em tela cheia";
     }
 
     private void BtnFrame_Click(object sender, RoutedEventArgs e)
     {
-        // Layout agora é sempre em tela cheia; o toggle fica sem efeito visual.
+        // Botão oculto (sem efeito visual); handler mantido apenas por compatibilidade.
         _settings.FramedContent = false;
         _settings.Save();
     }
@@ -763,7 +760,7 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
         _ => PageDash
     };
 
-    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; }, new Thickness(36,30,36,30));
+    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; });
     private DisksPage PageDisks => GetOrCreatePage("PageDisks", ref _pageDisks, p => { p.Monitor = _monitor; });
     private EnergyPage PageEnergy => GetOrCreatePage("PageEnergy", ref _pageEnergy, p => { p.Monitor = _monitor; });
     private NetPage PageNet => GetOrCreatePage("PageNet", ref _pageNet, p => { p.OtherTestRunning = () => AnyBenchRunning || TestRunning; });
@@ -774,7 +771,7 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
     private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; });
     private BenchPage PageBench => GetOrCreatePage("PageBench", ref _pageBench, p => { p.Runtime = _perf; });
     private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Status = "Detectando o hardware…"; p.Bind(); if (_monitor.Rows.Count > 0) p.AddCategoryChips(); });
-    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); }, new Thickness(36,30,36,30));
+    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); });
     private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
     private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; });
     private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { });

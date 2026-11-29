@@ -100,7 +100,8 @@
             <p id="formStatus" class="status" role="status" aria-live="polite"></p>
 
             <div class="actions">
-              <button id="payBtn" class="button button--primary" type="submit" disabled>GERAR COBRANÇA PIX</button>
+              <button id="payBtn" class="button button--primary" type="submit" disabled aria-describedby="payHint">GERAR COBRANÇA PIX</button>
+              <small id="payHint" class="pay-hint">Preencha os campos para continuar.</small>
             </div>
           </form>
         </section>
@@ -111,7 +112,7 @@
           <p class="hint">Escaneie o QR Code ou copie o código abaixo. A chave chega por e-mail após a confirmação.</p>
 
           <div class="pix">
-            <img id="qrImg" alt="QR Code da cobrança Pix" width="200" height="200" decoding="async" loading="lazy">
+            <img id="qrImg" alt="QR Code da cobrança Pix" width="200" height="200" decoding="async" loading="lazy" hidden>
             <div class="pix-code">
               <label class="field" for="pixText">
                 <span>Pix copia e cola</span>

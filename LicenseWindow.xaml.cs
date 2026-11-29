@@ -69,7 +69,7 @@ public partial class LicenseWindow : Window
         try
         {
             Diag("chamando Licensing.Activate");
-            bool ok = Licensing.Activate(TxtKey.Text, out string message);
+            bool ok = Licensing.Activate(TxtKey?.Text ?? "", out string message);
             Diag("Activate retornou " + ok + "; msg=" + (message is null ? "" : message.Substring(0, Math.Min(120, message.Length))));
             if (ok)
             {

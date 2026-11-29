@@ -57,7 +57,7 @@
                         </Grid>
 
                         <!-- Leituras ao vivo -->
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,16,18,6">
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,16,18,6" MaxWidth="1400">
                             <StackPanel>
                                 <TextBlock Text="LEITURAS AO VIVO" Style="{StaticResource Label}"/>
                                 <ItemsControl x:Name="BnMeters" ItemTemplate="{StaticResource Meter}" Margin="0,4,0,0" auto:AutomationProperties.Name="Leituras ao vivo de gargalo">

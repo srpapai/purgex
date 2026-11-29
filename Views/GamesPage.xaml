@@ -80,7 +80,7 @@
         <!-- Cartões dos jogos -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
             <StackPanel>
-                <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados">
+                <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados" MaxWidth="1400">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="4"/>

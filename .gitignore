@@ -6,6 +6,8 @@ PurgeX-dist/
 *.exe
 *.dll
 *.pdb
+PurgeX.Tests/bin/
+PurgeX.Tests/obj/
 
 # IDE
 .vs/
@@ -22,18 +24,22 @@ design/
 notes/
 Assets/Gemini_Generated_Image_sftbmesftbmesftb.jpg
 
-# Chave PRIVADA de assinatura das licencas (nunca vai no pacote)
+# Segredos e configuracao local (nunca versionar)
 licenca-privada.xml
 *.pfx
 *.pem
-
-# Configuracao local do servidor de licencas (opt-in, nunca versionada)
+license.json
+license-ticket.txt
 license-service.txt
-
-# Cache/estado local das CLIs (nao versionar)
-.wrangler/
-supabase/.temp/
 .dev.vars
+.env
+.env.*
+cloudflare-worker/wrangler.toml
+
+# Cache/estado local das CLIs
+.wrangler/
+cloudflare-worker/.wrangler/
+supabase/.temp/
 
 # Drivers seriais embutidos (PURGEX MAKER): as DLLs fazem parte dos pacotes assinados
 !Drivers/**
