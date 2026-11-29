@@ -242,6 +242,11 @@ Instalar pacote gerado:
 instalar.bat
 ```
 
+### Dois caminhos de instalação
+
+1. **Pacote + scripts (`.bat`/`.ps1`)**: rode `publicar-para-mim.bat`, depois `instalar.bat` (ou `instalar.ps1`, que aceita `-InstallDir`, `-Exe`, `-Force` e `-Quiet`). Configurações e histórico em `%AppData%\PurgeX` são **preservados**. Se a versão instalada for mais nova que a do pacote, a instalação é bloqueada — use `-Force` explicitamente para fazer downgrade. Para desinstalar, `desinstalar.bat`/`desinstalar.ps1` mantém os dados por padrão; `-RemoveData` apaga também `%AppData%\PurgeX`.
+2. **Setup Inno Setup (`gerar-instalador.bat` + `instalador.iss`)**: com o pacote pronto e o Inno Setup 6 instalado, gera `PURGEX-Setup-<versão>.exe` em `..\PurgeX-para-mim\`, assinado localmente (`CN=Srpapai`, sem timestamp). A remoção é feita pelo desinstalador do Windows; os dados em `%AppData%\PurgeX` também permanecem.
+
 ## Desenvolvimento
 
 ### Requisitos

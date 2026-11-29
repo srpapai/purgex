@@ -45,6 +45,9 @@ try {
         if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
             Start-Process -FilePath "taskkill" -ArgumentList "/f /im PurgeX.exe" -Wait -WindowStyle Hidden
             Start-Sleep -Milliseconds 600
+            if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
+                Fail "O PURGEX ainda esta aberto. Feche o app e tente de novo."
+            }
         }
     }
 
@@ -71,7 +74,13 @@ try {
         exit $p.ExitCode
     }
 
-    if (Test-Path $InstallDir) {
+    if (Test-Path -LiteralPath $InstallDir) {
+        $resolvedInstall = (Resolve-Path -LiteralPath $InstallDir).ProviderPath.TrimEnd('\')
+        $driveRoot = [IO.Path]::GetPathRoot($resolvedInstall).TrimEnd('\')
+        $programFiles = $env:ProgramFiles.TrimEnd('\')
+        if ((Split-Path -Leaf $resolvedInstall) -ine 'PurgeX' -or $resolvedInstall -ieq $driveRoot -or $resolvedInstall -ieq $programFiles) {
+            Fail "Caminho de instalacao invalido: $resolvedInstall. Remocao abortada por seguranca."
+        }
         Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
         if (Test-Path $InstallDir) {
             # last resort: schedule cleanup

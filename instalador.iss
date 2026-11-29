@@ -2,7 +2,7 @@
 ; Compile com Inno Setup 6. Requer: Assets\app.ico, LICENSE, EULA.txt e os arquivos do pacote.
 
 #ifndef AppVersion
-  #define AppVersion "0.73.67"
+  #define AppVersion "0.73.146"
 #endif
 #ifndef SourcePkg
   #define SourcePkg "..\PurgeX-para-mim\PurgeX-v" + AppVersion

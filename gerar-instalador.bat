@@ -18,6 +18,18 @@ if "%ISCC%"=="" (
   echo O script instalador.iss esta pronto em: %~dp0instalador.iss
   exit /b 1
 )
-"%ISCC%" /DAppVersion=%VERSION% /DSourcePkg=%PKG% "instalador.iss"
+"%ISCC%" "/DAppVersion=%VERSION%" "/DSourcePkg=%PKG%" "instalador.iss"
 if errorlevel 1 exit /b 1
-echo Instalador gerado em ..\PurgeX-para-mim\PURGEX-Setup-%VERSION%.exe
+set "SETUP=..\PurgeX-para-mim\PURGEX-Setup-%VERSION%.exe"
+if not exist "%SETUP%" (
+  echo ERRO: instalador nao encontrado: %SETUP%
+  exit /b 1
+)
+echo Assinando o instalador com certificado local CN=Srpapai ...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0assinar-para-mim.ps1" -Exe "%SETUP%"
+if errorlevel 1 (
+  echo.
+  echo FALHOU na assinatura do instalador.
+  exit /b 1
+)
+echo Instalador gerado e assinado em %SETUP%

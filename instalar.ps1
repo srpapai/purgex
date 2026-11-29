@@ -68,6 +68,19 @@ try {
         Write-Host ""
     }
 
+    # Bloqueio de downgrade: so permite versao igual ou superior, a menos que -Force.
+    if ($installedVersion -and -not $Force) {
+        $pkgVer = $null
+        $insVer = $null
+        if ([version]::TryParse($version, [ref]$pkgVer) -and [version]::TryParse($installedVersion, [ref]$insVer)) {
+            $pkgNorm = [version]::new($pkgVer.Major, $pkgVer.Minor, [Math]::Max($pkgVer.Build, 0), [Math]::Max($pkgVer.Revision, 0))
+            $insNorm = [version]::new($insVer.Major, $insVer.Minor, [Math]::Max($insVer.Build, 0), [Math]::Max($insVer.Revision, 0))
+            if ($insNorm -gt $pkgNorm) {
+                Fail "A versao instalada (v$installedVersion) e mais recente que a do pacote (v$version). Rode com -Force para fazer downgrade."
+            }
+        }
+    }
+
     # Verificacao de integridade (SHA256.txt ao lado do exe)
     $shaFile = Join-Path $sourceDir "SHA256.txt"
     if (Test-Path $shaFile) {
@@ -102,6 +115,9 @@ try {
         if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
             Start-Process -FilePath "taskkill" -ArgumentList "/f /im PurgeX.exe" -Wait -WindowStyle Hidden
             Start-Sleep -Milliseconds 600
+            if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
+                Fail "O PURGEX ainda esta aberto. Feche o app e tente de novo."
+            }
         }
     }
 
@@ -137,7 +153,7 @@ try {
 
     $installedUninstallPs1 = Join-Path $InstallDir "desinstalar.ps1"
     $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$installedUninstallPs1`""
-    $quietUninstallCmd = "$uninstallCmd -Force"
+    $quietUninstallCmd = "$uninstallCmd -Force -Quiet"
 
     if (-not $NoStartMenu) {
         $menu = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\PurgeX"
