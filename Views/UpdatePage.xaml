@@ -20,7 +20,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <Border x:Name="UpdateAvailableBanner" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
+                        <Border x:Name="UpdateAvailableBanner" Visibility="Collapsed" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
                             <DockPanel>
                                 <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,0,10,0" VerticalAlignment="Top"/>
                                 <StackPanel>
