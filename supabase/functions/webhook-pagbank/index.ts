@@ -96,9 +96,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     // PagBank pode enviar "10.00" (reais) ou 1000 (centavos). Normalizar antes de comparar.
     const rawValue = charge?.amount?.value;
-    const raw = Number(rawValue);
-    const paidCents = Number.isFinite(raw)
-      ? (String(rawValue).includes('.') ? Math.round(raw * 100) : Math.round(raw))
+    const rawAmount = Number(rawValue);
+    const paidCents = Number.isFinite(rawAmount)
+      ? (String(rawValue).includes('.') ? Math.round(rawAmount * 100) : Math.round(rawAmount))
       : NaN;
     const currency = charge?.amount?.currency;
     const currencyOk = typeof currency !== 'string' || currency.toUpperCase() === 'BRL';

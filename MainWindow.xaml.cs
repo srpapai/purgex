@@ -515,6 +515,9 @@ public partial class MainWindow : Window
         var m = EnsureMascot();
         if (!m.IsVisible) { m.Show(); }
         m.Celebrate(msg);
+        // Faíscas na esfera quando uma limpeza/otimização termina. Ponto único:
+        // CleanPage, RepairPage e BenchPage já chegam aqui, então não duplicamos.
+        m.Sparkle();
     }
 
     private MascotWindow EnsureMascot()

@@ -124,15 +124,13 @@ public partial class MascotWindow : Window
         Avatar.RenderTransform = group;
         Avatar.RenderTransformOrigin = new Point(0.5, 0.5);
 
-        _blinkTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        // Piscar de verdade: anima a Opacity dos olhinhos da esfera. O EyeLook
+        // (direcao) e o EyeScale (pulso do idle) ficam intactos.
+        _blinkTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(_blinkRng.Next(3000, 7000)) };
         _blinkTimer.Tick += (_, _) =>
         {
-            _blinkTimer.Interval = TimeSpan.FromSeconds(3 + _blinkRng.NextDouble() * 4);
-            // piscar
-            _blink.ScaleY = 0.15;
-            var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
-            t.Tick += (_, _) => { _blink.ScaleY = 1.0; t.Stop(); };
-            t.Start();
+            _blinkTimer.Interval = TimeSpan.FromMilliseconds(_blinkRng.Next(3000, 7000));
+            BlinkEyes();
         };
         _blinkTimer.Start();
 
@@ -347,6 +345,23 @@ public partial class MascotWindow : Window
             Message.Text = "Zzz… Krats dormiu. Clique para acordar.";
             Avatar.Text = "😴";
             SetAnimState("idle");
+            // Soneca visual da esfera: esmaece, congela os giros e esconde o balao.
+            // Baseado apenas na interacao com o mascote (_lastInteraction), sem P/Invoke.
+            try
+            {
+                _eyeBlinkStoryboard?.Stop();
+                _eyeBlinkStoryboard = null;
+                _sparkleStoryboard?.Stop();
+                _sparkleStoryboard = null;
+                _mascotStateStoryboard?.Stop();
+                _mascotStateStoryboard = null;
+                if (ParticleSphere != null) ParticleSphere.Opacity = 0.25;
+                if (FieldRotate != null) FieldRotate.Angle = 0;
+                if (OrbitRotate1 != null) OrbitRotate1.Angle = 0;
+                if (OrbitRotate2 != null) OrbitRotate2.Angle = 0;
+                if (Bubble != null) { Bubble.Visibility = Visibility.Collapsed; _bubbleHideTimer?.Stop(); }
+            }
+            catch { }
         }
     }
 
@@ -357,6 +372,14 @@ public partial class MascotWindow : Window
         _lastInteraction = DateTime.Now;
         Message.Text = "Krats acordou!";
         Avatar.Text = "🤖";
+        // Retoma as animacoes do estado visual que estava ativo antes da soneca.
+        try
+        {
+            _mascotStateStoryboard = null;
+            SetMascotVisualState(_mascotVisualState);
+            _blinkTimer.Interval = TimeSpan.FromMilliseconds(_blinkRng.Next(3000, 7000));
+        }
+        catch { }
     }
 
     /// <summary>
@@ -381,6 +404,10 @@ public partial class MascotWindow : Window
         _lastTip = DateTime.Now;
         _lastAlert = DateTime.Now;
         SetAnimState("alert");
+        // "Acenar": a esfera nao tem braco — a saudacao e um pulso de boas-vindas
+        // no campo de particulas mais uma piscada dos olhinhos.
+        WelcomePulse();
+        BlinkEyes();
         AppendChat("Krats", msg, actionLabel, action);
         RefreshAlertsPanel();
     }
@@ -395,6 +422,8 @@ public partial class MascotWindow : Window
         _lastTip = DateTime.Now;
         _lastAlert = DateTime.Now;
         SetAnimState("alert");
+        // Deteccao de problema: susto visual tambem na esfera de particulas.
+        SetMascotVisualState("alert");
         Speak(msg);
         AppendChat("Krats", msg, actionLabel, action);
         RefreshAlertsPanel();
@@ -1042,6 +1071,110 @@ public partial class MascotWindow : Window
         if (EyeLookR != null) { EyeLookR.X = x * 0.8; EyeLookR.Y = y * 0.8; }
     }
 
+    /// <summary>
+    /// Piscada real: mexe apenas na Opacity dos Ellipse dos olhinhos, sem tocar
+    /// no EyeLook (direcao) nem no EyeScale (pulso controlado pelo estado).
+    /// </summary>
+    private void BlinkEyes()
+    {
+        if (_sleeping || !IsVisible) return;
+        if (SphereEyeL == null || SphereEyeR == null) return;
+        if (_eyeBlinkStoryboard != null) return; // ja piscando: nao reinicia
+
+        var sb = new Storyboard();
+        // 1 -> 0.12 -> 1 em ~0.13s (65ms por perna).
+        var half = TimeSpan.FromMilliseconds(65);
+        foreach (var eye in new[] { SphereEyeL, SphereEyeR })
+        {
+            var a = new DoubleAnimation(1, 0.12, half)
+            {
+                AutoReverse = true,
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            };
+            Storyboard.SetTarget(a, eye);
+            Storyboard.SetTargetProperty(a, new PropertyPath(UIElement.OpacityProperty));
+            sb.Children.Add(a);
+        }
+        _eyeBlinkStoryboard = sb;
+        sb.Completed += (_, _) => { _eyeBlinkStoryboard = null; };
+        sb.Begin();
+    }
+
+    /// <summary>
+    /// Gerador do pulso extra: 1 -> peak -> 1 com FillBehavior.Stop, para devolver
+    /// o ScaleTransform ao storyboard do estado assim que termina.
+    /// </summary>
+    private static DoubleAnimation NewScalePulse(double peak, int halfMs)
+        => new(1, peak, TimeSpan.FromMilliseconds(halfMs))
+        {
+            AutoReverse = true,
+            FillBehavior = FillBehavior.Stop,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseOut }
+        };
+
+    /// <summary>
+    /// Saudacao ao abrir: como a esfera nao tem braco, "acenar" virou um pulso
+    /// de boas-vindas (1 -> 1.18 -> 1 em ~0.6s) aplicado direto no ScaleTransform.
+    /// </summary>
+    private void WelcomePulse()
+    {
+        if (!IsVisible || FieldScale == null) return;
+        FieldScale.BeginAnimation(ScaleTransform.ScaleXProperty, NewScalePulse(1.18, 300));
+        FieldScale.BeginAnimation(ScaleTransform.ScaleYProperty, NewScalePulse(1.18, 300));
+    }
+
+    /// <summary>
+    /// Faiscas de limpar/otimizar: clareia ~10 particulas ja existentes (sem criar
+    /// elementos) por ~0.35s e da um pulso extra no campo.
+    /// </summary>
+    public void Sparkle()
+    {
+        if (!IsVisible) return;
+        WakeUp();
+        try
+        {
+            _sparkleStoryboard?.Stop();
+            var sb = new Storyboard();
+            int total = _particles.Count;
+            const int wanted = 10;
+            int step = Math.Max(1, total / wanted);
+            for (int i = 0; i < total && sb.Children.Count < wanted * 2; i += step)
+            {
+                var dot = _particles[i].Element;
+                if (dot == null) continue;
+
+                var color = new ColorAnimation(Colors.White, TimeSpan.FromMilliseconds(175))
+                {
+                    AutoReverse = true,
+                    FillBehavior = FillBehavior.Stop,
+                    EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                };
+                Storyboard.SetTarget(color, dot);
+                Storyboard.SetTargetProperty(color, new PropertyPath("(Ellipse.Fill).(SolidColorBrush.Color)"));
+                sb.Children.Add(color);
+
+                var glow = new DoubleAnimation(1, TimeSpan.FromMilliseconds(175))
+                {
+                    AutoReverse = true,
+                    FillBehavior = FillBehavior.Stop
+                };
+                Storyboard.SetTarget(glow, dot);
+                Storyboard.SetTargetProperty(glow, new PropertyPath(UIElement.OpacityProperty));
+                sb.Children.Add(glow);
+            }
+            if (FieldScale != null)
+            {
+                FieldScale.BeginAnimation(ScaleTransform.ScaleXProperty, NewScalePulse(1.12, 175));
+                FieldScale.BeginAnimation(ScaleTransform.ScaleYProperty, NewScalePulse(1.12, 175));
+            }
+            _sparkleStoryboard = sb;
+            sb.Completed += (_, _) => { _sparkleStoryboard = null; };
+            if (sb.Children.Count > 0) sb.Begin();
+        }
+        catch { }
+    }
+
     private void Mascot_MouseMove(object sender, MouseEventArgs e)
     {
         _lastInteraction = DateTime.Now;
@@ -1340,12 +1473,18 @@ public partial class MascotWindow : Window
     // ===== Mascote cibernética: estados visuais =====
     private Storyboard? _mascotStateStoryboard;
     private string _mascotVisualState = "idle";
+    // Para onde o visual volta depois do susto de um alerta (mesmo padrao do "done").
+    private string _mascotAlertReturnState = "idle";
+    // Piscada e faiscas tem storyboards proprios, separados do storyboard de estado.
+    private Storyboard? _eyeBlinkStoryboard;
+    private Storyboard? _sparkleStoryboard;
 
     public void SetMascotVisualState(string state)
     {
         if (string.IsNullOrWhiteSpace(state)) state = "idle";
         state = state.ToLowerInvariant();
         if (state == _mascotVisualState && _mascotStateStoryboard != null) return;
+        string previousState = _mascotVisualState;
         _mascotVisualState = state;
         _mascotStateStoryboard?.Stop();
         _mascotStateStoryboard = null;
@@ -1365,6 +1504,46 @@ public partial class MascotWindow : Window
         var sb = new Storyboard();
         switch (state)
         {
+            case "alert":
+                // Susto visual: particulas vermelho-intenso e orbitas aceleradas
+                // por ~1.2s; depois volta ao estado anterior (guarda no Completed).
+                _mascotAlertReturnState = previousState == "alert" ? "idle" : previousState;
+                if (ParticleField != null)
+                {
+                    int wantedRed = Math.Min(8, _particles.Count);
+                    int stepRed = Math.Max(1, _particles.Count / Math.Max(1, wantedRed));
+                    for (int i = 0; i < _particles.Count && sb.Children.Count < wantedRed; i += stepRed)
+                    {
+                        var dot = _particles[i].Element;
+                        if (dot == null) continue;
+                        var red = new ColorAnimation(Color.FromRgb(0xFF, 0x00, 0x00), TimeSpan.FromMilliseconds(600))
+                        {
+                            AutoReverse = true,
+                            FillBehavior = FillBehavior.Stop,
+                            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+                        };
+                        Storyboard.SetTarget(red, dot);
+                        Storyboard.SetTargetProperty(red, new PropertyPath("(Ellipse.Fill).(SolidColorBrush.Color)"));
+                        sb.Children.Add(red);
+                    }
+                }
+                if (OrbitRotate1 != null)
+                {
+                    var fast1 = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1.2)) { FillBehavior = FillBehavior.Stop };
+                    Storyboard.SetTarget(fast1, OrbitRotate1);
+                    Storyboard.SetTargetProperty(fast1, new PropertyPath(RotateTransform.AngleProperty));
+                    sb.Children.Add(fast1);
+                }
+                if (OrbitRotate2 != null)
+                {
+                    var fast2 = new DoubleAnimation(0, -360, TimeSpan.FromSeconds(1.2)) { FillBehavior = FillBehavior.Stop };
+                    Storyboard.SetTarget(fast2, OrbitRotate2);
+                    Storyboard.SetTargetProperty(fast2, new PropertyPath(RotateTransform.AngleProperty));
+                    sb.Children.Add(fast2);
+                }
+                if (ParticleSphere != null) ParticleSphere.Opacity = 0.55;
+                sb.Completed += (_, _) => { if (_mascotVisualState == "alert") SetMascotVisualState(_mascotAlertReturnState); };
+                break;
             case "scanning":
                 if (MascotRadar != null) MascotRadar.Opacity = 1;
                 if (RadarRotate != null)
@@ -1655,6 +1834,7 @@ public partial class MascotWindow : Window
     {
         try { _lookTimer.Stop(); } catch { }
         try { _blinkTimer.Stop(); } catch { }
+        try { _eyeBlinkStoryboard?.Stop(); _eyeBlinkStoryboard = null; } catch { }
         try { _animTimer.Stop(); } catch { }
         try { _mascotStateStoryboard?.Stop(); } catch { }
     }
