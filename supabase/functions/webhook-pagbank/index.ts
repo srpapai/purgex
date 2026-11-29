@@ -32,6 +32,21 @@ async function updateOrder(referenceId: string, values: Json): Promise<void> {
   });
 }
 
+/** Reserva a emissão: só a requisição que trocar WAITING -> ISSUED continua.
+ * O UPDATE + filtro de status são atômicos no PostgREST, então notificações
+ * concorrentes do PagBank recebem uma lista vazia e saem sem gerar outra chave. */
+async function claimOrder(orderId: string, values: Json): Promise<boolean> {
+  const rows = await db<Array<Json>>(
+    `/rest/v1/store_orders?id=eq.${encodeURIComponent(orderId)}&status=eq.WAITING`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation', Accept: 'application/json' },
+      body: JSON.stringify(values),
+    },
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== 'POST') return json({ received: false }, 405);
@@ -79,9 +94,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return ack();
     }
 
-    const paidCents = Number(charge?.amount?.value);
-    if (!Number.isInteger(paidCents) || paidCents !== order.price_cents) {
-      // Valor diferente do plano comprado: não emite chave; deixa para conferência manual.
+    // PagBank pode enviar "10.00" (reais) ou 1000 (centavos). Normalizar antes de comparar.
+    const rawValue = charge?.amount?.value;
+    const raw = Number(rawValue);
+    const paidCents = Number.isFinite(raw)
+      ? (String(rawValue).includes('.') ? Math.round(raw * 100) : Math.round(raw))
+      : NaN;
+    const currency = charge?.amount?.currency;
+    const currencyOk = typeof currency !== 'string' || currency.toUpperCase() === 'BRL';
+    if (!Number.isInteger(paidCents) || paidCents !== order.price_cents || !currencyOk) {
+      // Valor/moeda diferente do plano comprado: não emite chave; deixa para conferência manual.
       if (order.status === 'WAITING' || order.status === 'PAID') {
         await updateOrder(order.reference_id, { status: 'REVIEW', paid_at: new Date().toISOString() });
       }
@@ -91,6 +113,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (['ISSUED', 'EMAIL_SENT', 'EMAIL_FAILED', 'REVIEW'].includes(order.status as string)) return ack();
 
     const now = new Date();
+
+    // Reserva atômica ANTES de assinar/enviar: só quem vence a corrida emite a chave.
+    // O perdedor recebe 200 (já processado) e sai sem gerar nem envidar nada.
+    const claimed = await claimOrder(String(order.id), {
+      status: 'ISSUED',
+      paid_at: now.toISOString(),
+      issued_at: now.toISOString(),
+    });
+    if (!claimed) return ack();
+
     const expires = new Date(now.getTime() + Number(order.plan_days) * 86_400_000).toISOString();
     const code = await signLicense({ n: order.customer_name, m: order.machine_id, e: expires });
     const keyHash = await sha256Hex(code);
@@ -111,26 +143,27 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const licenseId = inserted[0]?.id;
     if (!licenseId) throw new HttpError(500, 'db_error');
 
-    await db('/rest/v1/audit', {
-      method: 'POST',
-      body: JSON.stringify({
-        actor: sellerId,
-        action: 'issue_store',
-        license_id: licenseId,
-        detail: {
-          order_reference: order.reference_id,
-          days: order.plan_days,
-          key_hash_prefix: keyHash.slice(0, 12),
-        },
-      }),
-    });
+    try {
+      await db('/rest/v1/audit', {
+        method: 'POST',
+        body: JSON.stringify({
+          actor: sellerId,
+          action: 'issue_store',
+          license_id: licenseId,
+          detail: {
+            order_reference: order.reference_id,
+            days: order.plan_days,
+            key_hash_prefix: keyHash.slice(0, 12),
+          },
+        }),
+      });
+    } catch {
+      // Auditoria é acessória: a chave já foi criada. Devolver 500 aqui alimentaria
+      // retry do PagBank e poderia duplicar o efeito. Log sem segredos nem chave.
+      console.error('audit_issue_store_failed');
+    }
 
-    await updateOrder(order.reference_id, {
-      status: 'ISSUED',
-      paid_at: now.toISOString(),
-      license_id: licenseId,
-      issued_at: now.toISOString(),
-    });
+    await updateOrder(order.reference_id, { license_id: licenseId });
 
     try {
       await sendLicenseEmail(

@@ -40,8 +40,8 @@ async function db<T = any>(path: string): Promise<T> {
   return text ? JSON.parse(text) as T : (null as T);
 }
 
-// MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
-// vendedor não fica trancado antes de inscrever o autenticador no painel.
+// MFA é obrigatório: configuração ausente é erro de servidor (fail-closed),
+// nunca uma autorização implícita com sessão aal1.
 function jwtAal(token: string): string {
   try {
     const segment = token.split('.')[1];
@@ -54,7 +54,9 @@ function jwtAal(token: string): string {
 }
 
 function requireMfa(token: string): void {
-  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') return;
+  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') {
+    throw new HttpError(503, 'server_misconfigured');
+  }
   if (jwtAal(token) !== 'aal2') throw new HttpError(403, 'mfa_required');
 }
 

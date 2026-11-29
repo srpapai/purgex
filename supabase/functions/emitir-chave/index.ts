@@ -85,8 +85,8 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   return text ? JSON.parse(text) as T : (null as T);
 }
 
-// MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
-// vendedor não fica trancado antes de inscrever o autenticador no painel.
+// MFA é obrigatório: configuração ausente é erro de servidor (fail-closed),
+// nunca uma autorização implícita com sessão aal1.
 function jwtAal(token: string): string {
   try {
     const segment = token.split('.')[1];
@@ -99,7 +99,9 @@ function jwtAal(token: string): string {
 }
 
 function requireMfa(token: string): void {
-  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') return;
+  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') {
+    throw new HttpError(503, 'server_misconfigured');
+  }
   if (jwtAal(token) !== 'aal2') throw new HttpError(403, 'mfa_required');
 }
 
@@ -206,15 +208,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (!id) throw new HttpError(500, 'db_error');
 
-    await db('/rest/v1/audit', {
-      method: 'POST',
-      body: JSON.stringify({
-        actor,
-        action: 'issue',
-        license_id: id,
-        detail: { machine_id: machineId, days, key_hash_prefix: keyHash.slice(0, 12) },
-      }),
-    });
+    try {
+      await db('/rest/v1/audit', {
+        method: 'POST',
+        body: JSON.stringify({
+          actor,
+          action: 'issue',
+          license_id: id,
+          detail: { machine_id: machineId, days, key_hash_prefix: keyHash.slice(0, 12) },
+        }),
+      });
+    } catch {
+      // A chave já foi emitida e persistida: falha de auditoria não pode
+      // transformar emissão bem-sucedida em 500 (o cliente tentaria de novo).
+      console.error('audit_issue_failed');
+    }
 
     return json({ id, code, expiresUtc: expires ? expires.toISOString() : null });
   } catch (err) {

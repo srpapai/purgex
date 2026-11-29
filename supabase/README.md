@@ -92,9 +92,10 @@ supabase secrets set `
 - `LICENSE_PUBLIC_PEM` — verifica a assinatura da chave recebida.
 - `WORKER_SECRET` — compartilhado apenas com o Worker que chama `validar-chave`.
 - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` — acesso servidor ao Auth e ao PostgREST.
-- `MFA_REQUIRED` — **opcional**, ausente por padrão. Somente o valor `true` exige `aal2` em `emitir-chave`,
-  `painel-dados` e `administrar`. Configure isso **depois** que o vendedor inscrever o autenticador no painel;
-  ligar antes trancaria o acesso.
+- `MFA_REQUIRED` — **obrigatório**: defina `true` para exigir `aal2` em `emitir-chave`, `painel-dados` e
+  `administrar`. Se estiver ausente ou diferente de `true`, essas funções respondem `503 server_misconfigured`
+  (fail-closed) em vez de aceitar uma sessão `aal1`. Inscreva o autenticador no painel (botão **2FA**) **antes**
+  de configurar o segredo, para não trancar o vendedor.
 
 Se precisar trocar a privada, use `supabase secrets unset` + `set` e faça o deploy novamente; as Edge Functions cacheiam a `CryptoKey` por instância, então um redeploy encerra o cache antigo.
 
@@ -114,7 +115,7 @@ on conflict (user_id) do update set role = 'seller', display_name = excluded.dis
 
 Somente `role = 'seller'` consegue emitir, revogar, transferir ativação e consultar o painel. O painel permite inscrever
 um autenticador TOTP (botão **2FA**); depois da inscrição a sessão passa a `aal2`. Para exigir o segundo fator também
-em chamadas diretas às funções, configure `MFA_REQUIRED=true` conforme acima.
+em chamadas diretas às funções, `MFA_REQUIRED=true` é obrigatório (veja acima).
 
 ## 6. Deploy
 
@@ -135,8 +136,10 @@ supabase functions deploy webhook-pagbank --no-verify-jwt
 
 1. Aplique `migrations\20261127000000_pagbank_loja.sql` no SQL Editor (cria `store_orders` com RLS).
 2. Copie `pagbank-loja.env.example` para `%LOCALAPPDATA%\PurgeX-segredos\pagbank-loja.env` e preencha **localmente**:
-   `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM` e os três `PLAN_*_CENTS`. Para produção, troque também
-   `PAGBANK_BASE_URL`. Nunca cole esses valores no chat nem os salve no repositório.
+   `PAGBANK_TOKEN`, `EMAIL_API_KEY`, `EMAIL_FROM`, `PAGBANK_BASE_URL` e os três `PLAN_*_CENTS`. `PAGBANK_BASE_URL`
+   é obrigatório: não há default sandbox e criar cobrança sem ele falha com `500 server_misconfigured`.
+   `STORE_SELLER_ID` é opcional; ausente, as chaves da loja vão para o vendedor mais antigo (`created_at`).
+   Nunca cole esses valores no chat nem os salve no repositório.
 3. Na raiz do repositório, rode `powershell -ExecutionPolicy Bypass -File .\configurar-loja.ps1`. Ele envia os segredos
    com `supabase secrets set --env-file` e publica as duas funções; nenhum valor é exibido.
 4. Para fazer tudo de uma vez (migration + segredos + funções + Worker + verificação dos endpoints), use
@@ -146,6 +149,10 @@ supabase functions deploy webhook-pagbank --no-verify-jwt
    `SUPABASE_TOKEN` e `CLOUDFLARE_TOKEN`).
 5. Configure o webhook PagBank para `https://<REF>.supabase.co/functions/v1/webhook-pagbank`. A URL também é enviada
    automaticamente em `notification_urls` da cobrança.
+
+O webhook normaliza `amount.value` (reais com decimal são ×100; inteiro já é centavos) e exige moeda `BRL` quando o
+campo existir. A emissão passa por uma reserva atômica `WAITING -> ISSUED`: notificações duplicadas/concorrentes
+recebem `200` e não geram segunda chave. Falhas de auditoria nunca transformam a emissão em `500`.
 
 **Se o pedido ficar `EMAIL_FAILED`:** a chave já foi emitida, mas o banco guarda só o hash; o webhook não consegue reenviar
 o código em claro. Confira se `EMAIL_FROM` é um domínio verificado no Resend (em sandbox use `onboarding@resend.dev`) e se
@@ -218,6 +225,11 @@ curl -X POST "https://<REF>.supabase.co/functions/v1/administrar" `
   -H "Authorization: Bearer <JWT_SELLER>" -H "Content-Type: application/json" `
   -d '{"action":"reset_activation","licenseId":"<UUID>","machineId":"PX-0123456789ABCDEF"}'
 ```
+
+Em `update`, `expiresUtc` só pode **encurtar** a validade: tentar estender responde `400 expiry_beyond_signed`.
+Enviar `null` restaura a validade original assinada na chave. `reset_activation` também zera `usage_count` e
+`last_counted_utc` da máquina liberada, para a próxima ativação recomeçar do zero. Falhas de auditoria não
+anulam a ação principal nem geram `500`.
 
 **Painel:**
 

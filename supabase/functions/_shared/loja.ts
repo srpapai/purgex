@@ -102,9 +102,14 @@ export async function signLicense(payload: Json): Promise<string> {
   return `${bytesToBase64(bytes)}.${bytesToBase64(signature)}`;
 }
 
-/** Usa o primeiro vendedor cadastrado para que a chave apareça no painel existente. */
+/** Vendedor de destino das emissões da loja: STORE_SELLER_ID se definido,
+ * senão o vendedor mais antigo (ordem determinística por created_at). */
 export async function getSellerId(): Promise<string | null> {
-  const rows = await db<Array<Json>>('/rest/v1/profiles?select=user_id&role=eq.seller&limit=1');
+  const configured = (Deno.env.get('STORE_SELLER_ID') ?? '').trim();
+  if (configured) return configured;
+  const rows = await db<Array<Json>>(
+    '/rest/v1/profiles?select=user_id&role=eq.seller&order=created_at.asc&limit=1',
+  );
   const id = rows[0]?.user_id;
   return typeof id === 'string' && id ? id : null;
 }

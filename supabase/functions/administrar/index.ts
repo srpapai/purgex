@@ -41,8 +41,8 @@ async function db<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   return text ? JSON.parse(text) as T : (null as T);
 }
 
-// MFA é reforço opcional: só exige aal2 quando MFA_REQUIRED=true. Assim o
-// vendedor não fica trancado antes de inscrever o autenticador no painel.
+// MFA é obrigatório: configuração ausente é erro de servidor (fail-closed),
+// nunca uma autorização implícita com sessão aal1.
 function jwtAal(token: string): string {
   try {
     const segment = token.split('.')[1];
@@ -55,7 +55,9 @@ function jwtAal(token: string): string {
 }
 
 function requireMfa(token: string): void {
-  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') return;
+  if ((Deno.env.get('MFA_REQUIRED') ?? '').toLowerCase() !== 'true') {
+    throw new HttpError(503, 'server_misconfigured');
+  }
   if (jwtAal(token) !== 'aal2') throw new HttpError(403, 'mfa_required');
 }
 
@@ -118,6 +120,19 @@ async function localizarLicencia(ator: string, body: Json): Promise<string> {
   throw new HttpError(400, 'invalid_request');
 }
 
+// Auditoria é acessória: a ação principal já foi persistida quando ela é gravada.
+// Uma falha aqui não pode virar 500 — o cliente repetiria a ação e duplicaria o efeito.
+async function writeAudit(ator: string, action: string, licenseId: string, detail: Json): Promise<void> {
+  try {
+    await db('/rest/v1/audit', {
+      method: 'POST',
+      body: JSON.stringify({ actor: ator, action, license_id: licenseId, detail }),
+    });
+  } catch {
+    console.error('audit_write_failed', action);
+  }
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
 
@@ -147,24 +162,35 @@ Deno.serve(async (req: Request): Promise<Response> => {
         headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ revoked_at: agora, revoked_reason: reason || null }),
       });
-      await db('/rest/v1/audit', {
-        method: 'POST',
-        body: JSON.stringify({
-          actor: ator,
-          action: 'revoke',
-          license_id: licenseId,
-          detail: { reason: reason || null },
-        }),
-      });
+      await writeAudit(ator, 'revoke', licenseId, { reason: reason || null });
     } else if (action === 'update') {
       const patch: Json = {};
       if (typeof body.holderName === 'string') patch.holder_name = body.holderName.trim().slice(0, 200);
       if (typeof body.note === 'string') patch.note = body.note.trim().slice(0, 1000) || null;
       if (Object.prototype.hasOwnProperty.call(body, 'expiresUtc')) {
         const raw = body.expiresUtc;
-        if (raw === null || raw === '' || raw === undefined) patch.expires_utc = null;
-        else if (typeof raw === 'string' && !Number.isNaN(Date.parse(raw))) patch.expires_utc = new Date(raw).toISOString();
-        else throw new HttpError(400, 'invalid_expires');
+        if (raw === null || raw === '' || raw === undefined) {
+          // Restaura a validade original: sem expires_utc no banco, validar-chave
+          // volta a usar o "e" do payload assinado.
+          patch.expires_utc = null;
+        } else if (typeof raw === 'string' && !Number.isNaN(Date.parse(raw))) {
+          const atual = await db<Array<Json>>(
+            `/rest/v1/licenses?select=expires_utc&id=eq.${encodeURIComponent(licenseId)}&limit=1`,
+          );
+          const atualMs = typeof atual[0]?.expires_utc === 'string'
+            ? Date.parse(atual[0].expires_utc)
+            : NaN;
+          const novoMs = Date.parse(raw);
+          // A validade original só existe dentro da chave assinada (o banco guarda
+          // o hash). Nunca estender silenciosamente: encurtar é permitido, e uma
+          // licença perpétua (sem data atual) pode receber uma data = encurtamento.
+          if (Number.isFinite(atualMs) && novoMs > atualMs) {
+            throw new HttpError(400, 'expiry_beyond_signed');
+          }
+          patch.expires_utc = new Date(novoMs).toISOString();
+        } else {
+          throw new HttpError(400, 'invalid_expires');
+        }
       }
       if (Object.keys(patch).length === 0) throw new HttpError(400, 'nothing_to_update');
       await db(`/rest/v1/licenses?id=eq.${encodeURIComponent(licenseId)}`, {
@@ -172,15 +198,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         headers: { Prefer: 'return=representation' },
         body: JSON.stringify(patch),
       });
-      await db('/rest/v1/audit', {
-        method: 'POST',
-        body: JSON.stringify({
-          actor: ator,
-          action: 'update',
-          license_id: licenseId,
-          detail: patch,
-        }),
-      });
+      await writeAudit(ator, 'update', licenseId, patch);
     } else {
       // Com machineId: libera só aquela máquina. Sem machineId: libera todas
       // as ativações ativas da licença (transferência).
@@ -188,20 +206,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
       let path = `/rest/v1/activations?license_id=eq.${encodeURIComponent(licenseId)}&active=eq.true`;
       if (machineId) path += `&machine_id=eq.${encodeURIComponent(machineId)}`;
 
+      // Reset completo: libera a máquina e zera a contagem de uso para que a
+      // próxima ativação recomece do zero (usage_count e janela de 15 min).
       await db(path, {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ active: false }),
+        body: JSON.stringify({ active: false, usage_count: 0, last_counted_utc: null }),
       });
-      await db('/rest/v1/audit', {
-        method: 'POST',
-        body: JSON.stringify({
-          actor: ator,
-          action: 'reset_activation',
-          license_id: licenseId,
-          detail: { machine_id: machineId || null },
-        }),
-      });
+      await writeAudit(ator, 'reset_activation', licenseId, { machine_id: machineId || null });
     }
 
     return json({ ok: true, action, licenseId });

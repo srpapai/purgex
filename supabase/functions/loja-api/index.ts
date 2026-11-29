@@ -17,8 +17,16 @@ import {
 
 const workerSecret = Deno.env.get('WORKER_SECRET') ?? '';
 const pagbankToken = Deno.env.get('PAGBANK_TOKEN') ?? '';
-const pagbankBase = (Deno.env.get('PAGBANK_BASE_URL') ?? 'https://sandbox.api.pagseguro.com').replace(/\/+$/, '');
 const webhookUrl = `${supabaseUrl}/functions/v1/webhook-pagbank`;
+
+// Não existe default sandbox: criar uma cobrança na sandbox por engano pode
+// gerar um Pix que nunca será pago. Falha fechado no ponto de uso (criar cobrança),
+// sem derrubar as ações que não tocam o PagBank (planos/status/OPTIONS).
+function pagbankBase(): string {
+  const base = (Deno.env.get('PAGBANK_BASE_URL') ?? '').replace(/\/+$/, '');
+  if (!base) throw new HttpError(500, 'server_misconfigured');
+  return base;
+}
 
 function authorize(req: Request): void {
   const provided = req.headers.get('x-worker-secret') ?? '';
@@ -109,7 +117,8 @@ async function createCharge(body: Json): Promise<Response> {
     notification_urls: [webhookUrl],
   };
 
-  const response = await fetch(`${pagbankBase}/orders`, {
+  const baseUrl = pagbankBase();
+  const response = await fetch(`${baseUrl}/orders`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${pagbankToken}`,
