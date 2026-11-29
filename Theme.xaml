@@ -181,6 +181,7 @@
                     </BeginStoryboard>
                 </Trigger.ExitActions>
                 <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+                <Setter Property="Background" Value="{StaticResource CardActiveGradient}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -258,27 +259,40 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Expander">
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
+                    <Border x:Name="Shell" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
                             BorderThickness="1" CornerRadius="24">
                         <StackPanel>
                             <ToggleButton x:Name="Header" Padding="20,14" Cursor="Hand"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="hb" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                        <Border x:Name="hb" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="24">
                                             <Grid>
                                                 <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="Sign" Text="+" FontFamily="{StaticResource Mono}" FontSize="16"
+                                                <TextBlock x:Name="Sign" Text="&#xE70D;" FontFamily="{StaticResource Icons}" FontSize="12"
                                                            Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"
-                                                           VerticalAlignment="Center"/>
+                                                           VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                                    <TextBlock.RenderTransform><RotateTransform x:Name="SignRotate" Angle="0"/></TextBlock.RenderTransform>
+                                                </TextBlock>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="hb" Property="Background" Value="{DynamicResource Hover}"/>
+                                                <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource Accent}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="Sign" Property="Text" Value="−"/>
+                                                <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SignRotate" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.18">
+                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                                                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SignRotate" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.16">
+                                                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard></BeginStoryboard></Trigger.ExitActions>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -286,7 +300,8 @@
                                 <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource Label}" Margin="0"/>
                             </ToggleButton>
                             <Border x:Name="ContentBorder" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
-                                    Padding="20" Visibility="Collapsed">
+                                    Padding="20" Visibility="Collapsed" RenderTransformOrigin="0.5,0">
+                                <Border.RenderTransform><TranslateTransform x:Name="ContentSlide" Y="0"/></Border.RenderTransform>
                                 <ContentPresenter/>
                             </Border>
                         </StackPanel>
@@ -294,12 +309,106 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsExpanded" Value="True">
                             <Setter TargetName="ContentBorder" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Shell" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ContentBorder" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2"/>
+                                <DoubleAnimation Storyboard.TargetName="ContentSlide" Storyboard.TargetProperty="Y" From="-8" To="0" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard></BeginStoryboard></Trigger.EnterActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- ===== Tooltip escuro (substitui o padrão branco do WPF) ===== -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="Background" Value="#141416"/>
+        <Setter Property="BorderBrush" Value="#26FFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Margin="0,0,6,6" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="2" Opacity="0.35"/>
+                        </Border.Effect>
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"
+                                          VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Setas de navegação com micro-deslize ===== -->
+    <Style x:Key="NavArrowButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform"><Setter.Value><TranslateTransform X="0"/></Setter.Value></Setter>
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="2" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="NavArrowButtonBack" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform"><Setter.Value><TranslateTransform X="0"/></Setter.Value></Setter>
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="-2" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.12"/>
+                </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===== Badges de status (reaproveita Success/Warn) ===== -->
+    <Style x:Key="StatusBadge" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,3"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Success}"/>
+    </Style>
+    <Style x:Key="WarnBadge" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
+        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Warn}"/>
+    </Style>
+
+    <!-- ===== Gradiente sutil para hover de cards (congelado, sem custo extra) ===== -->
+    <LinearGradientBrush x:Key="CardActiveGradient" StartPoint="0,0" EndPoint="1,1" po:Freeze="True">
+        <GradientStop Color="#14FFFFFF" Offset="0"/>
+        <GradientStop Color="#05FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
 
     <!-- ===== Botões ===== -->
     <Style x:Key="PrimaryButton" TargetType="Button">
