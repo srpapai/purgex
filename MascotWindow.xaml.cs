@@ -60,6 +60,16 @@ public partial class MascotWindow : Window
     private readonly DispatcherTimer _bubbleHideTimer;
     private readonly TranslateTransform _look = new();
     private readonly ScaleTransform _blink = new(1, 1);
+
+    private sealed class ParticleDot
+    {
+        public Ellipse Element { get; init; } = null!;
+        public double X { get; init; }
+        public double Y { get; init; }
+        public double Size { get; init; }
+    }
+    private readonly List<ParticleDot> _particles = new();
+
     private readonly SpeechSynthesizer _voice = new();
     private readonly List<string> _frames = new();
     private readonly List<BitmapSource> _spriteFrames = new();
@@ -88,6 +98,7 @@ public partial class MascotWindow : Window
     {
         _monitor = monitor;
         InitializeComponent();
+        BuildParticleField();
         try
         {
             var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
@@ -1021,6 +1032,17 @@ public partial class MascotWindow : Window
             double dy = (pos.Y - cy) / cy;
             _look.X = Math.Clamp(dx * 4, -4, 4);
             _look.Y = Math.Clamp(dy * 4, -4, 4);
+            // Os olhinhos da esfera acompanham o cursor sem perder o pulso (ScaleTransform).
+            if (EyeLookL != null)
+            {
+                EyeLookL.X = _look.X;
+                EyeLookL.Y = _look.Y;
+            }
+            if (EyeLookR != null)
+            {
+                EyeLookR.X = _look.X * 0.8;
+                EyeLookR.Y = _look.Y * 0.8;
+            }
         }
         catch { }
     }
@@ -1234,6 +1256,69 @@ public partial class MascotWindow : Window
         Message.Text = result;
     }
 
+    // ===== Corpo de partículas da esfera =====
+    // Gera o campo uma única vez no construtor: centenas de pontos preenchendo o disco,
+    // com densidade maior no centro. Sem DropShadowEffect por partícula (custo de GPU).
+    private void BuildParticleField()
+    {
+        if (ParticleField == null) return;
+
+        const int total = 180;
+        double goldenAngle = Math.PI * (3.0 - Math.Sqrt(5.0));
+        Color[] palette =
+        {
+            Color.FromRgb(0xEF, 0x44, 0x44), // #EF4444
+            Color.FromRgb(0xFF, 0x1E, 0x38), // #FF1E38
+            Color.FromRgb(0xFF, 0x6B, 0x35), // #FF6B35
+            Color.FromRgb(0xFF, 0x8A, 0x5B), // #FF8A5B
+            Colors.White
+        };
+
+        ParticleField.Children.Clear();
+        _particles.Clear();
+
+        // Distribuição uniforme em área (espiral de Vogel).
+        for (int i = 0; i < total; i++)
+        {
+            double angle = i * goldenAngle;
+            double radius = 44.0 * Math.Sqrt((i + 0.5) / total);
+            double x = 60.0 + Math.Cos(angle) * radius;
+            double y = 60.0 + Math.Sin(angle) * radius;
+            AddParticle(x, y, radius, palette);
+        }
+
+        // Partículas extras no miolo para dar aquele brilho denso do centro.
+        for (int i = 0; i < 40; i++)
+        {
+            double angle = _rng.NextDouble() * Math.PI * 2.0;
+            double radius = 20.0 * Math.Sqrt(_rng.NextDouble());
+            double x = 60.0 + Math.Cos(angle) * radius;
+            double y = 60.0 + Math.Sin(angle) * radius;
+            AddParticle(x, y, radius, palette);
+        }
+    }
+
+    private void AddParticle(double x, double y, double radius, Color[] palette)
+    {
+        double size = 1.2 + _rng.NextDouble() * 2.3; // 1.2 .. 3.5 px
+        // ~10% branco no centro; fora dele, só tons de vermelho/laranja.
+        Color color = radius < 20.0 && _rng.NextDouble() < 0.10
+            ? Colors.White
+            : palette[_rng.Next(0, 4)];
+
+        var dot = new Ellipse
+        {
+            Width = size,
+            Height = size,
+            Fill = new SolidColorBrush(color),
+            Opacity = 0.5 + _rng.NextDouble() * 0.5
+        };
+        Canvas.SetLeft(dot, x - size / 2.0);
+        Canvas.SetTop(dot, y - size / 2.0);
+        ParticleField.Children.Add(dot);
+        _particles.Add(new ParticleDot { Element = dot, X = x, Y = y, Size = size });
+    }
+
     // ===== Mascote cibernética: estados visuais =====
     private Storyboard? _mascotStateStoryboard;
     private string _mascotVisualState = "idle";
@@ -1254,6 +1339,10 @@ public partial class MascotWindow : Window
         if (VisorScan != null) { VisorScan.Opacity = 0; Canvas.SetLeft(VisorScan, 48); }
         if (MascotParticles != null) MascotParticles.Opacity = 0;
         if (ParticleSphere != null) ParticleSphere.Opacity = 0;
+        if (FieldScale != null) { FieldScale.ScaleX = 1; FieldScale.ScaleY = 1; }
+        if (FieldRotate != null) FieldRotate.Angle = 0;
+        if (EyeLookL != null) { EyeLookL.X = 0; EyeLookL.Y = 0; }
+        if (EyeLookR != null) { EyeLookR.X = 0; EyeLookR.Y = 0; }
 
         var sb = new Storyboard();
         switch (state)
@@ -1291,6 +1380,27 @@ public partial class MascotWindow : Window
                     Storyboard.SetTarget(glow, ParticleSphere);
                     Storyboard.SetTargetProperty(glow, new PropertyPath(UIElement.OpacityProperty));
                     sb.Children.Add(glow);
+                }
+                // Campo de partículas: respiração suave e giro lento na varredura.
+                if (FieldScale != null)
+                {
+                    var breathe = new DoubleAnimation(1, 1.04, TimeSpan.FromSeconds(2.2))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(breathe, FieldScale);
+                    Storyboard.SetTargetProperty(breathe, new PropertyPath(ScaleTransform.ScaleXProperty));
+                    sb.Children.Add(breathe);
+                    var breatheY = new DoubleAnimation(1, 1.04, TimeSpan.FromSeconds(2.2))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(breatheY, FieldScale);
+                    Storyboard.SetTargetProperty(breatheY, new PropertyPath(ScaleTransform.ScaleYProperty));
+                    sb.Children.Add(breatheY);
+                }
+                if (FieldRotate != null)
+                {
+                    var spinField = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(60)) { RepeatBehavior = RepeatBehavior.Forever };
+                    Storyboard.SetTarget(spinField, FieldRotate);
+                    Storyboard.SetTargetProperty(spinField, new PropertyPath(RotateTransform.AngleProperty));
+                    sb.Children.Add(spinField);
                 }
                 break;
             case "purging":
@@ -1332,30 +1442,26 @@ public partial class MascotWindow : Window
                     Storyboard.SetTargetProperty(appear, new PropertyPath(UIElement.OpacityProperty));
                     sb.Children.Add(appear);
 
-                    string[] names = { "SP1", "SP2", "SP3", "SP4", "SP5", "SP6", "SP7", "SP8", "SP9", "SP10",
-                                       "SP11", "SP12", "SP13", "SP14", "SP15", "SP16", "SP17", "SP18", "SP19", "SP20" };
-                    double[] baseX = { 90, 92, 83, 79, 69, 59, 47, 41, 28, 27, 27, 25, 34, 36, 48, 58, 69, 76, 87, 90 };
-                    double[] baseY = { 58, 69, 76, 87, 90, 91, 91, 83, 79, 68, 59, 48, 40, 28, 27, 26, 25, 34, 36, 48 };
-                    for (int i = 0; i < names.Length; i++)
+                    // O corpo inteiro se expande e contrai como um só — uma animação, não 180.
+                    if (FieldScale != null)
                     {
-                        var el = ParticleSphere.FindName(names[i]) as Ellipse;
-                        if (el == null) continue;
-                        double vx = baseX[i] - 60;
-                        double vy = baseY[i] - 60;
-                        double len = Math.Sqrt(vx * vx + vy * vy);
-                        if (len < 0.01) continue;
-                        double pushX = vx / len * 14.0;
-                        double pushY = vy / len * 14.0;
-                        var dx = new DoubleAnimation(baseX[i], baseX[i] + pushX, TimeSpan.FromSeconds(0.45))
+                        var sx = new DoubleAnimation(1, 1.22, TimeSpan.FromSeconds(0.45))
                         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
-                        Storyboard.SetTarget(dx, el);
-                        Storyboard.SetTargetProperty(dx, new PropertyPath(Canvas.LeftProperty));
-                        sb.Children.Add(dx);
-                        var dy = new DoubleAnimation(baseY[i], baseY[i] + pushY, TimeSpan.FromSeconds(0.45))
+                        Storyboard.SetTarget(sx, FieldScale);
+                        Storyboard.SetTargetProperty(sx, new PropertyPath(ScaleTransform.ScaleXProperty));
+                        sb.Children.Add(sx);
+                        var sy = new DoubleAnimation(1, 1.22, TimeSpan.FromSeconds(0.45))
                         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
-                        Storyboard.SetTarget(dy, el);
-                        Storyboard.SetTargetProperty(dy, new PropertyPath(Canvas.TopProperty));
-                        sb.Children.Add(dy);
+                        Storyboard.SetTarget(sy, FieldScale);
+                        Storyboard.SetTargetProperty(sy, new PropertyPath(ScaleTransform.ScaleYProperty));
+                        sb.Children.Add(sy);
+                    }
+                    if (FieldRotate != null)
+                    {
+                        var spinField = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(8)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spinField, FieldRotate);
+                        Storyboard.SetTargetProperty(spinField, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spinField);
                     }
 
                     if (OrbitRotate1 != null)
@@ -1471,29 +1577,26 @@ public partial class MascotWindow : Window
                         sb.Children.Add(spin2);
                     }
 
-                    // Pulso suave das 20 partículas: a esfera respira ao abrir o app.
-                    string[] names = { "SP1","SP2","SP3","SP4","SP5","SP6","SP7","SP8","SP9","SP10",
-                                       "SP11","SP12","SP13","SP14","SP15","SP16","SP17","SP18","SP19","SP20" };
-                    double[] baseX = { 90,92,83,79,69,59,47,41,28,27,27,25,34,36,48,58,69,76,87,90 };
-                    double[] baseY = { 58,69,76,87,90,91,91,83,79,68,59,48,40,28,27,26,25,34,36,48 };
-                    for (int i = 0; i < names.Length; i++)
+                    // Pulso suave do campo inteiro: a esfera respira ao abrir o app.
+                    if (FieldScale != null)
                     {
-                        var el = ParticleSphere.FindName(names[i]) as Ellipse;
-                        if (el == null) continue;
-                        double dx = baseX[i] - 60, dy = baseY[i] - 60;
-                        double len = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
-                        double push = 5.0;
-                        double offX = dx / len * push, offY = dy / len * push;
-                        var ax = new DoubleAnimation(baseX[i], baseX[i] + offX, TimeSpan.FromSeconds(2.4))
+                        var sx = new DoubleAnimation(1, 1.06, TimeSpan.FromSeconds(2.4))
                         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
-                        Storyboard.SetTarget(ax, el);
-                        Storyboard.SetTargetProperty(ax, new PropertyPath(Canvas.LeftProperty));
-                        sb.Children.Add(ax);
-                        var ay = new DoubleAnimation(baseY[i], baseY[i] + offY, TimeSpan.FromSeconds(2.4))
+                        Storyboard.SetTarget(sx, FieldScale);
+                        Storyboard.SetTargetProperty(sx, new PropertyPath(ScaleTransform.ScaleXProperty));
+                        sb.Children.Add(sx);
+                        var sy = new DoubleAnimation(1, 1.06, TimeSpan.FromSeconds(2.4))
                         { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
-                        Storyboard.SetTarget(ay, el);
-                        Storyboard.SetTargetProperty(ay, new PropertyPath(Canvas.TopProperty));
-                        sb.Children.Add(ay);
+                        Storyboard.SetTarget(sy, FieldScale);
+                        Storyboard.SetTargetProperty(sy, new PropertyPath(ScaleTransform.ScaleYProperty));
+                        sb.Children.Add(sy);
+                    }
+                    if (FieldRotate != null)
+                    {
+                        var spinField = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(40)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spinField, FieldRotate);
+                        Storyboard.SetTargetProperty(spinField, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spinField);
                     }
 
                     // Olhinhos digitais que pulsam.
