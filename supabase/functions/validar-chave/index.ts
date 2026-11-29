@@ -223,20 +223,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
     //    continuam valendo pela assinatura, mas não entram na contagem.
     let usageCount = 0;
     if (license?.id) {
-      const resultado = await db<Array<Json>>('/rest/v1/rpc/px_registrar_validacao', {
-        method: 'POST',
-        body: JSON.stringify({
-          p_license_id: license.id,
-          p_machine_id: machineId,
-          p_now: now.toISOString(),
-        }),
-      });
-      const linha = resultado[0];
-      if (!linha || !linha.allowed) {
-        if (linha?.reason === 'activation_limit') return failure('activation_limit', now, name || null, expires);
-        throw new HttpError(500, 'db_error');
+      // A contagem é auxiliar: um erro aqui NÃO pode impedir uma chave RSA-válida de abrir o app.
+      try {
+        const resultado = await db<Array<Json>>('/rest/v1/rpc/px_registrar_validacao', {
+          method: 'POST',
+          body: JSON.stringify({
+            p_license_id: license.id,
+            p_machine_id: machineId,
+            p_now: now.toISOString(),
+          }),
+        });
+        const linha = resultado[0];
+        if (!linha || !linha.allowed) {
+          if (linha?.reason === 'activation_limit') return failure('activation_limit', now, name || null, expires);
+          // Sem resposta válida da RPC, seguimos sem contar — a validade vem da assinatura.
+        } else {
+          usageCount = typeof linha.usage_count === 'number' ? linha.usage_count : 0;
+        }
+      } catch {
+        // RPC indisponível: manter usageCount = 0 e continuar.
       }
-      usageCount = typeof linha.usage_count === 'number' ? linha.usage_count : 0;
     }
 
     // 6) Ticket offline assinado com a MESMA privada. g = t + 7 dias.
@@ -247,11 +253,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
       t: now.toISOString(),
       g: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
     };
-    const ticketBytes = new TextEncoder().encode(JSON.stringify(ticketPayload));
-    const ticketSig = new Uint8Array(
-      await crypto.subtle.sign('RSASSA-PKCS1-v1_5', await getPrivateKey(), ticketBytes),
-    );
-    const offlineTicket = `${bytesToBase64(ticketBytes)}.${bytesToBase64(ticketSig)}`;
+    let offlineTicket: string | null = null;
+    try {
+      const ticketBytes = new TextEncoder().encode(JSON.stringify(ticketPayload));
+      const ticketSig = new Uint8Array(
+        await crypto.subtle.sign('RSASSA-PKCS1-v1_5', await getPrivateKey(), ticketBytes),
+      );
+      offlineTicket = `${bytesToBase64(ticketBytes)}.${bytesToBase64(ticketSig)}`;
+    } catch {
+      // Ticket offline é conveniência; a validação online já provou a licença.
+    }
 
     return json({
       ok: true,

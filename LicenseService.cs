@@ -43,6 +43,16 @@ public static class LicenseService
     /// <summary>Ponto de injeção para testes de fluxo: quando definido, substitui a chamada de rede.</summary>
     internal static Func<string, string, Task<OnlineLicenseResult?>>? ValidatorOverride = null;
 
+    private static void Diag(string passo)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "purgex-ativacao-diag.txt");
+            System.IO.File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss") + " [SVC] " + passo + Environment.NewLine);
+        }
+        catch { }
+    }
+
     private static string DataFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX");
 
@@ -80,14 +90,17 @@ public static class LicenseService
             string body = JsonSerializer.Serialize(new { code, machineId, appVersion = AppVersion() });
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
             using var response = await Client.SendAsync(request).ConfigureAwait(false);
+            Diag("HTTP status=" + (int)response.StatusCode);
             if (!response.IsSuccessStatusCode) return await FailureAsync(response).ConfigureAwait(false);
             string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            Diag("body len=" + json.Length);
             try
             {
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
                 bool ok = root.TryGetProperty("ok", out var okValue) && okValue.GetBoolean();
                 string reason = root.TryGetProperty("reason", out var reasonValue) ? reasonValue.GetString() ?? "" : "";
+                Diag("parsed ok=" + ok + " reason=" + reason);
                 string? name = root.TryGetProperty("name", out var nameValue) && nameValue.ValueKind == JsonValueKind.String
                     ? nameValue.GetString() : null;
                 DateTime? expires = ParseDate(root, "expiresUtc");
@@ -142,6 +155,7 @@ public static class LicenseService
             var root = doc.RootElement;
             string? informed = root.TryGetProperty("reason", out var r) && r.ValueKind == JsonValueKind.String
                 ? r.GetString() : null;
+            Diag("failure body reason=" + (informed ?? "(vazio)") + "; mapped=" + reason);
             reason = LicenseRules.ServerFailureReason(status, informed);
             server = ParseDate(root, "serverUtc") ?? server;
         }

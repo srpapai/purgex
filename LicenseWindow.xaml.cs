@@ -50,14 +50,28 @@ public partial class LicenseWindow : Window
         catch (Exception ex) { StatusText.Text = "Não foi possível copiar: " + ex.Message; }
     }
 
+    private static void Diag(string passo)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "purgex-ativacao-diag.txt");
+            System.IO.File.AppendAllText(path, DateTime.Now.ToString("HH:mm:ss") + " " + passo + Environment.NewLine);
+        }
+        catch { }
+    }
+
     private void BtnActivate_Click(object sender, RoutedEventArgs e)
     {
+        Diag("clique recebido; chaveLen=" + (TxtKey?.Text?.Length ?? 0));
         if (BtnActivate != null) BtnActivate.IsEnabled = false;
         if (BtnActivate != null) BtnActivate.Content = "VALIDANDO...";
         StatusText.Text = "Validando a chave...";
         try
         {
-            if (Licensing.Activate(TxtKey.Text, out string message))
+            Diag("chamando Licensing.Activate");
+            bool ok = Licensing.Activate(TxtKey.Text, out string message);
+            Diag("Activate retornou " + ok + "; msg=" + (message is null ? "" : message.Substring(0, Math.Min(120, message.Length))));
+            if (ok)
             {
                 DialogResult = true;
                 Close();
@@ -67,10 +81,12 @@ public partial class LicenseWindow : Window
         }
         catch (Exception ex)
         {
+            Diag("EXCECAO: " + ex.GetType().Name);
             StatusText.Text = "Não foi possível validar agora. Tente novamente. (" + ex.Message + ")";
         }
         finally
         {
+            Diag("finally; reabilitando botao");
             if (BtnActivate != null) BtnActivate.IsEnabled = true;
             if (BtnActivate != null) BtnActivate.Content = "ATIVAR";
         }

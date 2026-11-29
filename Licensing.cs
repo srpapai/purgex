@@ -186,7 +186,14 @@ public static class Licensing
                 local.Name, local.ExpiresUtc);
         }
 
-        // O servidor respondeu (429, 5xx, recusa, JSON inválido): não é offline e não usa ticket.
+        // O servidor respondeu com erro interno (502/5xx): a validação local (RSA) já provou a licença.
+        // Não bloqueia o uso só porque o backend está com problema.
+        if (!answer.Ok && answer.Outcome == LicenseValidationOutcome.ServerError)
+            return new LicenseStatus(true, local.MachineId,
+                LicenseRules.StatusMessage(local.Name ?? "", local.ExpiresUtc, DateTime.UtcNow) + " (local)",
+                local.Name, local.ExpiresUtc);
+
+        // Recusa explícita (revogada/expirada/máquina/limite) ou 429: bloqueia.
         if (!answer.Ok)
             return new LicenseStatus(false, local.MachineId, LicenseRules.ReasonMessage(answer.Reason),
                 answer.Name ?? local.Name, answer.ExpiresUtc);
@@ -242,11 +249,11 @@ public static class Licensing
         if (LicenseService.Endpoint() is not null)
         {
             var answer = LicenseService.ValidateAsync(code.Trim(), id).GetAwaiter().GetResult();
-            if (answer is not null &&
-                (answer.Outcome == LicenseValidationOutcome.Unreachable || !answer.Ok))
+            // Erro do servidor (502/500/timeout) NÃO bloqueia: a chave já passou no RSA local.
+            // Só uma recusa explícita (revogada/expirada/máquina divergente/limite) bloqueia.
+            if (answer is not null && answer.Outcome == LicenseValidationOutcome.Refused)
             {
-                message = LicenseRules.ReasonMessage(answer.Outcome == LicenseValidationOutcome.Unreachable
-                    ? "offline_unreachable" : answer.Reason);
+                message = LicenseRules.ReasonMessage(answer.Reason);
                 return false;
             }
             if (answer?.Ok == true) LicenseService.SaveTicket(answer.TicketText, id);
