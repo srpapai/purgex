@@ -112,7 +112,7 @@
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
-                                <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}">
+                                <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                     <StackPanel Margin="0,8,0,0">
                                         <DockPanel Margin="0,0,0,8">
                                             <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
@@ -131,7 +131,7 @@
                                             <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Agressivo seguro"/>
                                             <RadioButton x:Name="ProfileCustom" GroupName="OptProfile" Content="Meu perfil" Tag="custom" Style="{StaticResource Chip}" Margin="0,0,8,8" Visibility="Collapsed" Checked="Profile_Checked" auto:AutomationProperties.Name="Meu perfil personalizado"/>
                                         </WrapPanel>
-                                        <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}">
+                                        <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                             <WrapPanel Margin="0,8,0,0">
                                                 <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
                                                 <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
@@ -174,7 +174,8 @@
                         </Border>
 
                         <!-- Detalhes técnicos opcionais -->
-                        <Expander Header="Ver detalhes do PC" IsExpanded="False" Margin="0,4,0,0" Foreground="{DynamicResource Muted}">
+                        <Expander Header="Ver detalhes do PC" IsExpanded="False" Margin="0,4,0,0" Foreground="{DynamicResource Muted}"
+                                  Style="{StaticResource SectionExpander}">
                         <StackPanel x:Name="AdvancedDashboard" Margin="0,10,0,0">
 
                         <!-- Linha 1: gráfico grande + desempenho -->

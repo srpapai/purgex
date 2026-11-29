@@ -142,7 +142,7 @@
                                 <CheckBox x:Name="OvQuickRam" Content="RAM" Tag="ram_used" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar uso de RAM"/>
                                 <CheckBox x:Name="OvQuickGame" Content="Jogo" Tag="game" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar nome do jogo"/>
                             </WrapPanel>
-                            <Expander Header="Mostrar todas as métricas (avançado)" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                            <Expander Header="Mostrar todas as métricas (avançado)" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                 <StackPanel Margin="0,6,0,0">
                                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6">
                                         "TUDO" pode poluir a tela. Algumas leituras de temperatura/clock da CPU podem precisar de administrador.
@@ -166,13 +166,13 @@
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,0">
                                 Atalho: Ctrl+Shift+P salva o perfil do jogo em primeiro plano.
                             </TextBlock>
-                            <Expander Header="Perfis avançados" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                            <Expander Header="Perfis avançados" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                 <WrapPanel Margin="0,8,0,0">
                                     <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnExportOverlayProfiles_Click" auto:AutomationProperties.Name="Exportar perfis do overlay"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIS" Padding="12,6" Margin="0,0,8,8" Click="BtnImportOverlayProfiles_Click" auto:AutomationProperties.Name="Importar perfis do overlay"/>
                                 </WrapPanel>
                             </Expander>
-                            <Expander Header="Detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                            <Expander Header="Detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                 <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0">
                                     Seguro: o PurgeX não injeta nada no jogo e funciona com anti-cheat. Funciona na maioria dos jogos (DirectX 9–12). Em alguns jogos em tela cheia exclusiva antiga, ou em Vulkan/OpenGL sem apresentação DXGI, o overlay pode não aparecer.
                                 </TextBlock>

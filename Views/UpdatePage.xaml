@@ -95,7 +95,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Expander Header="Opções avançadas" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}">
+                        <Expander Header="Opções avançadas" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
@@ -166,7 +166,7 @@
                             </StackPanel>
                         </Expander>
 
-                        <Expander Header="Alertas e histórico" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}">
+                        <Expander Header="Alertas e histórico" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>

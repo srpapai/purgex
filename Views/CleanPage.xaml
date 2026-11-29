@@ -182,7 +182,7 @@
                                 <Button x:Name="BtnDism" Style="{StaticResource OutlineButton}" Content="REPARAR IMAGEM DO WINDOWS" Padding="12,7" Margin="0,0,8,8" Click="BtnDism_Click" ToolTip="Repara a imagem do Windows (DISM). Pode demorar mais." auto:AutomationProperties.Name="Reparar imagem do Windows"/>
                                 <Button x:Name="BtnMaintCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnMaintCancel_Click" auto:AutomationProperties.Name="Cancelar manutenção do sistema"/>
                             </WrapPanel>
-                            <Expander Header="Mostrar detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}">
+                            <Expander Header="Mostrar detalhes técnicos" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                 <ScrollViewer x:Name="MaintLogScroll" MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
                                     <TextBlock x:Name="MaintLog" FontFamily="{StaticResource Mono}" FontSize="10.5" TextWrapping="Wrap"/>
                                 </ScrollViewer>
