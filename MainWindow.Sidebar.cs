@@ -59,8 +59,7 @@ public partial class MainWindow
                                                  && !string.IsNullOrWhiteSpace(t.Text) && t.Text.Length > 1)?.Text ?? page;
             }
 
-            // O tooltip também vale no menu aberto: útil quando o usuário ainda não decorou os ícones.
-            nav.ToolTip = label;
+            // No menu aberto o rótulo já está visível; tooltip só faz sentido no rail (ícones).
             nav.Checked += (_, __) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => UpdateNavPill(nav));
             nav.Unchecked += (_, __) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => { if (NavScroll.Visibility == Visibility.Visible && !FindVisualChildren<RadioButton>(NavScroll).Any(r => r.IsChecked == true && r.GroupName == "Nav")) HideNavPill(); });
 
@@ -242,6 +241,7 @@ public partial class MainWindow
             var pos = _pillTarget.TranslatePoint(new Point(0, 0), NavPillCanvas);
             double y = pos.Y;
             double w = Math.Max(0, _pillTarget.ActualWidth - 24);
+            if (w <= 0) { HideNavPill(); return; }
             double x = 12;
             double h = _pillTarget.ActualHeight > 0 ? _pillTarget.ActualHeight : 38;
 
@@ -294,6 +294,7 @@ public partial class MainWindow
             double y = pos.Y;
             double itemW = _railPillTarget.ActualWidth > 0 ? _railPillTarget.ActualWidth : (NavRail.ActualWidth > 0 ? NavRail.ActualWidth : 76);
             double w = Math.Max(0, itemW - 16);
+            if (w <= 0) { HideRailPill(); return; }
             double x = 8;
             double h = 38;
             NavRailActivePill.Width = w;

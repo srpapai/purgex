@@ -230,7 +230,7 @@
                             <Border x:Name="NavActivePill" Width="0" Height="38" CornerRadius="12" Opacity="0"
                                     Background="{DynamicResource SidebarActiveBg}">
                                 <Border.Effect>
-                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.18" Color="#000000"/>
+                                    <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.10" Color="#000000"/>
                                 </Border.Effect>
                             </Border>
                         </Canvas>
