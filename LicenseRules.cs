@@ -49,11 +49,21 @@ public static class LicenseRules
     public static bool TicketExpired(DateTime nowUtc, DateTime? expiresUtc)
         => expiresUtc.HasValue && nowUtc >= expiresUtc.Value;
 
-    /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão usa o status.</summary>
+    /// <summary>Motivo de uma resposta não-2xx: prefere o reason do servidor, senão infere pelo status.</summary>
     public static string ServerFailureReason(int statusCode, string? serverReason)
     {
         string? reason = serverReason?.Trim().ToLowerInvariant();
-        return string.IsNullOrEmpty(reason) ? (statusCode == 429 ? "rate_limited" : "server_unavailable") : reason;
+        if (!string.IsNullOrEmpty(reason)) return reason;
+        // Sem reason do servidor, o status fala por si — evita chamar 401/403/404 de "indisponível".
+        return statusCode switch
+        {
+            401 or 403 => "unauthorized",
+            404 => "not_found",
+            429 => "rate_limited",
+            502 or 503 or 504 => "service_unavailable",
+            >= 500 => "upstream_error",
+            _ => "server_unavailable"
+        };
     }
 
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>

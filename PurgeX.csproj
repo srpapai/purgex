@@ -11,11 +11,12 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>PurgeX</AssemblyName>
     <Product>PURGEX</Product>
-    <Version>0.73.114</Version>
+    <Version>0.73.115</Version>
     <!-- Sempre otimizado: o PURGEX BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- R2R desligado: adicionava ~81 MB ao bundle sem ganho perceptível (JIT já é otimizado). -->
+    <PublishReadyToRun>false</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />

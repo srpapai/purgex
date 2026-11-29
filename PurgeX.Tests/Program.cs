@@ -1126,8 +1126,8 @@ internal static class Program
         r.Test("Licença: motivo de falha do servidor não vira offline", () =>
         {
             Assert.Equal("rate_limited", LicenseRules.ServerFailureReason(429, null));
-            Assert.Equal("server_unavailable", LicenseRules.ServerFailureReason(503, null));
-            Assert.Equal("server_unavailable", LicenseRules.ServerFailureReason(502, ""));
+            Assert.Equal("service_unavailable", LicenseRules.ServerFailureReason(503, null));
+            Assert.Equal("service_unavailable", LicenseRules.ServerFailureReason(502, ""));
             Assert.Equal("revoked", LicenseRules.ServerFailureReason(200, "revoked"));
         });
 
@@ -1282,6 +1282,30 @@ internal static class Program
                 Assert.Equal(LicenseValidationOutcome.ServerError, revalidacao!.Outcome);
             }
             finally { LicenseService.ValidatorOverride = null; }
+        });
+
+        r.Test("Licença (motivo): status 401 vira unauthorized", () =>
+        {
+            Assert.Equal("unauthorized", LicenseRules.ServerFailureReason(401, null));
+            Assert.Equal("unauthorized", LicenseRules.ServerFailureReason(403, null));
+        });
+
+        r.Test("Licença (motivo): status 404 vira not_found", () =>
+        {
+            Assert.Equal("not_found", LicenseRules.ServerFailureReason(404, null));
+        });
+
+        r.Test("Licença (motivo): 502/503 viram service_unavailable e 500 upstream_error", () =>
+        {
+            Assert.Equal("service_unavailable", LicenseRules.ServerFailureReason(502, null));
+            Assert.Equal("service_unavailable", LicenseRules.ServerFailureReason(503, null));
+            Assert.Equal("upstream_error", LicenseRules.ServerFailureReason(500, null));
+        });
+
+        r.Test("Licença (motivo): reason do servidor em caixa alta é normalizado", () =>
+        {
+            Assert.Equal("expired", LicenseRules.ServerFailureReason(500, "  EXPIRED  "));
+            Assert.True(LicenseRules.ReasonMessage("  EXPIRED  ").Contains("expirada"));
         });
 
         return r.Finish();
