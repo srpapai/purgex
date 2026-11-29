@@ -1470,6 +1470,59 @@ public partial class MascotWindow : Window
                         Storyboard.SetTargetProperty(spin2, new PropertyPath(RotateTransform.AngleProperty));
                         sb.Children.Add(spin2);
                     }
+
+                    // Pulso suave das 20 partículas: a esfera respira ao abrir o app.
+                    string[] names = { "SP1","SP2","SP3","SP4","SP5","SP6","SP7","SP8","SP9","SP10",
+                                       "SP11","SP12","SP13","SP14","SP15","SP16","SP17","SP18","SP19","SP20" };
+                    double[] baseX = { 90,92,83,79,69,59,47,41,28,27,27,25,34,36,48,58,69,76,87,90 };
+                    double[] baseY = { 58,69,76,87,90,91,91,83,79,68,59,48,40,28,27,26,25,34,36,48 };
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        var el = ParticleSphere.FindName(names[i]) as Ellipse;
+                        if (el == null) continue;
+                        double dx = baseX[i] - 60, dy = baseY[i] - 60;
+                        double len = Math.Max(1, Math.Sqrt(dx * dx + dy * dy));
+                        double push = 5.0;
+                        double offX = dx / len * push, offY = dy / len * push;
+                        var ax = new DoubleAnimation(baseX[i], baseX[i] + offX, TimeSpan.FromSeconds(2.4))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(ax, el);
+                        Storyboard.SetTargetProperty(ax, new PropertyPath(Canvas.LeftProperty));
+                        sb.Children.Add(ax);
+                        var ay = new DoubleAnimation(baseY[i], baseY[i] + offY, TimeSpan.FromSeconds(2.4))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(ay, el);
+                        Storyboard.SetTargetProperty(ay, new PropertyPath(Canvas.TopProperty));
+                        sb.Children.Add(ay);
+                    }
+
+                    // Olhinhos digitais que pulsam.
+                    if (EyeScaleL != null)
+                    {
+                        var eyeL = new DoubleAnimation(1, 1.18, TimeSpan.FromSeconds(1.6))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(eyeL, EyeScaleL);
+                        Storyboard.SetTargetProperty(eyeL, new PropertyPath(ScaleTransform.ScaleXProperty));
+                        sb.Children.Add(eyeL);
+                        var eyeLy = new DoubleAnimation(1, 1.18, TimeSpan.FromSeconds(1.6))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(eyeLy, EyeScaleL);
+                        Storyboard.SetTargetProperty(eyeLy, new PropertyPath(ScaleTransform.ScaleYProperty));
+                        sb.Children.Add(eyeLy);
+                    }
+                    if (EyeScaleR != null)
+                    {
+                        var eyeR = new DoubleAnimation(1, 1.18, TimeSpan.FromSeconds(1.6))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(eyeR, EyeScaleR);
+                        Storyboard.SetTargetProperty(eyeR, new PropertyPath(ScaleTransform.ScaleXProperty));
+                        sb.Children.Add(eyeR);
+                        var eyeRy = new DoubleAnimation(1, 1.18, TimeSpan.FromSeconds(1.6))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(eyeRy, EyeScaleR);
+                        Storyboard.SetTargetProperty(eyeRy, new PropertyPath(ScaleTransform.ScaleYProperty));
+                        sb.Children.Add(eyeRy);
+                    }
                 }
                 break;
         }
