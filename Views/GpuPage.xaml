@@ -41,8 +41,8 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                     <ItemsControl x:Name="GpuSections" ItemTemplate="{DynamicResource GpuSection}" auto:AutomationProperties.Name="Especificações da placa de vídeo"/>
                 </ScrollViewer>
-                <TextBlock x:Name="NoSpecsText" Text="Nenhuma especificação disponível para esta placa de vídeo." Visibility="Collapsed"
-                           Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock x:Name="NoSpecsText" Text="Nenhuma especificação disponível no momento. Se a placa de vídeo estiver instalada, tente atualizar os drivers." Visibility="Collapsed"
+                           Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
             </Grid>
 
             <!-- Sensores (equivalente à aba Sensors do GPU-Z) -->
@@ -77,8 +77,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock x:Name="NoLiveText" Text="Nenhuma leitura ao vivo disponível para esta placa de vídeo no momento." Visibility="Collapsed"
-                                   Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,8,8,0"/>
+                        <TextBlock x:Name="NoLiveText" Text="Nenhuma leitura ao vivo disponível no momento. Abra o PurgeX como administrador e verifique se os drivers da placa de vídeo estão instalados." Visibility="Collapsed"
+                                   Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,8,0"/>
                     </Grid>
                 </DockPanel>
             </Border>
