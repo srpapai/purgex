@@ -417,8 +417,8 @@
             </Border>
 
             <!-- ===== Conteúdo ===== -->
-            <!-- Teto de leitura: em monitor ultrawide as linhas não se estendem sem fim. -->
-            <Grid x:Name="ContentFrame" Grid.Row="1" Grid.Column="1" MaxWidth="1600" HorizontalAlignment="Center">
+            <!-- Conteúdo ocupa toda a largura disponível da janela. -->
+            <Grid x:Name="ContentFrame" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch">
 
                 <local:DashPage x:Name="PageDash"/>
                 <!-- Páginas não-Dash são criadas sob demanda em MainWindow.xaml.cs para acelerar o startup. -->

@@ -497,32 +497,19 @@ public partial class MainWindow : Window
     private void ApplyContentFrame()
     {
         if (ContentFrame == null || BtnFrame == null) return;
-        bool framed = _settings.FramedContent;
-        // Teto proporcional: acompanha a janela (evita faixas vazias em 4K/ultrawide).
-        double avail = ContentFrame.Parent is Grid g && g.ColumnDefinitions.Count > 1
-            ? g.ColumnDefinitions[1].ActualWidth
-            : 0;
-        double cap;
-        if (avail <= 0 || double.IsNaN(avail))
-        {
-            cap = framed ? 1480 : 1600; // fallback antes do primeiro layout
-        }
-        else
-        {
-            cap = framed ? Math.Max(900, Math.Min(avail - 96, avail * 0.82))
-                         : Math.Max(900, avail - 48);
-        }
-        ContentFrame.MaxWidth = cap;
-        BtnFrame.SetResourceReference(Control.ForegroundProperty, framed ? "Accent" : "Muted");
-        BtnFrame.Opacity = framed ? 1 : 0.6;
-        BtnFrame.ToolTip = framed ? "Conteúdo enquadrado: clicar para ampliar" : "Enquadrar conteúdo";
+        // O conteúdo ocupa toda a largura da janela — sem teto, sem centralização.
+        ContentFrame.MaxWidth = double.PositiveInfinity;
+        ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
+        BtnFrame.SetResourceReference(Control.ForegroundProperty, "Muted");
+        BtnFrame.Opacity = 0.6;
+        BtnFrame.ToolTip = "Conteúdo em tela cheia";
     }
 
     private void BtnFrame_Click(object sender, RoutedEventArgs e)
     {
-        _settings.FramedContent = !_settings.FramedContent;
+        // Layout agora é sempre em tela cheia; o toggle fica sem efeito visual.
+        _settings.FramedContent = false;
         _settings.Save();
-        ApplyContentFrame();
     }
 
     public void MascotCelebrate(string msg)
