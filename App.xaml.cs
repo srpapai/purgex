@@ -101,7 +101,14 @@ public partial class App : Application
         var license = Licensing.StatusOnline();
         if (!license.Ok)
         {
-            if (new LicenseWindow(license.Message).ShowDialog() == true) license = Licensing.StatusOnline();
+            if (new LicenseWindow(license.Message).ShowDialog() == true)
+            {
+                // A ativação já validou a chave (RSA local + servidor, quando configurado) e gravou o ticket.
+                // A revalidação pode falhar por erro transitório; nesse caso, confiar na validação local
+                // evita fechar o app sem nenhuma mensagem.
+                license = Licensing.StatusOnline();
+                if (!license.Ok) license = Licensing.Status();
+            }
             if (!license.Ok) { Shutdown(); return; }
         }
         Mark("licenca: ok");
