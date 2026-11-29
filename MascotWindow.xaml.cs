@@ -1260,6 +1260,28 @@ public partial class MascotWindow : Window
                     Storyboard.SetTarget(pop, MascotParticles);
                     Storyboard.SetTargetProperty(pop, new PropertyPath(UIElement.OpacityProperty));
                     sb.Children.Add(pop);
+
+                    // Expansão energética: as partículas se espalham e voltam, como um pulso vivo.
+                    var particles = new[] { P1, P2, P3, P4 };
+                    double[] baseX = { 28, 88, 36, 84 };
+                    double[] baseY = { 58, 54, 90, 88 };
+                    double[] pushX = { -14, 16, -12, 14 };
+                    double[] pushY = { -12, -14, 14, 12 };
+                    for (int i = 0; i < particles.Length; i++)
+                    {
+                        var el = particles[i];
+                        if (el == null) continue;
+                        var dx = new DoubleAnimation(baseX[i], baseX[i] + pushX[i], TimeSpan.FromSeconds(0.45))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(dx, el);
+                        Storyboard.SetTargetProperty(dx, new PropertyPath(Canvas.LeftProperty));
+                        sb.Children.Add(dx);
+                        var dy = new DoubleAnimation(baseY[i], baseY[i] + pushY[i], TimeSpan.FromSeconds(0.45))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(dy, el);
+                        Storyboard.SetTargetProperty(dy, new PropertyPath(Canvas.TopProperty));
+                        sb.Children.Add(dy);
+                    }
                 }
                 if (VisorScan != null)
                 {
