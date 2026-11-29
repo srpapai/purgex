@@ -140,10 +140,15 @@
                                                     Content="SALVAR PASTA" Padding="16,9" Click="BtnLocalRootSave_Click"
                                                     AutomationProperties.AutomationId="BtnLocalRootSave" auto:AutomationProperties.Name="Salvar pasta de pacotes locais"/>
                                         </Grid>
-                                        <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,10">
+                                <DockPanel>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
                                                    Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
-                                                   MinHeight="32" Margin="0,0,0,10"
+                                                   MinHeight="32" Margin="0"
                                                    AutomationProperties.AutomationId="UpdLocalStatus"/>
+                                </DockPanel>
+                            </Border>
                                         <StackPanel Orientation="Horizontal">
                                             <Button x:Name="BtnLocalScan" Style="{StaticResource OutlineButton}"
                                                     Content="PROCURAR PACOTE LOCAL" Padding="16,9" Click="BtnLocalScan_Click"
@@ -196,7 +201,12 @@
                                                     Content="LIMPAR HISTÓRICO" Padding="16,9" Margin="8,0,0,0" Click="BtnClearChangeHistory_Click"
                                                     ToolTip="Apaga só o registro de mudanças. Não desfaz nenhum ajuste já aplicado." auto:AutomationProperties.Name="Limpar histórico de alterações"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                                <DockPanel>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0"/>
+                                </DockPanel>
+                            </Border>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
