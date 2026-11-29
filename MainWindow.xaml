@@ -249,6 +249,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="DiagnÃ³stico" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="DiagNavDot" Text="&#x2022;" Foreground="{DynamicResource Warn}" FontSize="14" Margin="6,-2,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavUpdate" Style="{StaticResource NavItem}" Tag="PageUpdate" Checked="Nav_Checked">

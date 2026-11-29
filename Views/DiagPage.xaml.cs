@@ -20,6 +20,8 @@ public partial class DiagPage : UserControl
 
     /// <summary>Sensor compartilhado com a aba Sensores; atribuído pela janela ao abrir.</summary>
     public SensorMonitor? Monitor { get; set; }
+    /// <summary>Atualiza o indicador do menu lateral quando houver problemas.</summary>
+    public Action<bool>? SetDiagDot { get; set; }
 
     /// <summary>Força uma nova leitura. Usado pelo botão da página e pela navegação.</summary>
     public void Reload() => _ = LoadAsync();
@@ -43,6 +45,14 @@ public partial class DiagPage : UserControl
             var items = await Task.Run(() => CollectDiagnostics(Monitor));
             DiagList.ItemsSource = items;
             DiagSub.Text = $"{items.Count} verificações \u00B7 {DateTime.Now:HH:mm:ss}";
+
+            bool hasIssue = items.Any(i =>
+                i.Value.Contains("indisponível", StringComparison.OrdinalIgnoreCase) ||
+                i.Value.Contains("sem leitura", StringComparison.OrdinalIgnoreCase) ||
+                (i.Name.Contains("Administrador", StringComparison.OrdinalIgnoreCase) && i.Value.Equals("não", StringComparison.OrdinalIgnoreCase)) ||
+                (i.Name.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) && i.Value.Contains("não instalado", StringComparison.OrdinalIgnoreCase)) ||
+                (i.Name.Contains("Erros de hardware", StringComparison.OrdinalIgnoreCase) && (i.Value.Contains("WHEA") && !i.Value.StartsWith("0 WHEA", StringComparison.OrdinalIgnoreCase) || i.Value.Contains("resets") && !i.Value.Contains("0 resets", StringComparison.OrdinalIgnoreCase))));
+            SetDiagDot?.Invoke(hasIssue);
         }
         catch (Exception ex)
         {

@@ -721,7 +721,7 @@ public partial class MainWindow : Window
     private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; });
     private BenchPage PageBench => GetOrCreatePage("PageBench", ref _pageBench, p => { p.Runtime = _perf; });
     private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Status = "Detectando o hardware…"; p.Bind(); if (_monitor.Rows.Count > 0) p.AddCategoryChips(); });
-    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; }, new Thickness(36,30,36,30));
+    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; }; }, new Thickness(36,30,36,30));
     private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
     private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; }, new Thickness(36,30,36,30));
     private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { }, new Thickness(36,30,36,30));
