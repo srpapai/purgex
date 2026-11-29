@@ -60,20 +60,6 @@ public sealed class AlertRecord
     public string Value { get; set; } = "";
 }
 
-public sealed class MascotDailyStat
-{
-    public string Date { get; set; } = ""; // yyyy-MM-dd
-    public int Samples { get; set; }
-    public double CpuTempAvg { get; set; }
-    public double CpuTempMax { get; set; }
-    public double GpuTempAvg { get; set; }
-    public double GpuTempMax { get; set; }
-    public double RamPctAvg { get; set; }
-    public double RamPctMax { get; set; }
-    public double FpsAvg { get; set; }
-    public int FpsSamples { get; set; }
-}
-
 /// <summary>Programa extra que abre antes do jogo (ex.: ferramenta de comando/monitoramento) e pode fechar junto com ele.</summary>
 public sealed class HelperProgram
 {
@@ -179,26 +165,6 @@ public sealed class AppSettings
     /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>
     public bool AdvancedMode { get; set; }
 
-    // Mascote de IA (monitoramento local)
-    public bool MascotEnabled { get; set; } = true;
-    public double? MascotLeft { get; set; }
-    public double? MascotTop { get; set; }
-    public string MascotAvatar { get; set; } = "🤖";
-    public string MascotAccent { get; set; } = "#EF4444";
-    public double MascotScale { get; set; } = 1.0;
-    public double MascotOpacity { get; set; } = 1.0;
-    public string MascotCorner { get; set; } = "BR"; // TL, TR, BL, BR
-    public double MascotAnimSpeed { get; set; } = 1.0;
-    public string MascotMood { get; set; } = "good"; // good (claro) | evil (escuro)
-    /// <summary>Aparência do mascote: "particles" (esfera padrão) ou "byte" (PNG do agente-avatar).</summary>
-    public string MascotStyle { get; set; } = "byte";
-    public bool MascotVoiceEnabled { get; set; }
-    public bool MascotSilentMode { get; set; }
-    public bool MascotReminderEnabled { get; set; } = true;
-    public int MascotReminderMinutes { get; set; } = 45;
-    public string MascotReminderText { get; set; } = "Hora de uma pausa e beber água!";
-    public List<MascotDailyStat> MascotDailyStats { get; set; } = new();
-
     // Overlay
     public string OverlayCorner { get; set; } = "TL";
     public string OverlayLayout { get; set; } = "default";
@@ -293,11 +259,6 @@ public sealed class AppSettings
         s.AlertHistory ??= new();
         s.GameProfiles ??= new();
         s.CustomGames ??= new();
-
-        // Migração: o mascote padrão passou a ser Byte (agent-avatar).
-        // Só troca o valor antigo "particles"; se o usuário escolheu outro estilo, respeita.
-        if (string.Equals(s.MascotStyle, "particles", StringComparison.OrdinalIgnoreCase))
-            s.MascotStyle = "byte";
     }
 
     private static void QuarantineSettings()

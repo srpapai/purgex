@@ -25,7 +25,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer;
     private string _lastGameSuggestProcess = "";
     private DateTime _lastGameSuggestAt = DateTime.MinValue;
-    private readonly HashSet<string> _mascotAnnouncedThisSession = new(StringComparer.OrdinalIgnoreCase);
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
@@ -80,7 +79,6 @@ public partial class MainWindow : Window
     // Gargalo + overlay
     private readonly FrameMonitor _frames;
     private const int HotkeyId = 0x5245; // "RE"
-    private const int HotkeyIdKrats = 0x4B52; // "KR"
     private const int HotkeyIdOverlayProfile = 0x4F50; // "OP"
 
     // PURGEX BENCH
@@ -158,7 +156,6 @@ public partial class MainWindow : Window
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
-        // Mascote é criado sob demanda para deixar a inicialização mais leve.
         // Bandeja do sistema
         try
         {
@@ -175,8 +172,6 @@ public partial class MainWindow : Window
             };
             var menu = new WinForms.ContextMenuStrip();
             menu.Items.Add("Abrir", null, (_, _) => ShowFromTray());
-            menu.Items.Add("Mostrar mascote", null, (_, _) => { var m = EnsureMascot(); m.Show(); m.Update(); });
-            menu.Items.Add("Ocultar mascote", null, (_, _) => { _mascot?.Hide(); });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("Sair", null, (_, _) => ExitApplication());
             _tray.ContextMenuStrip = menu;
@@ -207,16 +202,12 @@ public partial class MainWindow : Window
             SetOverlayEnabled = on => PageOverlay.SetEnabled(on),
             ApplyBeginnerPreset = () =>
             {
-                _mascot?.SetMascotVisualState("purging");
                 string result = PageOptimize.ApplyBeginnerPreset();
-                _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) ? "idle" : "done");
                 return result;
             },
             ApplyOptimizationProfile = profileId =>
             {
-                _mascot?.SetMascotVisualState("purging");
                 string result = PageOptimize.ApplyOptimizationProfile(profileId);
-                _mascot?.SetMascotVisualState(result.StartsWith("Cancelado", StringComparison.Ordinal) || result.StartsWith("Perfil", StringComparison.Ordinal) ? "idle" : "done");
                 return result;
             },
             UndoLastAction = () => PageOptimize.UndoLastAction(),
@@ -303,7 +294,6 @@ public partial class MainWindow : Window
             }
             _pageStress?.UpdateSidebar();
             if (_pageStress != null && (_pageStress.IsVisible || TestRunning || _gpuBurnOn)) _pageStress.UpdatePanel();
-            _mascot?.Update();
             CollectDashSample();
             if (_pageBottleneck != null && (_pageBottleneck.IsVisible || _pageBottleneck.SessionActive)) _pageBottleneck.Update();
             if (_pageBench != null && _pageBench.IsVisible) _pageBench.UpdateLive();
@@ -343,23 +333,11 @@ public partial class MainWindow : Window
             _pageStress?.Shutdown();
             _pageBench?.Shutdown();
             _pageOc?.Shutdown();
-            if (_mascot != null)
-            {
-                _settings.MascotEnabled = _mascot.IsVisible;
-                _settings.MascotLeft = _mascot.Left;
-                _settings.MascotTop = _mascot.Top;
-                _mascot.Close();
-            }
-            else
-            {
-                _settings.MascotEnabled = false;
-            }
             _settings.Save();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
             _toast?.Close();
             _frames.Dispose();
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyId);
-            UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdKrats);
             UnregisterHotKey(new System.Windows.Interop.WindowInteropHelper(this).Handle, HotkeyIdOverlayProfile);
             _pageInteg?.Shutdown();
             _pageLauncher?.Shutdown();
@@ -507,121 +485,6 @@ public partial class MainWindow : Window
     {
         // Botão oculto (sem efeito visual); handler mantido apenas por compatibilidade.
         _settings.FramedContent = false;
-        _settings.Save();
-    }
-
-    public void MascotCelebrate(string msg)
-    {
-        var m = EnsureMascot();
-        if (!m.IsVisible) { m.Show(); }
-        m.Celebrate(msg);
-        // Faíscas na esfera quando uma limpeza/otimização termina. Ponto único:
-        // CleanPage, RepairPage e BenchPage já chegam aqui, então não duplicamos.
-        m.Sparkle();
-    }
-
-    private MascotWindow EnsureMascot()
-    {
-        if (_mascot != null) return _mascot;
-        _mascot = new MascotWindow(_monitor);
-        if (_settings.MascotLeft.HasValue) _mascot.Left = _settings.MascotLeft.Value;
-        if (_settings.MascotTop.HasValue) _mascot.Top = _settings.MascotTop.Value;
-        _mascot.Settings = _settings;
-        _mascot.Frames = _frames;
-        _mascot.ApplyAction = key =>
-        {
-            try
-            {
-                switch (key)
-                {
-                    case "highperf":
-                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powercfg.exe", "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")
-                        { CreateNoWindow = true, UseShellExecute = false });
-                        return "Plano Alto desempenho ativado.";
-                    case "clean":
-                        NavigateToPage("PageClean");
-                        return "Abrindo Limpeza para liberar RAM/espaço.";
-                    case "sensors":
-                        NavigateToPage("PageSensors");
-                        return "Abrindo Sensores.";
-                    case "drivers":
-                        NavigateToPage("PageDriver");
-                        return "Abrindo Drivers.";
-                    case "startup":
-                        NavigateToPage("PageStartup");
-                        return "Abrindo Inicialização.";
-                    case "net":
-                        NavigateToPage("PageNet");
-                        return "Abrindo Rede.";
-                    case "disks":
-                        NavigateToPage("PageDisks");
-                        return "Abrindo Discos.";
-                    default:
-                        NavigateToPage("PageOptimize");
-                        return "Abrindo Otimização.";
-                }
-            }
-            catch (Exception ex) { return "Não foi possível aplicar: " + ex.Message; }
-        };
-        AnnounceMascotOnOpen();
-        return _mascot;
-    }
-
-    /// <summary>
-    /// Balão do mascote ao abrir: um alerta por sessão, priorizado, sem rede e sem repetir.
-    /// </summary>
-    private void AnnounceMascotOnOpen()
-    {
-        var m = _mascot;
-        if (m == null || _mascotAnnouncedThisSession.Contains("open")) return;
-
-        // 1) Sensores da CPU sem leitura (local, tem correção clicável).
-        try
-        {
-            string problem = (_monitor?.DiagnoseCpuSensors() ?? SensorMonitor.CpuSensorProblem.None).ToString();
-            if (!string.Equals(problem, "None", StringComparison.OrdinalIgnoreCase))
-            {
-                _mascotAnnouncedThisSession.Add("open");
-                m.AnnounceOnOpen("Sensores da CPU sem leitura. Abra Diagnóstico para corrigir.", "Abrir Sensores",
-                    () => { try { m.ApplyAction?.Invoke("sensors"); } catch { } }, "Aviso");
-                return;
-            }
-        }
-        catch { }
-
-        // 2) Nova versão em cache (sem rede na abertura).
-        try
-        {
-            string? last = _settings.LastUpdateTag;
-            if (_settings.UpdateNotify && !string.IsNullOrWhiteSpace(last) &&
-                CoreLogic.IsNewerVersion(AppVersionText(), last))
-            {
-                _mascotAnnouncedThisSession.Add("open");
-                m.AnnounceOnOpen("Nova versão disponível. Abra Atualizações para ver.", "Atualizações",
-                    () => { try { NavigateToPage("PageUpdate"); } catch { } }, "Atualização");
-                return;
-            }
-        }
-        catch { }
-    }
-
-    private static string AppVersionText()
-    {
-        try { return Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0"; }
-        catch { return "0.0.0"; }
-    }
-
-private void BtnMascot_Click(object sender, RoutedEventArgs e)
-    {
-        var m = EnsureMascot();
-        if (m.IsVisible) m.Hide();
-        else
-        {
-            if (double.IsNaN(m.Left)) { var w = SystemParameters.WorkArea; m.Left = w.Right - m.Width - 16; m.Top = w.Bottom - m.Height - 16; }
-            m.Show();
-            m.Update();
-        }
-        _settings.MascotEnabled = m.IsVisible;
         _settings.Save();
     }
 
@@ -943,7 +806,6 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
     private DateTime _lastVolumeEvent = DateTime.MinValue;
     private DispatcherTimer? _usbDebounce;
     private ToastWindow? _toast;
-    private MascotWindow? _mascot;
     private bool _exiting;
     private WinForms.NotifyIcon? _tray;
 
@@ -1138,7 +1000,6 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
         System.Windows.Interop.HwndSource.FromHwnd(hwnd)?.AddHook(MaximizeHook);
         // Ctrl + Shift + O, sem repetição ao segurar
         RegisterHotKey(hwnd, HotkeyId, 0x0002 | 0x0004 | 0x4000, 0x4F);
-        RegisterHotKey(hwnd, HotkeyIdKrats, 0x0002 | 0x0004 | 0x4000, 0x4B); // Ctrl+Shift+K
         RegisterHotKey(hwnd, HotkeyIdOverlayProfile, 0x0002 | 0x0004 | 0x4000, 0x50); // Ctrl+Shift+P
     }
 
@@ -1191,12 +1052,6 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
         else if (msg == 0x0312 && wParam.ToInt32() == HotkeyId) // WM_HOTKEY
         {
             PageOverlay.Toggle();
-            handled = true;
-        }
-        else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdKrats)
-        {
-            var m = EnsureMascot();
-            if (m.IsVisible) m.Hide(); else { m.Show(); m.Update(); }
             handled = true;
         }
         else if (msg == 0x0312 && wParam.ToInt32() == HotkeyIdOverlayProfile)

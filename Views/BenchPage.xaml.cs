@@ -204,8 +204,6 @@ public void Init()
     private void SaveBenchRecord(string test, double score, string summary)
     {
         Runtime.AddEvent("", "Benchmark concluído", summary, "");
-        var mw = Application.Current.Windows.OfType<PurgeX.MainWindow>().FirstOrDefault();
-        mw?.MascotCelebrate("Benchmark concluído! " + summary);
         // Mantém os 10 mais recentes de cada teste, com a mesma regra usada pelo histórico de OC.
         Runtime.Settings.BenchRecords = Retention.CapBenchRecords(
             Runtime.Settings.BenchRecords.Prepend(new BenchRecord(DateTime.Now, test, score, summary)),

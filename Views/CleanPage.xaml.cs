@@ -256,11 +256,6 @@ public partial class CleanPage : UserControl
             string beforeAfter = (totalA > 0) ? $" RAM: {(total - available) / 1073741824.0:0.0}→{(totalA - availA) / 1073741824.0:0.0}/{totalA / 1073741824.0:0.0} GB." : "";
             AutoCleanStatus.Text = $"Última limpeza automática: {DateTime.Now:HH:mm:ss} - " +
                                    $"{mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{beforeAfter}{hint}";
-            if (mem.FreedBytes > 0)
-            {
-                var mw = Application.Current.Windows.OfType<PurgeX.MainWindow>().FirstOrDefault();
-                mw?.MascotCelebrate($"Limpeza concluída! {mem.FreedBytes / 1048576.0:N0} MB liberados.");
-            }
         }
         catch (Exception ex)
         {

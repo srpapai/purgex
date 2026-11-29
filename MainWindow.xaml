@@ -117,8 +117,6 @@
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="BtnFrame" auto:AutomationProperties.Name="Alternar enquadramento" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
                         Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo" Visibility="Collapsed" IsHitTestVisible="False"/>
-                <Button x:Name="BtnMascot" auto:AutomationProperties.Name="Mostrar ou ocultar mascote" Style="{StaticResource CaptionButton}" Content="🤖" Click="BtnMascot_Click"
-                        ToolTip="Mostrar/ocultar mascote (monitora o PC)" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
                         ToolTip="Copiar relatório de suporte sanitizado (nada é enviado)"
                         auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado"/>
