@@ -1376,6 +1376,27 @@ internal static class Program
             Assert.False(OptimizationGeometry.CoversWorkArea(200, 0, 1900, 1080, 0, 0, 1920, 1080, 0.9));
         });
 
+        r.Test("Licença (regressão): 502 com revoked não libera", () =>
+            Assert.False(LicenseRules.FailOpenOnServerFailure(502, "revoked")));
+
+        r.Test("Licença (regressão): 503 com expired não libera", () =>
+            Assert.False(LicenseRules.FailOpenOnServerFailure(503, "expired")));
+
+        r.Test("Licença (regressão): 500 com machine_mismatch não libera", () =>
+            Assert.False(LicenseRules.FailOpenOnServerFailure(500, "machine_mismatch")));
+
+        r.Test("Licença (regressão): 502 com activation_limit não libera", () =>
+            Assert.False(LicenseRules.FailOpenOnServerFailure(502, "activation_limit")));
+
+        r.Test("Licença (regressão): 503 com invalid_signature não libera", () =>
+            Assert.False(LicenseRules.FailOpenOnServerFailure(503, "invalid_signature")));
+
+        r.Test("Licença (regressão): 502 e 429 sem reason continuam liberando", () =>
+        {
+            Assert.True(LicenseRules.FailOpenOnServerFailure(502, null));
+            Assert.True(LicenseRules.FailOpenOnServerFailure(429, null));
+        });
+
         return r.Finish();
     }
 }

@@ -76,9 +76,17 @@ public static class LicenseRules
         };
     }
 
-    /// <summary>502/5xx e 429 não são recusa de licença: liberam com a validação local.</summary>
+    /// <summary>502/5xx e 429 liberam com a validação local, mas recusa explícita nunca é fail-open.</summary>
     public static bool FailOpenOnServerFailure(int status, string? reason)
-        => status >= 500 || string.Equals(ServerFailureReason(status, reason), "rate_limited", StringComparison.OrdinalIgnoreCase);
+    {
+        string r = (reason ?? "").Trim().ToLowerInvariant();
+        // Recusa explícita da licença nunca é fail-open, mesmo que venha com status 5xx.
+        if (r is "invalid_signature" or "machine_mismatch" or "expired" or "revoked" or "activation_limit")
+            return false;
+        return status >= 500
+            || r == "rate_limited"
+            || string.Equals(ServerFailureReason(status, reason), "rate_limited", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
     // Espelho documental da regra da RPC SQL px_registrar_validacao; a regra real vive lá.
