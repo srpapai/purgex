@@ -39,6 +39,9 @@ public static class LicenseService
 
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(4) };
 
+    /// <summary>Ponto de injeção para testes de fluxo: quando definido, substitui a chamada de rede.</summary>
+    internal static Func<string, string, Task<OnlineLicenseResult?>>? ValidatorOverride;
+
     private static string DataFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX");
 
@@ -67,6 +70,7 @@ public static class LicenseService
     /// </summary>
     public static async Task<OnlineLicenseResult?> ValidateAsync(string code, string machineId)
     {
+        if (ValidatorOverride is not null) return await ValidatorOverride(code, machineId).ConfigureAwait(false);
         string? endpoint = Endpoint();
         if (endpoint is null) return null;
         try

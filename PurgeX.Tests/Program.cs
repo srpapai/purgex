@@ -1186,6 +1186,104 @@ internal static class Program
             Assert.True(report.Contains("Último resultado: nenhum nesta sessão"), report);
         });
 
+        r.Test("Licença (fluxo): override de validação é usado", () =>
+        {
+            try
+            {
+                bool chamado = false;
+                LicenseService.ValidatorOverride = (code, machineId) =>
+                {
+                    chamado = true;
+                    Assert.Equal("chave-teste", code);
+                    Assert.Equal("PX-TESTE", machineId);
+                    return Task.FromResult<OnlineLicenseResult?>(new OnlineLicenseResult(
+                        true, "", null, null, DateTime.UtcNow, "", LicenseValidationOutcome.Ok));
+                };
+
+                var result = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+                Assert.True(chamado, "o override não foi chamado");
+                Assert.True(result is not null, "o override deve devolver resultado");
+                Assert.True(result!.Ok, "Ok deveria ser verdadeiro");
+                Assert.Equal(LicenseValidationOutcome.Ok, result.Outcome);
+            }
+            finally { LicenseService.ValidatorOverride = null; }
+        });
+
+        r.Test("Licença (fluxo): recusa do servidor", () =>
+        {
+            try
+            {
+                LicenseService.ValidatorOverride = (code, machineId) => Task.FromResult<OnlineLicenseResult?>(
+                    new OnlineLicenseResult(false, "expired", null, null, DateTime.UtcNow, "",
+                        LicenseValidationOutcome.Refused));
+
+                var result = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+                Assert.True(result is not null, "resposta esperada");
+                Assert.Equal(LicenseValidationOutcome.Refused, result!.Outcome);
+                Assert.False(result.Ok);
+                Assert.True(LicenseRules.ReasonMessage(result.Reason).Contains("expirada"));
+            }
+            finally { LicenseService.ValidatorOverride = null; }
+        });
+
+        r.Test("Licença (fluxo): 429 / rate limit", () =>
+        {
+            try
+            {
+                LicenseService.ValidatorOverride = (code, machineId) => Task.FromResult<OnlineLicenseResult?>(
+                    new OnlineLicenseResult(false, "rate_limited", null, null, DateTime.UtcNow, "",
+                        LicenseValidationOutcome.ServerError));
+
+                var result = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+                Assert.True(result is not null, "resposta esperada");
+                Assert.Equal(LicenseValidationOutcome.ServerError, result!.Outcome);
+                Assert.Equal("rate_limited", LicenseRules.ServerFailureReason(429, null));
+                Assert.True(LicenseRules.ReasonMessage(result.Reason).Contains("Muitas tentativas"));
+            }
+            finally { LicenseService.ValidatorOverride = null; }
+        });
+
+        r.Test("Licença (fluxo): sem resposta com ticket", () =>
+        {
+            try
+            {
+                LicenseService.ValidatorOverride = (code, machineId) => Task.FromResult<OnlineLicenseResult?>(
+                    new OnlineLicenseResult(false, "offline_unreachable", null, null, DateTime.UtcNow,
+                        "ticket-ficticio", LicenseValidationOutcome.Unreachable));
+
+                var result = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+                Assert.True(result is not null, "resposta esperada");
+                Assert.Equal(LicenseValidationOutcome.Unreachable, result!.Outcome);
+                Assert.Equal("ticket-ficticio", result.TicketText);
+                Assert.True(LicenseRules.ReasonMessage(result.Reason).Contains("Sem conexão"));
+            }
+            finally { LicenseService.ValidatorOverride = null; }
+        });
+
+        r.Test("Licença (fluxo): revalidação detects falha após ativação", () =>
+        {
+            try
+            {
+                var respostas = new List<OnlineLicenseResult?>
+                {
+                    new OnlineLicenseResult(true, "", "Cliente", null, DateTime.UtcNow, "ticket-ficticio",
+                        LicenseValidationOutcome.Ok),
+                    new OnlineLicenseResult(false, "server_unavailable", null, null, DateTime.UtcNow, "",
+                        LicenseValidationOutcome.ServerError)
+                };
+                int indice = 0;
+                LicenseService.ValidatorOverride = (code, machineId) =>
+                    Task.FromResult(respostas[Math.Min(indice++, respostas.Count - 1)]);
+
+                var ativacao = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+                var revalidacao = LicenseService.ValidateAsync("chave-teste", "PX-TESTE").GetAwaiter().GetResult();
+
+                Assert.Equal(LicenseValidationOutcome.Ok, ativacao!.Outcome);
+                Assert.Equal(LicenseValidationOutcome.ServerError, revalidacao!.Outcome);
+            }
+            finally { LicenseService.ValidatorOverride = null; }
+        });
+
         return r.Finish();
     }
 }

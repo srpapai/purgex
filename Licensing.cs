@@ -106,12 +106,7 @@ public static class Licensing
     /// <summary>Código salvo, para a checagem online usar exatamente o que está ativo no PC.</summary>
     public static string? SavedCode()
     {
-        try
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(LicenseFile));
-            return doc.RootElement.TryGetProperty("Code", out var c) ? c.GetString() : null;
-        }
-        catch { return null; }
+        return LicenseStorage.ReadCode(LicenseFile);
     }
 
     /// <summary>Verifica a chave salva. Nunca confia no conteúdo do arquivo: a assinatura é conferida sempre.</summary>
@@ -123,8 +118,7 @@ public static class Licensing
         {
             if (File.Exists(LicenseFile))
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(LicenseFile));
-                string code = doc.RootElement.TryGetProperty("Code", out var c) ? c.GetString() ?? "" : "";
+                string code = SavedCode() ?? "";
                 var info = Verify(code, id);
                 if (info == null)
                     return new LicenseStatus(false, id, "Chave inválida ou emitida para outro computador.", null, null);
@@ -247,7 +241,7 @@ public static class Licensing
         try
         {
             Directory.CreateDirectory(DataFolder);
-            CoreLogic.AtomicWriteAllText(LicenseFile, JsonSerializer.Serialize(new { Code = code.Trim() }));
+            LicenseStorage.Save(LicenseFile, code.Trim());
             message = LicenseRules.ActivatedMessage(info.Name, info.ExpiresUtc, now);
             return true;
         }
