@@ -16,6 +16,15 @@ const pixText = document.getElementById('pixText');
 const pixStatus = document.getElementById('pixStatus');
 const copyTrackBtn = document.getElementById('copyTrackBtn');
 
+// Mascote byte: o elemento vem do HTML e o componente vem de CDN. Se o CDN
+// falhar, ele não registra e setAttribute nele é inofensivo — a loja segue funcionando.
+const lojaMascot = document.getElementById('lojaMascot');
+function setMascotState(state) {
+  if (lojaMascot && typeof lojaMascot.setAttribute === 'function') {
+    lojaMascot.setAttribute('state', state);
+  }
+}
+
 let requestId = null;
 let requestMachineId = null;
 let reference = null;
@@ -41,6 +50,7 @@ function syncTrackingUrl() {
 
 function openTracking() {
   reference = trackingRef;
+  setMascotState('idle');
   syncTrackingUrl();
   planCard.hidden = true;
   formCard.hidden = true;
@@ -86,15 +96,16 @@ function setupTurnstile() {
   script.defer = true;
   const falhaVerificacao = () => {
     setStatus(formStatus, 'Não foi possível carregar a verificação de segurança. Recarregue a página.', 'error');
+    setMascotState('attention');
   };
   script.onload = () => {
     if (!window.turnstile) { falhaVerificacao(); return; }
     turnstileWidgetId = window.turnstile.render(widget, {
       sitekey: turnstileSiteKey,
       theme: 'dark',
-      callback: () => { turnstileReady = true; updatePayButton(); },
-      'expired-callback': () => { turnstileReady = false; updatePayButton(); },
-      'error-callback': () => { turnstileReady = false; updatePayButton(); },
+      callback: () => { turnstileReady = true; setMascotState('idle'); updatePayButton(); },
+      'expired-callback': () => { turnstileReady = false; setMascotState('attention'); updatePayButton(); },
+      'error-callback': () => { turnstileReady = false; setMascotState('attention'); updatePayButton(); },
     });
   };
   script.onerror = falhaVerificacao;
@@ -173,6 +184,7 @@ function skeletonPlans() {
 
 async function loadPlans() {
   skeletonPlans();
+  setMascotState('idle');
   try {
     const data = await call({ action: 'planos' });
     planList.replaceChildren();
@@ -208,6 +220,7 @@ async function loadPlans() {
     });
     planList.replaceChildren(message);
     plansReady = false;
+    setMascotState('attention');
     updatePayButton();
   }
 }
@@ -247,17 +260,24 @@ function watchOrder() {
       const kind = data.status === 'EMAIL_SENT' ? 'ok'
         : ['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status) ? 'error' : '';
       setStatus(pixStatus, statusText[data.status] || 'Atualizando…', kind);
+      // O mascote só muda em desfechos: concluído com sucesso ou falha.
+      if (data.status === 'EMAIL_SENT') setMascotState('done');
+      else if (['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status)) setMascotState('attention');
       falhas = 0;
       if (done) clearInterval(pollTimer);
     } catch (error) {
       if (error?.reason === 'not_found') {
         clearInterval(pollTimer);
         setStatus(pixStatus, describe(error), 'error');
+        setMascotState('attention');
         return;
       }
       // Falha de rede não muda o estado: avisa depois de algumas tentativas e segue tentando.
       falhas += 1;
-      if (falhas >= 3) setStatus(pixStatus, 'Sem conexão. Tentando novamente…');
+      if (falhas >= 3) {
+        setStatus(pixStatus, 'Sem conexão. Tentando novamente…');
+        setMascotState('attention');
+      }
     }
   };
   // Intervalo primeiro: se a checagem imediata encerrar, não recria o timer.
@@ -270,15 +290,18 @@ form.addEventListener('submit', async (event) => {
   const plan = document.querySelector('input[name="plan"]:checked')?.value;
   if (!plan) {
     setStatus(formStatus, 'Escolha um dos prazos acima.', 'error');
+    setMascotState('attention');
     return;
   }
 
   if (turnstileSiteKey && !turnstileToken()) {
     setStatus(formStatus, 'Confirme o desafio de segurança antes de continuar.', 'error');
+    setMascotState('attention');
     return;
   }
   submitting = true;
   updatePayButton();
+  setMascotState('working');
   setStatus(formStatus, 'Gerando cobrança…');
   const machineId = document.getElementById('machineInput').value.trim();
   // O requestId só é reaproveitado para a MESMA máquina: trocar o ID não pode
@@ -297,6 +320,7 @@ form.addEventListener('submit', async (event) => {
     } catch {
       requestId = crypto.randomUUID();
       setStatus(formStatus, 'Não foi possível guardar o código desta cobrança nesta aba; se recarregar, outra pode ser criada.', 'error');
+      setMascotState('attention');
     }
     requestMachineId = machineId;
   }
@@ -313,6 +337,7 @@ form.addEventListener('submit', async (event) => {
       turnstileToken: turnstileToken(),
     });
 
+    setMascotState('done');
     reference = data.reference;
     syncTrackingUrl();
     qrImg.src = data.qrPngUrl || '';
@@ -327,6 +352,7 @@ form.addEventListener('submit', async (event) => {
     watchOrder();
   } catch (error) {
     setStatus(formStatus, describe(error), 'error');
+    setMascotState('attention');
     submitting = false;
     resetTurnstile();
     updatePayButton();
@@ -344,6 +370,8 @@ document.getElementById('copyPixBtn').addEventListener('click', async () => {
 });
 
 copyTrackBtn.addEventListener('click', copyTrackingLink);
+// Enquanto o cliente preenche, o mascote volta para idle (inclusive após um erro).
+form.addEventListener('input', () => setMascotState('idle'));
 setupTurnstile();
 if (trackingRef) openTracking();
 loadPlans();

@@ -116,6 +116,10 @@
                         </Canvas>
                     </Canvas>
                 </Viewbox>
+                <!-- Byte (estilo alternativo): PNGs rasterizados dos SVGs do agent-avatar (MIT). -->
+                <Image x:Name="ByteAvatar" Width="62" Height="62" Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <Image x:Name="KratsImage" Width="110" Height="110" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <Image Source="Assets/logo.png" x:Name="LogoImage" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <TextBlock x:Name="Avatar" Text="" FontSize="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2" Visibility="Collapsed"/>
@@ -204,6 +208,7 @@
                     <Button AutomationProperties.Name="Limpar RAM" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="10" Click="BtnCleanRam_Click"/>
                     <Button AutomationProperties.Name="Aplicar ação sugerida" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Aplicar" FontSize="10" Click="BtnApply_Click"/>
                     <Button AutomationProperties.Name="Alterar avatar" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Avatar" FontSize="10" Click="BtnAvatar_Click"/>
+                    <Button AutomationProperties.Name="Alternar aparência do mascote" ToolTip="Alternar entre a esfera de partículas e o Byte" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="TROCAR LOOK" FontSize="10" Click="BtnMascotStyle_Click"/>
                     <Button AutomationProperties.Name="Alterar cor" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Cor" FontSize="10" Click="BtnColor_Click"/>
                     <Button AutomationProperties.Name="Alterar tamanho" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Tamanho" FontSize="10" Click="BtnScale_Click"/>
                     <Button AutomationProperties.Name="Alterar opacidade" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Opacidade" FontSize="10" Click="BtnOpacity_Click"/>

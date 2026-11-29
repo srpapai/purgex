@@ -190,6 +190,8 @@ public sealed class AppSettings
     public string MascotCorner { get; set; } = "BR"; // TL, TR, BL, BR
     public double MascotAnimSpeed { get; set; } = 1.0;
     public string MascotMood { get; set; } = "good"; // good (claro) | evil (escuro)
+    /// <summary>Aparência do mascote: "particles" (esfera padrão) ou "byte" (PNG do agente-avatar).</summary>
+    public string MascotStyle { get; set; } = "particles";
     public bool MascotVoiceEnabled { get; set; }
     public bool MascotSilentMode { get; set; }
     public bool MascotReminderEnabled { get; set; } = true;

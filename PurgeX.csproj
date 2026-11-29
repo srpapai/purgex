@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>PurgeX</AssemblyName>
     <Product>PURGEX</Product>
-    <Version>0.73.135</Version>
+    <Version>0.73.136</Version>
     <!-- Sempre otimizado: o PURGEX BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -32,6 +32,8 @@
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo-badge.png" />
     <Resource Include="Assets\logo-dark.png" />
+    <!-- Byte (agent-avatar, MIT): PNGs rasterizados dos SVGs em Assets/; WPF Image não renderiza SVG. -->
+    <Resource Include="Assets\byte-*.png" />
     <Content Include="Assets\mascot-sprite-sheet.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

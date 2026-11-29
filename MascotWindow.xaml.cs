@@ -216,6 +216,7 @@ public partial class MascotWindow : Window
             ApplyPersonalization();
             ApplyMood(); // tema inicial (claro/escuro) já aplicado ao abrir
             ApplyLayout();
+            ApplyMascotStyle(); // estilo salvo: particles (padrão) ou byte
             SetMascotVisualState("idle");
             TryLoadMascotSpriteSheet();
             // Saudação inicial
@@ -828,6 +829,8 @@ public partial class MascotWindow : Window
                 if (ParticleSphere != null && (_mascotVisualState == "idle" || _mascotVisualState == "scanning"))
                     ParticleSphere.Opacity = 0.3;
             }
+            // Skins sequenciadas não podem aparecer por cima do byte.
+            if (ByteStyleActive) ApplyByteVisibility();
         }
         catch { }
     }
@@ -1479,12 +1482,122 @@ public partial class MascotWindow : Window
     private Storyboard? _eyeBlinkStoryboard;
     private Storyboard? _sparkleStoryboard;
 
+    // ===== Estilo alternativo "byte" (PNG do agent-avatar, MIT) =====
+    // O byte tem animação própria: nunca recebe os storyboards do campo de partículas.
+    private string _byteImageFile = "";
+    private DispatcherTimer? _byteReturnTimer;
+
+    private bool ByteStyleActive => string.Equals(Settings?.MascotStyle, "byte", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Aplica o estilo salvo (partículas ou byte) sem recriar a janela.</summary>
+    private void ApplyMascotStyle()
+    {
+        try
+        {
+            if (ByteStyleActive)
+            {
+                ApplyByteVisibility();
+                UpdateByteAvatarSource(_mascotVisualState);
+            }
+            else
+            {
+                _byteReturnTimer?.Stop();
+                _byteReturnTimer = null;
+                _byteImageFile = "";
+                if (ByteAvatar != null) ByteAvatar.Visibility = Visibility.Collapsed;
+                if (ParticleSphere != null) ParticleSphere.Visibility = Visibility.Visible;
+                // Força o storyboard do estado atual a voltar a rodar na esfera.
+                _mascotStateStoryboard = null;
+                SetMascotVisualState(_mascotVisualState);
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>Esconde a esfera/vetor antigo e mostra o byte no mesmo Grid do avatar.</summary>
+    private void ApplyByteVisibility()
+    {
+        try
+        {
+            if (ByteAvatar != null) ByteAvatar.Visibility = Visibility.Visible;
+            if (ParticleSphere != null) ParticleSphere.Visibility = Visibility.Collapsed;
+            if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+            if (KratsImage != null) KratsImage.Visibility = Visibility.Collapsed;
+            if (LogoImage != null) LogoImage.Visibility = Visibility.Collapsed;
+        }
+        catch { }
+    }
+
+    /// <summary>Troca o sprite do byte conforme o estado visual (SVG rasterizado para PNG).</summary>
+    private void UpdateByteAvatarSource(string state)
+    {
+        if (ByteAvatar == null) return;
+        string file = state switch
+        {
+            "scanning" or "purging" or "working" => "byte-working.png",
+            "attention" or "alert" => "byte-attention.png",
+            "done" => "byte-done.png",
+            _ => "byte-idle.png"
+        };
+        if (_byteImageFile == file) return;
+        _byteImageFile = file;
+        try
+        {
+            ByteAvatar.Source = new BitmapImage(new Uri("pack://application:,,,/Assets/" + file));
+        }
+        catch { _byteImageFile = ""; }
+    }
+
+    /// <summary>No byte, alerta e "done" voltam ao estado anterior como no estilo partículas.</summary>
+    private void ScheduleByteStateReturn(string state, int milliseconds)
+    {
+        _byteReturnTimer?.Stop();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(milliseconds) };
+        _byteReturnTimer = timer;
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (ByteStyleActive && (_mascotVisualState == "alert" || _mascotVisualState == "done")
+                && !_sleeping)
+                SetMascotVisualState(state);
+        };
+        timer.Start();
+    }
+
+    private void BtnMascotStyle_Click(object sender, RoutedEventArgs e)
+    {
+        if (Settings == null) return;
+        Settings.MascotStyle = ByteStyleActive ? "particles" : "byte";
+        Settings.Save();
+        ApplyMascotStyle();
+        Message.Text = ByteStyleActive ? "Look: Byte ativado." : "Look: esfera de partículas ativada.";
+    }
+
     public void SetMascotVisualState(string state)
     {
         if (string.IsNullOrWhiteSpace(state)) state = "idle";
         state = state.ToLowerInvariant();
-        if (state == _mascotVisualState && _mascotStateStoryboard != null) return;
         string previousState = _mascotVisualState;
+
+        // Estilo byte: animação própria, sem storyboards de partículas.
+        if (ByteStyleActive)
+        {
+            _mascotStateStoryboard?.Stop();
+            _mascotStateStoryboard = null;
+            _mascotVisualState = state;
+            ApplyByteVisibility();
+            UpdateByteAvatarSource(state);
+            if (state == "alert" || state == "done")
+            {
+                string back = state == "alert"
+                    ? (previousState == "alert" ? "idle" : previousState)
+                    : "idle";
+                ScheduleByteStateReturn(back, state == "alert" ? 1200 : 900);
+            }
+            return;
+        }
+
+        if (state == _mascotVisualState && _mascotStateStoryboard != null) return;
         _mascotVisualState = state;
         _mascotStateStoryboard?.Stop();
         _mascotStateStoryboard = null;
@@ -1837,6 +1950,7 @@ public partial class MascotWindow : Window
         try { _eyeBlinkStoryboard?.Stop(); _eyeBlinkStoryboard = null; } catch { }
         try { _animTimer.Stop(); } catch { }
         try { _mascotStateStoryboard?.Stop(); } catch { }
+        try { _byteReturnTimer?.Stop(); } catch { }
     }
 
     private void ResumeMascotTimers()
