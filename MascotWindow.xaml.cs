@@ -753,6 +753,7 @@ public partial class MascotWindow : Window
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
                 if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+                if (ParticleSphere != null) ParticleSphere.Opacity = 0;
             }
             else if (_spriteFrames.Count > 0)
             {
@@ -761,6 +762,7 @@ public partial class MascotWindow : Window
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
                 if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+                if (ParticleSphere != null) ParticleSphere.Opacity = 0;
             }
             else
             {
@@ -768,7 +770,10 @@ public partial class MascotWindow : Window
                 KratsImage.Visibility = Visibility.Collapsed;
                 LogoImage.Visibility = Visibility.Collapsed;
                 Avatar.Visibility = Visibility.Collapsed;
-                if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Visible;
+                // O avatar vetorial antigo dá lugar à esfera de partículas.
+                if (PixelAvatar != null) PixelAvatar.Visibility = Visibility.Collapsed;
+                if (ParticleSphere != null && (_mascotVisualState == "idle" || _mascotVisualState == "scanning"))
+                    ParticleSphere.Opacity = 0.3;
             }
         }
         catch { }
@@ -1248,6 +1253,7 @@ public partial class MascotWindow : Window
         if (HairSway != null) { HairSway.X = 0; HairSway.Y = 0; }
         if (VisorScan != null) { VisorScan.Opacity = 0; Canvas.SetLeft(VisorScan, 48); }
         if (MascotParticles != null) MascotParticles.Opacity = 0;
+        if (ParticleSphere != null) ParticleSphere.Opacity = 0;
 
         var sb = new Storyboard();
         switch (state)
@@ -1275,6 +1281,16 @@ public partial class MascotWindow : Window
                     Storyboard.SetTarget(sway, HairSway);
                     Storyboard.SetTargetProperty(sway, new PropertyPath(TranslateTransform.XProperty));
                     sb.Children.Add(sway);
+                }
+                // Mantém a esfera presente durante a varredura.
+                if (ParticleSphere != null)
+                {
+                    ParticleSphere.Opacity = 0.3;
+                    var glow = new DoubleAnimation(0.28, 0.45, TimeSpan.FromSeconds(2.0))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(glow, ParticleSphere);
+                    Storyboard.SetTargetProperty(glow, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(glow);
                 }
                 break;
             case "purging":
@@ -1308,6 +1324,69 @@ public partial class MascotWindow : Window
                         sb.Children.Add(dy);
                     }
                 }
+                // Nova esfera de partículas: acende e explode para fora em pulso contínuo.
+                if (ParticleSphere != null)
+                {
+                    var appear = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.25));
+                    Storyboard.SetTarget(appear, ParticleSphere);
+                    Storyboard.SetTargetProperty(appear, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(appear);
+
+                    string[] names = { "SP1", "SP2", "SP3", "SP4", "SP5", "SP6", "SP7", "SP8", "SP9", "SP10",
+                                       "SP11", "SP12", "SP13", "SP14", "SP15", "SP16", "SP17", "SP18", "SP19", "SP20" };
+                    double[] baseX = { 90, 92, 83, 79, 69, 59, 47, 41, 28, 27, 27, 25, 34, 36, 48, 58, 69, 76, 87, 90 };
+                    double[] baseY = { 58, 69, 76, 87, 90, 91, 91, 83, 79, 68, 59, 48, 40, 28, 27, 26, 25, 34, 36, 48 };
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        var el = ParticleSphere.FindName(names[i]) as Ellipse;
+                        if (el == null) continue;
+                        double vx = baseX[i] - 60;
+                        double vy = baseY[i] - 60;
+                        double len = Math.Sqrt(vx * vx + vy * vy);
+                        if (len < 0.01) continue;
+                        double pushX = vx / len * 14.0;
+                        double pushY = vy / len * 14.0;
+                        var dx = new DoubleAnimation(baseX[i], baseX[i] + pushX, TimeSpan.FromSeconds(0.45))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(dx, el);
+                        Storyboard.SetTargetProperty(dx, new PropertyPath(Canvas.LeftProperty));
+                        sb.Children.Add(dx);
+                        var dy = new DoubleAnimation(baseY[i], baseY[i] + pushY, TimeSpan.FromSeconds(0.45))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(dy, el);
+                        Storyboard.SetTargetProperty(dy, new PropertyPath(Canvas.TopProperty));
+                        sb.Children.Add(dy);
+                    }
+
+                    if (OrbitRotate1 != null)
+                    {
+                        var spin1 = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(6)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spin1, OrbitRotate1);
+                        Storyboard.SetTargetProperty(spin1, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spin1);
+                    }
+                    if (OrbitRotate2 != null)
+                    {
+                        var spin2 = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(9)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spin2, OrbitRotate2);
+                        Storyboard.SetTargetProperty(spin2, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spin2);
+                    }
+                    foreach (var eyeScale in new[] { EyeScaleL, EyeScaleR })
+                    {
+                        if (eyeScale == null) continue;
+                        var sx = new DoubleAnimation(1, 1.15, TimeSpan.FromSeconds(0.5))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(sx, eyeScale);
+                        Storyboard.SetTargetProperty(sx, new PropertyPath(ScaleTransform.ScaleXProperty));
+                        sb.Children.Add(sx);
+                        var sy = new DoubleAnimation(1, 1.15, TimeSpan.FromSeconds(0.5))
+                        { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                        Storyboard.SetTarget(sy, eyeScale);
+                        Storyboard.SetTargetProperty(sy, new PropertyPath(ScaleTransform.ScaleYProperty));
+                        sb.Children.Add(sy);
+                    }
+                }
                 if (VisorScan != null)
                 {
                     VisorScan.Opacity = 1;
@@ -1339,6 +1418,14 @@ public partial class MascotWindow : Window
                     Storyboard.SetTargetProperty(fade, new PropertyPath(UIElement.OpacityProperty));
                     sb.Children.Add(fade);
                 }
+                if (ParticleSphere != null)
+                {
+                    var sphereFade = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.6))
+                    { EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(sphereFade, ParticleSphere);
+                    Storyboard.SetTargetProperty(sphereFade, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(sphereFade);
+                }
                 sb.Completed += (_, _) => { if (_mascotVisualState == "done") SetMascotVisualState("idle"); };
                 break;
             default: // idle
@@ -1359,6 +1446,30 @@ public partial class MascotWindow : Window
                     Storyboard.SetTarget(pulse, MascotRadar);
                     Storyboard.SetTargetProperty(pulse, new PropertyPath(UIElement.OpacityProperty));
                     sb.Children.Add(pulse);
+                }
+                // Mascote novo visível ao abrir: brilho suave e órbitas lentas.
+                if (ParticleSphere != null)
+                {
+                    ParticleSphere.Opacity = 0.3;
+                    var glow = new DoubleAnimation(0.25, 0.4, TimeSpan.FromSeconds(2.8))
+                    { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+                    Storyboard.SetTarget(glow, ParticleSphere);
+                    Storyboard.SetTargetProperty(glow, new PropertyPath(UIElement.OpacityProperty));
+                    sb.Children.Add(glow);
+                    if (OrbitRotate1 != null)
+                    {
+                        var spin1 = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(12)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spin1, OrbitRotate1);
+                        Storyboard.SetTargetProperty(spin1, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spin1);
+                    }
+                    if (OrbitRotate2 != null)
+                    {
+                        var spin2 = new DoubleAnimation(0, 360, TimeSpan.FromSeconds(18)) { RepeatBehavior = RepeatBehavior.Forever };
+                        Storyboard.SetTarget(spin2, OrbitRotate2);
+                        Storyboard.SetTargetProperty(spin2, new PropertyPath(RotateTransform.AngleProperty));
+                        sb.Children.Add(spin2);
+                    }
                 }
                 break;
         }
