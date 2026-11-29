@@ -145,7 +145,7 @@ public sealed class FrameMonitor : IDisposable
         {
             try { thread.Join(1000); } catch { }
         }
-        _session?.Dispose();
+        try { _session?.Dispose(); } catch { }
         _session = null;
     }
 

@@ -2,7 +2,8 @@ param(
     [string]$MachineId = "",
     [string]$Name = "Srpapai",
     [int]$Days = 0,
-    [switch]$Install
+    [switch]$Install,
+    [switch]$Force
 )
 
 # Gera uma chave de ativação assinada para um ID de máquina.
@@ -38,10 +39,17 @@ if ($Install) {
     $licensePath = Join-Path $target "license.json"
 
     if (Test-Path -LiteralPath $licensePath) {
-        $answer = (Read-Host "license.json ja existe. Fazer backup e sobrescrever? (S/N)").Trim()
-        if ($answer -notmatch '^(s|sim)$') {
-            Write-Host "Operacao cancelada. license.json nao foi alterado."
-            return
+        if (-not $Force) {
+            if ([Environment]::UserInteractive) {
+                $answer = (Read-Host "license.json ja existe. Fazer backup e sobrescrever? (S/N)").Trim()
+                if ($answer -notmatch '^(s|sim)$') {
+                    Write-Host "Operacao cancelada. license.json nao foi alterado."
+                    return
+                }
+            } else {
+                Write-Host "license.json ja existe. Use -Force para sobrescrever em modo nao-interativo."
+                return
+            }
         }
         $stamp = [DateTime]::Now.ToString("yyyyMMdd-HHmmss")
         $backupPath = "$licensePath.bak-$stamp"
