@@ -1383,6 +1383,10 @@ public partial class MascotWindow : Window
 
     private void TryLoadMascotSpriteSheet()
     {
+        // Sprite antigo desativado: o avatar vetorial animado é a identidade atual do PurgeX.
+        // (radar, cabelo, partículas e pulso — sempre nítido, sem fundo quadriculado)
+        return;
+#pragma warning disable CS0162
         try
         {
             string path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "mascot-sprite-sheet.png");
