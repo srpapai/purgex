@@ -37,6 +37,8 @@
                         <TextBlock Grid.Column="1" Text="LEITURA" Style="{StaticResource Label}" Margin="0,0,12,0"/>
                         <TextBlock Grid.Column="2" Text="DETALHE / MOTIVO" Style="{StaticResource Label}" Margin="0"/>
                     </Grid>
+                    <TextBlock x:Name="NoDiagText" Text="Nenhum diagnóstico disponível no momento. Clique em Atualizar." Visibility="Collapsed"
+                               Foreground="{DynamicResource Muted}" FontSize="12" Margin="12,10" TextWrapping="Wrap"/>
                     <ItemsControl x:Name="DiagList" Margin="8,0,8,0" auto:AutomationProperties.Name="Lista de diagnóstico">
                         <ItemsControl.ItemTemplate>
                         <DataTemplate>

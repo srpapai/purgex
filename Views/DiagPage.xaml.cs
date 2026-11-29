@@ -39,12 +39,13 @@ public partial class DiagPage : UserControl
 
         _loading = true;
         BtnDiagRefresh.IsEnabled = false;
-        DiagSub.Text = "Verificando…";
+        DiagSub.Text = "Verificando o que este PC consegue ler…";
         try
         {
             var items = await Task.Run(() => CollectDiagnostics(Monitor));
             DiagList.ItemsSource = items;
-            DiagSub.Text = $"{items.Count} verificações \u00B7 {DateTime.Now:HH:mm:ss}";
+            NoDiagText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            DiagSub.Text = items.Count == 0 ? "Nenhuma verificação disponível." : $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
 
             bool hasIssue = items.Any(i =>
                 i.Value.Contains("indisponível", StringComparison.OrdinalIgnoreCase) ||

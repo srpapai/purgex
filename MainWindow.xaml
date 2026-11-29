@@ -440,8 +440,11 @@
             <Border x:Name="SearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#88000000" Panel.ZIndex="200" MouseDown="SearchOverlay_MouseDown">
                 <Border Width="640" MaxHeight="420" VerticalAlignment="Top" Margin="0,80,0,0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="12">
                     <StackPanel>
-                        <TextBox x:Name="SearchBox" Padding="10,8" FontSize="14" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"/>
-                        <TextBlock Text="Ctrl+K para abrir Â· Enter para ir Â· Esc para fechar" Foreground="{DynamicResource Faint}" FontSize="11" Margin="2,6,0,8"/>
+                        <TextBox x:Name="SearchBox" Padding="10,8" FontSize="14" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"
+                                 auto:AutomationProperties.Name="Buscar página ou ação"/>
+                        <TextBlock Text="Ctrl+K para abrir · Enter para ir · Esc para fechar" Foreground="{DynamicResource Faint}" FontSize="11" Margin="2,6,0,8"/>
+                        <TextBlock x:Name="SearchNoResults" Text="Nenhuma página ou ação encontrada." Visibility="Collapsed"
+                                   Foreground="{DynamicResource Muted}" FontSize="12" Margin="4,8,4,4"/>
                         <ListBox x:Name="SearchResults" MaxHeight="300" MouseDoubleClick="SearchResults_MouseDoubleClick" KeyDown="SearchResults_KeyDown">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>

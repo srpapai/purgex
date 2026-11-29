@@ -14,7 +14,12 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sensores" Style="{StaticResource H1}"/>
                 <TextBlock Text="Veja temperaturas, uso e leituras do seu PC em tempo real" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-                <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                    <DockPanel>
+                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
+                    </DockPanel>
+                </Border>
             </StackPanel>
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <TextBox x:Name="SensorSearch" Width="260"
@@ -52,7 +57,7 @@
                     <DataGridTextColumn Header="MÁX." Binding="{Binding Max}" Width="120" ElementStyle="{StaticResource MutedMonoCell}"/>
                 </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock x:Name="NoSensorsText" Text="Nenhum sensor encontrado para esse filtro." Visibility="Collapsed"
+                <TextBlock x:Name="NoSensorsText" Text="Nenhum sensor encontrado para este filtro. Limpe a busca ou escolha outra categoria." Visibility="Collapsed"
                            Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="14,10"/>
             </Grid>
         </Border>

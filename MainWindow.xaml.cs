@@ -1274,6 +1274,8 @@ private void BtnMascot_Click(object sender, RoutedEventArgs e)
             items.AddRange(_tweakSearchCommands.Where(c => c.Title.Contains(query, StringComparison.OrdinalIgnoreCase)));
         }
         SearchResults.ItemsSource = items;
+        SearchNoResults.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SearchResults.Visibility = items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (items.Count > 0) SearchResults.SelectedIndex = 0;
     }
 
