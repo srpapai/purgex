@@ -104,18 +104,19 @@ public partial class MakerPortsPage : UserControl
     private async void BtnComDb_Click(object sender, RoutedEventArgs e)
     {
         if (!RequireAdmin()) return;
-        var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
-        var freed = reserved.Except(inUse).ToList();
-        if (freed.Count == 0) { UsbResult.Text = "Nenhum número COM preso: todos os reservados estão em uso."; return; }
-        var r = ThemedDialog.Show($"Liberar {freed.Count} números COM presos por dispositivos que não estão conectados?\n\n" +
-                                $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}\n" +
-                                $"Mantidos (em uso): {(inUse.Count > 0 ? string.Join(", ", inUse.Select(n => $"COM{n}")) : "nenhum")}\n\n" +
-                                "A próxima placa plugada vai receber um número baixo (COM3, COM4…). " +
-                                "O valor atual fica guardado para \"Desfazer liberação\".",
-                                "PURGEX MAKER", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (r != MessageBoxResult.Yes) return;
+        if (BtnComDb != null) BtnComDb.IsEnabled = false;
         try
         {
+            var (reserved, inUse) = await Task.Run(UsbCleaner.ComStatus);
+            var freed = reserved.Except(inUse).ToList();
+            if (freed.Count == 0) { UsbResult.Text = "Nenhum número COM preso: todos os reservados estão em uso."; return; }
+            var r = ThemedDialog.Show($"Liberar {freed.Count} números COM presos por dispositivos que não estão conectados?\n\n" +
+                                    $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}\n" +
+                                    $"Mantidos (em uso): {(inUse.Count > 0 ? string.Join(", ", inUse.Select(n => $"COM{n}")) : "nenhum")}\n\n" +
+                                    "A próxima placa plugada vai receber um número baixo (COM3, COM4…). " +
+                                    "O valor atual fica guardado para \"Desfazer liberação\".",
+                                    "PURGEX MAKER", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) return;
             var old = await Task.Run(UsbCleaner.RebuildComDb);
             Settings.ComDbBackup ??= old; // guarda o original da primeira vez
             Settings.Save();
@@ -124,6 +125,7 @@ public partial class MakerPortsPage : UserControl
             UsbResult.Text = $"Liberados: {string.Join(", ", freed.Select(n => $"COM{n}"))}. Plugue a placa de novo para ela pegar um número baixo.";
         }
         catch (Exception ex) { UsbResult.Text = "Não foi possível liberar os números COM. (" + ex.Message + ")"; }
+        finally { if (BtnComDb != null) BtnComDb.IsEnabled = true; }
         ScanUsb();
     }
 
