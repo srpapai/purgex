@@ -41,6 +41,9 @@ public static class Optimizer
         "SystemSettings", "smartscreen", "MemCompression", "Secure System", "WUDFHost", "dasHost", "nvcontainer", "NVDisplay.Container",
         "atiesrxx", "atieclxx", "amdfendrsr", "RadeonSoftware", "igfxEM", "PawnIO", "PurgeX", "cmd", "powershell", "WindowsTerminal",
         "OpenConsole", "devenv", "Code", "dotnet",
+        // Jogos e launchers nunca entram na lista de "programas para fechar".
+        "Fortnite", "FortniteClient-Win64-Shipping", "EpicGames", "EpicGamesLauncher",
+        "Steam", "steamwebhelper", "GameBar", "XboxGameBar",
     };
 
     /// <summary>Processos de segundo plano seguros de fechar durante o jogo (pré-marcados).</summary>
@@ -111,18 +114,34 @@ public static class Optimizer
     {
         var closed = new List<string>();
         var notClosed = new List<string>();
+
+        // Processo em primeiro plano (jogo na tela) nunca é fechado, nem mesmo por engano.
+        uint foregroundPid = 0;
+        try
+        {
+            var hwnd = GetForegroundWindow();
+            if (hwnd != IntPtr.Zero) GetWindowThreadProcessId(hwnd, out foregroundPid);
+        }
+        catch { }
+
         foreach (var app in apps)
         {
             var procs = Process.GetProcessesByName(app.ProcessName);
+            bool signaled = false;
             foreach (var p in procs)
             {
                 try
                 {
-                    if (SafeWindow(p) != IntPtr.Zero) p.CloseMainWindow();
-                    else if (app.Suggested) p.Kill();
+                    // Defesa em profundidade: nomes protegidos e o app em primeiro plano ficam de fora.
+                    if (Protected.Contains(p.ProcessName)) continue;
+                    if (foregroundPid != 0 && (uint)p.Id == foregroundPid) continue;
+                    if (SafeWindow(p) != IntPtr.Zero) { p.CloseMainWindow(); signaled = true; }
+                    else if (app.Suggested) { p.Kill(); signaled = true; }
                 }
                 catch { }
             }
+            if (!signaled) continue; // não esperar nem relatar como "não fechou" o que foi ignorado de propósito
+
             // Dá até 4 s para fecharem sozinhos.
             var sw = Stopwatch.StartNew();
             while (sw.Elapsed.TotalSeconds < 4 && Process.GetProcessesByName(app.ProcessName).Length > 0) Thread.Sleep(200);
@@ -199,6 +218,8 @@ public static class Optimizer
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct TOKEN_PRIVILEGES { public uint PrivilegeCount; public long Luid; public uint Attributes; }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
     [DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr hProcess);
     [DllImport("ntdll.dll")] private static extern int NtSetSystemInformation(int infoClass, ref int info, int length);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);

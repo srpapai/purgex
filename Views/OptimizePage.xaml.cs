@@ -751,15 +751,33 @@ public partial class OptimizePage : UserControl
     {
         // Mantém só os ajustes voltados a jogos: hibernação e CompactOS ficam no "Máximo desempenho".
         var tweaks = GameTweaks.Where(t => CoreLogic.IsGameSafeTweak(t.Id)).ToList();
-        if (!ConfirmImpact("Otimizar para jogos", tweaks,
-                           "Também limpa a memória e fecha os programas marcados. Não mexe em hibernação nem CompactOS.")) return;
+        var toClose = _apps.Where(a => a.Selected).ToList();
+
+        // A confirmação mostra exatamente quais programas serão fechados — inclusive os
+        // marcados que estão escondidos pelo filtro, pois eles também entram em toClose.
+        string query = TweakSearch?.Text ?? "";
+        bool appsAllowed = _tweakCategory == "Todas" || _tweakCategory == "Programas";
+        bool hiddenSelected = toClose.Any(a => !appsAllowed
+            || !CoreLogic.TweakMatchesSearch(query, a.Title, a.Detail, a.ProcessName));
+        string names = string.Join(", ", toClose.Take(10).Select(a => a.Title))
+            + (toClose.Count > 10 ? "..." : "");
+        string note = "Também limpa a memória e fecha os programas marcados. Não mexe em hibernação nem CompactOS.\n"
+            + (toClose.Count == 0 ? "Nenhum programa marcado para fechar."
+                                  : $"Programas marcados para fechar ({toClose.Count}): {names}")
+            + (hiddenSelected ? "\nAlguns itens marcados estão ocultos pelo filtro e também serão fechados." : "");
+        if (!ConfirmImpact("Otimizar para jogos", tweaks, note)) return;
+
         BtnGameOpt.IsEnabled = false;
         BtnGameOpt.Content = "OTIMIZANDO…";
         GameOptStatus.Text = "";
         try
         {
             var failed = ApplyPreset(tweaks, "Otimizar para jogos");
-            var toClose = _apps.Where(a => a.Selected).ToList();
+            if (toClose.Count == 0)
+            {
+                GameOptStatus.Text = "Nenhum programa marcado para fechar.";
+                return; // o finally reabilita o botão; não chama CloseApps nem mexe na memória
+            }
             var closed = await Task.Run(() => Optimizer.CloseApps(toClose));
             var mem = await Task.Run(Optimizer.CleanMemory);
             GameOptStatus.Text = $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB \u00B7 " +

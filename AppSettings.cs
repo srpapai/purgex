@@ -293,6 +293,11 @@ public sealed class AppSettings
         s.AlertHistory ??= new();
         s.GameProfiles ??= new();
         s.CustomGames ??= new();
+
+        // Migração: o mascote padrão passou a ser Byte (agent-avatar).
+        // Só troca o valor antigo "particles"; se o usuário escolheu outro estilo, respeita.
+        if (string.Equals(s.MascotStyle, "particles", StringComparison.OrdinalIgnoreCase))
+            s.MascotStyle = "byte";
     }
 
     private static void QuarantineSettings()
