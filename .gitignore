@@ -18,6 +18,8 @@ PurgeX-dist/
 ui-tests/
 ui-tests-*/
 Previews/
+design/
+Assets/Gemini_Generated_Image_sftbmesftbmesftb.jpg
 
 # Chave PRIVADA de assinatura das licencas (nunca vai no pacote)
 licenca-privada.xml
