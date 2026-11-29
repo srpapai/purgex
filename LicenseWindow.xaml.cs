@@ -82,7 +82,8 @@ public partial class LicenseWindow : Window
         catch (Exception ex)
         {
             Diag("EXCECAO: " + ex.GetType().Name);
-            StatusText.Text = "Não foi possível validar agora. Tente novamente. (" + ex.Message + ")";
+            ErrorLog.Append("ativacao", ex);
+            StatusText.Text = "Não foi possível validar a chave agora. Tente novamente em instantes.";
         }
         finally
         {

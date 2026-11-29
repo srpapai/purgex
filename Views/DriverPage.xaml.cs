@@ -152,7 +152,8 @@ public partial class DriverPage : UserControl
     private async void BtnDrvWuInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || _wu.Count == 0) return;
-        if (ThemedDialog.Show(Owner, $"Instalar {_wu.Count} driver(s) do Windows Update? Pode ser preciso reiniciar.", "PURGEX DRIVER",
+        string nomesWu = string.Join(", ", _wu.Take(10).Select(w => w.Title)) + (_wu.Count > 10 ? ", ..." : "");
+        if (ThemedDialog.Show(Owner, $"Instalar {_wu.Count} driver(s) do Windows Update?{Environment.NewLine}{Environment.NewLine}{nomesWu}{Environment.NewLine}Pode ser preciso reiniciar.", "PURGEX DRIVER",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Busy(true);
         try

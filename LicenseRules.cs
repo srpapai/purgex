@@ -73,6 +73,7 @@ public static class LicenseRules
     }
 
     /// <summary>Intervalo mínimo entre duas contagens de uso na mesma máquina.</summary>
+    // Espelho documental da regra da RPC SQL px_registrar_validacao; a regra real vive lá.
     public static readonly TimeSpan UsageCountInterval = TimeSpan.FromMinutes(15);
 
     /// <summary>Texto amigável para cada motivo de recusa do servidor de licenças.</summary>

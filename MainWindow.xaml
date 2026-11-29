@@ -197,7 +197,7 @@
 
                     <Border x:Name="SidebarLogoArea" DockPanel.Dock="Top" Padding="16,14,16,8">
                         <Image x:Name="SidebarLogoImg" Source="Assets/logo.png" Height="40" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"
-                               RenderTransformOrigin="0.5,0.5" ToolTip="PURGEX">
+                               RenderTransformOrigin="0.5,0.5" ToolTip="PURGEX" auto:AutomationProperties.Name="PURGEX">
                             <Image.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Image.RenderTransform>
                             <Image.Style>
                                 <Style TargetType="Image">

@@ -35,7 +35,21 @@ $code = [Convert]::ToBase64String($bytes) + "." + [Convert]::ToBase64String($sig
 if ($Install) {
     $target = Join-Path $env:APPDATA "PurgeX"
     New-Item -ItemType Directory -Path $target -Force | Out-Null
-    [IO.File]::WriteAllText((Join-Path $target "license.json"), '{"Code":"' + $code + '"}')
+    $licensePath = Join-Path $target "license.json"
+
+    if (Test-Path -LiteralPath $licensePath) {
+        $answer = (Read-Host "license.json ja existe. Fazer backup e sobrescrever? (S/N)").Trim()
+        if ($answer -notmatch '^(s|sim)$') {
+            Write-Host "Operacao cancelada. license.json nao foi alterado."
+            return
+        }
+        $stamp = [DateTime]::Now.ToString("yyyyMMdd-HHmmss")
+        $backupPath = "$licensePath.bak-$stamp"
+        Copy-Item -LiteralPath $licensePath -Destination $backupPath -Force
+        Write-Host "Backup criado em: $backupPath"
+    }
+
+    [IO.File]::WriteAllText($licensePath, '{"Code":"' + $code + '"}')
     Write-Host "Chave instalada neste PC para $MachineId ($Name)."
 } else {
     Write-Host "Chave para $MachineId ($Name):"

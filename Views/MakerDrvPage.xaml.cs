@@ -156,7 +156,11 @@ public partial class MakerDrvPage : UserControl
     private async void BtnMakerRestore_Click(object sender, RoutedEventArgs e)
     {
         if (_makerBusy || !RequireAdmin()) return;
-        var r = ThemedDialog.Show("Devolver ao Windows todos os drivers seriais removidos pelo PURGEX MAKER?", "PURGEX MAKER",
+        var nomesRemovidos = (Settings?.Changes.Where(c => c.UndoKind == "MakerDrivers" && !string.IsNullOrWhiteSpace(c.Name))
+                                               .Select(c => c.Name).Distinct().ToList() ?? new List<string>());
+        string listaRemovidos = string.Join(", ", nomesRemovidos.Take(10)) + (nomesRemovidos.Count > 10 ? ", ..." : "");
+        var r = ThemedDialog.Show("Devolver ao Windows todos os drivers seriais removidos pelo PURGEX MAKER?" +
+                                 (listaRemovidos.Length > 0 ? Environment.NewLine + Environment.NewLine + listaRemovidos : ""), "PURGEX MAKER",
                                 MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         MakerBusy(true, "Restaurando drivers…");

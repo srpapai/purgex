@@ -134,7 +134,17 @@ public sealed class FrameMonitor : IDisposable
 
     public void Dispose()
     {
-        try { _session?.Source.StopProcessing(); } catch { }
+        if (_session != null)
+        {
+            try { _session.Source.AllEvents -= OnEvent; } catch { }
+            try { _session.Source.StopProcessing(); } catch { }
+        }
+        var thread = _thread;
+        _thread = null;
+        if (thread != null && thread != Thread.CurrentThread)
+        {
+            try { thread.Join(1000); } catch { }
+        }
         _session?.Dispose();
         _session = null;
     }

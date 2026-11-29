@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             d:DesignWidth="980" d:DesignHeight="360">
+             d:DesignWidth="980" d:DesignHeight="360" MaxWidth="980">
     <UserControl.Resources>
         <Style x:Key="PeriodPill" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
