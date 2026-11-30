@@ -1445,6 +1445,41 @@ internal static class Program
             Assert.True(LicenseRules.FailOpenOnServerFailure(429, null));
         });
 
+        r.Test("Tweak (regressão): IDs legados viram os canônicos da UI", () =>
+        {
+            Assert.Equal("gamedvr", CoreLogic.CanonicalTweakId("game_dvr_off"));
+            Assert.Equal("mouse", CoreLogic.CanonicalTweakId("mouse_no_accel"));
+        });
+
+        r.Test("Tweak (regressão): IDs canônicos e desconhecidos passam intactos", () =>
+        {
+            Assert.Equal("gamedvr", CoreLogic.CanonicalTweakId("gamedvr"));
+            Assert.Equal("mouse", CoreLogic.CanonicalTweakId("mouse"));
+            Assert.Equal("outro", CoreLogic.CanonicalTweakId("outro"));
+            Assert.Equal("", CoreLogic.CanonicalTweakId(null));
+        });
+
+        r.Test("Tweak (regressão): perfis embutidos não usam mais os IDs duplicados", () =>
+        {
+            var ids = CoreLogic.BeginnerPresetIds
+                .Concat(CoreLogic.OptimizationProfiles.SelectMany(p => p.TweakIds)).ToList();
+            Assert.False(ids.Contains("game_dvr_off", StringComparer.OrdinalIgnoreCase));
+            Assert.False(ids.Contains("mouse_no_accel", StringComparer.OrdinalIgnoreCase));
+            Assert.True(ids.Contains("gamedvr", StringComparer.OrdinalIgnoreCase));
+            Assert.True(ids.Contains("mouse", StringComparer.OrdinalIgnoreCase));
+        });
+
+        r.Test("Tweak (regressão): perfis salvos com IDs legados viram ajuste canônico", () =>
+        {
+            var profile = CoreLogic.GetOptimizationProfile("custom", new[] { "game_dvr_off", "mouse_no_accel", "power" });
+            Assert.True(profile is not null);
+            Assert.Equal("gamedvr", profile!.TweakIds[0]);
+            Assert.Equal("mouse", profile.TweakIds[1]);
+            Assert.Equal("power", profile.TweakIds[2]);
+            Assert.Equal("Desativar Game DVR", CoreLogic.GetTweakTitle("game_dvr_off"));
+            Assert.Equal("Desligar aceleração do mouse", CoreLogic.GetTweakTitle("mouse_no_accel"));
+        });
+
         return r.Finish();
     }
 }

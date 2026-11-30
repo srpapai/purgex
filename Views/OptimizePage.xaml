@@ -199,8 +199,6 @@
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de sistema e segurança"/>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Desempenho visual, serviços em segundo plano e recursos legados. Não mexemos em segurança
@@ -254,9 +252,7 @@
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Accent}"/>
                                 <TextBlock Text="5 ajustes" Foreground="{DynamicResource Faint}" FontSize="10.5"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,150,0"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de privacidade"/>
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,0,0"/>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original

@@ -608,7 +608,7 @@ public static class CoreLogic
     {
         "gamemode", "gamedvr", "windowed", "visualfx", "backgroundapps", "advertising", "tips",
         "keyboard_fast", "transparency_off", "aeropeek_off", "chat_off",
-        "start_recommendations_off", "show_extensions", "fso", "gamebar_overlay_off", "mouse_no_accel"
+        "start_recommendations_off", "show_extensions", "fso", "gamebar_overlay_off", "mouse"
     };
 
     /// <summary>Uma especificação declarativa é segura para o iniciante quando é só HKCU e passa na barreira.</summary>
@@ -640,7 +640,7 @@ public static class CoreLogic
         new("games", "Jogos", "Foco em FPS e latência: modo de jogo, DVR/barra, prioridade multimídia e rede. Sem hibernação/CompactOS.", new[]
         {
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","power_throttling_off","network_throttle_off",
-            "mmcss_games_priority","win32_priority","mouse_no_accel","gamebar_overlay_off","keyboard_fast","sticky_keys_off","toggle_keys_off"
+            "mmcss_games_priority","win32_priority","mouse","gamebar_overlay_off","keyboard_fast","sticky_keys_off","toggle_keys_off"
         }),
         new("editing", "Edição/Criação", "Menos interrupções e mais resposta para editar vídeo, imagem ou áudio. Mantém visual estável.", new[]
         {
@@ -653,16 +653,29 @@ public static class CoreLogic
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","transparency_off","aeropeek_off","animations_off",
             "keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off","widgets_off","copilot_off","recall_off",
             "start_recommendations_off","show_extensions","power_throttling_off","hiberboot_off","win32_priority","network_throttle_off",
-            "mmcss_games_priority","mouse_no_accel","gamebar_overlay_off","sticky_keys_off","toggle_keys_off","wer_off"
+            "mmcss_games_priority","mouse","gamebar_overlay_off","sticky_keys_off","toggle_keys_off","wer_off"
         }),
     };
 
     public static OptimizationProfile? GetOptimizationProfile(string? id, IReadOnlyList<string>? customIds = null)
     {
         if (string.Equals(id, "custom", StringComparison.OrdinalIgnoreCase) && customIds is { Count: > 0 })
-            return new OptimizationProfile("custom", "Meu perfil", "Perfil personalizado salvo por você. Reversível como os outros perfis.", customIds.ToArray());
+            return new OptimizationProfile("custom", "Meu perfil", "Perfil personalizado salvo por você. Reversível como os outros perfis.",
+                                           customIds.Select(CanonicalTweakId).ToArray());
         return OptimizationProfiles.FirstOrDefault(p => p.Id.Equals(id ?? "", StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>
+    /// Normaliza IDs legados para o ID canônico exibido na UI. Perfis, histórico e backups salvos
+    /// antes da junção guardavam os IDs das specs declarativas; aqui eles seguem valendo como aliases.
+    /// </summary>
+    public static string CanonicalTweakId(string? id)
+        => id switch
+        {
+            "game_dvr_off" => "gamedvr",
+            "mouse_no_accel" => "mouse",
+            _ => id ?? ""
+        };
 
     private static readonly Dictionary<string, string> LegacyTweakTitles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -684,9 +697,10 @@ public static class CoreLogic
 
     public static string GetTweakTitle(string id)
     {
-        var spec = OptimizationAdditions.FirstOrDefault(s => s.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+        string canonical = CanonicalTweakId(id);
+        var spec = OptimizationAdditions.FirstOrDefault(s => s.Id.Equals(canonical, StringComparison.OrdinalIgnoreCase));
         if (spec != null) return spec.Title;
-        return LegacyTweakTitles.TryGetValue(id, out var t) ? t : id;
+        return LegacyTweakTitles.TryGetValue(canonical, out var t) ? t : canonical;
     }
 
     public static (int count, string[] highlights, string impact, string noTouch) GetProfileUiSummary(string profileId, IReadOnlyList<string>? customIds = null)

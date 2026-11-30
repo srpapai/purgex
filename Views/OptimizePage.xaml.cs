@@ -119,6 +119,15 @@ public partial class OptimizePage : UserControl
         try
         {
             var backup = new Dictionary<string, string?>(Settings.TweakBackup, StringComparer.OrdinalIgnoreCase);
+            // Backups salvos com IDs antigos continuam aparecendo no ajuste canônico; uma chave já canônica nunca é sobrescrita.
+            foreach (var kv in Settings.TweakBackup.ToList())
+            {
+                string prefix = kv.Key.Split('.', 2)[0];
+                string canonical = CoreLogic.CanonicalTweakId(prefix);
+                if (canonical == prefix) continue;
+                string key = canonical + kv.Key[prefix.Length..];
+                if (!backup.ContainsKey(key)) backup[key] = kv.Value;
+            }
             var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).DistinctBy(t => t.Id);
             var data = new ReportData
             {
@@ -435,7 +444,7 @@ public partial class OptimizePage : UserControl
         int alreadyOk = 0, unknown = 0;
         foreach (var (id, wantOn) in desired)
         {
-            if (!all.TryGetValue(id, out var t)) { unknown++; continue; }
+            if (!all.TryGetValue(CoreLogic.CanonicalTweakId(id), out var t)) { unknown++; continue; }
             bool cur;
             try { cur = t.Read() ?? t.IsOn; } catch { cur = t.IsOn; }
             if (cur == wantOn) alreadyOk++; else willChange.Add(t.Title);
@@ -461,7 +470,7 @@ public partial class OptimizePage : UserControl
                                 .ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
             foreach (var (id, wasOn) in rec.States)
             {
-                if (!all.TryGetValue(id, out var t)) continue;
+                if (!all.TryGetValue(CoreLogic.CanonicalTweakId(id), out var t)) continue;
                 try { t.Write(wasOn, Settings); t.Refresh(); }
                 catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
             }
@@ -544,7 +553,7 @@ public partial class OptimizePage : UserControl
             var failed = new List<string>();
             foreach (var (id, on) in snap.States)
             {
-                if (!all.TryGetValue(id, out var t)) continue;
+                if (!all.TryGetValue(CoreLogic.CanonicalTweakId(id), out var t)) continue;
                 try { t.Write(on, Settings); t.Refresh(); } catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
             }
             Settings.Save();
@@ -582,7 +591,7 @@ public partial class OptimizePage : UserControl
                                 .ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
             foreach (var (id, wasOn) in last.States)
             {
-                if (!all.TryGetValue(id, out var t)) continue;
+                if (!all.TryGetValue(CoreLogic.CanonicalTweakId(id), out var t)) continue;
                 try { t.Write(wasOn, Settings); t.Refresh(); }
                 catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
             }
@@ -676,6 +685,7 @@ public partial class OptimizePage : UserControl
             .GroupBy(t => t.Id, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var tweaks = profile.TweakIds
+            .Select(CoreLogic.CanonicalTweakId)
             .Where(all.ContainsKey).Select(id => all[id]).ToList();
         if (tweaks.Count == 0) return "Nenhum ajuste disponível para este perfil.";
 
@@ -881,7 +891,8 @@ public partial class OptimizePage : UserControl
             return;
         }
         var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToList();
-        var affected = all.Where(t => Settings.TweakBackup.Keys.Any(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase) || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase))).ToList();
+        var affected = all.Where(t => Settings.TweakBackup.Keys.Any(
+            k => CoreLogic.CanonicalTweakId(k.Split('.', 2)[0]).Equals(t.Id, StringComparison.OrdinalIgnoreCase))).ToList();
         string preview = affected.Count == 0
             ? "Há backups salvos, mas nenhum ajuste atual foi identificado para restauração."
             : $"Serão restaurados {affected.Count} ajuste(s):\n  • " + string.Join("\n  • ", affected.Take(12).Select(t => t.Title)) + (affected.Count > 12 ? $"\n  • ... e mais {affected.Count - 12}" : "");

@@ -47,6 +47,13 @@ public static class WindowsTweaks
 {
     private const string HighPerformance = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
 
+    /// <summary>
+    /// Specs que viraram alias dos ajustes legados gamedvr/mouse: seguem no catálogo, mas fora da lista exibida.
+    /// </summary>
+    private static bool IsDuplicateHiddenSpec(string id) =>
+        id.Equals("game_dvr_off", StringComparison.OrdinalIgnoreCase) ||
+        id.Equals("mouse_no_accel", StringComparison.OrdinalIgnoreCase);
+
     public static List<Tweak> All()
     {
         var list = new List<Tweak>
@@ -235,8 +242,10 @@ public static class WindowsTweaks
         };
 
         // Catálogo puro em CoreLogic: mesma lista da Otimização, validada pelos testes sem tocar registro.
+        // game_dvr_off e mouse_no_accel continuam registrados como aliases, mas não aparecem na UI:
+        // os ajustes canônicos gamedvr e mouse já fazem o mesmo trabalho, com backup e restauração próprios.
         foreach (var spec in CoreLogic.OptimizationAdditions)
-            list.Add(BuildTweak(spec));
+            if (!IsDuplicateHiddenSpec(spec.Id)) list.Add(BuildTweak(spec));
         return list;
     }
 
@@ -312,6 +321,15 @@ public static class WindowsTweaks
         };
     }
 
+    /// <summary>
+    /// Chave de backup pertence ao ajuste, inclusive quando veio de um ID antigo (ex.: game_dvr_off.0).
+    /// </summary>
+    private static bool BackupKeyBelongsTo(string key, Tweak t)
+    {
+        string prefix = key.Split('.', 2)[0];
+        return CoreLogic.CanonicalTweakId(prefix).Equals(t.Id, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Desfaz tudo que foi alterado pelo app e devolve os ajustes que falharam.</summary>
     public static IReadOnlyList<string> RestoreAll(IEnumerable<Tweak> tweaks, AppSettings s)
     {
@@ -321,14 +339,13 @@ public static class WindowsTweaks
         {
             // Só mexe no que o PURGEX alterou de fato: hibernação/CompactOS têm fallback que desativaria
             // ajustes que nunca foram tocados se entrassem numa restauração genérica.
-            bool touched = before.Keys.Any(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase)
-                                             || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase));
+            // IDs antigos de backup continuam valendo como aliases do ajuste canônico.
+            bool touched = before.Keys.Any(k => BackupKeyBelongsTo(k, t));
             if (!touched) continue;
             try
             {
                 t.Restore(s);
-                foreach (var key in before.Keys.Where(k => k.Equals(t.Id, StringComparison.OrdinalIgnoreCase)
-                                                       || k.StartsWith(t.Id + ".", StringComparison.OrdinalIgnoreCase)).ToList())
+                foreach (var key in before.Keys.Where(k => BackupKeyBelongsTo(k, t)).ToList())
                     s.TweakBackup.Remove(key);
             }
             catch (Exception ex) { failed.Add($"{t.Title}: {ex.Message}"); }
