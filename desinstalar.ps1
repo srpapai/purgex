@@ -62,15 +62,17 @@ try {
     if ($inInstallDir -and -not $env:PURGEX_UNINSTALL_REEXEC) {
         $tmp = Join-Path $env:TEMP ("purgex-uninstall-" + [Guid]::NewGuid().ToString('N') + ".ps1")
         Copy-Item $self $tmp -Force
-        $args = @("-NoProfile","-ExecutionPolicy","Bypass","-File",$tmp,"-InstallDir",$InstallDir)
-        if ($NoDesktop) { $args += "-NoDesktop" }
-        if ($NoStartMenu) { $args += "-NoStartMenu" }
-        if ($NoRegistry) { $args += "-NoRegistry" }
-        if ($RemoveData) { $args += "-RemoveData" }
-        if ($Force) { $args += "-Force" }
-        if ($Quiet) { $args += "-Quiet" }
+        # Cotar os caminhos: Start-Process junta os itens com espacos e um caminho com espaco chegaria fatiado ao filho.
+        $childArgs = @("-NoProfile","-ExecutionPolicy","Bypass","-File", ('"' + $tmp + '"'), "-InstallDir", ('"' + $InstallDir + '"'))
+        if ($NoDesktop) { $childArgs += "-NoDesktop" }
+        if ($NoStartMenu) { $childArgs += "-NoStartMenu" }
+        if ($NoRegistry) { $childArgs += "-NoRegistry" }
+        if ($RemoveData) { $childArgs += "-RemoveData" }
+        if ($Force) { $childArgs += "-Force" }
+        if ($Quiet) { $childArgs += "-Quiet" }
         $env:PURGEX_UNINSTALL_REEXEC = "1"
-        $p = Start-Process -FilePath "powershell.exe" -ArgumentList $args -Wait -PassThru
+        $p = Start-Process -FilePath "powershell.exe" -ArgumentList $childArgs -Wait -PassThru
+        if ($transcriptStarted) { try { Stop-Transcript | Out-Null } catch {} }
         exit $p.ExitCode
     }
 
@@ -87,8 +89,12 @@ try {
             $cmd = "cmd.exe /c ping 127.0.0.1 -n 3 > nul & rmdir /s /q `"$InstallDir`""
             Start-Process -FilePath "cmd.exe" -ArgumentList "/c", $cmd -WindowStyle Hidden
             Write-WarnUi "  [!] Alguns arquivos serao removidos em instantes."
+            Start-Sleep -Seconds 5
         } else {
             Write-Ok "  [OK] Removido: $InstallDir"
+        }
+        if (Test-Path $InstallDir) {
+            Fail "Nao foi possivel remover a pasta de instalacao. Feche o PURGEX e tente de novo."
         }
     }
 
