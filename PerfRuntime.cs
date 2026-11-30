@@ -61,14 +61,14 @@ public sealed class PerfRuntime
     /// <summary>Temperatura do núcleo da GPU principal (dedicada).</summary>
     public float? MainGpuTemp()
     {
-        if (Gpus.Count == 0) return null;
+        if (Monitor?.Rows == null || Gpus.Count == 0) return null;
         var temps = Monitor.Rows.Where(r => r.Hardware == Gpus[0].Name && r.Type == SensorType.Temperature).ToList();
         return (temps.FirstOrDefault(r => r.Name == "GPU Core") ?? temps.FirstOrDefault())?.RawValue;
     }
 
     /// <summary>Carga do núcleo gráfico da GPU principal.</summary>
     public float? MainGpuLoad()
-        => Gpus.Count == 0 ? null : Monitor.Rows.FirstOrDefault(r => r.Hardware == Gpus[0].Name && r.Type == SensorType.Load && r.Name == "GPU Core")?.RawValue;
+        => (Monitor?.Rows == null || Gpus.Count == 0) ? null : Monitor.Rows.FirstOrDefault(r => r.Hardware == Gpus[0].Name && r.Type == SensorType.Load && r.Name == "GPU Core")?.RawValue;
 
     /// <summary>Consumo da GPU principal: NVML quando disponível, senão LibreHardwareMonitor.</summary>
     public float? MainGpuPower()
@@ -76,6 +76,7 @@ public sealed class PerfRuntime
         if (Gpus.Count == 0) return null;
         var g = Gpus[0];
         if (g.NvmlHandle != IntPtr.Zero && g.LivePowerW() is float w) return w;
+        if (Monitor?.Rows == null) return null;
         return Monitor.Rows.FirstOrDefault(r => r.Hardware == g.Name && r.Type == SensorType.Power)?.RawValue;
     }
 
@@ -90,6 +91,7 @@ public sealed class PerfRuntime
     {
         var clocks = new List<(int Index, float Mhz)>();
         var loads = new Dictionary<int, float>();
+        if (Monitor?.Rows == null) return (null, null);
         foreach (var r in Monitor.Rows)
         {
             if (r.HardwareType != HardwareType.Cpu || r.RawValue is not float v) continue;
