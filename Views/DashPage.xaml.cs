@@ -287,7 +287,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             string proc = (last.ProcessCountBefore > 0 && last.ProcessCountAfter > 0) ? $"\nProcessos: {last.ProcessCountBefore} → {last.ProcessCountAfter}" : "";
             string diff = Math.Abs(d) >= 0.1 ? $"\nVariação RAM: {(d > 0 ? "-" : "+")}{Math.Abs(d):0.0} GB em uso" : "\nVariação RAM: estável";
             beforeAfter = ram + proc + diff;
-            delta = $" | RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB";
+            string stable = Math.Abs(d) < 0.1 ? " · estável" : "";
+            delta = $" | RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB{stable}";
         }
         LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes{delta}.";
         if (BeforeAfterCard != null) BeforeAfterCard.Visibility = string.IsNullOrEmpty(beforeAfter) ? Visibility.Collapsed : Visibility.Visible;
@@ -524,16 +525,20 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         bool hasMem = mem.Total > 0;
         BeginnerMem.Text = hasMem ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
-        BeginnerMemSub.Text = hasMem ? $"de {mem.Total / 1073741824.0:0} GB instalados" : "sem leitura";
+        BeginnerMemSub.Text = hasMem
+            ? $"{CoreLogic.UsedPercent(mem.Total, mem.Available)}% em uso · de {mem.Total / 1073741824.0:0} GB instalados"
+            : "sem leitura";
         BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
             hasMem, hasMem && (double)mem.Available / mem.Total < CoreLogic.BeginnerLowRamFraction));
 
         var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
         bool hasDrives = drives.Count > 0;
         double minFreeGb = hasDrives ? drives.Min(d => d.Free) / 1073741824.0 : 0;
+        DriveCard? smallest = hasDrives ? drives.MinBy(d => d.Free) : null;
+        string diskNoun = drives.Count == 1 ? "disco" : "discos";
         BeginnerDisks.Text = hasDrives ? $"{drives.Count}" : "—";
         BeginnerDisksSub.Text = hasDrives
-            ? $"{DriveCard.Fmt(drives.Min(d => d.Free))} livres no menor"
+            ? $"{drives.Count} {diskNoun} · {smallest!.Letter}: {DriveCard.Fmt(smallest.Free)} livres ({smallest.UsedPercent.Replace(" ", "").Replace("\u00A0", "")})"
             : "detectando unidades…";
         BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
             hasDrives, hasDrives && minFreeGb < CoreLogic.BeginnerLowDiskGb));
@@ -541,13 +546,14 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
         string? tag = Runtime.Settings.LastUpdateTag;
         bool newer = CoreLogic.IsNewerVersion(current, tag);
-        string state = Runtime.Settings.LastUpdateCheckFailed ? "verificação falhou"
+        bool failed = Runtime.Settings.LastUpdateCheckFailed;
+        string state = failed ? "verificação falhou"
                      : newer ? $"v{tag} disponível"
                      : tag != null ? "em dia"
                      : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
         BeginnerUpdate.Text = $"v{current}";
         BeginnerUpdateSub.Text = state;
-        BeginnerUpdate.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(true, newer));
+        BeginnerUpdate.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(true, newer || failed));
     }
 
     /// <summary>

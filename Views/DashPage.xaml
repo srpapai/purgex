@@ -82,6 +82,9 @@
                                                    VerticalAlignment="Center"/>
                                         <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
                                                    FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="RODAR BENCHMARK"
+                                                Padding="10,5" FontSize="10.5" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                Click="DashBench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
                                     </StackPanel>
                                 </Border>
 
