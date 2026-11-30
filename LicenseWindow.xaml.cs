@@ -60,7 +60,7 @@ public partial class LicenseWindow : Window
         catch { }
     }
 
-    private void BtnActivate_Click(object sender, RoutedEventArgs e)
+    private async void BtnActivate_Click(object sender, RoutedEventArgs e)
     {
         Diag("clique recebido; chaveLen=" + (TxtKey?.Text?.Length ?? 0));
         if (BtnActivate != null) BtnActivate.IsEnabled = false;
@@ -68,9 +68,9 @@ public partial class LicenseWindow : Window
         StatusText.Text = "Validando a chave...";
         try
         {
-            Diag("chamando Licensing.Activate");
-            bool ok = Licensing.Activate(TxtKey?.Text ?? "", out string message);
-            Diag("Activate retornou " + ok + "; msg=" + (message is null ? "" : message.Substring(0, Math.Min(120, message.Length))));
+            Diag("chamando Licensing.ActivateAsync");
+            var (ok, message) = await Licensing.ActivateAsync(TxtKey?.Text ?? "");
+            Diag("ActivateAsync retornou " + ok + "; msg=" + (message is null ? "" : message.Substring(0, Math.Min(120, message.Length))));
             if (ok)
             {
                 DialogResult = true;

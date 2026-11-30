@@ -22,7 +22,7 @@
 
                         <Border x:Name="UpdateAvailableBanner" Visibility="Collapsed" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
                             <DockPanel>
-                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource Accent}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource Info}" Margin="0,0,10,0" VerticalAlignment="Top"/>
                                 <StackPanel>
                                     <TextBlock x:Name="UpdateBannerTitle" Text="Nova atualização disponível" FontWeight="SemiBold" FontSize="14"/>
                                     <TextBlock x:Name="UpdateBannerText" Text="" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -142,7 +142,7 @@
                                         </Grid>
                                         <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,10">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="UpdLocalStatus" Text="Ative a opção e clique em PROCURAR PACOTE LOCAL."
                                                    Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"
                                                    MinHeight="32" Margin="0"
@@ -215,7 +215,7 @@
                                         </StackPanel>
                                         <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="ChangeStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0"/>
                                 </DockPanel>
                             </Border>

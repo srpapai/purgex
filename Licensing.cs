@@ -284,23 +284,20 @@ public static class Licensing
     }
 
     /// <summary>Grava a chave depois de conferir assinatura, máquina e validade.</summary>
-    public static bool Activate(string code, out string message)
+    public static async Task<(bool Ok, string Message)> ActivateAsync(string code)
     {
         string id = MachineId();
         var info = Verify(code.Trim(), id);
         DateTime now = CurrentUtc();
-        if (info == null) { message = "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final."; return false; }
-        if (info.ExpiresUtc is DateTime exp && exp < now) { message = "Essa chave já expirou."; return false; }
+        if (info == null) return (false, "Chave inválida. Confira se copiou tudo, inclusive os pontos e o final.");
+        if (info.ExpiresUtc is DateTime exp && exp < now) return (false, "Essa chave já expirou.");
         if (LicenseService.Endpoint() is not null)
         {
-            var answer = LicenseService.ValidateAsync(code.Trim(), id).GetAwaiter().GetResult();
+            var answer = await LicenseService.ValidateAsync(code.Trim(), id).ConfigureAwait(false);
             // Erro do servidor (502/500/timeout) NÃO bloqueia: a chave já passou no RSA local.
             // Só uma recusa explícita (revogada/expirada/máquina divergente/limite) bloqueia.
             if (answer is not null && answer.Outcome == LicenseValidationOutcome.Refused)
-            {
-                message = LicenseRules.ReasonMessage(answer.Reason);
-                return false;
-            }
+                return (false, LicenseRules.ReasonMessage(answer.Reason));
             // Sem conexão não há ticket: a chave local já foi validada pela RSA e segue salva abaixo.
             if (answer?.Ok == true && answer.Outcome != LicenseValidationOutcome.Unreachable)
                 LicenseService.SaveTicket(answer.TicketText, id);
@@ -309,10 +306,9 @@ public static class Licensing
         {
             Directory.CreateDirectory(DataFolder);
             LicenseStorage.Save(LicenseFile, code.Trim());
-            message = LicenseRules.ActivatedMessage(info.Name, info.ExpiresUtc, now);
-            return true;
+            return (true, LicenseRules.ActivatedMessage(info.Name, info.ExpiresUtc, now));
         }
-        catch (Exception ex) { message = "Não foi possível salvar a licença: " + ex.Message; return false; }
+        catch (Exception ex) { return (false, "Não foi possível salvar a licença: " + ex.Message); }
     }
 
     private static LicensePayload? Verify(string code, string machineId)
