@@ -96,33 +96,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                <StackPanel>
-                    <TextBlock Text="PERIFÉRICOS DETECTADOS" Style="{StaticResource Label}"/>
-                    <TextBlock x:Name="PeriphHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                               Text="Detectando mouse, teclado, headset e outros periféricos conectados..."/>
-                    <ItemsControl x:Name="PeriphList" auto:AutomationProperties.Name="Periféricos detectados">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontSize="13"/>
-                                            <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="10"
-                                                Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center" auto:AutomationProperties.Name="Abrir suporte do periférico"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
+            <local:PeripheralCard x:Name="PeriphCard"/>
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
