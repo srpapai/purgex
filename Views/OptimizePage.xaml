@@ -357,6 +357,18 @@
                                 Aqui ficam as mudanças feitas. Você pode desfazer a última ação ou escolher uma ação específica.
                             </TextBlock>
                             <ListBox x:Name="ActionHistoryList" Height="96" Margin="0,0,0,10" SelectionChanged="ActionHistoryList_SelectionChanged" auto:AutomationProperties.Name="Histórico de ações de otimização"/>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Text="Nenhuma ação registrada ainda." auto:AutomationProperties.Name="Nenhuma ação registrada ainda">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=ActionHistoryList}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnUndoLastAction" Style="{StaticResource OutlineButton}" Content="DESFAZER ÚLTIMA AÇÃO"
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnUndoLastAction_Click"

@@ -15,8 +15,6 @@ public partial class SystemPage : UserControl
         ["Placa-mãe e BIOS"] = "Fabricante, modelo do computador e versão da BIOS.",
         ["Processador"] = "Modelo do CPU, núcleos, cache e virtualização.",
         ["Memória RAM"] = "Módulos instalados, velocidade, canais e tensão.",
-        ["Placa de vídeo"] = "GPU, versão do driver e resolução atual.",
-        ["Armazenamento"] = "Espaço usado nas unidades e discos físicos detectados.",
     };
 
     private IReadOnlyList<InfoNode> _allCategories = Array.Empty<InfoNode>();
@@ -31,6 +29,12 @@ public partial class SystemPage : UserControl
     }
 
     public Button ReportButton => BtnReport;
+
+    /// <summary>
+    /// Ponte com a navegação da janela. Usa o mesmo padrão das outras páginas (Runtime.NavigateTo):
+    /// a DashPage sempre recebe o Runtime na inicialização e serve de fonte quando não há injeção direta.
+    /// </summary>
+    public PerfRuntime? Runtime { get; set; }
 
     public IEnumerable<InfoNode>? Categories => _allCategories;
 
@@ -139,6 +143,16 @@ public partial class SystemPage : UserControl
         bool storage = node.Header == "Armazenamento";
         DrivesPanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
         if (storage) RefreshDrives?.Invoke();
+    }
+
+    /// <summary>Atalhos para páginas com mais detalhe: mesmo padrão do DashGo_Click (Tag → Runtime.NavigateTo).</summary>
+    private void SystemGo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string page }) return;
+        var runtime = Runtime;
+        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
+            runtime = dash.Runtime;
+        runtime?.NavigateTo(page);
     }
 
     private IEnumerable<InfoNode> FilterDetails(IEnumerable<InfoNode> nodes)

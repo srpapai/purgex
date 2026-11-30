@@ -94,7 +94,7 @@
     <SolidColorBrush x:Key="SidebarCard" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="SidebarFg" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SidebarMuted" Color="#A1A1AA"/>
-    <SolidColorBrush x:Key="SidebarFaint" Color="#71717A"/>
+    <SolidColorBrush x:Key="SidebarFaint" Color="#9A9AA2"/>
     <SolidColorBrush x:Key="SidebarFaintReadable" Color="#9A9AA2"/>
     <SolidColorBrush x:Key="SidebarLine" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="SidebarHover" Color="#1AFFFFFF"/>

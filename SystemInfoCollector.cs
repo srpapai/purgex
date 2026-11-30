@@ -15,8 +15,6 @@ public static class SystemInfoCollector
             ("Placa-mãe e BIOS", CollectBoard),
             ("Processador", CollectCpu),
             ("Memória RAM", CollectRam),
-            ("Placa de vídeo", CollectGpu),
-            ("Armazenamento", CollectDisks),
         ];
         var slots = new InfoNode[groups.Length];
         Parallel.For(0, groups.Length, i => slots[i] = Safe(groups[i].Title, groups[i].Fill));

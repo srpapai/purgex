@@ -83,6 +83,13 @@
                         <TextBlock x:Name="SystemStatusText" Text="Carregando informações..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                     </DockPanel>
                 </Border>
+                <!-- Atalhos para as páginas específicas: os detalhes completos ficam em Discos e Placa de vídeo. -->
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Style="{StaticResource OutlineButton}" Content="Ver discos →" Padding="12,6" Margin="0,0,8,0"
+                            Tag="PageDisks" Click="SystemGo_Click" auto:AutomationProperties.Name="Ver discos"/>
+                    <Button Style="{StaticResource OutlineButton}" Content="Ver placa de vídeo →" Padding="12,6"
+                            Tag="PageGpu" Click="SystemGo_Click" auto:AutomationProperties.Name="Ver placa de vídeo"/>
+                </StackPanel>
             </StackPanel>
             <Button x:Name="BtnReport" Style="{StaticResource OutlineButton}" Content="SALVAR RELATÓRIO" Padding="16,9"
                     HorizontalAlignment="Right" VerticalAlignment="Top"

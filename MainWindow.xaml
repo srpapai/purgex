@@ -271,7 +271,7 @@
                             <TextBlock Text="LEITURAS" Style="{StaticResource NavSubHeader}"/>
                             <RadioButton x:Name="NavSensors" Style="{StaticResource NavItem}" Tag="PageSensors" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE9C9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Sensores" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
@@ -351,7 +351,14 @@
                                     <TextBlock Text="Corrigir erros" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <TextBlock Text="ROTINA" Style="{StaticResource NavSubHeader}"/>
+                            <StackPanel x:Name="GrpCleanItems" Visibility="{Binding IsChecked, ElementName=GrpTools, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="LIMPEZA E ROTINA" Style="{StaticResource NavSubHeader}"/>
+                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="PageClean" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Limpeza" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="NavStartup" Style="{StaticResource NavItem}" Tag="PageStartup" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE823;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
@@ -365,14 +372,6 @@
                                 </StackPanel>
                             </RadioButton>
                             </StackPanel>
-                            <ToggleButton x:Name="GrpClean" Style="{StaticResource NavGroup}" Content="PURGEX LIMPEZA"/>
-                            <StackPanel x:Name="GrpCleanItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpClean, Converter={StaticResource BoolVis}}">
-                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="PageClean" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Limpeza" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
                             </StackPanel>
                             <ToggleButton x:Name="GrpMaker" Style="{StaticResource NavGroup}" Content="PURGEX HARDWARE"/>
                             <StackPanel x:Name="GrpMakerItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpMaker, Converter={StaticResource BoolVis}}">

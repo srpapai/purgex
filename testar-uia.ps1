@@ -408,13 +408,10 @@ try {
                 Write-Host "FALHA menu: botao nao expandiu a lista completa"
                 $failures++
             } else {
-                $group = Find-ById $win "GrpClean"
+                $group = Find-ById $win "GrpCleanItems"
                 if (-not $group) {
-                    Write-Host "FALHA menu: categoria de limpeza nao encontrada"
+                    Write-Host "FALHA menu: grupo de limpeza nao encontrado"
                     $failures++
-                } else {
-                    Toggle-Element $group
-                    Start-Sleep -Milliseconds 300
                 }
                 $nav = Find-ById $win "NavClean"
                 if (-not $nav) {

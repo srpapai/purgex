@@ -211,6 +211,18 @@
                             <TextBlock DockPanel.Dock="Top" Text="REGISTRO" Style="{StaticResource Label}"/>
                             <TextBlock x:Name="StressHw" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" FontSize="12"
                                        TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock DockPanel.Dock="Top" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Text="Nenhum log ainda. Inicie o teste para ver os resultados." auto:AutomationProperties.Name="Nenhum log ainda">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=StressLog}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <ListBox x:Name="StressLog" FontFamily="{StaticResource Mono}" FontSize="12"
                                      Foreground="{DynamicResource Muted}" ItemContainerStyle="{StaticResource PlainItem}" auto:AutomationProperties.Name="Registro do teste de estresse"/>
                         </DockPanel>

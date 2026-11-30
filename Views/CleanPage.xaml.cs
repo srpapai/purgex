@@ -424,6 +424,8 @@ public partial class CleanPage : UserControl
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
         long freedMb = result.FreedBytes / 1048576;
+        bool cleanOk = result.Errors == 0;
+        CleanupStatus.SetResourceReference(TextBlock.ForegroundProperty, cleanOk ? "Success" : "Accent");
         CleanupStatus.Text = $"Liberados: {freedMb:N0} MB \u00B7 {result.Errors} erro(s). " + string.Join(" ", result.Messages);
         CleanupStatus.Text += $" \u00B7 {DiskDelta(freeBefore, freeAfter)}";
         if (CleanupResultCard != null && CleanupResultText != null)
@@ -435,6 +437,8 @@ public partial class CleanPage : UserControl
                 : "RAM: —";
             CleanupResultText.Text = $"{disk}\n{ram}\nItens: {sel.Count} selecionados · {result.Errors} erro(s) · {freedMb:N0} MB reportados";
             CleanupResultCard.Visibility = Visibility.Visible;
+            CleanupResultIcon?.SetResourceReference(TextBlock.ForegroundProperty, cleanOk ? "Success" : "Accent");
+            CleanupResultCard.SetResourceReference(Border.BackgroundProperty, cleanOk ? "SuccessSoft" : "AccentSoft");
         }
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
         ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",

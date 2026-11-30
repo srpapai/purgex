@@ -626,7 +626,7 @@ public partial class MainWindow : Window
         _ => PageDash
     };
 
-    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; });
+    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; p.Runtime = _perf; });
     private DisksPage PageDisks => GetOrCreatePage("PageDisks", ref _pageDisks, p => { p.Monitor = _monitor; });
     private EnergyPage PageEnergy => GetOrCreatePage("PageEnergy", ref _pageEnergy, p => { p.Monitor = _monitor; });
     private NetPage PageNet => GetOrCreatePage("PageNet", ref _pageNet, p => { p.OtherTestRunning = () => AnyBenchRunning || TestRunning; });
@@ -1140,6 +1140,12 @@ public partial class MainWindow : Window
         new("Energia", "Planos e consumo", "PageEnergy"),
         new("Atualizações", "Versão e update", "PageUpdate"),
         new("Diagnóstico", "Logs e diagnósticos", "PageDiag"),
+        new("Sistema", "Inventário e informações do PC", "PageSystem"),
+        new("Placa de vídeo", "GPU, VRAM e drivers", "PageGpu"),
+        new("Biblioteca", "Launchers e jogos instalados", "PageLauncher"),
+        new("Integração", "Iluminação e dispositivos RGB", "PageInteg"),
+        new("Portas COM", "Portas seriais disponíveis", "PageMakerPorts"),
+        new("Drivers seriais", "Drivers de dispositivos seriais", "PageMakerDrv"),
         new("Limpar RAM", "Ação · liberar memória agora", "__cleanram__"),
         new("Desfazer última ação", "Ação · reverter última otimização", "__undo__"),
         new("Copiar relatório de suporte", "Ação · relatório sanitizado", "__support__"),
