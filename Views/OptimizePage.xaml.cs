@@ -297,6 +297,7 @@ public partial class OptimizePage : UserControl
 
         if (filtered)
             FocusFirstResult(FirstVisibleList(games, system, privacy, apps));
+        UpdateOptimizeSummary();
     }
 
     private ItemsControl? FirstVisibleList(int games, int system, int privacy, int apps)
@@ -349,6 +350,7 @@ public partial class OptimizePage : UserControl
         double used = total - avail;
         OptRamText.Text = $"{used / 1073741824.0:0.0} de {total / 1073741824.0:0.0} GB \u00B7 {used / total:P0}";
         OptRamBar.ScaleX = used / total;
+        if (OptSummaryRam != null) OptSummaryRam.Text = $"RAM livre: {avail / 1073741824.0:0.0} GB / {total / 1073741824.0:0.0} GB";
     }
 
     public void RefreshApps()
@@ -356,6 +358,23 @@ public partial class OptimizePage : UserControl
         _apps = Optimizer.ListApps();
         OptApps.ItemsSource = _apps;
         ApplyFilter();
+    }
+
+    private void UpdateOptimizeSummary()
+    {
+        if (OptSummaryApps == null) return;
+        int marked = _apps.Count(a => a.Selected);
+        int gamesOn = GameTweaks.Count(t => t.IsOn);
+        int sysOn = SystemTweaks.Count(t => t.IsOn);
+        int privOn = PrivacyTweaks.Count(t => t.IsOn);
+        int totalOn = gamesOn + sysOn + privOn;
+        int totalTweaks = GameTweaks.Count + SystemTweaks.Count + PrivacyTweaks.Count;
+        OptSummaryApps.Text = $"Apps marcados: {marked}/{_apps.Count}";
+        OptSummaryTweaks.Text = $"Ajustes ativos: {totalOn}/{totalTweaks}";
+        if (OptAppsCount != null) OptAppsCount.Text = $"{marked}/{_apps.Count} marcados";
+        if (OptGamesCount != null) OptGamesCount.Text = $"{gamesOn}/{GameTweaks.Count} ativos";
+        if (OptSystemCount != null) OptSystemCount.Text = $"{sysOn}/{SystemTweaks.Count} ativos";
+        if (OptPrivacyCount != null) OptPrivacyCount.Text = $"{privOn}/{PrivacyTweaks.Count} ativos";
     }
 
     /// <summary>Usado por RestoreAllTweaksCore e pelo undo: reapresenta as três listas na interface.</summary>
@@ -880,7 +899,10 @@ public partial class OptimizePage : UserControl
             t.Status = "Não foi possível aplicar: " + ex.Message;
         }
         box.IsChecked = t.IsOn; // o binding é só leitura: volta ao estado real
+        UpdateOptimizeSummary();
     }
+
+    private void AppCheck_Click(object sender, RoutedEventArgs e) => UpdateOptimizeSummary();
 
     private void BtnRestoreTweaks_Click(object sender, RoutedEventArgs e)
     {

@@ -71,11 +71,22 @@
                                     </Border.RenderTransform>
                                 </Border>
                             </Grid>
-                            <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap">
+                            <TextBlock Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0">
                                 Um clique: limpa a memória em espera e fecha os programas marcados na lista abaixo.
                                 Use antes de abrir um jogo.
                             </TextBlock>
-                            <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryRam" Text="RAM: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryApps" Text="Apps marcados: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryTweaks" Text="Ajustes ativos: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             <Border x:Name="OptBeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,10,0,0">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
@@ -105,7 +116,12 @@
                         <Border x:Name="OptAppsCard" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource Label}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource Label}"/>
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="OptAppsCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                        </Border>
+                                    </StackPanel>
                                     <Button Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="10,4" FontSize="11"
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRefreshApps_Click" auto:AutomationProperties.Name="Atualizar lista de programas"/>
                                 </Grid>
@@ -124,7 +140,7 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center" Margin="0,0,12,0"
-                                                              auto:AutomationProperties.Name="{Binding Title}"/>
+                                                              Click="AppCheck_Click" auto:AutomationProperties.Name="{Binding Title}"/>
                                                     <StackPanel Grid.Column="1">
                                                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Faint}" FontSize="11" TextTrimming="CharacterEllipsis"/>
@@ -143,7 +159,12 @@
                         <Border x:Name="OptGamesCard" Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
-                                    <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource Label}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource Label}"/>
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="OptGamesCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                        </Border>
+                                    </StackPanel>
                                     <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
                                             HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de jogos"/>
                                 </Grid>
@@ -198,7 +219,12 @@
                     <Border x:Name="OptSystemCard" Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="OptSystemCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Desempenho visual, serviços em segundo plano e recursos legados. Não mexemos em segurança
@@ -250,9 +276,12 @@
                     <Border x:Name="OptPrivacyCard" Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
-                                <TextBlock Text="5 ajustes" Foreground="{DynamicResource Faint}" FontSize="10.5"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,0,0"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="OptPrivacyCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original
@@ -320,7 +349,7 @@
                                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                    <TextBlock x:Name="GameOptStatus" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de otimizar para jogos"/>
+                                    <TextBlock x:Name="GameOptStatus" Text="Pronto quando você quiser. O preset aplica só ajustes seguros para jogos." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de otimizar para jogos"/>
                                 </DockPanel>
                             </Border>
                             </StackPanel>
@@ -343,7 +372,7 @@
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                    <TextBlock x:Name="PresetStatus" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de presets"/>
+                                    <TextBlock x:Name="PresetStatus" Text="Escolha um preset para aplicar ajustes com confirmação." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de presets"/>
                                 </DockPanel>
                             </Border>
                         </StackPanel>
@@ -383,7 +412,7 @@
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                    <TextBlock x:Name="HistoryStatus" TextWrapping="Wrap" auto:AutomationProperties.Name="Status do histórico" Margin="0"/>
+                                    <TextBlock x:Name="HistoryStatus" Text="Nenhuma ação registrada ainda." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status do histórico" Margin="0"/>
                                 </DockPanel>
                             </Border>
 
@@ -408,7 +437,7 @@
                                         </Border.Style>
                                         <DockPanel>
                                             <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                            <TextBlock x:Name="SnapshotStatus" TextWrapping="Wrap" auto:AutomationProperties.Name="Status dos snapshots" Margin="0"/>
+                                            <TextBlock x:Name="SnapshotStatus" Text="Nenhum snapshot ainda. Crie um para guardar o estado atual." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status dos snapshots" Margin="0"/>
                                         </DockPanel>
                                     </Border>
                                     <StackPanel Orientation="Horizontal">
