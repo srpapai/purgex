@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace PurgeX;
 
@@ -206,9 +207,8 @@ public partial class UpdatePage : UserControl
             if (UpdNotes != null)
             {
                 string notes = (Settings.LastUpdateNotes ?? "").Trim();
-                UpdNotes.Text = string.IsNullOrWhiteSpace(notes)
-                    ? (newer ? "Não foi possível carregar as notas. Você pode abrir a página de download." : "Sem notas para mostrar. Verifique se há atualização.")
-                    : (notes.Length > 2000 ? notes[..2000] + "\n..." : notes);
+                string fallback = newer ? "Não foi possível carregar as notas. Você pode abrir a página de download." : "Sem notas para mostrar. Verifique se há atualização.";
+                SetNotesMarkdown(string.IsNullOrWhiteSpace(notes) ? fallback : notes);
             }
             SupportReportContext.LastUpdateTag = Settings.LastUpdateTag ?? "";
             SupportReportContext.LastUpdateCheckUtc = Settings.LastUpdateCheckUtc?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "";
@@ -460,12 +460,14 @@ public partial class UpdatePage : UserControl
         UpdateDownloadPanel.Visibility = Visibility.Visible;
         BtnUpdateCancelDownload.Visibility = Visibility.Visible;
         BtnUpdateCancelDownload.IsEnabled = true;
+        BtnUpdateOpenDownloadFolder.Visibility = Visibility.Collapsed;
         PbUpdateDownload.Value = 0;
-        UpdDownloadStatus.Text = $"Baixando {_updateAssetName}...";
+        string sizeTxt = _updateAssetSize.HasValue && _updateAssetSize.Value > 0 ? $" ({_updateAssetSize.Value / 1048576.0:0.0} MB)" : "";
+        UpdDownloadStatus.Text = $"Baixando {_updateAssetName}{sizeTxt}...";
         UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
 
         _downloadCts = new CancellationTokenSource();
-        var progress = new Progress<double>(p => { PbUpdateDownload.Value = p; UpdDownloadStatus.Text = $"Baixando {_updateAssetName}... {p:0}%"; });
+        var progress = new Progress<double>(p => { PbUpdateDownload.Value = p; UpdDownloadStatus.Text = $"Baixando {_updateAssetName}{sizeTxt}... {p:0}%"; });
         try
         {
             var result = await LocalUpdateService.DownloadSetupAsync(_updateAssetUrl!, _updateAssetName!, progress, _downloadCts.Token);
@@ -478,6 +480,7 @@ public partial class UpdatePage : UserControl
 
             PbUpdateDownload.Value = 100;
             UpdDownloadStatus.Text = "Download concluído. Verificando assinatura e integridade...";
+            BtnUpdateOpenDownloadFolder.Visibility = Visibility.Visible;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
             _downloadedSetupPath = result.FilePath;
 
@@ -491,7 +494,8 @@ public partial class UpdatePage : UserControl
                 return;
             }
 
-            UpdDownloadStatus.Text = verify.Message + " Clique em confirmar para instalar.";
+            UpdDownloadStatus.Text = "Verificado ✔ " + verify.Message + " Clique em confirmar para instalar.";
+            BtnUpdateOpenDownloadFolder.Visibility = Visibility.Visible;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Success");
             var confirm = ThemedDialog.Show(
                 $"Instalar {Settings.LastUpdateTag ?? _updateAssetName} agora?\n\nO instalador verificado será aberto e pode pedir permissão de administrador. O PurgeX será fechado pelo instalador.",
@@ -530,5 +534,70 @@ public partial class UpdatePage : UserControl
         try { _downloadCts?.Cancel(); } catch { }
         UpdDownloadStatus.Text = "Cancelando download...";
         UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Muted");
+    }
+
+    private void BtnUpdateOpenDownloadFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string? dir = !string.IsNullOrWhiteSpace(_downloadedSetupPath) ? Path.GetDirectoryName(_downloadedSetupPath) : Path.Combine(Path.GetTempPath(), "PurgeX-update");
+            if (!string.IsNullOrWhiteSpace(dir)) { Directory.CreateDirectory(dir); Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { dir }, UseShellExecute = true }); }
+        }
+        catch (Exception ex) { UpdDownloadStatus.Text = "Não foi possível abrir a pasta: " + ex.Message; UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn"); }
+    }
+
+    private void SetNotesMarkdown(string md)
+    {
+        var doc = new FlowDocument { PagePadding = new Thickness(0) };
+        foreach (var raw in (md ?? "").Replace("\r\n", "\n").Split('\n'))
+        {
+            string line = raw.TrimEnd();
+            if (string.IsNullOrWhiteSpace(line)) { doc.Blocks.Add(new Paragraph(new Run(" ")) { Margin = new Thickness(0,0,0,4) }); continue; }
+            if (line.StartsWith("### ")) { doc.Blocks.Add(new Paragraph(new Run(line[4..]) { FontWeight = FontWeights.SemiBold }) { Margin = new Thickness(0,6,0,2) }); continue; }
+            if (line.StartsWith("## ")) { doc.Blocks.Add(new Paragraph(new Run(line[3..]) { FontWeight = FontWeights.Bold, FontSize = 14 }) { Margin = new Thickness(0,8,0,4) }); continue; }
+            if (line.StartsWith("# ")) { doc.Blocks.Add(new Paragraph(new Run(line[2..]) { FontWeight = FontWeights.Bold, FontSize = 15 }) { Margin = new Thickness(0,8,0,4) }); continue; }
+            if (line.StartsWith("- ") || line.StartsWith("* "))
+            {
+                var p = new Paragraph { Margin = new Thickness(0,0,0,2), TextIndent = -10 };
+                p.Inlines.Add(new Run("• "));
+                AddInlineMarkdown(p.Inlines, line[2..].Trim());
+                doc.Blocks.Add(p);
+                continue;
+            }
+            var para = new Paragraph { Margin = new Thickness(0,0,0,4) };
+            AddInlineMarkdown(para.Inlines, line);
+            doc.Blocks.Add(para);
+        }
+        if (doc.Blocks.Count == 0) doc.Blocks.Add(new Paragraph(new Run("")));
+        UpdNotes.Document = doc;
+    }
+
+    private static void AddInlineMarkdown(InlineCollection inlines, string text)
+    {
+        // simples: **bold** e `code`
+        int i = 0;
+        while (i < text.Length)
+        {
+            int b = text.IndexOf("**", i, StringComparison.Ordinal);
+            int c = text.IndexOf('`', i);
+            if (c >= 0 && (b < 0 || c < b))
+            {
+                if (c > i) inlines.Add(new Run(text[i..c]));
+                int e = text.IndexOf('`', c + 1);
+                if (e < 0) { inlines.Add(new Run(text[c..])); break; }
+                inlines.Add(new Run(text[(c+1)..e]) { FontFamily = new System.Windows.Media.FontFamily("Consolas") });
+                i = e + 1; continue;
+            }
+            if (b >= 0)
+            {
+                if (b > i) inlines.Add(new Run(text[i..b]));
+                int e = text.IndexOf("**", b + 2, StringComparison.Ordinal);
+                if (e < 0) { inlines.Add(new Run(text[b..])); break; }
+                inlines.Add(new Run(text[(b+2)..e]) { FontWeight = FontWeights.Bold });
+                i = e + 2; continue;
+            }
+            inlines.Add(new Run(text[i..]));
+            break;
+        }
     }
 }

@@ -32,13 +32,14 @@
                             </DockPanel>
                         </Border>
 
-                        <Border x:Name="UpdateDownloadPanel" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <Border x:Name="UpdateDownloadPanel" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,14" auto:AutomationProperties.Name="Painel de download da atualização">
                             <StackPanel>
                                 <TextBlock Text="BAIXAR E INSTALAR" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="UpdDownloadStatus" Text="Pronto para baixar a atualização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                <ProgressBar x:Name="PbUpdateDownload" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="UpdDownloadStatus" Text="Pronto para baixar a atualização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status do download da atualização"/>
+                                <ProgressBar x:Name="PbUpdateDownload" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8" auto:AutomationProperties.Name="Progresso do download da atualização"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnUpdateCancelDownload" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="14,7" Visibility="Collapsed" Click="BtnUpdateCancelDownload_Click" auto:AutomationProperties.Name="Cancelar download da atualização"/>
+                                    <Button x:Name="BtnUpdateOpenDownloadFolder" Style="{StaticResource OutlineButton}" Content="ABRIR PASTA" Padding="14,7" Margin="8,0,0,0" Visibility="Collapsed" Click="BtnUpdateOpenDownloadFolder_Click" auto:AutomationProperties.Name="Abrir pasta do instalador baixado"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -79,7 +80,13 @@
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="O QUE MUDOU" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="UpdNotes" Text="Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                                <RichTextBox x:Name="UpdNotes" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Muted}" FontSize="12" IsDocumentEnabled="True" VerticalScrollBarVisibility="Auto" MaxHeight="220" Padding="0">
+                                    <FlowDocument PagePadding="0">
+                                        <Paragraph>
+                                            <Run Text="Nenhuma nota carregada ainda. Clique em VERIFICAR AGORA."/>
+                                        </Paragraph>
+                                    </FlowDocument>
+                                </RichTextBox>
                             </StackPanel>
                         </Border>
 

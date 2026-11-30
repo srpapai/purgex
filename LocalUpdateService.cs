@@ -216,6 +216,7 @@ public static class LocalUpdateService
                 }
             }
             File.Move(partPath, finalPath, true);
+            CleanupOldUpdateDownloads(dir, finalPath);
             progress?.Report(100);
             return new(true, "Download concluído.", finalPath);
         }
@@ -232,6 +233,22 @@ public static class LocalUpdateService
         }
     }
 
+
+
+    private static void CleanupOldUpdateDownloads(string dir, string keepPath)
+    {
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(dir, "PURGEX-Setup-*.exe"))
+            {
+                if (string.Equals(f, keepPath, StringComparison.OrdinalIgnoreCase)) continue;
+                try { File.Delete(f); } catch { }
+            }
+            foreach (var f in Directory.EnumerateFiles(dir, "*.part"))
+                try { File.Delete(f); } catch { }
+        }
+        catch { }
+    }
     /// <summary>Inicia instalador baixado (já verificado). Retorna (ok, mensagem).</summary>
     public static (bool Ok, string Message) StartDownloadedSetup(string setupPath)
     {

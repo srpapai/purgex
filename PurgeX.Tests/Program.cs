@@ -196,6 +196,15 @@ internal static class Program
             Assert.True(CoreLogic.ApiUrlFromReleasesUrl("https://outro-site.com/x/y") is null);
         });
 
+        r.Test("Helpers de asset de atualização aceitam apenas setup confiável", () =>
+        {
+            Assert.Equal("PURGEX-Setup-0.73.189.exe", CoreLogic.SetupAssetNameForTag("v0.73.189"));
+            Assert.Equal("PURGEX-Setup-0.73.189.exe", CoreLogic.SetupAssetNameForTag("0.73.189"));
+            Assert.True(CoreLogic.IsTrustedSetupAssetName("PURGEX-Setup-0.73.189.exe"));
+            Assert.True(!CoreLogic.IsTrustedSetupAssetName("PurgeX-v0.73.189.zip"));
+            Assert.True(!CoreLogic.IsTrustedSetupAssetName("malware.exe"));
+        });
+
         r.Test("Feed escolhido pelo usuário vence o padrão do build", () =>
         {
             Assert.Equal("https://github.com/user/repo/releases/latest",
