@@ -36,7 +36,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         {
             _overlayTimer?.Stop();
             _overlay?.Hide();
-            if (OvStatus != null) OvStatus.Text = "Overlay desligado";
+            SetOvStatus("Overlay desligado", "Muted");
         }
     }
 
@@ -136,12 +136,19 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         return $"Perfil: padrão ({proc})";
     }
 
+    private void SetOvStatus(string text, string brush = "Muted")
+    {
+        if (OvStatus == null) return;
+        OvStatus.Text = text;
+        OvStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
+    }
+
     private void UpdateOverlayStatus(FrameStats? f)
     {
-        if (ChkOverlay?.IsChecked != true) { OvStatus.Text = "Overlay desligado"; return; }
-        if (Runtime.Frames.Error != null) OvStatus.Text = $"Não foi possível detectar FPS: {Runtime.Frames.Error}";
-        else if (f != null) OvStatus.Text = $"Ligado — mostrando em {f.ProcessName}: {f.Fps:0} FPS";
-        else OvStatus.Text = "Ligado — esperando um jogo em primeiro plano";
+        if (ChkOverlay?.IsChecked != true) { SetOvStatus("Overlay desligado", "Muted"); return; }
+        if (Runtime.Frames.Error != null) SetOvStatus($"Não foi possível detectar FPS: {Runtime.Frames.Error}", "Warn");
+        else if (f != null) SetOvStatus($"Ligado — mostrando em {f.ProcessName}: {f.Fps:0} FPS", "Success");
+        else SetOvStatus("Ligado — esperando um jogo em primeiro plano", "Info");
     }
 
     private HashSet<string>? _ovShow;
@@ -350,7 +357,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         _ovShow = null;
         Init();
         ApplyOverlayOptions();
-        OvStatus.Text = $"Perfil ativo para {processName}.";
+        SetOvStatus($"Perfil ativo para {processName}.", "Success");
         UpdateProfileStatus();
     }
 
@@ -359,7 +366,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         var f = Runtime.Frames.GetForegroundStats();
         if (f == null || string.IsNullOrWhiteSpace(f.ProcessName))
         {
-            OvStatus.Text = "Abra um jogo/app em primeiro plano para salvar o perfil.";
+            SetOvStatus("Abra um jogo/app em primeiro plano para salvar o perfil.", "Warn");
             return;
         }
         Runtime.Settings.OverlayProfiles ??= new Dictionary<string, OverlayProfile>(StringComparer.OrdinalIgnoreCase);
@@ -374,7 +381,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         };
         Runtime.Settings.Save();
         _activeProfileProcess = f.ProcessName;
-        OvStatus.Text = $"Perfil salvo para {f.ProcessName} (ativo). Ctrl+Shift+P salva rápido.";
+        SetOvStatus($"Perfil salvo para {f.ProcessName} (ativo). Ctrl+Shift+P salva rápido.", "Success");
         UpdateProfileStatus();
         UpdateOverlay();
     }
@@ -412,13 +419,13 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         string? proc = f?.ProcessName ?? _lastOverlayProcess;
         if (string.IsNullOrWhiteSpace(proc) || Runtime.Settings.OverlayProfiles == null || !Runtime.Settings.OverlayProfiles.Remove(proc))
         {
-            OvStatus.Text = "Nenhum perfil salvo para o jogo/app atual.";
+            SetOvStatus("Nenhum perfil salvo para o jogo/app atual.", "Warn");
             UpdateProfileStatus();
             return;
         }
         Runtime.Settings.Save();
         _activeProfileProcess = null;
-        OvStatus.Text = $"Perfil removido para {proc}.";
+        SetOvStatus($"Perfil removido para {proc}.", "Info");
         UpdateProfileStatus();
     }
 
@@ -430,9 +437,9 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             if (dlg.ShowDialog() != true) return;
             var json = System.Text.Json.JsonSerializer.Serialize(Runtime.Settings.OverlayProfiles ?? new Dictionary<string, OverlayProfile>(), new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             System.IO.File.WriteAllText(dlg.FileName, json);
-            OvStatus.Text = "Perfis de overlay exportados.";
+            SetOvStatus("Perfis de overlay exportados.", "Success");
         }
-        catch (Exception ex) { OvStatus.Text = "Não foi possível exportar os perfis. (" + ex.Message + ")"; }
+        catch (Exception ex) { SetOvStatus("Não foi possível exportar os perfis. (" + ex.Message + ")", "Warn"); }
     }
 
     private void BtnImportOverlayProfiles_Click(object sender, RoutedEventArgs e)
@@ -443,14 +450,14 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             if (dlg.ShowDialog() != true) return;
             var json = System.IO.File.ReadAllText(dlg.FileName);
             var imported = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, OverlayProfile>>(json);
-            if (imported == null) { OvStatus.Text = "Arquivo inválido."; return; }
+            if (imported == null) { SetOvStatus("Arquivo inválido.", "Warn"); return; }
             Runtime.Settings.OverlayProfiles ??= new Dictionary<string, OverlayProfile>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in imported) Runtime.Settings.OverlayProfiles[kv.Key] = kv.Value;
             Runtime.Settings.Save();
-            OvStatus.Text = $"Perfis importados: {imported.Count}.";
+            SetOvStatus($"Perfis importados: {imported.Count}.", "Success");
             UpdateProfileStatus();
         }
-        catch (Exception ex) { OvStatus.Text = "Não foi possível importar os perfis. (" + ex.Message + ")"; }
+        catch (Exception ex) { SetOvStatus("Não foi possível importar os perfis. (" + ex.Message + ")", "Warn"); }
     }
 
     public void Shutdown()
