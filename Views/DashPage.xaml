@@ -150,6 +150,14 @@
                                             <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Agressivo seguro"/>
                                             <RadioButton x:Name="ProfileCustom" GroupName="OptProfile" Content="Meu perfil" Tag="custom" Style="{StaticResource Chip}" Margin="0,0,8,8" Visibility="Collapsed" Checked="Profile_Checked" auto:AutomationProperties.Name="Meu perfil personalizado"/>
                                         </WrapPanel>
+                                        <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
+                                                    Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
+                                            <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
+                                                    Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                         <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                             <WrapPanel Margin="0,8,0,0">
                                                 <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
@@ -158,7 +166,6 @@
                                                 <Button Style="{StaticResource OutlineButton}" Content="COMPARAR PERFIS" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnCompareProfiles_Click" auto:AutomationProperties.Name="Comparar perfis"/>
                                             </WrapPanel>
                                         </Expander>
-                                        <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
                                         <Border x:Name="ProfileDetailsBox" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
                                             <StackPanel>
@@ -170,14 +177,6 @@
                                                 <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </Border>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
-                                                    Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
-                                            <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
-                                                    Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
-                                        </StackPanel>
-                                        <TextBlock Text="Seguro e pode desfazer depois." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,6,0,0"/>
-                                        <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                         <Border x:Name="BeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
                                             <StackPanel>
                                                 <TextBlock Text="RESULTADO DA ÚLTIMA OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>

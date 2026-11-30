@@ -292,7 +292,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         var last = Runtime?.Settings?.ActionHistory?.LastOrDefault();
         if (last == null)
         {
-            LastProfileStatus.Text = "Nenhum perfil/ação aplicado ainda.";
+            LastProfileStatus.Text = string.Empty;
             SupportReportContext.LastProfileAction = "";
             return;
         }
@@ -308,7 +308,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             string stable = Math.Abs(d) < 0.1 ? " · estável" : "";
             delta = $" | RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB{stable}";
         }
-        LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes{delta}.";
+        LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
         if (BeforeAfterCard != null) BeforeAfterCard.Visibility = string.IsNullOrEmpty(beforeAfter) ? Visibility.Collapsed : Visibility.Visible;
         if (BeforeAfterText != null) BeforeAfterText.Text = beforeAfter;
         SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes){delta}";
@@ -579,9 +579,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string? tag = Runtime.Settings.LastUpdateTag;
         bool newer = CoreLogic.IsNewerVersion(current, tag);
         bool failed = Runtime.Settings.LastUpdateCheckFailed;
+        string emDia = Runtime.Settings.LastUpdateCheckUtc.HasValue
+            ? $"em dia · verificado às {Runtime.Settings.LastUpdateCheckUtc.Value.ToLocalTime():HH:mm}"
+            : "em dia";
         string state = failed ? "verificação falhou"
                      : newer ? $"v{tag} disponível"
-                     : tag != null ? "em dia"
+                     : tag != null ? emDia
                      : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
         BeginnerUpdate.Text = $"v{current}";
         BeginnerUpdateSub.Text = state;
@@ -600,15 +603,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _beginnerRecommendation = CoreLogic.BeginnerNextStep(
             _health.Count(h => !h.Ok), ram.Total, ram.Available, cFreeGb,
             Runtime.Settings.BenchRuns.Count, Runtime.Settings.FirstRunUtc.HasValue);
-        string profileHint = _selectedProfileId switch
-        {
-            "games" => "Perfil atual: Jogos.",
-            "editing" => "Perfil atual: Edição/Criação.",
-            "aggressive" => "Perfil atual: Agressivo (seguro).",
-            "custom" => "Perfil atual: Meu perfil.",
-            _ => "Perfil atual: Uso normal."
-        };
-        BeginnerNext.Text = profileHint + " " + _beginnerRecommendation;
+        BeginnerNext.Text = string.IsNullOrWhiteSpace(_beginnerRecommendation)
+            ? "Escolha um perfil e otimize quando quiser."
+            : _beginnerRecommendation;
     }
 
     public void Update(bool full = true)
@@ -635,7 +632,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         UpdateDashRings(mem);
         UpdateBeginnerIndicators(mem);
         UpdateLastProfileStatus();
-        if (full) UpdateDashScores();
+        UpdateDashScores();
         // Recalcular a lista também nos ciclos curtos: o "hoje" dos eventos vira "dd/MM" após a meia-noite.
         ShowEvents();
         // Event Log, registry e SetupDi só quando a Visão geral está na tela.
@@ -693,6 +690,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void UpdateDashScores()
     {
+        if (Runtime?.Settings?.BenchRuns is null || Runtime.Settings.BenchRecords is null) return;
         var runs = Runtime.Settings.BenchRuns.Where(r => r.Multi != null).ToList();
         if (runs.Count > 0)
         {
