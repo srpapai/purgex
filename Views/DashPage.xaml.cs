@@ -541,7 +541,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
         string? tag = Runtime.Settings.LastUpdateTag;
         bool newer = CoreLogic.IsNewerVersion(current, tag);
-        string state = newer ? $"v{tag} disponível"
+        string state = Runtime.Settings.LastUpdateCheckFailed ? "verificação falhou"
+                     : newer ? $"v{tag} disponível"
                      : tag != null ? "em dia"
                      : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
         BeginnerUpdate.Text = $"v{current}";

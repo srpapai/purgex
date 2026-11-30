@@ -65,15 +65,16 @@ public partial class UpdatePage : UserControl
         try
         {
             var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
-            Settings.LastUpdateCheckUtc = DateTime.UtcNow;
-            Settings.LastUpdateTag = info?.Tag;
-            Settings.LastUpdateNotes = info?.Body;
-            Settings.Save();
             if (info == null)
             {
-                UpdateStatusPlaceholder("Não deu para verificar a versão publicada. Tente novamente em instantes.");
+                MarkUpdateCheckFailed("Não deu para verificar a versão publicada. Tente novamente em instantes.");
                 return;
             }
+            Settings.LastUpdateCheckUtc = DateTime.UtcNow;
+            Settings.LastUpdateTag = info.Tag;
+            Settings.LastUpdateNotes = info.Body;
+            Settings.LastUpdateCheckFailed = false;
+            Settings.Save();
             _lastUpdateUrl = info.Url;
             bool newer = CoreLogic.IsNewerVersion(CurrentVersion, info.Tag);
             if (newer)
@@ -89,16 +90,26 @@ public partial class UpdatePage : UserControl
         }
         catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            UpdateStatusPlaceholder("Canal de atualização não encontrado (404). Confira o endereço em CANAL DE ATUALIZAÇÃO.");
+            MarkUpdateCheckFailed("Canal de atualização não encontrado (404). Confira o endereço em CANAL DE ATUALIZAÇÃO.", ex);
         }
         catch (Exception ex)
         {
-            UpdateStatusPlaceholder("Não deu para verificar. Confira sua internet e tente de novo. Detalhe: " + ex.Message);
+            MarkUpdateCheckFailed("Não deu para verificar. Confira sua internet e tente de novo.", ex);
         }
         finally
         {
             BtnUpdateCheck.IsEnabled = true;
         }
+    }
+
+    /// <summary>Marca a falha sem apagar os dados da última checagem bem-sucedida e avisa a interface.</summary>
+    private void MarkUpdateCheckFailed(string msg, Exception? ex = null)
+    {
+        Settings.LastUpdateCheckFailed = true;
+        Settings.Save();
+        if (ex != null) ErrorLog.Append("atualizações", ex);
+        UpdateStatusPlaceholder(msg);
+        RefreshUpdatePage();
     }
 
     /// <summary>Mantém o texto da barra lateral e o resultado da página em sincronia.</summary>

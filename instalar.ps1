@@ -94,14 +94,16 @@ try {
         Write-WarnUi "  [!] SHA256.txt nao encontrado; verificacao de integridade ignorada."
     }
 
-    # Verificacao de assinatura (aviso)
+    # Verificacao de assinatura (falha fechada: segurança, nao pode ser bypass por -Force)
     try {
         $sig = Get-AuthenticodeSignature -LiteralPath $Exe -ErrorAction Stop
-        if ($sig.Status -eq 'Valid') { Write-Ok "  [OK] Assinatura digital valida ($($sig.SignerCertificate.Subject))." }
-        else { Write-WarnUi "  [!] Assinatura digital: $($sig.Status). O arquivo pode nao ser confiavel." }
     } catch {
-        Write-WarnUi "  [!] Nao foi possivel verificar a assinatura digital."
+        Fail "Nao foi possivel verificar a assinatura digital. Instalacao abortada por seguranca."
     }
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notlike '*CN=Srpapai*') {
+        Fail "Assinatura digital invalida. Instalacao abortada por seguranca."
+    }
+    Write-Ok "  [OK] Assinatura digital valida e confiavel."
 
     if (Get-Process PurgeX -ErrorAction SilentlyContinue) {
         if (-not $Force -and -not $Quiet) {

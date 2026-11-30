@@ -144,6 +144,8 @@ public sealed class AppSettings
     public int UpdateCheckIntervalHours { get; set; } = 24;
     public bool UpdateNotify { get; set; } = true;
     public DateTime? LastUpdateCheckUtc { get; set; }
+    /// <summary>Última tentativa de checagem falhou (evita que o cartão mostre "em dia" após erro de rede).</summary>
+    public bool LastUpdateCheckFailed { get; set; }
     public string? LastUpdateTag { get; set; }
     public string? LastUpdateNotes { get; set; }
     public string? LastSeenAppVersion { get; set; }

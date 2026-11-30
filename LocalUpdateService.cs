@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace PurgeX;
@@ -36,10 +38,99 @@ public static class LocalUpdateService
                 "Confira o executável antes de instalar.", package, false, false);
 
         bool ok = VerifySha256(package.ExePath, package.HashPath);
-        return new LocalScanResult(ok
-                ? $"Pacote v{package.Tag} encontrado. SHA-256 confere."
-                : $"Pacote v{package.Tag} encontrado, mas o SHA-256 NÃO confere. Não instale.",
-            package, true, ok);
+        if (!ok)
+            return new LocalScanResult($"Pacote v{package.Tag} encontrado, mas o SHA-256 NÃO confere. Não instale.",
+                package, true, false);
+
+        // SHA-256 só prova integridade: o arquivo de hash está junto do exe, então exige autenticidade também.
+        if (!VerifySignature(package.ExePath))
+            return new LocalScanResult($"Pacote v{package.Tag} encontrado, mas a assinatura digital não é válida. Não instale.",
+                package, true, false);
+
+        return new LocalScanResult($"Pacote v{package.Tag} encontrado. SHA-256 confere e assinatura válida.",
+            package, true, true);
+    }
+
+    /// <summary>Permite testar a decisão sobre a assinatura sem depender de um certificado real.</summary>
+    internal static Func<string, bool>? SignatureVerifierOverride { get; set; }
+
+    /// <summary>Exige WinVerifyTrust OK e certificado com CN=Srpapai (mesmo critério de DriverManager.VerifyPublisher).</summary>
+    private static bool VerifySignature(string exePath)
+    {
+        try
+        {
+            bool trusted = SignatureVerifierOverride?.Invoke(exePath) ?? SignatureIsTrusted(exePath);
+            if (!trusted) return false;
+            // Com override (testes), ele já representa a decisão completa sobre a assinatura.
+            if (SignatureVerifierOverride is not null) return true;
+#pragma warning disable SYSLIB0057
+            using var cert = X509Certificate.CreateFromSignedFile(exePath);
+            string subject = new X509Certificate2(cert).Subject;
+#pragma warning restore SYSLIB0057
+            return subject.Contains("CN=Srpapai", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    // ---- WinVerifyTrust autocontido: nenhuma dependência de outro arquivo do projeto ----
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct LocalWinTrustFileInfo
+    {
+        public uint cbStruct;
+        [MarshalAs(UnmanagedType.LPWStr)] public string pcwszFilePath;
+        public IntPtr hFile;
+        public IntPtr pgKnownSubject;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LocalWinTrustData
+    {
+        public uint cbStruct;
+        public IntPtr pPolicyCallbackData;
+        public IntPtr pSIPClientData;
+        public uint dwUIChoice;
+        public uint fdwRevocationChecks;
+        public uint dwUnionChoice;
+        public IntPtr pFile;
+        public uint dwStateAction;
+        public IntPtr hWVTStateData;
+        public IntPtr pwszURLReference;
+        public uint dwProvFlags;
+        public uint dwUIContext;
+        public IntPtr pSignatureSettings;
+    }
+
+    [DllImport("wintrust.dll", ExactSpelling = true, SetLastError = false)]
+    private static extern int LocalWinVerifyTrust(IntPtr hwnd,
+        [MarshalAs(UnmanagedType.LPStruct)] Guid pgActionID, ref LocalWinTrustData pWVTData);
+
+    /// <summary>Confere a assinatura Authenticode pelo Windows; true somente se WinVerifyTrust retornar 0.</summary>
+    private static bool SignatureIsTrusted(string path)
+    {
+        var file = new LocalWinTrustFileInfo { pcwszFilePath = path };
+        file.cbStruct = (uint)Marshal.SizeOf<LocalWinTrustFileInfo>();
+        IntPtr pFile = Marshal.AllocHGlobal(Marshal.SizeOf<LocalWinTrustFileInfo>());
+        try
+        {
+            Marshal.StructureToPtr(file, pFile, false);
+            var data = new LocalWinTrustData
+            {
+                dwUIChoice = 2,          // WTD_UI_NONE
+                fdwRevocationChecks = 0, // WTD_REVOKE_NONE
+                dwUnionChoice = 1,       // WTD_CHOICE_FILE
+                pFile = pFile,
+                dwStateAction = 0,       // WTD_STATEACTION_IGNORE
+                dwProvFlags = 0x10,      // WTD_REVOCATION_CHECK_NONE
+            };
+            data.cbStruct = (uint)Marshal.SizeOf<LocalWinTrustData>();
+            return LocalWinVerifyTrust(new IntPtr(-1),
+                new Guid("00AAC56B-CD44-11d0-8CC2-00C04FC295EE"), ref data) == 0;
+        }
+        finally
+        {
+            Marshal.DestroyStructure<LocalWinTrustFileInfo>(pFile);
+            Marshal.FreeHGlobal(pFile);
+        }
     }
 
     /// <summary>Compara o hash do executável com o primeiro token do SHA256.txt.</summary>

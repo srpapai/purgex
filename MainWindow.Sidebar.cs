@@ -19,7 +19,7 @@ public partial class MainWindow
 
     // Tolerância antes de recolher o menu aberto pelo hover: evita o "piscar" quando o mouse
     // só cruza a borda ou quando o usuário vai para um submenu. Cancelada se o mouse voltar.
-    private static readonly TimeSpan HoverCollapseDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan HoverCollapseDelay = TimeSpan.FromMilliseconds(700);
 
     private readonly Dictionary<string, RadioButton> _railByPage = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _hoverCollapseTimer = new() { Interval = HoverCollapseDelay };
@@ -195,8 +195,8 @@ public partial class MainWindow
                         sp.Opacity = 0;
                         var t = new TranslateTransform(0, -6);
                         sp.RenderTransform = t;
-                        sp.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
-                        t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                        sp.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                        t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
                     }
                 };
             }

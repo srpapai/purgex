@@ -914,6 +914,54 @@ internal static class Program
             finally { try { Directory.Delete(dir, true); } catch { } }
         });
 
+        r.Test("Pacote local: assinatura recusada zera HashVerified", () =>
+        {
+            string root = Path.Combine(Path.GetTempPath(), "purgex-assinatura-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string dir = Path.Combine(root, "PurgeX-v0.99.0");
+                Directory.CreateDirectory(dir);
+                string exe = Path.Combine(dir, "PurgeX.exe");
+                File.WriteAllText(exe, "conteudo de teste");
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(exe)));
+                File.WriteAllText(Path.Combine(dir, "SHA256.txt"), hash.ToLowerInvariant() + "  PurgeX.exe");
+
+                LocalUpdateService.SignatureVerifierOverride = _ => false;
+                var result = LocalUpdateService.Scan(root, "0.0.0");
+                Assert.False(result.HashVerified);
+                Assert.True(result.Message.Contains("assinatura digital não é válida"), result.Message);
+            }
+            finally
+            {
+                LocalUpdateService.SignatureVerifierOverride = null;
+                try { Directory.Delete(root, true); } catch { }
+            }
+        });
+
+        r.Test("Pacote local: assinatura aceita mantém HashVerified", () =>
+        {
+            string root = Path.Combine(Path.GetTempPath(), "purgex-assinatura-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string dir = Path.Combine(root, "PurgeX-v0.99.0");
+                Directory.CreateDirectory(dir);
+                string exe = Path.Combine(dir, "PurgeX.exe");
+                File.WriteAllText(exe, "conteudo de teste");
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(exe)));
+                File.WriteAllText(Path.Combine(dir, "SHA256.txt"), hash.ToLowerInvariant() + "  PurgeX.exe");
+
+                LocalUpdateService.SignatureVerifierOverride = _ => true;
+                var result = LocalUpdateService.Scan(root, "0.0.0");
+                Assert.True(result.HashVerified);
+                Assert.True(result.Message.Contains("assinatura válida"), result.Message);
+            }
+            finally
+            {
+                LocalUpdateService.SignatureVerifierOverride = null;
+                try { Directory.Delete(root, true); } catch { }
+            }
+        });
+
         r.Test("Reparo: previa descreve servico, adaptador e pasta", () =>
         {
             string from = @"C:\Windows\SoftwareDistribution";
