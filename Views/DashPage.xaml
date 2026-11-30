@@ -181,6 +181,41 @@
                                             <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
                                         </StackPanel>
                                     </Expander>
+                                    <!-- Eventos recentes (como "Transactions") -->
+                                    <Border Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,8,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Eventos recentes" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="DashEventsEmpty" Text="Nada ainda. Benchmarks, testes e dispositivos conectados aparecem aqui."
+                                                       Foreground="{DynamicResource Faint}" TextWrapping="Wrap" FontSize="12"/>
+                                            <ItemsControl x:Name="DashEvents" auto:AutomationProperties.Name="Eventos recentes">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Fg}" Margin="0,0,12,0">
+                                                                    <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{DynamicResource Ink}"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                                    <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                                                    <TextBlock Text="{Binding When}" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Right"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="6,0,0,0">
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,0">
@@ -339,8 +374,6 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="16"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="16"/>
-                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
                             <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
@@ -366,44 +399,8 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Eventos recentes (como "Transactions") -->
-                            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20">
-                                <StackPanel>
-                                    <TextBlock Text="Eventos recentes" Style="{StaticResource Label}" Margin="0,0,0,10"/>
-                                    <TextBlock x:Name="DashEventsEmpty" Text="Nada ainda. Benchmarks, testes e dispositivos conectados aparecem aqui."
-                                               Foreground="{DynamicResource Faint}" TextWrapping="Wrap" FontSize="12"/>
-                                    <ItemsControl x:Name="DashEvents" auto:AutomationProperties.Name="Eventos recentes">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12">
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Fg}" Margin="0,0,12,0">
-                                                            <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{DynamicResource Ink}"
-                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                                            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0">
-                                                            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                                            <TextBlock Text="{Binding When}" Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Right"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-
                             <!-- Saúde do PC (como "Rewards"): lista de verificação + ação -->
-                            <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="22,20">
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
                                         <Button Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13" Click="DashOptimize_Click" auto:AutomationProperties.Name="Abrir PurgeX Otimiza"/>
