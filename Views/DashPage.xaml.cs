@@ -643,11 +643,24 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         {
             UpdateDashHealth();
         }
+        UpdateBeginnerDetailsSummary(); // reaproveita CPU/GPU/saúde já lidas neste ciclo
         // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
         UpdateBeginnerRecommendation(mem);
     }
 
     private static string F(float? v, string fmt, string unit) => v is float x ? x.ToString(fmt) + unit : "—";
+
+    /// <summary>Resumo discreto na Visão geral, combinando com "Ver detalhes do PC" — sem novas leituras de sensor.</summary>
+    private void UpdateBeginnerDetailsSummary()
+    {
+        string cpu = F(Runtime.Monitor.CpuTemperature, "0", " °C");
+        string gpu = F(MainGpuTemp(), "0", " °C");
+        string saude = _health.Count > 0
+            ? $"Saúde {_health.Count(h => h.Ok)}/{_health.Count} OK"
+            : "saúde coletando...";
+        if (BeginnerDetailsSummary != null)
+            BeginnerDetailsSummary.Text = $"CPU {cpu} · GPU {gpu} · {saude}";
+    }
 
     private void UpdateDashComponents((long Total, long Available) mem)
     {
