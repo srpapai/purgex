@@ -185,8 +185,12 @@ public partial class RepairPage : UserControl
 
     private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Não sequestra as letras digitadas na caixa de busca.
-        if (e.OriginalSource is TextBox && e.Key != Key.Escape) return;
+        // Não sequestra teclas de controles interativos (busca, chips, lista, botões, combos).
+        if ((e.OriginalSource is TextBox
+             || e.OriginalSource is System.Windows.Controls.Primitives.ButtonBase
+             || e.OriginalSource is System.Windows.Controls.Primitives.Selector
+             || e.OriginalSource is System.Windows.Controls.ComboBox)
+            && e.Key != Key.Escape) return;
 
         if (_busy)
         {

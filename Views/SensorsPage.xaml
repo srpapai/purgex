@@ -40,7 +40,7 @@
                                      auto:AutomationProperties.Name="Temperatura de CPU e GPU nos últimos 60 segundos"/>
             </StackPanel>
         </Border>
-        <local:EnergyOverview x:Name="SensorEnergyOverview" Margin="0,0,0,14"
+        <local:EnergyOverview x:Name="SensorEnergyOverview" Grid.Row="3" Margin="0,0,0,14"
                               auto:AutomationProperties.Name="Energia e bateria"/>
         <Border Grid.Row="4" Style="{StaticResource CardBorder}" Padding="6,14,6,6">
             <Grid>

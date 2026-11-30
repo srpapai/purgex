@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Controls;
 
 namespace PurgeX;
@@ -21,8 +20,6 @@ public partial class DisksPage : UserControl
     }
 
     public void Reload() => _ = RefreshAsync();
-
-    private void BtnDiskRefresh_Click(object sender, RoutedEventArgs e) => Reload();
 
     private Task RefreshAsync()
     {

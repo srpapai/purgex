@@ -288,7 +288,7 @@ public partial class MainWindow : Window
             if (!busy)
             {
                 _monitor.Refresh();
-                _pageSensors?.UpdateStatus();
+                if (_pageSensors != null && _pageSensors.IsVisible) _pageSensors.UpdateStatus();
                 UpdateGpuLive();
                 UpdateCpuSensorWarning();
             }

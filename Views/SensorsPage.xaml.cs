@@ -15,7 +15,7 @@ public partial class SensorsPage : UserControl
     private ICollectionView? _view;
     private string? _category;
     private string _search = "";
-    private bool _energyLoaded;
+    private SensorMonitor? _energyMonitor;
 
     public SensorsPage() => InitializeComponent();
 
@@ -31,9 +31,9 @@ public partial class SensorsPage : UserControl
             if (SensorEnergyOverview is not null)
             {
                 SensorEnergyOverview.Monitor = value;
-                if (!_energyLoaded && value is not null)
+                if (!ReferenceEquals(_energyMonitor, value) && value is not null)
                 {
-                    _energyLoaded = true;
+                    _energyMonitor = value;
                     _ = SensorEnergyOverview.ReloadAsync();
                 }
             }

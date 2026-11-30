@@ -9,10 +9,8 @@
                 <StackPanel Margin="0,0,160,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Discos" Style="{StaticResource H1}"/>
-                    <TextBlock x:Name="DiskHealthStatus" Text="Veja a saúde, temperatura e uso dos seus discos" Style="{StaticResource Sub}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status dos discos"/>
+                    <TextBlock x:Name="DiskHealthStatus" Text="Veja a saúde, temperatura e uso dos seus discos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button x:Name="BtnDiskRefresh" Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="18,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDiskRefresh_Click" auto:AutomationProperties.Name="Atualizar informações dos discos"/>
             </Grid>
 
             <local:DiskOverview x:Name="DiskOverview"/>
