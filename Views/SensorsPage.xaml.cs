@@ -15,11 +15,30 @@ public partial class SensorsPage : UserControl
     private ICollectionView? _view;
     private string? _category;
     private string _search = "";
+    private bool _energyLoaded;
 
     public SensorsPage() => InitializeComponent();
 
+    private SensorMonitor? _monitor;
+
     /// <summary>Monitor compartilhado com o resto do app. Deve ser definido antes de <see cref="Bind"/>.</summary>
-    public SensorMonitor? Monitor { get; set; }
+    public SensorMonitor? Monitor
+    {
+        get => _monitor;
+        set
+        {
+            _monitor = value;
+            if (SensorEnergyOverview is not null)
+            {
+                SensorEnergyOverview.Monitor = value;
+                if (!_energyLoaded && value is not null)
+                {
+                    _energyLoaded = true;
+                    _ = SensorEnergyOverview.ReloadAsync();
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// Ponte com a navegação da janela. Usa o mesmo padrão das outras páginas (Runtime.NavigateTo):
