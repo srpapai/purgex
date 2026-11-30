@@ -17,7 +17,7 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                 </Border>
-                                <StackPanel Margin="22,20,22,18">
+                                <StackPanel Margin="20,16,20,12">
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
                                         <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoft}" Margin="0,0,10,0">
@@ -126,14 +126,14 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Grid Margin="0,12,0,0">
+                                <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
-                                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
+                                            BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,12,0,0">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource Label}" Margin="0"
                                                        VerticalAlignment="Center"/>
@@ -172,7 +172,7 @@
                                             </StackPanel>
                                         </Button>
                                     </UniformGrid>
-                                    <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
+                                    <Expander Header="Ações rápidas" Margin="0,0,0,6" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                         <StackPanel Margin="0,8,0,0">
                                             <DockPanel Margin="0,0,0,8">
                                                 <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
@@ -182,8 +182,8 @@
                                         </StackPanel>
                                     </Expander>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,0">
                                         <StackPanel>
                                             <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                                             <WrapPanel x:Name="ProfilePanel" Margin="0,0,0,8">
@@ -201,7 +201,7 @@
                                                         Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
                                             </StackPanel>
                                             <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                                            <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
+                                            <Expander Header="Mais opções de perfil" Margin="0,0,0,4" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                                 <WrapPanel Margin="0,8,0,0">
                                                     <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
                                                     <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
@@ -237,7 +237,7 @@
                         </Border>
 
                         <!-- Detalhes técnicos: sempre visíveis, sem Expander. -->
-                        <StackPanel Margin="0,12,0,0">
+                        <StackPanel Margin="0,8,0,0">
                             <TextBlock Text="DETALHES DO PC" Style="{StaticResource Label}" Margin="0,0,0,8"/>
                             <StackPanel x:Name="AdvancedDashboard" Margin="0,0,0,0">
 
