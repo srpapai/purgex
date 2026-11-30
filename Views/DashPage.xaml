@@ -126,102 +126,112 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
-                                        BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource Label}" Margin="0"
-                                                   VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
-                                                   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="RODAR BENCHMARK"
-                                                Padding="10,5" FontSize="10.5" Margin="12,0,0,0" VerticalAlignment="Center"
-                                                Click="DashBench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <TextBlock Text="O QUE VOCÊ QUER MELHORAR?" Style="{StaticResource Label}" Margin="0,14,0,8"/>
-                                <UniformGrid Columns="4" Margin="0,0,0,10">
-                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games" auto:AutomationProperties.Name="Objetivo Mais FPS para jogos">
-                                        <StackPanel>
-                                            <TextBlock Text="Mais FPS" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock x:Name="ObjectiveGamesSub" Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="editing" auto:AutomationProperties.Name="Objetivo Editar sem travar">
-                                        <StackPanel>
-                                            <TextBlock Text="Editar sem travar" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock x:Name="ObjectiveEditingSub" Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="normal" auto:AutomationProperties.Name="Objetivo Dia a dia leve">
-                                        <StackPanel>
-                                            <TextBlock Text="Dia a dia leve" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock x:Name="ObjectiveNormalSub" Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource OutlineButton}" Padding="10,10" Click="Objective_Click" Tag="aggressive" auto:AutomationProperties.Name="Objetivo Máximo seguro">
-                                        <StackPanel>
-                                            <TextBlock Text="Máximo seguro" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock x:Name="ObjectiveAggressiveSub" Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
-                                        </StackPanel>
-                                    </Button>
-                                </UniformGrid>
-                                <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
-                                    <StackPanel Margin="0,8,0,0">
-                                        <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
-                                            <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                        <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
-                                    </StackPanel>
-                                </Expander>
-                                <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
-                                    <StackPanel>
-                                        <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
-                                        <WrapPanel x:Name="ProfilePanel" Margin="0,0,0,8">
-                                            <RadioButton x:Name="ProfileGames" GroupName="OptProfile" Content="Jogos" Tag="games" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Jogos"/>
-                                            <RadioButton x:Name="ProfileEditing" GroupName="OptProfile" Content="Edição/Criação" Tag="editing" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Edição e criação"/>
-                                            <RadioButton x:Name="ProfileNormal" GroupName="OptProfile" Content="Uso normal" Tag="normal" Style="{StaticResource Chip}" Margin="0,0,8,8" IsChecked="True" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Uso normal"/>
-                                            <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Agressivo seguro"/>
-                                            <RadioButton x:Name="ProfileCustom" GroupName="OptProfile" Content="Meu perfil" Tag="custom" Style="{StaticResource Chip}" Margin="0,0,8,8" Visibility="Collapsed" Checked="Profile_Checked" auto:AutomationProperties.Name="Meu perfil personalizado"/>
-                                        </WrapPanel>
-                                        <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+                                            BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
                                         <StackPanel Orientation="Horizontal">
-                                            <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
-                                                    Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
-                                            <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
-                                                    Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
+                                            <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource Label}" Margin="0"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
+                                                       FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                            <Button Style="{StaticResource OutlineButton}" Content="RODAR BENCHMARK"
+                                                    Padding="10,5" FontSize="10.5" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                    Click="DashBench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                                        <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
-                                            <WrapPanel Margin="0,8,0,0">
-                                                <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
-                                                <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
-                                                <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnImportProfile_Click" auto:AutomationProperties.Name="Importar perfil"/>
-                                                <Button Style="{StaticResource OutlineButton}" Content="COMPARAR PERFIS" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnCompareProfiles_Click" auto:AutomationProperties.Name="Comparar perfis"/>
-                                            </WrapPanel>
-                                        </Expander>
-                                        <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
-                                        <Border x:Name="ProfileDetailsBox" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
+                                    </Border>
+
+                                    <TextBlock Text="O QUE VOCÊ QUER MELHORAR?" Style="{StaticResource Label}" Margin="0,14,0,8"/>
+                                    <UniformGrid Columns="4" Margin="0,0,0,10">
+                                        <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games" auto:AutomationProperties.Name="Objetivo Mais FPS para jogos">
                                             <StackPanel>
-                                                <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
-                                                <TextBlock Text="O que vai mudar" Style="{StaticResource Label}" Margin="0,8,0,4"/>
-                                                <TextBlock x:Name="ProfileChanges" Text="—" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
-                                                <TextBlock x:Name="ProfileDelta" Text="" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                <TextBlock Text="O que não mexe" Style="{StaticResource Label}" Margin="0,8,0,4"/>
-                                                <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="Mais FPS" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock x:Name="ObjectiveGamesSub" Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                             </StackPanel>
-                                        </Border>
-                                        <Border x:Name="BeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
+                                        </Button>
+                                        <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="editing" auto:AutomationProperties.Name="Objetivo Editar sem travar">
                                             <StackPanel>
-                                                <TextBlock Text="RESULTADO DA ÚLTIMA OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
-                                                <TextBlock x:Name="BeforeAfterText" Text="" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="Editar sem travar" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock x:Name="ObjectiveEditingSub" Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                             </StackPanel>
-                                        </Border>
-                                        <CheckBox x:Name="ChkSuggestGameProfile" Content="Avisar quando detectar jogo e sugerir perfil Jogos" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" Checked="ChkSuggestGameProfile_Changed" Unchecked="ChkSuggestGameProfile_Changed" auto:AutomationProperties.Name="Avisar quando detectar jogo e sugerir perfil Jogos"/>
-                                        <CheckBox x:Name="ChkAutoSnapshot" Content="Salvar ponto de volta automático antes de aplicar perfil" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" Checked="ChkAutoSnapshot_Changed" Unchecked="ChkAutoSnapshot_Changed" auto:AutomationProperties.Name="Salvar ponto de volta automático antes de aplicar perfil"/>
+                                        </Button>
+                                        <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="normal" auto:AutomationProperties.Name="Objetivo Dia a dia leve">
+                                            <StackPanel>
+                                                <TextBlock Text="Dia a dia leve" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock x:Name="ObjectiveNormalSub" Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource OutlineButton}" Padding="10,10" Click="Objective_Click" Tag="aggressive" auto:AutomationProperties.Name="Objetivo Máximo seguro">
+                                            <StackPanel>
+                                                <TextBlock Text="Máximo seguro" FontWeight="SemiBold" FontSize="12"/>
+                                                <TextBlock x:Name="ObjectiveAggressiveSub" Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </UniformGrid>
+                                    <Expander Header="Ações rápidas" Margin="0,0,0,10" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
+                                        <StackPanel Margin="0,8,0,0">
+                                            <DockPanel Margin="0,0,0,8">
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
+                                                <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                            <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
+                                        </StackPanel>
+                                    </Expander>
                                     </StackPanel>
-                                </Border>
+                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <WrapPanel x:Name="ProfilePanel" Margin="0,0,0,8">
+                                                <RadioButton x:Name="ProfileGames" GroupName="OptProfile" Content="Jogos" Tag="games" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Jogos"/>
+                                                <RadioButton x:Name="ProfileEditing" GroupName="OptProfile" Content="Edição/Criação" Tag="editing" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Edição e criação"/>
+                                                <RadioButton x:Name="ProfileNormal" GroupName="OptProfile" Content="Uso normal" Tag="normal" Style="{StaticResource Chip}" Margin="0,0,8,8" IsChecked="True" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Uso normal"/>
+                                                <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Agressivo seguro"/>
+                                                <RadioButton x:Name="ProfileCustom" GroupName="OptProfile" Content="Meu perfil" Tag="custom" Style="{StaticResource Chip}" Margin="0,0,8,8" Visibility="Collapsed" Checked="Profile_Checked" auto:AutomationProperties.Name="Meu perfil personalizado"/>
+                                            </WrapPanel>
+                                            <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
+                                                        Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
+                                                <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
+                                                        Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                            <Expander Header="Mais opções de perfil" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
+                                                <WrapPanel Margin="0,8,0,0">
+                                                    <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnImportProfile_Click" auto:AutomationProperties.Name="Importar perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="COMPARAR PERFIS" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnCompareProfiles_Click" auto:AutomationProperties.Name="Comparar perfis"/>
+                                                </WrapPanel>
+                                            </Expander>
+                                            <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
+                                            <Border x:Name="ProfileDetailsBox" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
+                                                <StackPanel>
+                                                    <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="O que vai mudar" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                    <TextBlock x:Name="ProfileChanges" Text="—" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                                    <TextBlock x:Name="ProfileDelta" Text="" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="O que não mexe" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                    <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border x:Name="BeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="RESULTADO DA ÚLTIMA OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                                                    <TextBlock x:Name="BeforeAfterText" Text="" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <CheckBox x:Name="ChkSuggestGameProfile" Content="Avisar quando detectar jogo e sugerir perfil Jogos" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" Checked="ChkSuggestGameProfile_Changed" Unchecked="ChkSuggestGameProfile_Changed" auto:AutomationProperties.Name="Avisar quando detectar jogo e sugerir perfil Jogos"/>
+                                            <CheckBox x:Name="ChkAutoSnapshot" Content="Salvar ponto de volta automático antes de aplicar perfil" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" Checked="ChkAutoSnapshot_Changed" Unchecked="ChkAutoSnapshot_Changed" auto:AutomationProperties.Name="Salvar ponto de volta automático antes de aplicar perfil"/>
+                                        </StackPanel>
+                                    </Border>
+                                    </StackPanel>
+                                </Grid>
                             </StackPanel>
                             </Grid>
                         </Border>
