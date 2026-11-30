@@ -492,7 +492,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         switch (id)
         {
             case "cleanram":
-                try { var r = await Task.Run(Optimizer.CleanMemory); BeginnerStatus.Text = $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos."; } catch (Exception ex) { BeginnerStatus.Text = "Não foi possível liberar a RAM. (" + ex.Message + ")"; }
+                try { BeginnerStatus.Text = await Optimizer.CleanMemoryFormattedAsync(); } catch (Exception ex) { BeginnerStatus.Text = "Não foi possível liberar a RAM. (" + ex.Message + ")"; }
                 break;
             case "profile_games":
                 _selectedProfileId = "games";

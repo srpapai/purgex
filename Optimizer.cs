@@ -231,6 +231,13 @@ public static class Optimizer
         return new CleanupResult(Math.Max(0, AvailableBytes() - before), trimmed, purged, error);
     }
 
+    /// <summary>Roda a limpeza em segundo plano e devolve a mensagem pronta para exibição.</summary>
+    public static async Task<string> CleanMemoryFormattedAsync()
+    {
+        var r = await Task.Run(CleanMemory).ConfigureAwait(false);
+        return $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos.";
+    }
+
     public static (long Total, long Available) MemoryStatus()
     {
         var m = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };

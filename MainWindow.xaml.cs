@@ -1249,8 +1249,7 @@ public partial class MainWindow : Window
             case "__cleanram__":
                 try
                 {
-                    var r = await Task.Run(Optimizer.CleanMemory);
-                    Toast("Limpeza de RAM", $"RAM liberada: {r.FreedBytes / 1048576.0:0.0} MB · {r.Trimmed} processos.", "\uE964");
+                    Toast("Limpeza de RAM", await Optimizer.CleanMemoryFormattedAsync(), "\uE964");
                 }
                 catch (Exception ex) { Toast("Não foi possível limpar a RAM", ex.Message, "\uE7BA"); }
                 return;
