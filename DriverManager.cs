@@ -372,7 +372,15 @@ public static class DriverManager
         progress("Criando ponto de restauração (se o Windows permitir)…", 1);
         string restore = await TryRestorePointAsync();
 
-        Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = DownloadFolder });
+        try
+        {
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = DownloadFolder });
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("DriverManager.DownloadAndInstallGpuAsync" + ": " + file, ex); } catch { }
+            throw new InvalidOperationException("Não foi possível abrir o instalador do driver: " + ex.Message, ex);
+        }
         return $"Instalador {g.Latest} aberto (assinatura {g.Vendor} válida). {restore} Siga o instalador; a tela pode piscar durante a instalação.";
     }
 
@@ -496,12 +504,22 @@ public static class DriverManager
         Directory.CreateDirectory(dir);
         var psi = new ProcessStartInfo("pnputil.exe", $"/export-driver * \"{dir}\"")
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
-        using var p = Process.Start(psi)!;
-        int n = 0;
-        string? line;
-        while ((line = await p.StandardOutput.ReadLineAsync(ct)) != null)
-            if (line.Contains(".inf", StringComparison.OrdinalIgnoreCase)) progress($"Exportando drivers… {++n}");
-        await p.WaitForExitAsync(ct);
+        try
+        {
+            using var p = Process.Start(psi);
+            if (p == null) return "Não foi possível iniciar o pnputil.exe.";
+            int n = 0;
+            string? line;
+            while ((line = await p.StandardOutput.ReadLineAsync(ct)) != null)
+                if (line.Contains(".inf", StringComparison.OrdinalIgnoreCase)) progress($"Exportando drivers… {++n}");
+            await p.WaitForExitAsync(ct);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("DriverManager.BackupAsync" + ": " + dir, ex); } catch { }
+            return "Não foi possível exportar os drivers: " + ex.Message;
+        }
         int folders = Directory.GetDirectories(dir).Length;
         return folders > 0 ? $"{folders} drivers salvos em {dir}" : "Nada foi exportado (execute o programa como administrador).";
     }

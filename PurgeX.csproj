@@ -11,7 +11,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>PurgeX</AssemblyName>
     <Product>PURGEX</Product>
-    <Version>0.73.185</Version>
+    <Version>0.73.186</Version>
     <!-- Sempre otimizado: o PURGEX BENCH e os stress tests precisam do JIT otimizado também em Debug -->
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

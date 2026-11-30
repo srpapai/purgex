@@ -119,21 +119,31 @@ public static class AppInstaller
             RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException("Não foi possível iniciar o winget.");
-        var outTask = p.StandardOutput.ReadToEndAsync(ct);
-        var errTask = p.StandardError.ReadToEndAsync(ct);
-        try { await p.WaitForExitAsync(ct); }
-        catch (OperationCanceledException) { try { p.Kill(true); } catch { } throw; }
-        string output = await outTask + await errTask;
-
-        return p.ExitCode switch
+        try
         {
-            0 => (true, "Instalado."),
-            unchecked((int)0x8A15002B) or unchecked((int)0x8A150061) => (true, "Já estava instalado."),
-            unchecked((int)0x8A150014) => (false, "Pacote não encontrado no winget."),
-            unchecked((int)0x8A150008) => (false, "Falha no download: confira a internet e tente de novo."),
-            _ => (false, $"Falhou (código 0x{p.ExitCode:X8}). {LastLine(output)}".Trim()),
-        };
+            using var p = Process.Start(psi);
+            if (p == null) return (false, "Não foi possível iniciar o winget.");
+            var outTask = p.StandardOutput.ReadToEndAsync(ct);
+            var errTask = p.StandardError.ReadToEndAsync(ct);
+            try { await p.WaitForExitAsync(ct); }
+            catch (OperationCanceledException) { try { p.Kill(true); } catch { } throw; }
+            string output = await outTask + await errTask;
+
+            return p.ExitCode switch
+            {
+                0 => (true, "Instalado."),
+                unchecked((int)0x8A15002B) or unchecked((int)0x8A150061) => (true, "Já estava instalado."),
+                unchecked((int)0x8A150014) => (false, "Pacote não encontrado no winget."),
+                unchecked((int)0x8A150008) => (false, "Falha no download: confira a internet e tente de novo."),
+                _ => (false, $"Falhou (código 0x{p.ExitCode:X8}). {LastLine(output)}".Trim()),
+            };
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("AppInstaller.InstallAsync" + ": " + app.WingetId, ex); } catch { }
+            return (false, "Não foi possível iniciar o winget: " + ex.Message);
+        }
     }
 
     /// <summary>Última linha útil da saída do winget (sem as barras de progresso).</summary>

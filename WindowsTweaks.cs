@@ -578,14 +578,23 @@ public static class WindowsTweaks
 
     private static string PowerCfg(string args)
     {
-        var psi = new ProcessStartInfo("powercfg.exe", args)
+        try
         {
-            RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true
-        };
-        using var p = Process.Start(psi)!;
-        string output = p.StandardOutput.ReadToEnd();
-        p.WaitForExit(5000);
-        return output;
+            var psi = new ProcessStartInfo("powercfg.exe", args)
+            {
+                RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true
+            };
+            using var p = Process.Start(psi);
+            if (p == null) return "";
+            string output = p.StandardOutput.ReadToEnd();
+            p.WaitForExit(5000);
+            return output;
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("PowerCfg" + ": " + args, ex); } catch { }
+            return "";
+        }
     }
 
     [DllImport("user32.dll")] private static extern bool SystemParametersInfo(uint action, uint param, int[] data, uint winIni);

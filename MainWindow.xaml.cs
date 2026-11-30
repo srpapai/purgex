@@ -463,10 +463,19 @@ public partial class MainWindow : Window
                                 "Quando terminar, feche o PURGEX e abra de novo.",
                                 "PURGEX", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
-            "/k winget install --id namazso.PawnIO -e --accept-package-agreements --accept-source-agreements" +
-            " && echo. && echo Pronto! Feche esta janela e reabra o PURGEX.")
-        { UseShellExecute = true });
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                "/k winget install --id namazso.PawnIO -e --accept-package-agreements --accept-source-agreements" +
+                " && echo. && echo Pronto! Feche esta janela e reabra o PURGEX.")
+            { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("MainWindow.PromptInstallPawnIO", ex); } catch { }
+            ThemedDialog.Show("Não foi possível abrir o instalador do PawnIO.\n\n" + ex.Message,
+                "PURGEX", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     // ---------------- Janela / navegação ----------------

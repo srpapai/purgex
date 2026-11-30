@@ -337,11 +337,20 @@ public static class MakerDrivers
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException($"Não foi possível iniciar {exe}.");
-        var o = p.StandardOutput.ReadToEndAsync();
-        var e = p.StandardError.ReadToEndAsync();
-        await p.WaitForExitAsync();
-        return (p.ExitCode, await o + await e);
+        try
+        {
+            using var p = Process.Start(psi);
+            if (p == null) return (-1, $"Não foi possível iniciar {exe}.");
+            var o = p.StandardOutput.ReadToEndAsync();
+            var e = p.StandardError.ReadToEndAsync();
+            await p.WaitForExitAsync();
+            return (p.ExitCode, await o + await e);
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("MakerDrivers.RunAsync" + ": " + exe, ex); } catch { }
+            return (-1, $"Não foi possível iniciar {exe}: {ex.Message}");
+        }
     }
 
     private static string LastLine(string s) =>

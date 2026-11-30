@@ -152,9 +152,16 @@ public static class LocalUpdateService
     /// <summary>Abre a pasta do pacote no Explorer; nunca executa o instalador sem confirmação.</summary>
     public static void OpenInExplorer(string folder)
     {
-        var psi = new ProcessStartInfo("explorer.exe") { UseShellExecute = true };
-        psi.ArgumentList.Add(folder);
-        Process.Start(psi);
+        try
+        {
+            var psi = new ProcessStartInfo("explorer.exe") { UseShellExecute = true };
+            psi.ArgumentList.Add(folder);
+            Process.Start(psi);
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("LocalUpdateService.OpenInExplorer" + ": " + folder, ex); } catch { }
+        }
     }
 
     /// <summary>
@@ -178,6 +185,14 @@ public static class LocalUpdateService
         psi.ArgumentList.Add("-Exe");
         psi.ArgumentList.Add(package.ExePath);
         psi.ArgumentList.Add("-Force");
-        Process.Start(psi);
+        try
+        {
+            Process.Start(psi);
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("LocalUpdateService.StartInstaller" + ": " + package.Folder, ex); } catch { }
+            throw new InvalidOperationException("Não foi possível iniciar o instalador. Tente abrir a pasta da atualização e executar o instalador manualmente.", ex);
+        }
     }
 }

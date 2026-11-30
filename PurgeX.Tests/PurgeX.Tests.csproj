@@ -15,6 +15,7 @@
     <Compile Include="..\LicenseRules.cs" Link="LicenseRules.cs" />
     <Compile Include="..\OptimizationGeometry.cs" Link="OptimizationGeometry.cs" />
     <Compile Include="..\LicenseService.cs" Link="LicenseService.cs" />
+    <Compile Include="..\ErrorLog.cs" Link="ErrorLog.cs" />
     <Compile Include="..\LocalUpdateService.cs" Link="LocalUpdateService.cs" />
     <Compile Include="..\OcAdvisor.cs" Link="OcAdvisor.cs" />
     <Compile Include="..\RepairLogic.cs" Link="RepairLogic.cs" />
