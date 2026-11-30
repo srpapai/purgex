@@ -15,6 +15,8 @@ public partial class SystemPage : UserControl
         ["Placa-mãe e BIOS"] = "Fabricante, modelo do computador e versão da BIOS.",
         ["Processador"] = "Modelo do CPU, núcleos, cache e virtualização.",
         ["Memória RAM"] = "Módulos instalados, velocidade, canais e tensão.",
+        ["Placa de vídeo"] = "Modelo da GPU, memória, drivers e leituras ao vivo.",
+        ["Armazenamento"] = "Unidades, espaço livre e uso de cada disco.",
     };
 
     private IReadOnlyList<InfoNode> _allCategories = Array.Empty<InfoNode>();
@@ -153,18 +155,6 @@ public partial class SystemPage : UserControl
         if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
             runtime = dash.Runtime;
         runtime?.NavigateTo(page);
-    }
-
-    private void SystemShortcut_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is not System.Windows.Controls.ListBox lb ||
-            lb.SelectedItem is not System.Windows.Controls.ListBoxItem item ||
-            item.Tag is not string page) return;
-        var runtime = Runtime;
-        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
-            runtime = dash.Runtime;
-        runtime?.NavigateTo(page);
-        lb.SelectedItem = null; // não deixa o atalho parecer categoria selecionada
     }
 
     private IEnumerable<InfoNode> FilterDetails(IEnumerable<InfoNode> nodes)

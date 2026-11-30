@@ -102,7 +102,6 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="CATEGORIAS" Style="{StaticResource Label}" Margin="12,6,0,8"/>
                     <TextBox x:Name="InfoSearchBox" Grid.Row="1" Margin="4,0,4,10" Tag="Buscar informação..."
@@ -120,12 +119,6 @@
                         <TextBlock x:Name="NoCategoriesText" Text="Nenhuma informação carregada ainda." Visibility="Collapsed"
                                    Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="12,8"/>
                     </Grid>
-                    <ListBox x:Name="SystemShortcuts" Grid.Row="3" ItemContainerStyle="{StaticResource SystemNavItem}"
-                             SelectionChanged="SystemShortcut_SelectionChanged"
-                             auto:AutomationProperties.Name="Atalhos para paginas com mais detalhe">
-                        <ListBoxItem Content="Ver discos →" Tag="PageDisks" auto:AutomationProperties.Name="Ver discos"/>
-                        <ListBoxItem Content="Ver placa de vídeo →" Tag="PageGpu" auto:AutomationProperties.Name="Ver placa de vídeo"/>
-                    </ListBox>
                 </Grid>
             </Border>
 
