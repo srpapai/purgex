@@ -502,13 +502,13 @@ public partial class UpdatePage : UserControl
                 "Atualização verificada", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes)
             {
-                UpdDownloadStatus.Text = "Instalação cancelada. O arquivo verificado foi mantido na pasta temporária.";
+                UpdDownloadStatus.Text = "Instalação cancelada. O arquivo verificado foi mantido na pasta temporária."; BtnUpdateOpenDownloadFolder.Visibility = Visibility.Visible;
                 UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Muted");
                 return;
             }
 
             var start = LocalUpdateService.StartDownloadedSetup(_downloadedSetupPath!);
-            UpdDownloadStatus.Text = start.Message;
+            UpdDownloadStatus.Text = start.Ok ? "Instalador iniciado. Siga o instalador; o PurgeX pode fechar para concluir a atualização." : start.Message;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, start.Ok ? "Success" : "Warn");
         }
         catch (Exception ex)
