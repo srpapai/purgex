@@ -50,7 +50,7 @@
                         Padding="16,14,16,5" Margin="0,0,0,12">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Accent}"
+                            <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Info}"
                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBlock Text="{Binding Header}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -79,7 +79,7 @@
                 <TextBlock Text="Veja as peças e as informações do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
                     <DockPanel>
-                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                         <TextBlock x:Name="SystemStatusText" Text="Carregando informações..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                     </DockPanel>
                 </Border>
@@ -103,7 +103,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="CATEGORIAS" Style="{StaticResource Label}" Margin="12,6,0,8"/>
+                    <TextBlock Text="CATEGORIAS" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="12,6,0,8"/>
                     <TextBox x:Name="InfoSearchBox" Grid.Row="1" Margin="4,0,4,10" Tag="Buscar informação..."
                              auto:AutomationProperties.Name="Buscar informação do sistema"
                              TextChanged="InfoSearch_TextChanged"/>
@@ -126,17 +126,17 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,14">
-                            <TextBlock Text="INFORMAÇÕES" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="INFORMAÇÕES" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0,0,0,4"/>
                             <TextBlock x:Name="InfoTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock x:Name="InfoHint" Foreground="{DynamicResource Muted}" FontSize="12"
                                        TextWrapping="Wrap" Margin="0,4,0,8" Visibility="Collapsed"/>
-                            <Border Height="2" Width="48" Background="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+                            <Border Height="2" Width="48" Background="{DynamicResource Info}" HorizontalAlignment="Left"/>
                         </StackPanel>
 
                         <!-- Unidades (só em Armazenamento): anel de cheio/vazio por letra -->
                         <StackPanel x:Name="DrivesPanel" Visibility="Collapsed" Margin="0,0,0,8">
                             <Grid Margin="0,0,0,10">
-                                <TextBlock Text="UNIDADES" Style="{StaticResource Label}" Margin="0"/>
+                                <TextBlock Text="UNIDADES" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0"/>
                                 <TextBlock x:Name="DrivesSummary" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
                             </Grid>
                             <ItemsControl x:Name="DriveCards" auto:AutomationProperties.Name="Unidades de armazenamento">
@@ -174,9 +174,9 @@
                             <TextBlock x:Name="NoDrivesText" Text="Nenhuma unidade encontrada." Visibility="Collapsed"
                                        Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
-                                <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Accent}"
+                                <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Info}"
                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="DISCOS FÍSICOS" Style="{StaticResource Label}" Margin="0"/>
+                                <TextBlock Text="DISCOS FÍSICOS" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0"/>
                             </StackPanel>
                         </StackPanel>
 
