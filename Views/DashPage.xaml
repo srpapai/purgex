@@ -51,10 +51,11 @@
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerMemBar" Height="4" Margin="0,6,0,0"
+                                                         ToolTip="Percentual de RAM em uso; o número ao lado mostra a memória livre"
                                                          Minimum="0" Maximum="100" Value="0"
                                                          Foreground="{DynamicResource Warn}"
                                                          Background="{DynamicResource Hover}"/>
@@ -66,7 +67,7 @@
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
                                             <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
@@ -81,7 +82,7 @@
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Accent}"/>
+                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
                                             <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
                                         </StackPanel>
@@ -111,17 +112,18 @@
                                                     <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
                                                                Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
                                                 </StackPanel>
+                                                <TextBlock x:Name="DashChartLive" Text="" Foreground="{DynamicResource Faint}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Top" auto:AutomationProperties.Name="Horário da última amostra"/>
                                             </Grid>
                                             <Grid Margin="0,16,0,8">
                                                 <StackPanel x:Name="DashRangePanel" Orientation="Horizontal">
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="1 MIN" Tag="60" Checked="DashOption_Checked" auto:AutomationProperties.Name="Intervalo de 1 minuto"/>
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="5 MIN" Tag="300" IsChecked="True" Checked="DashOption_Checked" auto:AutomationProperties.Name="Intervalo de 5 minutos"/>
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="15 MIN" Tag="900" Checked="DashOption_Checked" auto:AutomationProperties.Name="Intervalo de 15 minutos"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="1 MIN" Tag="60" Checked="DashOption_Checked" ToolTip="Último minuto" auto:AutomationProperties.Name="Intervalo de 1 minuto"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="5 MIN" Tag="300" IsChecked="True" Checked="DashOption_Checked" ToolTip="Últimos 5 minutos" auto:AutomationProperties.Name="Intervalo de 5 minutos"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashRange" Content="15 MIN" Tag="900" Checked="DashOption_Checked" ToolTip="Últimos 15 minutos" auto:AutomationProperties.Name="Intervalo de 15 minutos"/>
                                                 </StackPanel>
                                                 <StackPanel x:Name="DashMetricPanel" Orientation="Horizontal" HorizontalAlignment="Right">
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Temperatura" Tag="temp" IsChecked="True" Checked="DashOption_Checked" auto:AutomationProperties.Name="Mostrar temperatura"/>
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Carga" Tag="load" Checked="DashOption_Checked" auto:AutomationProperties.Name="Mostrar carga"/>
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Consumo" Tag="power" Checked="DashOption_Checked" auto:AutomationProperties.Name="Mostrar consumo"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Temperatura" Tag="temp" IsChecked="True" Checked="DashOption_Checked" ToolTip="Temperatura em °C" auto:AutomationProperties.Name="Mostrar temperatura"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Carga" Tag="load" Checked="DashOption_Checked" ToolTip="Carga em %" auto:AutomationProperties.Name="Mostrar carga"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Consumo" Tag="power" Checked="DashOption_Checked" ToolTip="Consumo em W" auto:AutomationProperties.Name="Mostrar consumo"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Canvas x:Name="DashChart" Height="170" ClipToBounds="True" SizeChanged="DashChart_SizeChanged" auto:AutomationProperties.Name="Gráfico de desempenho"/>
@@ -142,7 +144,7 @@
                                             <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="10" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Memória em uso"/>
                                             <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="10" Margin="0,2,0,6"/>
-                                            <Canvas x:Name="DashRings" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,4,0,6" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
+                                            <Canvas x:Name="DashRings" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,4,0,6" ToolTip="Anéis: RAM (branco), VRAM (cinza) e disco C: (fundo)" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
                                             <ItemsControl x:Name="DashRingLegend" FontSize="10">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
@@ -281,9 +283,9 @@
                                             </WrapPanel>
                                             <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                             <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}"
+                                                <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}" TabIndex="1"
                                                         Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
-                                                <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}"
+                                                <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}" TabIndex="2"
                                                         Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
                                             </StackPanel>
                                             <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>

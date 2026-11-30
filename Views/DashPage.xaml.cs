@@ -751,12 +751,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashChartLabel.Text = $"CPU \u00B7 {name}";
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
         DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
+        DashChartLive.Text = DateTime.Now.ToString("HH:mm") + " · ao vivo";
         // Uma única amostra não é tendência; mostrar "+0" sugeriria uma variação que não existe.
         var firstC = data.Count >= 2 ? data.Select(cpu).FirstOrDefault(v => v != null) : null;
         string window = data.Count >= 60 ? $"{data.Count / 60.0:0.#} min" : $"{data.Count} s";
         DashChartDelta.Text = cNow is float a && firstC is float b
             ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {window}"
-            : cNow == null && metric != "load" ? "sem leitura da CPU (veja o aviso no menu)" : "coletando…";
+            : cNow == null && metric != "load" ? "sem leitura da CPU neste período" : "coletando…";
         DashChartStats.Text = CoreLogic.RangeStatsText(
             data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
 
@@ -950,8 +951,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashHealth.ItemsSource = _health;
         int ok = list.Count(h => h.Ok);
         int total = list.Count;
+        string verifiedSuffix = _healthAt != DateTime.MinValue
+            ? " · verificado às " + _healthAt.ToLocalTime().ToString("HH:mm")
+            : "";
         if (DashHealthSummary != null)
-            DashHealthSummary.Text = total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.");
+            DashHealthSummary.Text = (total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.")) + verifiedSuffix;
         if (BeginnerHealthSummary != null) BeginnerHealthSummary.Text = DashHealthSummary?.Text ?? "Verificando...";
         Brush healthBrush = (Brush)FindResource(total > 0 && ok == total ? "Success" : "Muted");
         if (DashHealthSummary != null) DashHealthSummary.Foreground = healthBrush;
