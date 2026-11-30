@@ -15,7 +15,7 @@
                 <TextBlock x:Name="ValueText" DockPanel.Dock="Right" Margin="8,0,0,0"
                            FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Info}"
                            FontSize="12" VerticalAlignment="Center" Text="—"/>
-                <TextBlock x:Name="TitleText" Style="{StaticResource Label}" Margin="0"
+                <TextBlock x:Name="TitleText" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0"
                            VerticalAlignment="Center" Text=""/>
             </DockPanel>
             <Canvas x:Name="Plot" Grid.Row="1" ClipToBounds="True" IsHitTestVisible="False">
