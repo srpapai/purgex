@@ -27,6 +27,16 @@
                                             <TextBlock x:Name="BeginnerTitle" Text="COMECE AQUI" Style="{StaticResource Label}" FontSize="13" Foreground="{DynamicResource Accent}" Margin="0"/>
                                             <TextBlock Text="Seu PC, mais rápido e seguro" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,2,0,0"/>
                                         </StackPanel>
+                                        <Button Style="{StaticResource CaptionButton}" Content="&#xE721;"
+                                                FontFamily="{StaticResource Icons}" FontSize="13"
+                                                Width="28" Height="28" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                ToolTip="Buscar (Ctrl+K)" Click="DashSearch_Click"
+                                                auto:AutomationProperties.Name="Buscar no PurgeX"/>
+                                        <Button Name="DashAlertsBell" Style="{StaticResource CaptionButton}" Content="&#xE946;"
+                                                FontFamily="{StaticResource Icons}" FontSize="13"
+                                                Width="28" Height="28" Margin="2,0,0,0" VerticalAlignment="Center"
+                                                ToolTip="Alertas recentes" Click="DashAlerts_Click"
+                                                auto:AutomationProperties.Name="Alertas recentes"/>
                                     </StackPanel>
                                     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource AccentSoft}" CornerRadius="10" Padding="10,4">
                                         <TextBlock x:Name="BeginnerBadge" Text="simples" Style="{StaticResource Label}" Margin="0" Foreground="{DynamicResource Accent}"/>
@@ -44,7 +54,7 @@
                                             Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
-                                            <TextBlock Text="MEMÓRIA" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
@@ -59,7 +69,7 @@
                                             Tag="PageDisks" ToolTip="Abrir Discos" Click="DashGo_Click" Margin="6,0"
                                             auto:AutomationProperties.Name="Discos — abrir Discos">
                                         <StackPanel>
-                                            <TextBlock Text="DISCOS" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
@@ -74,7 +84,7 @@
                                             Tag="PageUpdate" ToolTip="Abrir Atualizações" Click="DashGo_Click" Margin="6,0,0,0"
                                             auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
                                         <StackPanel>
-                                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="10"

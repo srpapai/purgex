@@ -1166,6 +1166,9 @@ public partial class MainWindow : Window
     // Elemento que tinha o foco antes da busca; devolvido a ele quando o usuario fecha com Esc.
     private IInputElement? _focusBeforeSearch;
 
+    public void OpenSearchFromPage() => OpenSearch();
+    public void ShowToastFromPage(string title, string text, string icon = "\uE946") => Toast(title, text, icon);
+
     private void OpenSearch()
     {
         if (SearchOverlay == null) return;
