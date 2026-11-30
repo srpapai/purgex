@@ -553,6 +553,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             : "sem leitura";
         BeginnerMemBar.Value = memUsedPercent;
         BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasMem, lowRam));
+        if (hasMem && !lowRam && memUsedPercent < 80)
+            BeginnerMem.Foreground = (Brush)FindResource("Info");
         // Alerta antigo (<10% livre) continua vermelho; uso >= 80% acrescenta âmbar.
         if (hasMem && !lowRam && memUsedPercent >= 80)
             BeginnerMem.Foreground = (Brush)FindResource("Warn");
@@ -571,6 +573,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             ? Math.Clamp(smallest.UsedFraction * 100.0, 0, 100)
             : 0;
         BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasDrives, lowDiskGb));
+        if (hasDrives && !lowDiskGb && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total >= 0.10)
+            BeginnerDisks.Foreground = (Brush)FindResource("Info");
+        if (hasDrives && lowDiskGb && smallest != null && smallest.Total > 0 &&
+            (double)smallest.Free / smallest.Total >= 0.10)
+            BeginnerDisks.Foreground = (Brush)FindResource("Warn");
         // Regra antiga (<15 GB) mantida; agora também vermelho se livre <10% do total.
         if (hasDrives && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total < 0.10)
             BeginnerDisks.Foreground = (Brush)FindResource("Accent");
@@ -588,7 +595,10 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                      : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
         BeginnerUpdate.Text = $"v{current}";
         BeginnerUpdateSub.Text = state;
-        BeginnerUpdate.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(true, newer || failed));
+        BeginnerUpdate.Foreground = failed ? (Brush)FindResource("Accent")
+                                   : newer ? (Brush)FindResource("Warn")
+                                   : tag != null ? (Brush)FindResource("Success")
+                                   : (Brush)FindResource("Muted");
     }
 
     /// <summary>
@@ -788,7 +798,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (data.Count < 2) return;
 
         // GPU: linha tracejada discreta
-        var gLine = new Polyline { Stroke = (Brush)FindResource("Muted"), StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 3, 2 }, StrokeLineJoin = PenLineJoin.Round };
+        var gLine = new Polyline { Stroke = (Brush)FindResource("CatDevices"), StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 3, 2 }, StrokeLineJoin = PenLineJoin.Round };
         for (int i = 0; i < data.Count; i++) if (gpu(data[i]) is float g) gLine.Points.Add(new Point(X(i), Y(g)));
         DashChart.Children.Add(gLine);
 
@@ -796,7 +806,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         var pts = new List<Point>();
         for (int i = 0; i < data.Count; i++) if (cpu(data[i]) is float c) pts.Add(new Point(X(i), Y(c)));
         if (pts.Count < 2) return;
-        var accent = (SolidColorBrush)FindResource("Accent");
+        var accent = (SolidColorBrush)FindResource("Info");
         var col = accent.Color;
         var area = new Polygon
         {
@@ -839,7 +849,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         var c0 = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
 
         DashMemHero.Text = total > 0 ? $"{(total - avail) / 1073741824.0:0.0} GB" : "—";
-        DashMemSub.Text = total > 0 ? $"de RAM em uso \u00B7 {total / 1073741824.0:0} GB instalados" : "";
+        DashMemSub.Text = total > 0
+            ? $"de RAM em uso \u00B7 {avail / 1073741824.0:0.0} GB livres de {total / 1073741824.0:0} GB"
+            : "";
 
         Brush fg = (Brush)FindResource("Fg"), muted = (Brush)FindResource("Muted"), faint = (Brush)FindResource("Faint");
         var rings = new List<(double Frac, Brush Brush, string Label)> { (ram, fg, "RAM") };
@@ -938,6 +950,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (DashHealthSummary != null)
             DashHealthSummary.Text = total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.");
         if (BeginnerHealthSummary != null) BeginnerHealthSummary.Text = DashHealthSummary?.Text ?? "Verificando...";
+        Brush healthBrush = (Brush)FindResource(total > 0 && ok == total ? "Success" : "Muted");
+        if (DashHealthSummary != null) DashHealthSummary.Foreground = healthBrush;
+        if (BeginnerHealthSummary != null) BeginnerHealthSummary.Foreground = healthBrush;
         SupportReportContext.HealthSummary = total == 0 ? "" : $"{ok}/{total} OK";
     }
 }

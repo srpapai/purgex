@@ -121,17 +121,19 @@
                                             </Grid>
                                             <Canvas x:Name="DashChart" Height="170" ClipToBounds="True" SizeChanged="DashChart_SizeChanged" auto:AutomationProperties.Name="Gráfico de desempenho"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <Rectangle Width="14" Height="2" Fill="{DynamicResource Fg}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <Rectangle Width="14" Height="2" Fill="{DynamicResource Info}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <TextBlock Text="CPU" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,16,0"/>
-                                                <Line X1="0" X2="14" Stroke="{DynamicResource Muted}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <Line X1="0" X2="14" Stroke="{DynamicResource CatDevices}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                             </StackPanel>
                                             <TextBlock x:Name="DashChartStats" Text="coletando…" Foreground="{DynamicResource Faint}"
                                                        FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap" auto:AutomationProperties.Name="Mínimo, média e máximo da série"/>
                                         </StackPanel>
 
+                                        <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Margin="0,8,0,8"
+                                                Background="{DynamicResource Line}" IsHitTestVisible="False"/>
                                         <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
-                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Stretch" auto:AutomationProperties.Name="Uso de memória e disco">
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
                                             <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource Label}" FontSize="10" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Memória em uso"/>
                                             <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="10" Margin="0,2,0,6"/>
@@ -217,6 +219,16 @@
                                             <ItemsControl x:Name="DashEvents" auto:AutomationProperties.Name="Eventos recentes">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
+                                                        <DataTemplate.Resources>
+                                                            <Style x:Key="DashEventIconBorder" TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource Fg}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Title}" Value="ALERTA DE HARDWARE">
+                                                                        <Setter Property="Background" Value="{DynamicResource Warn}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </DataTemplate.Resources>
                                                         <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12">
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
@@ -224,7 +236,7 @@
                                                                     <ColumnDefinition Width="*"/>
                                                                     <ColumnDefinition Width="Auto"/>
                                                                 </Grid.ColumnDefinitions>
-                                                                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Fg}" Margin="0,0,12,0">
+                                                                <Border Width="34" Height="34" CornerRadius="17" Style="{StaticResource DashEventIconBorder}" Margin="0,0,12,0">
                                                                     <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{DynamicResource Ink}"
                                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                                 </Border>
