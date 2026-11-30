@@ -26,40 +26,53 @@ public partial class DiagPage : UserControl
     public Action? RequestPawnIoInstall { get; set; }
 
     /// <summary>Força uma nova leitura. Usado pelo botão da página e pela navegação.</summary>
-    public void Reload() => _ = LoadAsync();
+    public void Reload(bool force = false) => _ = LoadAsync(force);
 
-    private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => Reload();
+    private void BtnDiagRefresh_Click(object sender, RoutedEventArgs e) => Reload(force: true);
 
     private void BtnDiagInstallPawnIO_Click(object sender, RoutedEventArgs e)
     {
         RequestPawnIoInstall?.Invoke();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool force)
     {
         if (_loading) return;
         if (Monitor is null)
         {
             DiagSub.Text = "Aguardando os sensores…";
+            DiagList.ItemsSource = null;
+            NoDiagText.Text = "Aguardando os sensores…";
+            NoDiagText.Visibility = Visibility.Visible;
             return;
         }
 
         _loading = true;
         BtnDiagRefresh.IsEnabled = false;
         DiagSub.Text = "Verificando o que este PC consegue ler…";
+        NoDiagText.Text = "Verificando…";
+        NoDiagText.Visibility = Visibility.Visible;
+        DiagList.ItemsSource = null;
         try
         {
-            var items = await Task.Run(() => CollectDiagnostics(Monitor));
+            var items = await Task.Run(() => CollectDiagnostics(Monitor, force));
             DiagList.ItemsSource = items;
             NoDiagText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (items.Count == 0) NoDiagText.Text = "Nenhuma verificação disponível. Clique em VERIFICAR DE NOVO.";
             DiagSub.Text = items.Count == 0 ? "Nenhuma verificação disponível." : $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
 
+            bool monitorNotReady = Monitor is null || !Monitor.IsOpen;
             bool hasIssue = items.Any(i =>
-                i.Value.Contains("indisponível", StringComparison.OrdinalIgnoreCase) ||
-                i.Value.Contains("sem leitura", StringComparison.OrdinalIgnoreCase) ||
-                (i.Name.Contains("Administrador", StringComparison.OrdinalIgnoreCase) && i.Value.Equals("não", StringComparison.OrdinalIgnoreCase)) ||
-                (i.Name.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) && i.Value.Contains("não instalado", StringComparison.OrdinalIgnoreCase)) ||
-                (i.Name.Contains("Erros de hardware", StringComparison.OrdinalIgnoreCase) && (i.Value.Contains("WHEA") && !i.Value.StartsWith("0 WHEA", StringComparison.OrdinalIgnoreCase) || i.Value.Contains("resets") && !i.Value.Contains("0 resets", StringComparison.OrdinalIgnoreCase))));
+            {
+                if (i.Value.Contains("(opcional)", StringComparison.OrdinalIgnoreCase)) return false;
+                bool unavailable = i.Value.Contains("indisponível", StringComparison.OrdinalIgnoreCase)
+                                || i.Value.Contains("sem leitura", StringComparison.OrdinalIgnoreCase);
+                if (unavailable && monitorNotReady) return false;
+                return unavailable
+                    || (i.Name.Contains("Administrador", StringComparison.OrdinalIgnoreCase) && i.Value.Equals("não", StringComparison.OrdinalIgnoreCase))
+                    || (i.Name.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) && i.Value.Contains("não instalado", StringComparison.OrdinalIgnoreCase))
+                    || (i.Name.Contains("Erros de hardware", StringComparison.OrdinalIgnoreCase) && (i.Value.Contains("WHEA") && !i.Value.StartsWith("0 WHEA", StringComparison.OrdinalIgnoreCase) || i.Value.Contains("resets") && !i.Value.Contains("0 resets", StringComparison.OrdinalIgnoreCase)));
+            });
             SetDiagDot?.Invoke(hasIssue);
 
             var actions = new System.Collections.Generic.List<string>();
@@ -82,7 +95,11 @@ public partial class DiagPage : UserControl
         catch (Exception ex)
         {
             ErrorLog.Append("Diagnóstico", ex);
-            DiagSub.Text = "Não foi possível completar a verificação: " + ex.Message;
+            const string friendlyError = "Não foi possível concluir a verificação. Tente novamente em instantes.";
+            DiagSub.Text = friendlyError;
+            DiagList.ItemsSource = null;
+            NoDiagText.Text = friendlyError;
+            NoDiagText.Visibility = Visibility.Visible;
         }
         finally
         {
@@ -95,7 +112,7 @@ public partial class DiagPage : UserControl
     /// Reúne num só lugar o estado de cada fonte que o app usa. Roda em segundo plano:
     /// NVML, D3D12, Event Log e a sonda do OpenRGB podem demorar e não devem travar a interface.
     /// </summary>
-    private static List<DiagnosticItem> CollectDiagnostics(SensorMonitor monitor)
+    private static List<DiagnosticItem> CollectDiagnostics(SensorMonitor monitor, bool force)
     {
         var list = new List<DiagnosticItem>();
 
@@ -122,18 +139,18 @@ public partial class DiagPage : UserControl
 
         // Vídeo
         bool nvml = Nvml.Available;
-        list.Add(new("Vídeo", "NVML", nvml ? $"disponível \u00B7 {Nvml.Devices().Count} GPU" : "sem driver NVIDIA",
+        list.Add(new("Vídeo", "NVML", nvml ? $"disponível \u00B7 {Nvml.Devices().Count} GPU" : "sem driver NVIDIA (opcional)",
             nvml ? $"Driver NVIDIA {Nvml.DriverVersion() ?? "—"}. Habilita detalhes e ajustes temporários de energia/clock."
                  : "GPU AMD/Intel não usam NVML; os ajustes de OC por driver não se aplicam."));
 
         string? dxr = GpuRtBench.CheckSupport("");
-        list.Add(new("Vídeo", "Ray tracing (DXR 1.1)", dxr is null ? "com suporte" : "indisponível",
+        list.Add(new("Vídeo", "Ray tracing (DXR 1.1)", dxr is null ? "com suporte" : "indisponível (opcional)",
             dxr ?? "Núcleos RT de hardware disponíveis para o benchmark DXR."));
 
         // Confiabilidade
         try
         {
-            var errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
+            var errors = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7), force: force);
             list.Add(new("Confiabilidade", "Erros de hardware", $"{errors.Whea} WHEA \u00B7 {errors.GpuResets} resets",
                 errors.Error ?? "Contagem dos últimos 7 dias no registro de eventos do Windows."));
         }
@@ -144,23 +161,24 @@ public partial class DiagPage : UserControl
 
         // Integrações
         bool ryzen = RyzenMasterDetector.Installed();
-        list.Add(new("Integrações", "Ryzen Master", ryzen ? "instalado" : "não instalado",
+        list.Add(new("Integrações", "Ryzen Master", ryzen ? "instalado" : "não instalado (opcional)",
             ryzen ? "Opção citada nos passos de Curve Optimizer; a BIOS continua sendo o caminho permanente."
                   : "Sem ele, os ajustes de CPU/RAM são feitos direto na BIOS."));
 
         string corsairDll = Path.Combine(AppSettings.Folder, "iCUESDK.x64_2019.dll");
         bool corsair = File.Exists(corsairDll);
-        list.Add(new("Integrações", "SDK Corsair", corsair ? "presente" : "não instalado",
+        list.Add(new("Integrações", "SDK Corsair", corsair ? "presente" : "não instalado (opcional)",
             corsair ? "DLL do iCUE pronta para a integração de iluminação."
                     : "Use o botão BAIXAR O SDK DA CORSAIR em Integração, se tiver hardware Corsair."));
 
         string openRgb = OpenRgbStatus();
+        if (openRgb == "sem servidor") openRgb += " (opcional)";
         list.Add(new("Integrações", "OpenRGB", openRgb,
             "Servidor SDK em 127.0.0.1:6742. Cobre Aura, Mystic Light, RGB Fusion e outros."));
 
         // Ferramentas
         bool winget = AppInstaller.WingetAvailable;
-        list.Add(new("Ferramentas", "winget", winget ? "disponível" : "não encontrado",
+        list.Add(new("Ferramentas", "winget", winget ? "disponível" : "não encontrado (opcional)",
             winget ? "Instalador dos catálogos de apps, drivers e IDE Arduino."
                    : "Instale o App Installer da Microsoft Store; em PC recém-formatado ele aparece após atualizar."));
 
