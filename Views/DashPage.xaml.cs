@@ -137,19 +137,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private void DashBench_Click(object sender, RoutedEventArgs e) => Runtime.NavigateTo("PageBench");
     private void DashOptimize_Click(object sender, RoutedEventArgs e) => Runtime.NavigateTo("PageOptimize");
 
-    // Barra de topo do cartão inicial: busca global e avisos recentes.
-    private void DashSearch_Click(object sender, RoutedEventArgs e)
-        => (Application.Current.MainWindow as MainWindow)?.OpenSearchFromPage();
-
-    private void DashAlerts_Click(object sender, RoutedEventArgs e)
-    {
-        int count = Runtime?.Settings?.AlertHistory?.Count ?? 0;
-        (Application.Current.MainWindow as MainWindow)?.ShowToastFromPage(
-            "Alertas recentes",
-            count == 0 ? "Nenhum alerta registrado. Seu PC está em dia." : $"{count} alerta(s) registrado(s). VejaEventos recentes no painel.",
-            "\uE946");
-    }
-
     private void BtnExportReport_Click(object sender, RoutedEventArgs e)
     {
         try
