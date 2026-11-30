@@ -68,6 +68,7 @@ public partial class SensorsPage : UserControl
         if (Monitor is { IsOpen: true })
             Status = $"{Monitor.Rows.Count} sensores \u00B7 atualizado {DateTime.Now:HH:mm:ss}";
         UpdateEmptyState();
+        SensorLiveChart.Push(Monitor?.CpuTemperature, Runtime?.MainGpuTemp());
     }
 
     /// <summary>Chips de categoria, criados depois que o monitor termina de abrir.</summary>

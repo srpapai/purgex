@@ -35,6 +35,9 @@
             <StackPanel>
                 <TextBlock Text="FONTES DE LEITURA" Style="{StaticResource Label}"/>
                 <WrapPanel x:Name="SensorSources" Margin="0,8,0,0"/>
+                <local:LiveSparkline x:Name="SensorLiveChart" Title="CPU / GPU" Unit=" °C" MaxPoints="60"
+                                     Height="58" Margin="0,8,0,0"
+                                     auto:AutomationProperties.Name="Temperatura de CPU e GPU nos últimos 60 segundos"/>
             </StackPanel>
         </Border>
         <local:EnergyOverview x:Name="SensorEnergyOverview" Margin="0,0,0,14"

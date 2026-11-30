@@ -660,6 +660,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             : "saúde coletando...";
         if (BeginnerDetailsSummary != null)
             BeginnerDetailsSummary.Text = $"CPU {cpu} · GPU {gpu} · {saude}";
+        BeginnerLiveChart.Push(Runtime.Monitor.CpuTemperature, MainGpuTemp());
     }
 
     private void UpdateDashComponents((long Total, long Available) mem)

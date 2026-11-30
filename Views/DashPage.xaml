@@ -87,6 +87,10 @@
                                            Foreground="{DynamicResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap"
                                            auto:AutomationProperties.Name="Resumo de CPU, GPU e saúde do PC"/>
 
+                                <local:LiveSparkline x:Name="BeginnerLiveChart" Title="CPU / GPU" Unit=" °C" MaxPoints="60"
+                                                     Height="58" Margin="0,6,0,0"
+                                                     auto:AutomationProperties.Name="Temperatura de CPU e GPU nos últimos 60 segundos"/>
+
                                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
                                         BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,12,0,0">
                                     <StackPanel Orientation="Horizontal">
