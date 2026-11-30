@@ -19,7 +19,7 @@
                         <TextBlock Text="Teste CPU, RAM e GPU com limite automático de temperatura" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                         <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,6,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="StressPageStatus" Text="Pronto para iniciar. O teste usa carga alta e para automaticamente ao atingir o limite de temperatura." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                                 </DockPanel>
                             </Border>

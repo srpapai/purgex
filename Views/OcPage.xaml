@@ -33,7 +33,7 @@
                                 </WrapPanel>
                                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"
                                            auto:AutomationProperties.Name="Status da análise de overclock"/>
                                 </DockPanel>
@@ -47,7 +47,7 @@
                                                 <StackPanel>
                                                     <DockPanel>
                                                         <TextBlock Text="{Binding Priority}" DockPanel.Dock="Right" FontFamily="{StaticResource Mono}"
-                                                                   Foreground="{DynamicResource Accent}" Margin="12,0,0,0"/>
+                                                                   Foreground="{DynamicResource Warn}" Margin="12,0,0,0"/>
                                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                                     </DockPanel>
                                                     <Grid Margin="0,8,0,0">
@@ -172,7 +172,7 @@
                                 </Grid>
                                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="OcStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status da verificação de estabilidade" Margin="0"/>
                                 </DockPanel>
                             </Border>

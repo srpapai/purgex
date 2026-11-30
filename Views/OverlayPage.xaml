@@ -100,7 +100,7 @@
                                         <StackPanel TextElement.FontFamily="Cascadia Mono, Consolas">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock x:Name="OvPreviewFps" Text="60" FontSize="20" FontWeight="Bold"
-                                                           Foreground="{DynamicResource Accent}"/>
+                                                           Foreground="{DynamicResource Info}"/>
                                                 <TextBlock x:Name="OvPreviewFpsSuffix" Text=" FPS" Foreground="{DynamicResource Faint}" FontSize="11"
                                                            VerticalAlignment="Bottom" Margin="0,0,0,3"/>
                                                 <TextBlock x:Name="OvPreviewFrame" Text="16,7 ms" Foreground="{DynamicResource Faint}"

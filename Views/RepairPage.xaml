@@ -62,8 +62,8 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="FERRAMENTAS" Style="{StaticResource Label}" Margin="0,0,0,8"/>
-                <TextBlock Grid.Column="1" Text="DETALHES" Style="{StaticResource Label}" Margin="16,0,0,8"/>
+                <TextBlock Text="FERRAMENTAS" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Column="1" Text="DETALHES" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}" Margin="16,0,0,8"/>
 
                 <ListBox x:Name="ToolList" Grid.Row="1" SelectionChanged="ToolList_SelectionChanged"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -139,13 +139,13 @@
                             <Border Height="2" Width="40" Background="{DynamicResource Accent}" HorizontalAlignment="Left"
                                     Margin="0,6,0,0"/>
                         </StackPanel>
-                        <TextBlock x:Name="DetailCategory" Grid.Row="1" Text="Nenhuma seleção" Style="{StaticResource Label}" Margin="0,4,0,8"/>
+                        <TextBlock x:Name="DetailCategory" Grid.Row="1" Text="Nenhuma seleção" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0,4,0,8"/>
                         <TextBlock x:Name="DetailDescription" Grid.Row="2" Text="A descrição e o impacto aparecem aqui antes de confirmar."
                                    Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <TextBlock x:Name="DetailImpact" Grid.Row="3" Text="Impacto: —" Foreground="{DynamicResource Faint}"
                                    FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
                         <Grid Grid.Row="4" Margin="0,0,0,8">
-                            <TextBlock Text="O QUE SERÁ MEXIDO" Style="{StaticResource Label}" Margin="0"/>
+                            <TextBlock Text="O QUE SERÁ MEXIDO" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0"/>
                             <TextBlock x:Name="DetailTarget" Text="—" Foreground="{DynamicResource Muted}" FontFamily="{StaticResource Mono}"
                                        FontSize="10.5" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="132,0,0,0"/>
                         </Grid>
@@ -154,7 +154,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Text="ESTADO ATUAL (ANTES DE CONFIRMAR)" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="ESTADO ATUAL (ANTES DE CONFIRMAR)" Style="{StaticResource Label}" Foreground="{DynamicResource Info}" Margin="0,0,0,4"/>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <TextBlock x:Name="DetailPreview" Text="Selecione uma ferramenta para ver o que será alterado."
                                            Foreground="{DynamicResource Muted}" FontSize="11.5" FontFamily="{StaticResource Mono}"
@@ -180,7 +180,7 @@
         <StackPanel Grid.Row="3" Margin="0,12,0,0">
             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,0">
                 <DockPanel>
-                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                     <TextBlock x:Name="RepairStatus" Text="Nenhuma ferramenta executada." TextWrapping="Wrap"
                                Foreground="{DynamicResource Muted}" FontSize="12" auto:AutomationProperties.Name="Status da correção"/>
                 </DockPanel>
