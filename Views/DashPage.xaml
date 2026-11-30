@@ -7,7 +7,7 @@
                     <StackPanel Margin="36,30,36,30">
 
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
-                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16" MaxWidth="1400">
+                        <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
                             <Grid>
                                 <Border Height="3" VerticalAlignment="Top" CornerRadius="20,20,0,0">
                                     <Border.Background>
@@ -172,7 +172,7 @@
                                             <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="10.5" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
                                             <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
                                         </DockPanel>
-                                        <UniformGrid x:Name="QuickActionsGrid" Columns="3" MaxWidth="1400"/>
+                                        <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
                                     </StackPanel>
                                 </Expander>
                                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,0">

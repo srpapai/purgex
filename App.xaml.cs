@@ -128,6 +128,7 @@ public partial class App : Application
             window.Width = windowSize.Value.Width;
             window.Height = windowSize.Value.Height;
         }
+        if (windowSize is null && screenshot is null) window.WindowState = WindowState.Maximized;
         Mark("app: janela construida");
         if (!string.IsNullOrWhiteSpace(screenshot))
         {
