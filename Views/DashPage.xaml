@@ -94,12 +94,12 @@
                                             <StackPanel>
                                                 <TextBlock x:Name="DashChartLabel" Text="CPU &#183; TEMPERATURA" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                                                 <TextBlock x:Name="DashChartDelta" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                                                <TextBlock x:Name="DashChartValue" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" Margin="0,6,0,0"/>
+                                                <TextBlock x:Name="DashChartValue" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" Margin="0,6,0,0" FontSize="28" auto:AutomationProperties.Name="Temperatura atual da CPU"/>
                                             </StackPanel>
                                             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6">
                                                 <TextBlock Text="GPU" Style="{StaticResource Label}" HorizontalAlignment="Right" Margin="0,0,0,2"/>
                                                 <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
-                                                           Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
+                                                           Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,16,0,8">
@@ -122,7 +122,7 @@
                                             <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                         </StackPanel>
                                         <TextBlock x:Name="DashChartStats" Text="coletando…" Foreground="{DynamicResource Faint}"
-                                                   FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                                   FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap" auto:AutomationProperties.Name="Mínimo, média e máximo da série"/>
                                     </StackPanel>
                                 </Border>
 
@@ -337,9 +337,9 @@
                             <Border Style="{StaticResource CardBorder}" Padding="22,20">
                                 <StackPanel>
                                     <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource Label}" Margin="0,0,0,4"/>
-                                    <TextBlock x:Name="DashMemHero" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" FontSize="28"/>
+                                    <TextBlock x:Name="DashMemHero" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" FontSize="28" auto:AutomationProperties.Name="Memória em uso"/>
                                     <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,8"/>
-                                    <Canvas x:Name="DashRings" Width="190" Height="190" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                                    <Canvas x:Name="DashRings" Width="190" Height="190" HorizontalAlignment="Center" Margin="0,4,0,8" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
                                     <ItemsControl x:Name="DashRingLegend">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -359,7 +359,7 @@
                             <!-- Eventos recentes (como "Transactions") -->
                             <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20">
                                 <StackPanel>
-                                    <TextBlock Text="Eventos recentes" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Eventos recentes" Style="{StaticResource Label}" Margin="0,0,0,10"/>
                                     <TextBlock x:Name="DashEventsEmpty" Text="Nada ainda. Benchmarks, testes e dispositivos conectados aparecem aqui."
                                                Foreground="{DynamicResource Faint}" TextWrapping="Wrap" FontSize="12"/>
                                     <ItemsControl x:Name="DashEvents" auto:AutomationProperties.Name="Eventos recentes">
@@ -400,7 +400,7 @@
                                         <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="20,9" Margin="0,8,0,0" Click="BtnExportReport_Click" auto:AutomationProperties.Name="Exportar relatório do PC"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Saúde do PC" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Saúde do PC" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                                         <TextBlock x:Name="DashHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                                         <ItemsControl x:Name="DashHealth" auto:AutomationProperties.Name="Saúde do PC">
                                             <ItemsControl.ItemTemplate>
