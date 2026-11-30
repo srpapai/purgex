@@ -42,38 +42,6 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- Placa de vídeo: campo (rótulo em cima, valor embaixo) e seção em cartão com 3 colunas -->
-        <DataTemplate x:Key="GpuTile">
-            <Border BorderThickness="0" Padding="0" Margin="0" HorizontalAlignment="Stretch" Width="Auto">
-                <Grid Margin="0,10,18,10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="1"/>
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0">
-                        <TextBlock Text="{Binding Header}" Foreground="{DynamicResource Muted}" FontSize="11"/>
-                        <TextBlock Text="{Binding Value}" FontSize="14" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                    </StackPanel>
-                    <Border Grid.Row="1" Height="1" Background="{DynamicResource Line}"
-                            BorderThickness="0" CornerRadius="0" HorizontalAlignment="Stretch"/>
-                </Grid>
-            </Border>
-        </DataTemplate>
-        <DataTemplate x:Key="GpuSection">
-            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="20,16,20,8" MaxWidth="1400">
-                <StackPanel>
-                    <TextBlock Text="{Binding Header}" Style="{StaticResource Label}" Margin="0,0,0,2"/>
-                    <ItemsControl ItemsSource="{Binding Children}" ItemTemplate="{StaticResource GpuTile}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="3"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-        </DataTemplate>
-
         <!-- KeyValueRow e Meter vivem em Theme.xaml: também são usados por UserControls isolados. -->
     </Window.Resources>
 

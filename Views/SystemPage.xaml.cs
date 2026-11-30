@@ -44,6 +44,12 @@ public partial class SystemPage : UserControl
 
     public bool StorageVisible => DrivesPanel.IsVisible;
 
+    /// <summary>Monitor compartilhado de sensores, injetado pela janela.</summary>
+    public SensorMonitor? Monitor { get; set; }
+
+    /// <summary>GPUs coletadas pela janela; a primeira é considerada a principal.</summary>
+    public IReadOnlyList<GpuInfo> Gpus { get; set; } = Array.Empty<GpuInfo>();
+
     /// <summary>Chamado quando a categoria Armazenamento é selecionada.</summary>
     public Action? RefreshDrives { get; set; }
 
@@ -67,6 +73,12 @@ public partial class SystemPage : UserControl
     {
         if (_allCategories.Count == 0) return;
         if (_allCategories.FirstOrDefault(c => c.Header == "Armazenamento") is not { } storage) return;
+
+        // Hotplug: a visão geral só é lida quando a categoria está aberta. Busy evita
+        // repetir a leitura caso ShowCategory tenha acabado de disparar o reload.
+        if (SystemDiskOverview.Visibility == Visibility.Visible && !SystemDiskOverview.Busy)
+            await SystemDiskOverview.ReloadAsync();
+
         await Task.Run(() => SystemInfoCollector.RefreshDisks(storage));
         if (ReferenceEquals(InfoCategories.SelectedItem, storage))
             ShowCategory(storage);
@@ -143,8 +155,40 @@ public partial class SystemPage : UserControl
         NoDetailsText.Visibility = details.Any() ? Visibility.Collapsed : Visibility.Visible;
 
         bool storage = node.Header == "Armazenamento";
+        bool gpu = node.Header == "Placa de vídeo";
+        bool wasDiskVisible = SystemDiskOverview.Visibility == Visibility.Visible;
+
         DrivesPanel.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
+        SystemDiskOverview.Visibility = storage ? Visibility.Visible : Visibility.Collapsed;
+        SystemGpuOverview.Visibility = gpu ? Visibility.Visible : Visibility.Collapsed;
+
+        if (gpu)
+        {
+            // SetGpu filtra as leituras com Monitor: injete antes de preencher o card.
+            SystemGpuOverview.Monitor = Monitor;
+            if (Gpus.Count > 0)
+            {
+                SystemGpuOverview.SetGpu(Gpus[0]);
+                SystemGpuOverview.UpdateLive();
+            }
+            else SystemGpuOverview.Clear();
+        }
+
+        if (storage && !wasDiskVisible && !SystemDiskOverview.Busy)
+        {
+            // Só na primeira entrada na categoria: não repetir WMI a cada filtro/refresh.
+            SystemDiskOverview.Monitor = Monitor;
+            _ = SystemDiskOverview.ReloadAsync();
+        }
+
         if (storage) RefreshDrives?.Invoke();
+    }
+
+    /// <summary>Atualiza os sensores da GPU somente quando a categoria está visível.</summary>
+    public void UpdateGpuLive()
+    {
+        if (SystemGpuOverview.Visibility == Visibility.Visible)
+            SystemGpuOverview.UpdateLive();
     }
 
     /// <summary>Atalhos para páginas com mais detalhe: mesmo padrão do DashGo_Click (Tag → Runtime.NavigateTo).</summary>

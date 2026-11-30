@@ -380,6 +380,8 @@ public partial class MainWindow : Window
             catch { _gpus = new(); }
             App.Mark("hw: gpu (DXGI/NVML/WMI)");
             PageGpu.SetGpus(_gpus);
+            // A página de Sistema pode ainda não existir: injete só se já foi criada.
+            if (_pageSystem != null) _pageSystem.Gpus = _gpus;
 
             // Dependem do nome da GPU/CPU. Gargalo/OC não são abertos aqui: ETW e NVML
             // só valem o custo quando o usuário entra nessas páginas (EnsurePageReady).
@@ -626,7 +628,7 @@ public partial class MainWindow : Window
         _ => PageDash
     };
 
-    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; p.Runtime = _perf; });
+    private SystemPage PageSystem => GetOrCreatePage("PageSystem", ref _pageSystem, p => { p.RefreshDrives = RefreshDrives; p.ReportButton.Click += BtnReport_Click; p.Status = "Lendo informações do sistema…"; p.Runtime = _perf; p.Monitor = _monitor; });
     private DisksPage PageDisks => GetOrCreatePage("PageDisks", ref _pageDisks, p => { p.Monitor = _monitor; });
     private EnergyPage PageEnergy => GetOrCreatePage("PageEnergy", ref _pageEnergy, p => { p.Monitor = _monitor; });
     private NetPage PageNet => GetOrCreatePage("PageNet", ref _pageNet, p => { p.OtherTestRunning = () => AnyBenchRunning || TestRunning; });
@@ -925,6 +927,7 @@ public partial class MainWindow : Window
             SideGpuLoad.Text = load?.RawValue is float l ? $"{l:0} %" : "—";
         }
         PageGpu.UpdateLive();
+        PageSystem.UpdateGpuLive();
     }
 
     // ---------------- Jogos ----------------

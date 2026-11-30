@@ -180,6 +180,11 @@
                             </StackPanel>
                         </StackPanel>
 
+                        <local:DiskOverview x:Name="SystemDiskOverview" Visibility="Collapsed" Margin="0,0,0,10"
+                                            auto:AutomationProperties.Name="Saúde e temperaturas dos discos"/>
+                        <local:GpuOverview x:Name="SystemGpuOverview" Visibility="Collapsed" Margin="0,0,0,10"
+                                           auto:AutomationProperties.Name="Especificações e sensores da placa de vídeo"/>
+
                         <TextBlock x:Name="NoDetailsText" Text="Nenhum detalhe para mostrar." Visibility="Collapsed"
                                    Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <ItemsControl x:Name="InfoDetails" auto:AutomationProperties.Name="Detalhes da categoria selecionada"/>
