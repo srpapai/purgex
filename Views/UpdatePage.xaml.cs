@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Threading;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -14,6 +15,10 @@ public partial class UpdatePage : UserControl
 {
     private string? _lastUpdateUrl;
     private CoreLogic.LocalUpdatePackage? _localPackage;
+    private string? _updateAssetUrl, _updateAssetName, _updateAssetDigest;
+    private long? _updateAssetSize;
+    private CancellationTokenSource? _downloadCts;
+    private string? _downloadedSetupPath;
     private bool _refreshingUpdateUi;
     private DateTime _lastAlertCheck = DateTime.MinValue;
     // Cadência dos alertas fica em memória: gravar settings.json a cada 10 s não era necessário.
@@ -61,7 +66,7 @@ public partial class UpdatePage : UserControl
             return;
         }
         BtnUpdateCheck.IsEnabled = false;
-        UpdateStatusPlaceholder("Verificando…");
+        UpdateStatusPlaceholder("Verificando…", "Info");
         try
         {
             var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
@@ -76,16 +81,28 @@ public partial class UpdatePage : UserControl
             Settings.LastUpdateCheckFailed = false;
             Settings.Save();
             _lastUpdateUrl = info.Url;
+            _updateAssetUrl = info.SetupDownloadUrl;
+            _updateAssetName = info.SetupName;
+            _updateAssetSize = info.SetupSize;
+            _updateAssetDigest = info.SetupDigest;
             bool newer = CoreLogic.IsNewerVersion(CurrentVersion, info.Tag);
             if (newer)
             {
                 string msg = $"Nova versão {info.Tag} disponível (você tem v{CurrentVersion}).";
-                UpdateStatusPlaceholder(msg);
-                UpdResult.Text = msg + " Clique em BAIXAR ATUALIZAÇÃO para abrir a página de download.";
+                bool hasAsset = !string.IsNullOrWhiteSpace(_updateAssetUrl) && CoreLogic.IsTrustedSetupAssetName(_updateAssetName);
+                UpdateStatusPlaceholder(msg, "Warn");
+                UpdResult.Text = hasAsset
+                    ? msg + " Clique em BAIXAR E INSTALAR para atualizar pelo próprio app."
+                    : msg + " Clique em BAIXAR ATUALIZAÇÃO para abrir a página de download.";
+                UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
                 if (Settings.UpdateNotify && !manual)
                     Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
             }
-            else UpdateStatusPlaceholder($"Você já tem a versão mais recente ({info.Tag}).");
+            else
+            {
+                _updateAssetUrl = _updateAssetName = _updateAssetDigest = null; _updateAssetSize = null;
+                UpdateStatusPlaceholder($"Você já tem a versão mais recente ({info.Tag}).", "Success");
+            }
             RefreshUpdatePage();
         }
         catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
@@ -108,15 +125,16 @@ public partial class UpdatePage : UserControl
         Settings.LastUpdateCheckFailed = true;
         Settings.Save();
         if (ex != null) ErrorLog.Append("atualizações", ex);
-        UpdateStatusPlaceholder(msg);
+        UpdateStatusPlaceholder(msg, "Warn");
         RefreshUpdatePage();
     }
 
     /// <summary>Mantém o texto da barra lateral e o resultado da página em sincronia.</summary>
-    private void UpdateStatusPlaceholder(string msg)
+    private void UpdateStatusPlaceholder(string msg, string brush = "Muted")
     {
         SetSidebarStatus(msg);
         UpdResult.Text = msg;
+        UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
     }
 
     private async void BtnUpdateCheck_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
@@ -126,7 +144,7 @@ public partial class UpdatePage : UserControl
         string url = _lastUpdateUrl ?? Settings.UpdateFeedUrl ?? UpdateChecker.ReleasesUrl;
         if (string.IsNullOrWhiteSpace(url)) url = UpdateChecker.ReleasesUrl;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; }
+        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn"); }
     }
 
     public void RefreshUpdatePage()
@@ -163,12 +181,19 @@ public partial class UpdatePage : UserControl
             bool newer = CoreLogic.IsNewerVersion(CurrentVersion, Settings.LastUpdateTag);
             Visibility dot = newer ? Visibility.Visible : Visibility.Collapsed;
             SetUpdateDots(dot);
+            bool hasAsset = newer && !string.IsNullOrWhiteSpace(_updateAssetUrl) && CoreLogic.IsTrustedSetupAssetName(_updateAssetName);
             if (BtnUpdateSite != null)
             {
-                BtnUpdateSite.Content = newer ? "BAIXAR ATUALIZAÇÃO" : "PÁGINA DE VERSÕES";
-                BtnUpdateSite.Style = (Style)FindResource(newer ? "PrimaryButton" : "OutlineButton");
+                BtnUpdateSite.Content = newer ? "PÁGINA DE VERSÕES" : "PÁGINA DE VERSÕES";
+                BtnUpdateSite.Style = (Style)FindResource(newer && !hasAsset ? "PrimaryButton" : "OutlineButton");
                 BtnUpdateCheck.Style = (Style)FindResource(newer ? "OutlineButton" : "PrimaryButton");
             }
+            if (BtnUpdateInstall != null)
+            {
+                BtnUpdateInstall.Visibility = hasAsset ? Visibility.Visible : Visibility.Collapsed;
+                BtnUpdateInstall.IsEnabled = hasAsset;
+            }
+            if (UpdateDownloadPanel != null && !hasAsset) UpdateDownloadPanel.Visibility = Visibility.Collapsed;
             if (UpdateAvailableBanner != null)
             {
                 UpdateAvailableBanner.Visibility = dot;
@@ -417,5 +442,93 @@ public partial class UpdatePage : UserControl
             Settings.Save();
         }
         catch (Exception ex) { ErrorLog.Append("alertas", ex); }
+    }
+
+    private async void BtnUpdateInstall_Click(object sender, RoutedEventArgs e)
+    {
+        bool hasAsset = !string.IsNullOrWhiteSpace(_updateAssetUrl) && CoreLogic.IsTrustedSetupAssetName(_updateAssetName);
+        if (!hasAsset)
+        {
+            UpdResult.Text = "Não encontrei um instalador confiável nesta checagem. Use PÁGINA DE VERSÕES.";
+            UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
+            return;
+        }
+        if (_downloadCts != null) return;
+        BtnUpdateInstall.IsEnabled = false;
+        BtnUpdateCheck.IsEnabled = false;
+        BtnUpdateSite.IsEnabled = false;
+        UpdateDownloadPanel.Visibility = Visibility.Visible;
+        BtnUpdateCancelDownload.Visibility = Visibility.Visible;
+        BtnUpdateCancelDownload.IsEnabled = true;
+        PbUpdateDownload.Value = 0;
+        UpdDownloadStatus.Text = $"Baixando {_updateAssetName}...";
+        UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
+
+        _downloadCts = new CancellationTokenSource();
+        var progress = new Progress<double>(p => { PbUpdateDownload.Value = p; UpdDownloadStatus.Text = $"Baixando {_updateAssetName}... {p:0}%"; });
+        try
+        {
+            var result = await LocalUpdateService.DownloadSetupAsync(_updateAssetUrl!, _updateAssetName!, progress, _downloadCts.Token);
+            if (!result.Ok)
+            {
+                UpdDownloadStatus.Text = result.Message;
+                UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, result.Message.Contains("cancelado", StringComparison.OrdinalIgnoreCase) ? "Muted" : "Warn");
+                return;
+            }
+
+            PbUpdateDownload.Value = 100;
+            UpdDownloadStatus.Text = "Download concluído. Verificando assinatura e integridade...";
+            UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
+            _downloadedSetupPath = result.FilePath;
+
+            var verify = await Task.Run(() => LocalUpdateService.VerifyDownloadedSetup(_downloadedSetupPath!, _updateAssetDigest));
+            if (!verify.Ok)
+            {
+                UpdDownloadStatus.Text = verify.Message;
+                UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
+                try { if (File.Exists(_downloadedSetupPath)) File.Delete(_downloadedSetupPath); } catch { }
+                _downloadedSetupPath = null;
+                return;
+            }
+
+            UpdDownloadStatus.Text = verify.Message + " Clique em confirmar para instalar.";
+            UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Success");
+            var confirm = ThemedDialog.Show(
+                $"Instalar {Settings.LastUpdateTag ?? _updateAssetName} agora?\n\nO instalador verificado será aberto e pode pedir permissão de administrador. O PurgeX será fechado pelo instalador.",
+                "Atualização verificada", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                UpdDownloadStatus.Text = "Instalação cancelada. O arquivo verificado foi mantido na pasta temporária.";
+                UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Muted");
+                return;
+            }
+
+            var start = LocalUpdateService.StartDownloadedSetup(_downloadedSetupPath!);
+            UpdDownloadStatus.Text = start.Message;
+            UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, start.Ok ? "Success" : "Warn");
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Append("UpdatePage.Download", ex);
+            UpdDownloadStatus.Text = "Não foi possível baixar a atualização: " + ex.Message;
+            UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
+        }
+        finally
+        {
+            try { _downloadCts?.Dispose(); } catch { }
+            _downloadCts = null;
+            BtnUpdateCancelDownload.IsEnabled = false;
+            BtnUpdateCancelDownload.Visibility = Visibility.Collapsed;
+            BtnUpdateCheck.IsEnabled = true;
+            BtnUpdateSite.IsEnabled = true;
+            BtnUpdateInstall.IsEnabled = !string.IsNullOrWhiteSpace(_updateAssetUrl) && CoreLogic.IsTrustedSetupAssetName(_updateAssetName);
+        }
+    }
+
+    private void BtnUpdateCancelDownload_Click(object sender, RoutedEventArgs e)
+    {
+        try { _downloadCts?.Cancel(); } catch { }
+        UpdDownloadStatus.Text = "Cancelando download...";
+        UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Muted");
     }
 }

@@ -513,6 +513,22 @@ public static class CoreLogic
         return remote > cur;
     }
 
+    /// <summary>Nome esperado do instalador assinado publicado na release.</summary>
+    public static string SetupAssetNameForTag(string? tag)
+    {
+        string v = (tag ?? "").Trim().TrimStart('v', 'V');
+        return Version.TryParse(v, out var ver) ? $"PURGEX-Setup-{ver}.exe" : "PURGEX-Setup.exe";
+    }
+
+    /// <summary>Aceita apenas o instalador oficial PURGEX-Setup-*.exe.</summary>
+    public static bool IsTrustedSetupAssetName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        string n = name.Trim();
+        return n.StartsWith("PURGEX-Setup-", StringComparison.OrdinalIgnoreCase)
+            && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Pacote local encontrado na pasta irmã PurgeX-para-mim (nunca baixado da internet).</summary>
     public sealed record LocalUpdatePackage(string Folder, string Tag, string ExePath, string? HashPath);
 

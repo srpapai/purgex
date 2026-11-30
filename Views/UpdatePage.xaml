@@ -15,6 +15,8 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource PrimaryButton}" Content="VERIFICAR AGORA"
                                         Padding="20,9" Click="BtnUpdateCheck_Click" auto:AutomationProperties.Name="Verificar atualizações agora"/>
+                                <Button x:Name="BtnUpdateInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR"
+                                        Padding="16,9" Margin="8,0,0,0" Visibility="Collapsed" Click="BtnUpdateInstall_Click" auto:AutomationProperties.Name="Baixar e instalar atualização"/>
                                 <Button x:Name="BtnUpdateSite" Style="{StaticResource OutlineButton}" Content="PÁGINA DE VERSÕES"
                                         Padding="16,9" Margin="8,0,0,0" Click="BtnUpdateSite_Click" auto:AutomationProperties.Name="Abrir página de versões"/>
                             </StackPanel>
@@ -28,6 +30,17 @@
                                     <TextBlock x:Name="UpdateBannerText" Text="" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </DockPanel>
+                        </Border>
+
+                        <Border x:Name="UpdateDownloadPanel" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="BAIXAR E INSTALAR" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="UpdDownloadStatus" Text="Pronto para baixar a atualização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <ProgressBar x:Name="PbUpdateDownload" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnUpdateCancelDownload" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="14,7" Visibility="Collapsed" Click="BtnUpdateCancelDownload_Click" auto:AutomationProperties.Name="Cancelar download da atualização"/>
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">

@@ -30,7 +30,7 @@ public partial class App : Application
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern uint RegisterWindowMessage(string lpString);
     [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         // Handlers async void não têm quem capture a exceção. Registramos e mostramos aviso em vez de
         // deixar a falha sumir em silêncio (ou derrubar o processo sem explicação).
@@ -98,7 +98,7 @@ public partial class App : Application
 
         // Tranca: sem licença válida, só a janela de ativação aparece e o app não abre.
         Mark("licenca: inicio");
-        var license = Licensing.StatusOnline();
+        var license = await Licensing.StatusOnlineAsync();
         if (!license.Ok)
         {
             if (new LicenseWindow(license.Message).ShowDialog() == true)
@@ -106,7 +106,7 @@ public partial class App : Application
                 // A ativação já validou a chave (RSA local + servidor, quando configurado) e gravou o ticket.
                 // A revalidação pode falhar por erro transitório; nesse caso, confiar na validação local
                 // evita fechar o app sem nenhuma mensagem.
-                license = Licensing.StatusOnline();
+                license = await Licensing.StatusOnlineAsync();
                 if (!license.Ok) license = Licensing.Status();
             }
             if (!license.Ok) { Shutdown(); return; }

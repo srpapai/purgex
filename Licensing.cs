@@ -172,7 +172,9 @@ public static class Licensing
     /// Checagem usada na abertura do app: validação local de sempre e, se configurada, consulta ao servidor.
     /// Sem license-service.txt, devolve exatamente o resultado de Status().
     /// </summary>
-    public static LicenseStatus StatusOnline()
+    public static LicenseStatus StatusOnline() => StatusOnlineAsync().GetAwaiter().GetResult();
+
+    public static async Task<LicenseStatus> StatusOnlineAsync()
     {
         var local = Status();
         if (!local.Ok || LicenseService.Endpoint() is null) return local;
@@ -180,7 +182,7 @@ public static class Licensing
         string? code = SavedCode();
         if (string.IsNullOrWhiteSpace(code)) return local;
 
-        var answer = LicenseService.ValidateAsync(code, local.MachineId).GetAwaiter().GetResult();
+        var answer = await LicenseService.ValidateAsync(code, local.MachineId).ConfigureAwait(false);
         if (answer is null) return local; // sem servidor configurado
 
         // Sem resposta HTTP: o ticket assinado reforça a abertura enquanto vale; vencido,

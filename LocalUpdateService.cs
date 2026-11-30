@@ -149,6 +149,115 @@ public static class LocalUpdateService
         catch (UnauthorizedAccessException) { return false; }
     }
 
+    public sealed record AppUpdateDownloadResult(bool Ok, string Message, string? FilePath = null);
+    public sealed record AppUpdateVerifyResult(bool Ok, string Message);
+
+    /// <summary>Verifica instalador baixado: assinatura confiável (CN=Srpapai) e hash quando disponível.</summary>
+    public static AppUpdateVerifyResult VerifyDownloadedSetup(string filePath, string? expectedDigest)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                return new(false, "Arquivo baixado não encontrado.");
+            if (!VerifySignature(filePath))
+                return new(false, "Assinatura inválida ou não confiável. O arquivo foi recusado.");
+
+            if (!string.IsNullOrWhiteSpace(expectedDigest))
+            {
+                string expected = expectedDigest.Trim();
+                if (expected.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)) expected = expected[7..].Trim();
+                if (expected.Length >= 64)
+                {
+                    using var stream = File.OpenRead(filePath);
+                    string actual = Convert.ToHexString(SHA256.HashData(stream));
+                    if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
+                        return new(false, "Hash SHA256 não confere. O arquivo foi recusado.");
+                }
+            }
+            return new(true, "Instalador verificado (assinatura confiável" + (string.IsNullOrWhiteSpace(expectedDigest) ? "" : " e hash SHA256") + ").");
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("LocalUpdateService.VerifyDownloadedSetup" + ": " + filePath, ex); } catch { }
+            return new(false, "Não foi possível verificar o instalador: " + ex.Message);
+        }
+    }
+
+    /// <summary>Baixa instalador de atualização para pasta temporária, com progresso e cancelamento.</summary>
+    public static async Task<AppUpdateDownloadResult> DownloadSetupAsync(string downloadUrl, string fileName, IProgress<double>? progress, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(downloadUrl) || !downloadUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return new(false, "URL de download inválida.");
+        if (!CoreLogic.IsTrustedSetupAssetName(fileName))
+            return new(false, "Nome de instalador não confiável.");
+
+        string dir = Path.Combine(Path.GetTempPath(), "PurgeX-update");
+        Directory.CreateDirectory(dir);
+        string finalPath = Path.Combine(dir, fileName);
+        string partPath = finalPath + ".part";
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("PurgeX-Updater");
+            using var resp = await http.GetAsync(downloadUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            resp.EnsureSuccessStatusCode();
+            long? total = resp.Content.Headers.ContentLength;
+            await using var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            await using (var dst = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+            {
+                var buf = new byte[81920];
+                long readTotal = 0;
+                int read;
+                while ((read = await src.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+                {
+                    await dst.WriteAsync(buf.AsMemory(0, read), ct).ConfigureAwait(false);
+                    readTotal += read;
+                    if (total.HasValue && total.Value > 0) progress?.Report(Math.Min(100.0, readTotal * 100.0 / total.Value));
+                }
+            }
+            File.Move(partPath, finalPath, true);
+            progress?.Report(100);
+            return new(true, "Download concluído.", finalPath);
+        }
+        catch (OperationCanceledException)
+        {
+            try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+            return new(false, "Download cancelado.");
+        }
+        catch (Exception ex)
+        {
+            try { if (File.Exists(partPath)) File.Delete(partPath); } catch { }
+            try { ErrorLog.Append("LocalUpdateService.DownloadSetupAsync: " + downloadUrl, ex); } catch { }
+            return new(false, "Não foi possível baixar a atualização: " + ex.Message);
+        }
+    }
+
+    /// <summary>Inicia instalador baixado (já verificado). Retorna (ok, mensagem).</summary>
+    public static (bool Ok, string Message) StartDownloadedSetup(string setupPath)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(setupPath) || !File.Exists(setupPath))
+                return (false, "Instalador não encontrado.");
+            var psi = new ProcessStartInfo(setupPath)
+            {
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(setupPath) ?? ""
+            };
+            Process.Start(psi);
+            return (true, "Instalador iniciado.");
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            return (false, "Instalação cancelada pelo usuário.");
+        }
+        catch (Exception ex)
+        {
+            try { ErrorLog.Append("LocalUpdateService.StartDownloadedSetup" + ": " + setupPath, ex); } catch { }
+            return (false, "Não foi possível iniciar o instalador: " + ex.Message);
+        }
+    }
+
     /// <summary>Abre a pasta do pacote no Explorer; nunca executa o instalador sem confirmação.</summary>
     public static void OpenInExplorer(string folder)
     {
@@ -160,7 +269,7 @@ public static class LocalUpdateService
         }
         catch (Exception ex)
         {
-            try { ErrorLog.Append("LocalUpdateService.OpenInExplorer" + ": " + folder, ex); } catch { }
+            try { ErrorLog.Append("LocalUpdateService.OpenInExplorer" + ": " + folder + ": " + "instalar.ps1", ex); } catch { }
         }
     }
 
@@ -169,7 +278,7 @@ public static class LocalUpdateService
     /// </summary>
     public static void StartInstaller(CoreLogic.LocalUpdatePackage package)
     {
-        string script = Path.Combine(package.Folder, "instalar.ps1");
+        string script = Path.Combine(package.Folder);
         if (!File.Exists(script)) throw new FileNotFoundException("instalar.ps1 não está neste pacote.", script);
         var psi = new ProcessStartInfo("powershell.exe")
         {
@@ -191,8 +300,8 @@ public static class LocalUpdateService
         }
         catch (Exception ex)
         {
-            try { ErrorLog.Append("LocalUpdateService.StartInstaller" + ": " + package.Folder, ex); } catch { }
-            throw new InvalidOperationException("Não foi possível iniciar o instalador. Tente abrir a pasta da atualização e executar o instalador manualmente.", ex);
+            try { ErrorLog.Append("LocalUpdateService.StartInstaller" + ": " + package.Folder + ": " + ex, ex); } catch { }
+            throw new InvalidOperationException("Não foi possível iniciar o instalador. Tente abrir a pasta da atualização e executar o instalador manualmente.");
         }
     }
 }
