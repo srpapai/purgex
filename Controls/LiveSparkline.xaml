@@ -13,7 +13,7 @@
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,2">
                 <TextBlock x:Name="ValueText" DockPanel.Dock="Right" Margin="8,0,0,0"
-                           FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Accent}"
+                           FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Info}"
                            FontSize="12" VerticalAlignment="Center" Text="—"/>
                 <TextBlock x:Name="TitleText" Style="{StaticResource Label}" Margin="0"
                            VerticalAlignment="Center" Text=""/>

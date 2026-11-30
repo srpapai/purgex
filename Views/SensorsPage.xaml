@@ -18,7 +18,7 @@
                 <TextBlock Text="Veja temperaturas, uso e leituras do seu PC em tempo real" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
                     <DockPanel>
-                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Accent}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                         <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                     </DockPanel>
                 </Border>
@@ -33,7 +33,7 @@
         <WrapPanel x:Name="CategoryChips" Grid.Row="1" Margin="0,0,0,14" auto:AutomationProperties.Name="Filtros de categoria de sensores"/>
         <Border x:Name="SensorSourcesPanel" Grid.Row="2" Style="{StaticResource CardBorder}" Padding="12,12,12,4" Margin="0,0,0,14">
             <StackPanel>
-                <TextBlock Text="FONTES DE LEITURA" Style="{StaticResource Label}"/>
+                <TextBlock Text="FONTES DE LEITURA" Style="{StaticResource Label}" Foreground="{DynamicResource Info}"/>
                 <WrapPanel x:Name="SensorSources" Margin="0,8,0,0"/>
                 <local:LiveSparkline x:Name="SensorLiveChart" Title="CPU / GPU" Unit=" °C" MaxPoints="60"
                                      Height="58" Margin="0,8,0,0"
