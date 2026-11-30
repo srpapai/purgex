@@ -32,7 +32,7 @@
                                                 Width="28" Height="28" Margin="6,0,0,0" VerticalAlignment="Center"
                                                 ToolTip="Buscar (Ctrl+K)" Click="DashSearch_Click"
                                                 auto:AutomationProperties.Name="Buscar no PurgeX"/>
-                                        <Button Name="DashAlertsBell" Style="{StaticResource CaptionButton}" Content="&#xE9E7;"
+                                        <Button Name="DashAlertsBell" Style="{StaticResource CaptionButton}" Content="&#xF2A3;"
                                                 FontFamily="{StaticResource Icons}" FontSize="13"
                                                 Width="28" Height="28" Margin="2,0,0,0" VerticalAlignment="Center"
                                                 ToolTip="Alertas recentes" Click="DashAlerts_Click"
