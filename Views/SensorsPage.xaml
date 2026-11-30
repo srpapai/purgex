@@ -22,6 +22,9 @@
                 </Border>
             </StackPanel>
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button Style="{StaticResource OutlineButton}" Content="Ver energia →" Padding="10,6"
+                        HorizontalAlignment="Right" Margin="0,0,0,8"
+                        Tag="PageEnergy" Click="SensorGo_Click" auto:AutomationProperties.Name="Ver energia"/>
                 <TextBox x:Name="SensorSearch" Width="260"
                          Tag="Buscar sensor ou hardware…" TextChanged="SensorSearch_Changed"
                          auto:AutomationProperties.Name="Buscar sensor ou hardware"/>

@@ -21,6 +21,12 @@ public partial class SensorsPage : UserControl
     /// <summary>Monitor compartilhado com o resto do app. Deve ser definido antes de <see cref="Bind"/>.</summary>
     public SensorMonitor? Monitor { get; set; }
 
+    /// <summary>
+    /// Ponte com a navegação da janela. Usa o mesmo padrão das outras páginas (Runtime.NavigateTo):
+    /// a DashPage sempre recebe o Runtime na inicialização e serve de fonte quando não há injeção direta.
+    /// </summary>
+    public PerfRuntime? Runtime { get; set; }
+
     public string Status
     {
         get => SensorStatusText?.Text ?? "";
@@ -196,5 +202,15 @@ public partial class SensorsPage : UserControl
             });
         border.Child = stack;
         SensorSources.Children.Add(border);
+    }
+
+    /// <summary>Atalho para a página de energia: mesmo padrão do SystemGo_Click (Tag → Runtime.NavigateTo).</summary>
+    private void SensorGo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string page }) return;
+        var runtime = Runtime;
+        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
+            runtime = dash.Runtime;
+        runtime?.NavigateTo(page);
     }
 }

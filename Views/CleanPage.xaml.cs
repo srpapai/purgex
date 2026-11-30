@@ -24,6 +24,12 @@ public partial class CleanPage : UserControl
 
     public AppSettings Settings { get; set; } = null!;
 
+    /// <summary>
+    /// Ponte com a navegação da janela. Usa o mesmo padrão das outras páginas (Runtime.NavigateTo):
+    /// a DashPage sempre recebe o Runtime na inicialização e serve de fonte quando não há injeção direta.
+    /// </summary>
+    public PerfRuntime? Runtime { get; set; }
+
     // As três listas são as mesmas instâncias da janela: "Restaurar originais" devolve tudo.
     public IReadOnlyList<Tweak> GameTweaks { get; set; } = Array.Empty<Tweak>();
     public IReadOnlyList<Tweak> SystemTweaks { get; set; } = Array.Empty<Tweak>();
@@ -447,4 +453,14 @@ public partial class CleanPage : UserControl
         foreach (var it in _cleanupItems) it.Selected = false;
     }
 
+
+    /// <summary>Atalhos para inicialização e instalar apps: mesmo padrão do SystemGo_Click (Tag → Runtime.NavigateTo).</summary>
+    private void CleanGo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string page }) return;
+        var runtime = Runtime;
+        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
+            runtime = dash.Runtime;
+        runtime?.NavigateTo(page);
+    }
 }

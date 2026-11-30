@@ -15,6 +15,12 @@ public partial class MakerDrvPage : UserControl
     /// <summary>Configurações compartilhadas, usadas para registrar remoções no diário de alterações.</summary>
     public AppSettings Settings { get; set; } = null!;
 
+    /// <summary>
+    /// Ponte com a navegação da janela. Usa o mesmo padrão das outras páginas (Runtime.NavigateTo):
+    /// a DashPage sempre recebe o Runtime na inicialização e serve de fonte quando não há injeção direta.
+    /// </summary>
+    public PerfRuntime? Runtime { get; set; }
+
     /// <summary>Permissão de administrador, fornecida pela janela; evita referência de volta ao MainWindow.</summary>
     public Func<bool> RequireAdmin { get; set; } = () => false;
 
@@ -219,5 +225,15 @@ public partial class MakerDrvPage : UserControl
         if (MakerDrivers.IdeRunning) { MakerIdeResult.Text = "Feche a Arduino IDE antes de limpar o cache."; return; }
         try { MakerIdeResult.Text = MakerDrivers.ClearIdeCache(); }
         catch (Exception ex) { MakerIdeResult.Text = "Não foi possível concluir a ação. (" + ex.Message + ")"; }
+    }
+
+    /// <summary>Atalho para portas COM: mesmo padrão do SystemGo_Click (Tag → Runtime.NavigateTo).</summary>
+    private void MakerDrvGo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string page }) return;
+        var runtime = Runtime;
+        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
+            runtime = dash.Runtime;
+        runtime?.NavigateTo(page);
     }
 }
