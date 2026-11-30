@@ -120,14 +120,12 @@
                         <TextBlock x:Name="NoCategoriesText" Text="Nenhuma informação carregada ainda." Visibility="Collapsed"
                                    Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="12,8"/>
                     </Grid>
-                    <StackPanel Grid.Row="3" Orientation="Vertical" Margin="8,6,8,4">
-                        <Button Style="{StaticResource OutlineButton}" Content="Ver discos →" Padding="10,7"
-                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                Tag="PageDisks" Click="SystemGo_Click" auto:AutomationProperties.Name="Ver discos"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="Ver placa de vídeo →" Padding="10,7"
-                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                Tag="PageGpu" Click="SystemGo_Click" auto:AutomationProperties.Name="Ver placa de vídeo"/>
-                    </StackPanel>
+                    <ListBox x:Name="SystemShortcuts" Grid.Row="3" ItemContainerStyle="{StaticResource SystemNavItem}"
+                             SelectionChanged="SystemShortcut_SelectionChanged"
+                             auto:AutomationProperties.Name="Atalhos para paginas com mais detalhe">
+                        <ListBoxItem Content="Ver discos →" Tag="PageDisks" auto:AutomationProperties.Name="Ver discos"/>
+                        <ListBoxItem Content="Ver placa de vídeo →" Tag="PageGpu" auto:AutomationProperties.Name="Ver placa de vídeo"/>
+                    </ListBox>
                 </Grid>
             </Border>
 

@@ -155,6 +155,18 @@ public partial class SystemPage : UserControl
         runtime?.NavigateTo(page);
     }
 
+    private void SystemShortcut_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.ListBox lb ||
+            lb.SelectedItem is not System.Windows.Controls.ListBoxItem item ||
+            item.Tag is not string page) return;
+        var runtime = Runtime;
+        if (runtime == null && Window.GetWindow(this)?.FindName("PageDash") is DashPage dash)
+            runtime = dash.Runtime;
+        runtime?.NavigateTo(page);
+        lb.SelectedItem = null; // não deixa o atalho parecer categoria selecionada
+    }
+
     private IEnumerable<InfoNode> FilterDetails(IEnumerable<InfoNode> nodes)
     {
         foreach (var n in nodes)
