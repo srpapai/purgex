@@ -558,6 +558,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         // Alerta antigo (<10% livre) continua vermelho; uso >= 80% acrescenta âmbar.
         if (hasMem && !lowRam && memUsedPercent >= 80)
             BeginnerMem.Foreground = (Brush)FindResource("Warn");
+        BeginnerMemBar.Foreground = BeginnerMem.Foreground;
 
         var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
         bool hasDrives = drives.Count > 0;
@@ -581,6 +582,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         // Regra antiga (<15 GB) mantida; agora também vermelho se livre <10% do total.
         if (hasDrives && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total < 0.10)
             BeginnerDisks.Foreground = (Brush)FindResource("Accent");
+        BeginnerDisksBar.Foreground = BeginnerDisks.Foreground;
 
         string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
         string? tag = Runtime.Settings.LastUpdateTag;
@@ -872,13 +874,14 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                                  StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
             DashRings.Children.Add(arc);
         }
-        var center = new TextBlock { Text = $"{ram:P0}", FontFamily = (FontFamily)FindResource("Mono"), FontSize = 16, FontWeight = FontWeights.SemiBold,
+        var center = new TextBlock { Text = total > 0 ? $"{ram:P0}" : "—", FontFamily = (FontFamily)FindResource("Mono"), FontSize = 16, FontWeight = FontWeights.SemiBold,
                                      Foreground = fg };
         center.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         Canvas.SetLeft(center, cx - center.DesiredSize.Width / 2); Canvas.SetTop(center, cy - center.DesiredSize.Height / 2);
         DashRings.Children.Add(center);
 
-        DashRingLegend.ItemsSource = rings.Select(r => new DashRingItem(r.Brush, r.Label, $"{r.Frac:P0}")).ToList();
+        DashRingLegend.ItemsSource = rings.Select(r => new DashRingItem(r.Brush, r.Label,
+            r.Label == "RAM" ? (total > 0 ? $"{ram:P0}" : "—") : $"{r.Frac:P0}")).ToList();
     }
 
     private static Geometry RingArc(double frac, double cx, double cy, double r)

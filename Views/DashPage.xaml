@@ -3,6 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PurgeX"
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+    <UserControl.Resources>
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        </Style>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="36,30,36,30">
 
@@ -44,7 +49,7 @@
                                             Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
@@ -59,7 +64,7 @@
                                             Tag="PageDisks" ToolTip="Abrir Discos" Click="DashGo_Click" Margin="6,0"
                                             auto:AutomationProperties.Name="Discos — abrir Discos">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
@@ -74,7 +79,7 @@
                                             Tag="PageUpdate" ToolTip="Abrir Atualizações" Click="DashGo_Click" Margin="6,0,0,0"
                                             auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="10"
@@ -97,12 +102,12 @@
                                         <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Stretch">
                                             <Grid>
                                                 <StackPanel>
-                                                    <TextBlock x:Name="DashChartLabel" Text="CPU &#183; TEMPERATURA" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                                    <TextBlock x:Name="DashChartLabel" Text="CPU &#183; TEMPERATURA" Style="{StaticResource SectionLabel}" Foreground="{DynamicResource Info}" Margin="0,0,0,4"/>
                                                     <TextBlock x:Name="DashChartDelta" Foreground="{DynamicResource Muted}" FontSize="12"/>
                                                     <TextBlock x:Name="DashChartValue" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" Margin="0,6,0,0" FontSize="28" auto:AutomationProperties.Name="Temperatura atual da CPU"/>
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6">
-                                                    <TextBlock Text="GPU" Style="{StaticResource Label}" HorizontalAlignment="Right" Margin="0,0,0,2"/>
+                                                    <TextBlock Text="GPU" Style="{StaticResource SectionLabel}" Foreground="{DynamicResource Info}" HorizontalAlignment="Right" Margin="0,0,0,2"/>
                                                     <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
                                                                Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
                                                 </StackPanel>
@@ -134,7 +139,7 @@
                                                 Background="{DynamicResource Line}" IsHitTestVisible="False"/>
                                         <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
                                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
-                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource Label}" FontSize="10" Margin="0,0,0,4"/>
+                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="10" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Memória em uso"/>
                                             <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="10" Margin="0,2,0,6"/>
                                             <Canvas x:Name="DashRings" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,4,0,6" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
@@ -164,7 +169,7 @@
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
                                             BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,12,0,0">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource Label}" Margin="0"
+                                            <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource SectionLabel}" Margin="0"
                                                        VerticalAlignment="Center"/>
                                             <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
                                                        FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -174,7 +179,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <TextBlock Text="O QUE VOCÊ QUER MELHORAR?" Style="{StaticResource Label}" Margin="0,14,0,8"/>
+                                    <TextBlock Text="O QUE VOCÊ QUER MELHORAR?" Style="{StaticResource SectionLabel}" Margin="0,14,0,8"/>
                                     <UniformGrid Columns="4" Margin="0,0,0,10">
                                         <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games" auto:AutomationProperties.Name="Objetivo Mais FPS para jogos">
                                             <StackPanel>
@@ -213,7 +218,7 @@
                                     <!-- Eventos recentes (como "Transactions") -->
                                     <Border Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,8,0,0">
                                         <StackPanel>
-                                            <TextBlock Text="Eventos recentes" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                                            <TextBlock Text="Eventos recentes" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
                                             <TextBlock x:Name="DashEventsEmpty" Text="Nada ainda. Benchmarks, testes e dispositivos conectados aparecem aqui."
                                                        Foreground="{DynamicResource Faint}" TextWrapping="Wrap" FontSize="12"/>
                                             <ItemsControl x:Name="DashEvents" auto:AutomationProperties.Name="Eventos recentes">
@@ -260,13 +265,13 @@
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,8"
                                             auto:AutomationProperties.Name="Resumo da saúde do PC">
                                         <StackPanel>
-                                            <TextBlock Text="SAÚDE DO PC" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                            <TextBlock Text="SAÚDE DO PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="BeginnerHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,0">
                                         <StackPanel>
-                                            <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
                                             <WrapPanel x:Name="ProfilePanel" Margin="0,0,0,8">
                                                 <RadioButton x:Name="ProfileGames" GroupName="OptProfile" Content="Jogos" Tag="games" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Jogos"/>
                                                 <RadioButton x:Name="ProfileEditing" GroupName="OptProfile" Content="Edição/Criação" Tag="editing" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Edição e criação"/>
@@ -293,17 +298,17 @@
                                             <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
                                             <Border x:Name="ProfileDetailsBox" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
                                                 <StackPanel>
-                                                    <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="O que vai mudar" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                    <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="10.5" Foreground="{DynamicResource Success}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="O que vai mudar" Style="{StaticResource SectionLabel}" Margin="0,8,0,4"/>
                                                     <TextBlock x:Name="ProfileChanges" Text="—" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                                     <TextBlock x:Name="ProfileDelta" Text="" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="O que não mexe" Style="{StaticResource Label}" Margin="0,8,0,4"/>
+                                                    <TextBlock Text="O que não mexe" Style="{StaticResource SectionLabel}" Margin="0,8,0,4"/>
                                                     <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                             </Border>
                                             <Border x:Name="BeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
                                                 <StackPanel>
-                                                    <TextBlock Text="RESULTADO DA ÚLTIMA OTIMIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                                                    <TextBlock Text="RESULTADO DA ÚLTIMA OTIMIZAÇÃO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                                                     <TextBlock x:Name="BeforeAfterText" Text="" FontSize="11" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                             </Border>
@@ -319,7 +324,7 @@
 
                         <!-- Detalhes técnicos: sempre visíveis, sem Expander. -->
                         <StackPanel Margin="0,8,0,0">
-                            <TextBlock Text="DETALHES DO PC" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                            <TextBlock Text="DETALHES DO PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
                             <StackPanel x:Name="AdvancedDashboard" Margin="0,0,0,0">
 
                         <!-- Linha 1: desempenho (o gráfico único ficou no cartão principal) -->
@@ -328,7 +333,7 @@
                             <Border Style="{StaticResource CardBorder}" Padding="22,20">
                                 <DockPanel>
                                     <StackPanel>
-                                        <TextBlock Text="DESEMPENHO &#183; PURGEX BENCH" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="DESEMPENHO &#183; PURGEX BENCH" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                                         <Grid>
                                             <TextBlock x:Name="DashScore" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}"/>
                                             <TextBlock x:Name="DashScoreDelta" Foreground="{DynamicResource Muted}" FontSize="12"
@@ -369,12 +374,12 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="56"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="COMPONENTE" Style="{StaticResource Label}" Margin="0"/>
-                                    <TextBlock Grid.Column="1" Text="TEMPERATURA" Style="{StaticResource Label}" Margin="0"/>
-                                    <TextBlock Grid.Column="2" Text="CARGA" Style="{StaticResource Label}" Margin="0"/>
-                                    <TextBlock Grid.Column="3" Text="CLOCK" Style="{StaticResource Label}" Margin="0"/>
-                                    <TextBlock Grid.Column="4" Text="CONSUMO / USO" Style="{StaticResource Label}" Margin="0"/>
-                                    <TextBlock Grid.Column="5" Text="VER" Style="{StaticResource Label}" Margin="0" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="COMPONENTE" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="1" Text="TEMPERATURA" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="2" Text="CARGA" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="3" Text="CLOCK" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="4" Text="CONSUMO / USO" Style="{StaticResource SectionLabel}" Margin="0"/>
+                                    <TextBlock Grid.Column="5" Text="VER" Style="{StaticResource SectionLabel}" Margin="0" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <ItemsControl x:Name="DashComponents" auto:AutomationProperties.Name="Componentes do PC">
                                     <ItemsControl.ItemTemplate>
@@ -428,7 +433,7 @@
                                         <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="20,9" Margin="0,8,0,0" Click="BtnExportReport_Click" auto:AutomationProperties.Name="Exportar relatório do PC"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Saúde do PC" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Saúde do PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                                         <TextBlock x:Name="DashHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                                         <ItemsControl x:Name="DashHealth" auto:AutomationProperties.Name="Saúde do PC">
                                             <ItemsControl.ItemTemplate>

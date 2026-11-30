@@ -19,8 +19,8 @@
                            VerticalAlignment="Center" Text=""/>
             </DockPanel>
             <Canvas x:Name="Plot" Grid.Row="1" ClipToBounds="True" IsHitTestVisible="False">
-                <Path x:Name="AreaPath" Fill="{DynamicResource AccentSoft}"/>
-                <Path x:Name="LinePath" Stroke="{DynamicResource Accent}" StrokeThickness="1.6"
+                <Path x:Name="AreaPath" Fill="{DynamicResource InfoSoft}"/>
+                <Path x:Name="LinePath" Stroke="{DynamicResource Info}" StrokeThickness="1.6"
                       StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 <Path x:Name="SecondPath" Stroke="{DynamicResource Muted}" StrokeThickness="1.2"
                       StrokeDashArray="3,2" StrokeLineJoin="Round"/>
