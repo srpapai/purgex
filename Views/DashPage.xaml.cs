@@ -124,7 +124,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         {
             if (list.Any(x => SameEvent(x, e))) continue;
             list.Add(e);
-            if (list.Count == 4) break;
+            if (list.Count == 3) break;
         }
         DashEvents.ItemsSource = list;
         DashEventsEmpty.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -937,6 +937,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         int total = list.Count;
         if (DashHealthSummary != null)
             DashHealthSummary.Text = total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.");
+        if (BeginnerHealthSummary != null) BeginnerHealthSummary.Text = DashHealthSummary?.Text ?? "Verificando...";
         SupportReportContext.HealthSummary = total == 0 ? "" : $"{ok}/{total} OK";
     }
 }

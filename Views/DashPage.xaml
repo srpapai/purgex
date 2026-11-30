@@ -218,6 +218,13 @@
                                     </Border>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,8"
+                                            auto:AutomationProperties.Name="Resumo da saúde do PC">
+                                        <StackPanel>
+                                            <TextBlock Text="SAÚDE DO PC" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                            <TextBlock x:Name="BeginnerHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,0">
                                         <StackPanel>
                                             <TextBlock Text="ESCOLHA UM PERFIL" Style="{StaticResource Label}" Margin="0,0,0,8"/>
