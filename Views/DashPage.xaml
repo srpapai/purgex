@@ -237,8 +237,6 @@
                             <!-- Desempenho (como o "Total Balance" da referência) -->
                             <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Content="RODAR BENCHMARK" Margin="0,14,0,0"
-                                            Padding="20,13" Click="DashBench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
                                     <StackPanel>
                                         <TextBlock Text="DESEMPENHO &#183; PURGEX BENCH" Style="{StaticResource Label}" Margin="0,0,0,4"/>
                                         <Grid>

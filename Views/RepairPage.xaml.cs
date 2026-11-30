@@ -236,7 +236,13 @@ public partial class RepairPage : UserControl
         var progress = new Progress<string>(line => AppendLog("         " + line));
         try
         {
-            var result = await RepairTools.RunAsync(tool, _snapshot, progress, _cts.Token);
+            RepairResult result = tool.Id switch
+            {
+                "FlushDns" => await RepairTools.RunFlushDnsAsync(line => ((System.IProgress<string>)progress).Report(line), _cts.Token),
+                "Sfc" => await RepairTools.RunSfcAsync(line => ((System.IProgress<string>)progress).Report(line), _cts.Token),
+                "Dism" => await RepairTools.RunDismAsync(line => ((System.IProgress<string>)progress).Report(line), _cts.Token),
+                _ => await RepairTools.RunAsync(tool, _snapshot, progress, _cts.Token)
+            };
             tool.LastStatus = result.Ok ? "OK" : "FALHOU";
             string status = result.Message;
             if (!_snapshot.IsEmpty)
@@ -255,7 +261,8 @@ public partial class RepairPage : UserControl
             }
             SetStatus($"{tool.Title}: {status}");
             AppendLog($"{DateTime.Now:HH:mm:ss}  {(result.Ok ? "OK    " : "FALHA ")} {tool.Title} \u00B7 {status}");
-            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
+            AddEvent(result.Ok && !_snapshotSaveFailed ? "?" : "!", "PURGEX", "Corrigir erros", tool.Title + " — " + status);
+
             if (result.Output.Length > 0)
                 foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                     AppendLog("         " + line);
@@ -315,7 +322,8 @@ public partial class RepairPage : UserControl
             _snapshotProblem = outcome.StorageOk ? "" : outcome.StorageProblem;
             SetStatus(outcome.Message);
             AppendLog($"{DateTime.Now:HH:mm:ss}  {(outcome.Ok ? "OK    " : "FALHA ")} {outcome.Message}");
-            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
+            AddEvent(outcome.Ok && outcome.StorageOk ? "?" : "!", "PURGEX", "Corrigir erros", "Reverter — " + outcome.Message);
+
         }
         catch (Exception ex)
         {

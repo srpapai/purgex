@@ -85,10 +85,12 @@ public partial class CleanPage : UserControl
     // ---------------- Manutenção (sfc / DISM) ----------------
 
     private async void BtnSfc_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("Verificação de arquivos do Windows", "sfc /scannow", BtnSfc, "VERIFICAR ARQUIVOS DO WINDOWS");
+        await RunMaintenanceAsync("Verificação de arquivos do Windows", BtnSfc, "VERIFICAR ARQUIVOS DO WINDOWS",
+            (output, ct) => RepairTools.RunSfcStreamAsync(output, ct));
 
     private async void BtnDism_Click(object sender, RoutedEventArgs e) =>
-        await RunMaintenanceAsync("Reparo da imagem do Windows", "DISM /Online /Cleanup-Image /RestoreHealth", BtnDism, "REPARAR IMAGEM DO WINDOWS");
+        await RunMaintenanceAsync("Reparo da imagem do Windows", BtnDism, "REPARAR IMAGEM DO WINDOWS",
+            (output, ct) => RepairTools.RunDismStreamAsync(output, ct));
 
     private void BtnMaintCancel_Click(object sender, RoutedEventArgs e)
     {
@@ -100,7 +102,8 @@ public partial class CleanPage : UserControl
     }
 
     /// <summary>Roda sfc/DISM com saída linha a linha: barra e log atualizam durante a execução.</summary>
-    private async Task RunMaintenanceAsync(string title, string cmd, Button button, string originalContent)
+    private async Task RunMaintenanceAsync(string title, Button button, string originalContent,
+        Func<Action<string>, CancellationToken, Task<(int Code, string Output)>> run)
     {
         if (_maintRunning) { AppendMaint($"\n{DateTime.Now:HH:mm:ss} - Já existe uma manutenção em andamento.\n"); return; }
         _maintRunning = true;
@@ -127,7 +130,7 @@ public partial class CleanPage : UserControl
         });
         try
         {
-            int code = await Task.Run(() => RunCmdStreaming(cmd, progress, ct), ct);
+            var (code, _) = await run(line => ((System.IProgress<string>)progress).Report(line), ct);
             ct.ThrowIfCancellationRequested();
             MaintBar.ScaleX = 1;
             MaintProgress.Text = $"concluído ({code}) \u00B7 {CoreLogic.FormatElapsed(sw.Elapsed)}";
@@ -163,29 +166,6 @@ public partial class CleanPage : UserControl
         bool atEnd = MaintLogScroll.VerticalOffset >= MaintLogScroll.ScrollableHeight - 1;
         MaintLog.Text = CoreLogic.AppendBoundedLog(MaintLog.Text, text, atEnd);
         if (atEnd) MaintLogScroll.ScrollToEnd();
-    }
-
-    private static int RunCmdStreaming(string cmd, IProgress<string> progress, CancellationToken ct)
-    {
-        var psi = new ProcessStartInfo("cmd.exe", "/c " + cmd)
-        {
-            RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true
-        };
-        using var p = new Process { StartInfo = psi };
-        p.OutputDataReceived += (_, e) => { if (e.Data != null) progress.Report(e.Data.TrimEnd()); };
-        p.ErrorDataReceived += (_, e) => { if (e.Data != null && e.Data.Trim().Length > 0) progress.Report(e.Data.TrimEnd()); };
-        if (!p.Start()) throw new InvalidOperationException("Não foi possível iniciar o processo.");
-        // Mata o cmd.exe e os filhos (sfc/dism) quando o usuário cancela.
-        using var reg = ct.Register(() =>
-        {
-            try { if (!p.HasExited) p.Kill(entireProcessTree: true); } catch { }
-        });
-        p.BeginOutputReadLine();
-        p.BeginErrorReadLine();
-        p.WaitForExit();
-        p.WaitForExit(200); // dá tempo aos eventos assíncronos esvaziarem o buffer
-        return p.ExitCode;
     }
 
     // ---------------- Memória automática ----------------
@@ -267,12 +247,15 @@ public partial class CleanPage : UserControl
 
     // ---------------- Limpezas rápidas ----------------
 
-    private void BtnFlushDns_Click(object sender, RoutedEventArgs e)
+    private async void BtnFlushDns_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            RunCmdQuiet("ipconfig /flushdns");
-            QuickCleanStatus.Text = "Cache de DNS limpo.";
+            var result = await RepairTools.RunFlushDnsAsync(
+                line => QuickCleanStatus.Text = "Limpando cache de DNS: " + line);
+            QuickCleanStatus.Text = result.Ok
+                ? "Cache de DNS limpo."
+                : "Não foi possível limpar o cache de DNS. (" + result.Message + ")";
         }
         catch (Exception ex) { QuickCleanStatus.Text = "Não foi possível limpar o cache de DNS. (" + ex.Message + ")"; }
     }

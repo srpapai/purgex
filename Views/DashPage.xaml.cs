@@ -147,14 +147,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 Filter = "HTML|*.html|JSON|*.json|Texto|*.txt"
             };
             if (dlg.ShowDialog() != true) return;
-            string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
-            string content = ext switch
-            {
-                ".json" => SupportReport.CaptureJson("Visão geral"),
-                ".html" or ".htm" => SupportReport.CaptureHtml("Visão geral"),
-                _ => SupportReport.Capture(Runtime?.Settings != null ? "Visão geral" : "—")
-            };
-            System.IO.File.WriteAllText(dlg.FileName, content, System.Text.Encoding.UTF8);
+            SupportReport.Export(dlg.FileName, "Visão geral",
+                Runtime?.Settings != null ? "Visão geral" : "—");
             BeginnerStatus.Text = "Relatório de diagnóstico exportado (sanitizado).";
         }
         catch (Exception ex)

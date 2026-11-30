@@ -123,6 +123,22 @@ internal static class SupportReport
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Gera o relatório no formato indicado pela extensão de <paramref name="path"/> e grava em UTF-8.
+    /// Não abre diálogos nem exibe mensagens: cada chamador mantém seu SaveFileDialog e seu feedback.
+    /// </summary>
+    public static void Export(string path, string currentPage, string? textPage = null)
+    {
+        string ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        string content = ext switch
+        {
+            ".json" => CaptureJson(currentPage),
+            ".html" or ".htm" => CaptureHtml(currentPage),
+            _ => Capture(textPage ?? currentPage)
+        };
+        System.IO.File.WriteAllText(path, content, System.Text.Encoding.UTF8);
+    }
+
     private sealed record DiagnosticObject(string Version, string Windows, string CurrentPage, string GeneratedAt, string HealthSummary, string LastProfileAction, string LastResult, string LastErrorPage, string LastUpdateTag, string LastUpdateCheckUtc, string LastActionsSummary, string CurrentProfile, string SnapshotsSummary);
 
     private static DiagnosticObject BuildDiagnosticObject(string currentPage)

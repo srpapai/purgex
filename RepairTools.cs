@@ -51,6 +51,11 @@ public static class RepairTools
     public static string SnapshotPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PurgeX", "repair-undo.json");
 
+    // Comandos compartilhados com a aba Limpeza: uma única definição, duas cascas.
+    public const string FlushDnsCommand = "ipconfig /flushdns";
+    public const string SfcCommand = "sfc /scannow";
+    public const string DismCommand = "dism /online /cleanup-image /restorehealth";
+
     public static IReadOnlyList<RepairTool> Catalog { get; } = new[]
     {
         // ---------------- Conectividade ----------------
@@ -61,7 +66,7 @@ public static class RepairTools
         new RepairTool("FlushDns", "Conectividade", "Limpar cache DNS",
             "Descarta nomes resolvidos e força uma consulta nova.",
             "Sem risco; a primeira consulta pode demorar um pouco mais.",
-            RepairKind.Command, "ipconfig /flushdns"),
+            RepairKind.Command, FlushDnsCommand),
         new RepairTool("ResetWinsock", "Conectividade", "Redefinir Winsock",
             "Recria o catálogo de sockets do Windows.",
             "Requer reiniciar o PC para concluir.",
@@ -101,11 +106,11 @@ public static class RepairTools
         new RepairTool("Sfc", "Windows", "Verificar arquivos do Windows",
             "Executa o verificador de arquivos de sistema (sfc /scannow).",
             "Pode demorar vários minutos; não interrompa o computador.",
-            RepairKind.Command, "sfc /scannow"),
+            RepairKind.Command, SfcCommand),
         new RepairTool("Dism", "Windows", "Reparar imagem do Windows",
             "Restaura a imagem de componentes com DISM.",
             "Pode demorar vários minutos e precisar de fonte local.",
-            RepairKind.Command, "dism /online /cleanup-image /restorehealth"),
+            RepairKind.Command, DismCommand),
         new RepairTool("ResetWindowsUpdate", "Windows", "Reparar Windows Update",
             "Para os serviços de atualização, renomeia SoftwareDistribution e catroot2 e volta a iniciá-los.",
             "O histórico de atualizações é recriado. Pode ser desfeito com R.",
@@ -496,6 +501,63 @@ public static class RepairTools
         return new RepairResult(code == 0,
             code == 0 ? (tail.Length == 0 ? "Concluído." : tail) : $"Falha (código {code}).", output);
     }
+
+    private static IProgress<string>? ToProgress(Action<string>? onOutput)
+        => onOutput is null ? null : new Progress<string>(line => onOutput(line));
+
+    /// <summary>
+    /// Base comum de execução: devolve o código de saída e o texto integral,
+    /// entregando cada linha ao chamador enquanto o processo ainda roda.
+    /// </summary>
+    public static Task<(int Code, string Output)> RunCommandStreamAsync(string command,
+        Action<string>? onOutput = null, CancellationToken ct = default)
+        => RunProcessAsync("cmd.exe", "/c " + command, ToProgress(onOutput), ct);
+
+    /// <summary>
+    /// Mesmo tratamento de RunAsync: cancelamento e falha viram RepairResult, nunca exceção.
+    /// </summary>
+    private static async Task<RepairResult> RunGuardedAsync(string command,
+        Action<string>? onOutput, CancellationToken ct)
+    {
+        try { return await RunCommandAsync(command, ToProgress(onOutput), ct).ConfigureAwait(false); }
+        catch (OperationCanceledException) { return new RepairResult(false, "Cancelado."); }
+        catch (Exception ex) { return new RepairResult(false, ex.Message); }
+    }
+
+    /// <summary>Limpa o cache DNS; saída opcional linha a linha.</summary>
+    public static Task<RepairResult> RunFlushDnsAsync(Action<string>? onOutput = null,
+        CancellationToken ct = default)
+        => RunGuardedAsync(FlushDnsCommand, onOutput, ct);
+
+    /// <summary>Executa sfc /scannow; saída opcional linha a linha.</summary>
+    public static Task<RepairResult> RunSfcAsync(Action<string>? onOutput = null,
+        CancellationToken ct = default)
+        => RunGuardedAsync(SfcCommand, onOutput, ct);
+
+    /// <summary>Executa DISM /RestoreHealth; saída opcional linha a linha.</summary>
+    public static Task<RepairResult> RunDismAsync(Action<string>? onOutput = null,
+        CancellationToken ct = default)
+        => RunGuardedAsync(DismCommand, onOutput, ct);
+
+    /// <summary>Executa SFC e, em seguida, DISM — nessa ordem.</summary>
+    public static async Task<(RepairResult Sfc, RepairResult Dism)> RunSfcDismAsync(
+        Action<string>? onOutput = null, CancellationToken ct = default)
+    {
+        var sfc = await RunSfcAsync(onOutput, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        var dism = await RunDismAsync(onOutput, ct).ConfigureAwait(false);
+        return (sfc, dism);
+    }
+
+    /// <summary>Variante com código de saída para a barra da aba Limpeza.</summary>
+    public static Task<(int Code, string Output)> RunSfcStreamAsync(
+        Action<string>? onOutput = null, CancellationToken ct = default)
+        => RunCommandStreamAsync(SfcCommand, onOutput, ct);
+
+    /// <summary>Variante com código de saída para a barra da aba Limpeza.</summary>
+    public static Task<(int Code, string Output)> RunDismStreamAsync(
+        Action<string>? onOutput = null, CancellationToken ct = default)
+        => RunCommandStreamAsync(DismCommand, onOutput, ct);
 
     private static async Task<(int Code, string Output)> RunProcessAsync(string file, string args,
         IProgress<string>? progress, CancellationToken ct)

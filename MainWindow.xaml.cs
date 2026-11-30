@@ -1240,14 +1240,7 @@ public partial class MainWindow : Window
                     var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "purgex-diagnostico.html", Filter = "HTML|*.html|JSON|*.json|Texto|*.txt" };
                     if (dlg.ShowDialog() == true)
                     {
-                        string ext = System.IO.Path.GetExtension(dlg.FileName).ToLowerInvariant();
-                        string content = ext switch
-                        {
-                            ".json" => SupportReport.CaptureJson(_currentPage ?? "—"),
-                            ".html" or ".htm" => SupportReport.CaptureHtml(_currentPage ?? "—"),
-                            _ => SupportReport.Capture(_currentPage ?? "—")
-                        };
-                        System.IO.File.WriteAllText(dlg.FileName, content, System.Text.Encoding.UTF8);
+                        SupportReport.Export(dlg.FileName, _currentPage ?? "—");
                         Toast("Relatório exportado", "Diagnóstico sanitizado salvo.", "\uE8C8");
                     }
                 }
