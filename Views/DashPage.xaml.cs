@@ -178,6 +178,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         _freshInstall = fresh;
         BeginnerTitle.Text = "COMECE AQUI";
+        UpdateObjectiveSubtitles(_selectedProfileId);
         UpdateBeginnerBadge(fresh);
         BeginnerIntro.Text = "Escolha um perfil e aplique otimizações reversíveis. Nada de BIOS, drivers ou segurança.";
         BeginnerStatus.Text = _beginnerStatus;
@@ -190,18 +191,41 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     /// <summary>Selo do cartão, recalculado quando o preset é aplicado ou o modo muda.</summary>
     private void UpdateBeginnerBadge(bool? fresh = null)
     {
-        bool presetApplied = Runtime?.Settings?.FirstRunUtc.HasValue == true;
-        BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(false, fresh ?? _freshInstall, presetApplied);
+        var settings = Runtime?.Settings;
+        // Histórico de ações aplicadas e onboarding concluído são as fontes confiáveis de "já otimizou".
+        // SelectedOptimizationProfile não serve: o padrão é "normal" mesmo sem nada aplicado.
+        bool optimized = settings?.ActionHistory is { Count: > 0 } || settings?.FirstRunUtc.HasValue == true;
+        BeginnerBadge.Text = CoreLogic.BeginnerBadgeText(optimized, fresh ?? _freshInstall, optimized);
     }
 
     private string _selectedProfileId = "normal";
     private bool _profileRestored;
     private bool _syncingUi;
 
+    // Os quatro botões grandes só selecionam o perfil; o subtítulo é o feedback dessa seleção.
+    private const string ObjectiveSelectedText = "Selecionado \u2192 OTIMIZE";
+
+    private void UpdateObjectiveSubtitles(string profileId)
+    {
+        SetObjectiveSubtitle(ObjectiveGamesSub, "games", "Jogos e latência", profileId);
+        SetObjectiveSubtitle(ObjectiveEditingSub, "editing", "Criação e resposta", profileId);
+        SetObjectiveSubtitle(ObjectiveNormalSub, "normal", "Seguro e simples", profileId);
+        SetObjectiveSubtitle(ObjectiveAggressiveSub, "aggressive", "Mais desempenho", profileId);
+    }
+
+    private static void SetObjectiveSubtitle(TextBlock? block, string id, string original, string selectedId)
+    {
+        if (block == null) return;
+        block.Text = string.Equals(id, selectedId, StringComparison.OrdinalIgnoreCase)
+            ? ObjectiveSelectedText
+            : original;
+    }
+
     private void Profile_Checked(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.RadioButton rb || rb.Tag is not string id) return;
         _selectedProfileId = id;
+        UpdateObjectiveSubtitles(id);
         var profile = CoreLogic.GetOptimizationProfile(id, Runtime?.Settings?.CustomOptimizationProfileIds);
         if (ProfileDesc != null && profile != null) ProfileDesc.Text = profile.Description;
         if (Runtime?.Settings != null) { Runtime.Settings.SelectedOptimizationProfile = id; Runtime.Settings.Save(); }
@@ -447,12 +471,15 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         ("optimize", "Abrir Otimização"),
     };
 
+    private static readonly List<string> DefaultQuickActions = new() { "cleanram", "profile_games", "export_report", "undo", "checkupdate" };
+
     private void RefreshQuickActions()
     {
         if (QuickActionsGrid == null || Runtime?.Settings == null) return;
-        var ids = (Runtime.Settings.QuickActions is { Count: > 0 } ? Runtime.Settings.QuickActions : new List<string> { "cleanram", "profile_games", "export_report" })
-            .Where(id => QuickActionCatalog.Any(a => a.Id == id)).Distinct().Take(3).ToList();
-        while (ids.Count < 3) { var next = QuickActionCatalog.FirstOrDefault(a => !ids.Contains(a.Id)).Id; if (next == null) break; ids.Add(next); }
+        bool custom = Runtime.Settings.QuickActions is { Count: > 0 };
+        var ids = (custom ? Runtime.Settings.QuickActions : DefaultQuickActions)!
+            .Where(id => QuickActionCatalog.Any(a => a.Id == id)).Distinct().Take(custom ? 3 : 5).ToList();
+        while (!custom && ids.Count < 5) { var next = QuickActionCatalog.FirstOrDefault(a => !ids.Contains(a.Id)).Id; if (next == null) break; ids.Add(next); }
         QuickActionsGrid.Children.Clear();
         for (int i = 0; i < ids.Count; i++)
         {
@@ -524,24 +551,35 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private void UpdateBeginnerIndicators((long Total, long Available) mem)
     {
         bool hasMem = mem.Total > 0;
+        int memUsedPercent = hasMem ? CoreLogic.UsedPercent(mem.Total, mem.Available) : 0;
+        bool lowRam = hasMem && (double)mem.Available / mem.Total < CoreLogic.BeginnerLowRamFraction;
         BeginnerMem.Text = hasMem ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
         BeginnerMemSub.Text = hasMem
             ? $"{CoreLogic.UsedPercent(mem.Total, mem.Available)}% em uso · de {mem.Total / 1073741824.0:0} GB instalados"
             : "sem leitura";
-        BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
-            hasMem, hasMem && (double)mem.Available / mem.Total < CoreLogic.BeginnerLowRamFraction));
+        BeginnerMemBar.Value = memUsedPercent;
+        BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasMem, lowRam));
+        // Alerta antigo (<10% livre) continua vermelho; uso >= 80% acrescenta âmbar.
+        if (hasMem && !lowRam && memUsedPercent >= 80)
+            BeginnerMem.Foreground = (Brush)FindResource("Warn");
 
         var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
         bool hasDrives = drives.Count > 0;
         double minFreeGb = hasDrives ? drives.Min(d => d.Free) / 1073741824.0 : 0;
         DriveCard? smallest = hasDrives ? drives.MinBy(d => d.Free) : null;
+        bool lowDiskGb = hasDrives && minFreeGb < CoreLogic.BeginnerLowDiskGb;
         string diskNoun = drives.Count == 1 ? "disco" : "discos";
         BeginnerDisks.Text = hasDrives ? $"{drives.Count}" : "—";
         BeginnerDisksSub.Text = hasDrives
             ? $"{drives.Count} {diskNoun} · {smallest!.Letter}: {DriveCard.Fmt(smallest.Free)} livres ({smallest.UsedPercent.Replace(" ", "").Replace("\u00A0", "")})"
             : "detectando unidades…";
-        BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(
-            hasDrives, hasDrives && minFreeGb < CoreLogic.BeginnerLowDiskGb));
+        BeginnerDisksBar.Value = hasDrives && smallest != null && smallest.Total > 0
+            ? Math.Clamp(smallest.UsedFraction * 100.0, 0, 100)
+            : 0;
+        BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasDrives, lowDiskGb));
+        // Regra antiga (<15 GB) mantida; agora também vermelho se livre <10% do total.
+        if (hasDrives && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total < 0.10)
+            BeginnerDisks.Foreground = (Brush)FindResource("Accent");
 
         string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
         string? tag = Runtime.Settings.LastUpdateTag;
@@ -591,6 +629,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>())
                 rb.IsChecked = string.Equals(rb.Tag as string, _selectedProfileId, StringComparison.OrdinalIgnoreCase);
             UpdateProfileSummary(_selectedProfileId);
+            UpdateObjectiveSubtitles(_selectedProfileId);
             UpdateLastProfileStatus();
             if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
             if (ChkAutoSnapshot != null) { _syncingUi = true; ChkAutoSnapshot.IsChecked = Runtime.Settings.AutoSnapshotBeforeProfile; _syncingUi = false; }

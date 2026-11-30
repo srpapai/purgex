@@ -49,6 +49,10 @@
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
+                                            <ProgressBar x:Name="BeginnerMemBar" Height="4" Margin="0,6,0,0"
+                                                         Minimum="0" Maximum="100" Value="0"
+                                                         Foreground="{DynamicResource Warn}"
+                                                         Background="{DynamicResource Hover}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnBeginnerDisks" Style="{StaticResource IndicatorButton}"
@@ -60,6 +64,10 @@
                                                        FontSize="17" Foreground="{DynamicResource Accent}"/>
                                             <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
                                                        Foreground="{DynamicResource Faint}"/>
+                                            <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
+                                                         Minimum="0" Maximum="100" Value="0"
+                                                         Foreground="{DynamicResource Accent}"
+                                                         Background="{DynamicResource Hover}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnBeginnerUpdate" Style="{StaticResource IndicatorButton}"
@@ -93,25 +101,25 @@
                                     <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games" auto:AutomationProperties.Name="Objetivo Mais FPS para jogos">
                                         <StackPanel>
                                             <TextBlock Text="Mais FPS" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            <TextBlock x:Name="ObjectiveGamesSub" Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="editing" auto:AutomationProperties.Name="Objetivo Editar sem travar">
                                         <StackPanel>
                                             <TextBlock Text="Editar sem travar" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            <TextBlock x:Name="ObjectiveEditingSub" Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="normal" auto:AutomationProperties.Name="Objetivo Dia a dia leve">
                                         <StackPanel>
                                             <TextBlock Text="Dia a dia leve" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            <TextBlock x:Name="ObjectiveNormalSub" Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Style="{StaticResource OutlineButton}" Padding="10,10" Click="Objective_Click" Tag="aggressive" auto:AutomationProperties.Name="Objetivo Máximo seguro">
                                         <StackPanel>
                                             <TextBlock Text="Máximo seguro" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                            <TextBlock x:Name="ObjectiveAggressiveSub" Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>

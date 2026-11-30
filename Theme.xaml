@@ -26,6 +26,15 @@
     <SolidColorBrush x:Key="WarnSoft" Color="#33260F"/>
     <SolidColorBrush x:Key="Success" Color="#7BDE9F"/>
     <SolidColorBrush x:Key="SuccessSoft" Color="#12291C"/>
+    <!-- Categorias dos badges de reparo (fallback; ThemeManager reatribui em runtime) -->
+    <SolidColorBrush x:Key="CatConnect" Color="#59C7E8"/>
+    <SolidColorBrush x:Key="CatConnectSoft" Color="#122A33"/>
+    <SolidColorBrush x:Key="CatDevices" Color="#A78BFA"/>
+    <SolidColorBrush x:Key="CatDevicesSoft" Color="#211B33"/>
+    <SolidColorBrush x:Key="CatWindows" Color="#5EEAD4"/>
+    <SolidColorBrush x:Key="CatWindowsSoft" Color="#0F2B2A"/>
+    <SolidColorBrush x:Key="CatReversible" Color="#F0A6CA"/>
+    <SolidColorBrush x:Key="CatReversibleSoft" Color="#331A28"/>
     <SolidColorBrush x:Key="Ink" Color="#000000"/>
     <SolidColorBrush x:Key="ThumbBrush" Color="#3F3F46"/>
     <SolidColorBrush x:Key="ThumbHover" Color="#52525B"/>
@@ -429,6 +438,34 @@
         <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
         <Setter Property="TextBlock.Foreground" Value="{DynamicResource Warn}"/>
+    </Style>
+
+    <!-- ===== Badge de categoria das ferramentas de reparo ===== -->
+    <Style x:Key="CategoryBadge" TargetType="Border">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Accent}"/>
+        <Style.Triggers>
+            <!-- Fallback para itens sem categoria conhecida; as categorias abaixo têm precedência. -->
+            <DataTrigger Binding="{Binding Reversible}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource CatReversibleSoft}"/>
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource CatReversible}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Category}" Value="Conectividade">
+                <Setter Property="Background" Value="{DynamicResource CatConnectSoft}"/>
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource CatConnect}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Category}" Value="Dispositivos">
+                <Setter Property="Background" Value="{DynamicResource CatDevicesSoft}"/>
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource CatDevices}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Category}" Value="Windows">
+                <Setter Property="Background" Value="{DynamicResource CatWindowsSoft}"/>
+                <Setter Property="TextBlock.Foreground" Value="{DynamicResource CatWindows}"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- ===== Botões ===== -->
