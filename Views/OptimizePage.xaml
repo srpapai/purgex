@@ -84,13 +84,13 @@
                                 </TextBlock>
                                 <WrapPanel Margin="0,12,0,0">
                                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryRam" Text="RAM: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryRam" Text="RAM: —" Foreground="{DynamicResource Fg}" FontSize="12" FontWeight="SemiBold"/></StackPanel>
                                     </Border>
                                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryApps" Text="Apps marcados: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryApps" Text="Apps marcados: —" Foreground="{DynamicResource Fg}" FontSize="12" FontWeight="SemiBold"/></StackPanel>
                                     </Border>
                                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryTweaks" Text="Ajustes ativos: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryTweaks" Text="Ajustes ativos: —" Foreground="{DynamicResource Fg}" FontSize="12" FontWeight="SemiBold"/></StackPanel>
                                     </Border>
                                 </WrapPanel>
                                 <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,2,0,0"/>
