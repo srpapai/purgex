@@ -415,17 +415,32 @@ public partial class CleanPage : UserControl
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = false;
         BtnCleanCleanup.Content = "LIMPANDO…";
         CleanupStatus.Text = "Limpando…";
-        if (CleanupProgress != null) CleanupProgress.Visibility = Visibility.Visible;
-        var progress = new Progress<string>(s => CleanupStatus.Text = s);
+        if (CleanupProgress != null)
+        {
+            CleanupProgress.Visibility = Visibility.Visible;
+            CleanupProgress.IsIndeterminate = false;
+            CleanupProgress.Minimum = 0;
+            CleanupProgress.Value = 0;
+        }
+        var numeric = new Progress<(int done, int total, string text)>(p =>
+        {
+            if (CleanupProgress != null)
+            {
+                CleanupProgress.IsIndeterminate = false;
+                CleanupProgress.Maximum = Math.Max(1, p.total);
+                CleanupProgress.Value = Math.Min(p.done, Math.Max(1, p.total));
+            }
+            CleanupStatus.Text = p.total > 0 ? $"Etapa {p.done}/{p.total} · {p.text}" : p.text;
+        });
         long freeBefore = ReadyFreeBytes();
         var (ramTotalB, ramAvailB) = Optimizer.MemoryStatus();
-        var result = await WindowsCleanup.CleanAsync(sel, progress);
+        var result = await WindowsCleanup.CleanAsync(sel, null, numeric: numeric);
         long freeAfter = ReadyFreeBytes();
         var (ramTotalA, ramAvailA) = Optimizer.MemoryStatus();
         BtnCleanCleanup.IsEnabled = true;
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = true;
         UpdateCleanupSelectionCount();
-        if (CleanupProgress != null) CleanupProgress.Visibility = Visibility.Collapsed;
+        if (CleanupProgress != null) { CleanupProgress.Visibility = Visibility.Collapsed; CleanupProgress.IsIndeterminate = true; }
         long freedMb = result.FreedBytes / 1048576;
         bool cleanOk = result.Errors == 0;
         string statusBrush = cleanOk ? "Success" : "Accent";

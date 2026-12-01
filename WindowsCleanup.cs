@@ -118,17 +118,22 @@ public static class WindowsCleanup
         _ => 0,
     };
 
-    public static async Task<(long FreedBytes, int Errors, List<string> Messages)> CleanAsync(IEnumerable<CleanupItem> items, IProgress<string>? progress = null, CancellationToken ct = default)
+    public static async Task<(long FreedBytes, int Errors, List<string> Messages)> CleanAsync(IEnumerable<CleanupItem> items, IProgress<string>? progress = null, CancellationToken ct = default, IProgress<(int done, int total, string text)>? numeric = null)
     {
         long freed = 0;
         int errors = 0;
         var messages = new List<string>();
-        foreach (var it in items.Where(i => i.Selected))
+        var work = items.Where(i => i.Selected).ToList();
+        int total = work.Count;
+        int done = 0;
+        foreach (var it in work)
         {
             ct.ThrowIfCancellationRequested();
             it.IsBusy = true;
             it.Status = "Limpando…";
-            progress?.Report($"Limpando: {it.Title}…");
+            string stepText = $"Limpando: {it.Title}…";
+            progress?.Report(stepText);
+            numeric?.Report((done, total, stepText));
             long before = it.SizeBytes;
             try
             {
@@ -147,7 +152,12 @@ public static class WindowsCleanup
                 it.Status = "Não foi possível concluir: " + ex.Message;
                 messages.Add($"{it.Title}: {it.Status}");
             }
-            finally { it.IsBusy = false; }
+            finally
+            {
+                it.IsBusy = false;
+                done++;
+                numeric?.Report((done, total, done >= total ? "Concluindo…" : it.Title));
+            }
         }
         return (freed, errors, messages);
     }
