@@ -69,7 +69,7 @@
                             <StackPanel Margin="0,0,24,0">
                                 <Grid>
                                     <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource Label}"/>
-                                    <TextBlock x:Name="OptRamText" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="OptRamText" FontFamily="{StaticResource Mono}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
                                     <Border Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
