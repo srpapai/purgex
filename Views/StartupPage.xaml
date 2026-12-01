@@ -29,7 +29,12 @@
                         lá e pode ser religada). REMOVER apaga a entrada da inicialização; o programa continua instalado e
                         dá para desfazer em "Restaurar removidos". Vale na próxima vez que o Windows iniciar.
                     </TextBlock>
-                    <TextBlock x:Name="NoStartupText" Text="Nenhum programa encontrado na inicialização." Visibility="Collapsed" Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,8" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="NoStartupText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,16,0,8">
+                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nenhum programa encontrado na inicialização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Atualize a lista para verificar os itens de inicialização." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                        <Button Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="12,6" Click="BtnStartupScan_Click" HorizontalAlignment="Center"/>
+                    </StackPanel>
                     <ItemsControl x:Name="StartupList" auto:AutomationProperties.Name="Programas de inicialização">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
