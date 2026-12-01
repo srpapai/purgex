@@ -21,6 +21,7 @@
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                             <TextBlock Text="Jogos" Style="{StaticResource H1}"/>
                             <TextBlock Text="Abra seus jogos com o perfil certo" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Configure opções de inicialização dos seus jogos." Style="{StaticResource Hint}"/>
                             <TextBlock x:Name="LGameCount" Text="Procurando seus jogos..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,0,0,10">

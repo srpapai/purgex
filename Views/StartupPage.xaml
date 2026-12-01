@@ -10,6 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
                     <TextBlock Text="Veja o que abre junto com o Windows e desative o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Gerencie o que inicia com o Windows para deixar o boot mais leve." Style="{StaticResource Hint}"/>
                     <TextBlock x:Name="StartupStatusText" Text="Carregando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnStartupScan" Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"

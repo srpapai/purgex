@@ -11,6 +11,7 @@
                                 <TextBlock Text="Atualizações" Style="{StaticResource H1}"/>
                                 <TextBlock Text="Veja se há uma nova versão e baixe quando quiser."
                                            Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Verifique, baixe e instale atualizações com segurança." Style="{StaticResource Hint}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource PrimaryButton}" Content="VERIFICAR AGORA"
