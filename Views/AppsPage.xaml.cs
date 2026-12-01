@@ -38,7 +38,7 @@ public partial class AppsPage : UserControl
             else AppInstaller.ApplyInstalled(_installApps, names);
 
             bool winget = AppInstaller.WingetAvailable;
-            NoAppsText.Visibility = (_installApps?.Count ?? 0) == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoAppsPanel.Visibility = (_installApps?.Count ?? 0) == 0 ? Visibility.Visible : Visibility.Collapsed;
             BtnAppsStore.Visibility = winget ? Visibility.Collapsed : Visibility.Visible;
             BtnAppsInstall.IsEnabled = winget;
             int installed = _installApps?.Count(a => a.Installed) ?? 0;
