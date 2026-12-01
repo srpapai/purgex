@@ -79,7 +79,7 @@
                 <TextBlock Text="PURGEX" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
                 <TextBlock Text=" ZERO" FontWeight="Light" FontSize="13" VerticalAlignment="Center"
                            Foreground="{DynamicResource Accent}"/>
-                <TextBlock x:Name="TitlePage" Foreground="{DynamicResource Faint}" FontSize="13" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TitlePage" Foreground="{DynamicResource Muted}" FontSize="13" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                         WindowChrome.IsHitTestVisibleInChrome="True">
