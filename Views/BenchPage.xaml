@@ -87,15 +87,15 @@
                                         <Grid>
                                             <TextBlock Text="Multi-core" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <TextBlock x:Name="BenchMt" Text="—" FontFamily="{StaticResource Mono}" FontSize="30"/>
-                                                <TextBlock Text=" pts" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                                <TextBlock x:Name="BenchMt" Text="—" FontFamily="{StaticResource Mono}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"/>
+                                                <TextBlock Text=" pts" Foreground="{DynamicResource Faint}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
                                             </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,6,0,0">
                                             <TextBlock Text="Single-core" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                <TextBlock x:Name="BenchSt" Text="—" FontFamily="{StaticResource Mono}" FontSize="30"/>
-                                                <TextBlock Text=" pts" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                                                <TextBlock x:Name="BenchSt" Text="—" FontFamily="{StaticResource Mono}" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"/>
+                                                <TextBlock Text=" pts" Foreground="{DynamicResource Faint}" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
                                             </StackPanel>
                                         </Grid>
                                         <TextBlock x:Name="BenchRatio" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
