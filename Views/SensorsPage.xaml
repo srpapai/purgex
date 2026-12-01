@@ -65,8 +65,11 @@
                     <DataGridTextColumn Header="MÁX." Binding="{Binding Max}" Width="120" ElementStyle="{StaticResource MutedMonoCell}"/>
                 </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock x:Name="NoSensorsText" Text="Nenhum sensor encontrado para este filtro. Limpe a busca ou escolha outra categoria." Visibility="Collapsed"
-                           Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="14,10"/>
+                <StackPanel x:Name="NoSensorsPanel" Visibility="Collapsed" HorizontalAlignment="Center" Margin="14,16,14,10">
+                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="NoSensorsText" Text="Nenhum sensor encontrado para este filtro." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Limpe a busca ou escolha outra categoria." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

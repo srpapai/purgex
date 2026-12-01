@@ -180,7 +180,7 @@ public partial class SensorsPage : UserControl
         SensorCountText.Text = total == 0 ? "" : filtering ? $"{shown} de {total} sensores" : $"{total} sensores";
 
         bool empty = _view != null && shown == 0;
-        NoSensorsText.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        NoSensorsPanel.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         NoSensorsText.Text = total == 0
             ? "Nenhum sensor disponível no momento."
             : "Nenhum sensor encontrado para esse filtro.";
