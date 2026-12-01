@@ -690,6 +690,7 @@
 
     <!-- ===== Navegação lateral (barra escura): item selecionado = vermelho sólido + texto/ícone branco, rounded-xl ===== -->
     <Style x:Key="NavItem" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -753,6 +754,7 @@
 
     <!-- Categoria recolhível do menu lateral: caixa alta + vermelho; clica e mostra/esconde as sub-abas -->
     <Style x:Key="NavGroup" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
@@ -791,6 +793,7 @@
 
     <!-- Item do menu recolhido: só ícone; selecionado = vermelho sólido + ícone branco -->
     <Style x:Key="NavRailItem" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="GroupName" Value="NavRail"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -838,6 +841,7 @@
 
     <!-- ===== Abas superiores (na barra de título) ===== -->
     <Style x:Key="TopTab" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -865,6 +869,7 @@
 
     <!-- ===== Chips (filtros / opções) ===== -->
     <Style x:Key="Chip" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
