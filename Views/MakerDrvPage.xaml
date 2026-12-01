@@ -29,8 +29,12 @@
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="PLACAS E CONVERSORES CONECTADOS" Style="{StaticResource Label}" Margin="0,0,0,6"/>
-                    <TextBlock x:Name="MakerNoDevices" Text="Nenhuma placa ou conversor serial conectado. Plugue a placa e clique em VERIFICAR."
-                               Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <StackPanel x:Name="MakerNoDevices" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,12,0,8">
+                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nenhuma placa ou conversor serial conectado." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Plugue a placa e clique em VERIFICAR." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,8"/>
+                        <Button Style="{StaticResource OutlineButton}" Content="VERIFICAR" Padding="12,6" Click="BtnMakerScan_Click" HorizontalAlignment="Center"/>
+                    </StackPanel>
                     <ItemsControl x:Name="MakerDevices" auto:AutomationProperties.Name="Dispositivos seriais conectados">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -120,8 +124,11 @@
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                         Versões de driver guardadas no Windows. Se uma versão nova causar problema, você pode remover e voltar à anterior. Cada remoção faz backup.
                     </TextBlock>
-                    <TextBlock x:Name="MakerNoPackages" Text="Nenhum driver de chip serial instalado além dos do próprio Windows."
-                               Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    <StackPanel x:Name="MakerNoPackages" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,12,0,8">
+                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nenhum driver de chip serial instalado além dos do próprio Windows." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Os drivers incluídos acima podem ser instalados sem internet." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
                     <ItemsControl x:Name="MakerPackages" auto:AutomationProperties.Name="Pacotes de drivers seriais instalados">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
