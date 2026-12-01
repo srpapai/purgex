@@ -49,7 +49,12 @@ public partial class CleanPage : UserControl
     public void Init()
     {
         if (CleanupList != null && CleanupList.ItemsSource == null)
+        {
             CleanupList.ItemsSource = _cleanupItems;
+            foreach (var it in _cleanupItems)
+                it.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CleanupItem.Selected)) Dispatcher.Invoke(UpdateCleanupSelectionCount); };
+            UpdateCleanupSelectionCount();
+        }
         RestoreAutoCleanSettings();
         if (!_sizesCalculated) _ = CalcSizesQuietAsync();
     }
@@ -383,6 +388,13 @@ public partial class CleanPage : UserControl
         CleanupStatus.Text = $"Espaço estimado nos itens selecionados: {total / 1048576.0:N0} MB.";
     }
 
+    private void UpdateCleanupSelectionCount()
+    {
+        if (BtnCleanCleanup == null) return;
+        int sel = _cleanupItems.Count(i => i.Selected);
+        BtnCleanCleanup.Content = sel > 0 ? $"LIMPAR SELECIONADOS ({sel})" : "LIMPAR SELECIONADOS";
+    }
+
     private void BtnCleanRecommended_Click(object sender, RoutedEventArgs e)
     {
         CleanupRecommended_Click(sender, e);
@@ -412,7 +424,7 @@ public partial class CleanPage : UserControl
         var (ramTotalA, ramAvailA) = Optimizer.MemoryStatus();
         BtnCleanCleanup.IsEnabled = true;
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = true;
-        BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
+        UpdateCleanupSelectionCount();
         if (CleanupProgress != null) CleanupProgress.Visibility = Visibility.Collapsed;
         long freedMb = result.FreedBytes / 1048576;
         bool cleanOk = result.Errors == 0;
