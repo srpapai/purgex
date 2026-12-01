@@ -431,7 +431,7 @@ public partial class CleanPage : UserControl
         string statusBrush = cleanOk ? "Success" : "Accent";
         CleanupStatus.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
         CleanResultIcon?.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
-        string suffix = $" · {result.Errors} erro(s). " + string.Join(" ", result.Messages) + $" · {DiskDelta(freeBefore, freeAfter)}";
+        string suffix = $" · {result.Errors} erro(s). " + string.Join(" ", result.Messages) + $" · {DiskDelta(freeBefore, freeAfter)} · {DateTime.Now:HH:mm}";
         if (freedMb > 0)
         {
             int steps = 20;

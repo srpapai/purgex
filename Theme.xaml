@@ -1430,7 +1430,7 @@
             <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"
                        TextTrimming="CharacterEllipsis"/>
             <Grid Grid.Row="1" Grid.ColumnSpan="2" Height="4" Margin="0,6,0,0" Background="{DynamicResource Line}">
-                <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform>
                         <ScaleTransform ScaleX="{Binding Fraction}"/>
                     </Border.RenderTransform>
