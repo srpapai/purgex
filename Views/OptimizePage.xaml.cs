@@ -292,8 +292,8 @@ public partial class OptimizePage : UserControl
         bool empty = filtered && total == 0;
         TweakFilterStatus.Tag = empty ? "Empty" : "Ok";
         TweakFilterStatus.Foreground = empty
-            ? TryFindResource("Accent") as Brush ?? Brushes.IndianRed
-            : TryFindResource("Faint") as Brush ?? Brushes.Gray;
+            ? TryFindResource("Accent") as Brush ?? TryFindResource("Muted") as Brush
+            : TryFindResource("Faint") as Brush ?? TryFindResource("Muted") as Brush;
 
         if (filtered)
             FocusFirstResult(FirstVisibleList(games, system, privacy, apps));

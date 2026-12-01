@@ -74,9 +74,9 @@
                                 <Button x:Name="BtnPlay" Style="{StaticResource PrimaryButton}" Content="JOGAR" Padding="40,14" FontSize="16"
                                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnPlay_Click" auto:AutomationProperties.Name="Jogar ou parar acompanhamento"/>
                             </Grid>
-                            <Border x:Name="LStatusBorder" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,16" auto:AutomationProperties.Name="Status do perfil do jogo">
+                            <Border Style="{StaticResource StatusCard}" x:Name="LStatusBorder" Margin="0,0,0,16" auto:AutomationProperties.Name="Status do perfil do jogo">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="LStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="LStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Mensagem de status do perfil"/>
                                 </DockPanel>
                             </Border>

@@ -805,7 +805,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         for (int i = 0; i < data.Count; i++) if (gpu(data[i]) is float g) gLine.Points.Add(new Point(X(i), Y(g)));
         DashChart.Children.Add(gLine);
 
-        // CPU: área com degradê + linha em vermelho (tema Split-Tone); GPU em cinza escuro
+        // CPU: área com degradê + linha em Info (azul, tema Split-Tone); GPU em cinza escuro
         var pts = new List<Point>();
         for (int i = 0; i < data.Count; i++) if (cpu(data[i]) is float c) pts.Add(new Point(X(i), Y(c)));
         if (pts.Count < 2) return;

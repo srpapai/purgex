@@ -138,9 +138,9 @@
                                 <TextBlock x:Name="UpdateDot" auto:AutomationProperties.Name="Nova versão disponível" Text="•" Foreground="{DynamicResource SidebarFg}" FontSize="10"
                                            Margin="6,0,0,0" Visibility="Collapsed" ToolTip="Nova versão disponível"/>
                             </StackPanel>
-                            <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
+                            <TextBlock x:Name="UpdateStatus" Foreground="{DynamicResource SidebarFaintReadable}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,6,0,0"/>
-                            <TextBlock x:Name="LicenseStatusText" Foreground="{DynamicResource SidebarFaint}" FontSize="10"
+                            <TextBlock x:Name="LicenseStatusText" Foreground="{DynamicResource SidebarFaintReadable}" FontSize="10"
                                        TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </StackPanel>

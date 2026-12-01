@@ -24,9 +24,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
     private float _gpuMaxTemp;
 
     private Brush Fg => (Brush)FindResource("Fg");
-    private Brush Ink => (Brush)FindResource("Ink");
     private Brush Muted => (Brush)FindResource("Muted");
-    private Brush Card => (Brush)FindResource("Card");
 
     public void Shutdown()
     {
@@ -184,13 +182,13 @@ public partial class StressPage : System.Windows.Controls.UserControl
                 : StressPageStatus.Text;
     }
 
-    /// <summary>Alerta = cartão invertido (branco com texto preto).</summary>
+    /// <summary>Alerta = cartão com fundo WarnSoft e texto Warn (atenção).</summary>
     private void SetStatus(string text, bool alert)
     {
         StStatus.Text = text;
-        StatusCard.Background = alert ? Fg : Card;
-        StStatus.Foreground = alert ? Ink : Fg;
-        StStatusLabel.Foreground = alert ? Ink : Muted;
+        StatusCard.SetResourceReference(Border.BackgroundProperty, alert ? "WarnSoft" : "Card");
+        StStatus.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Fg");
+        StStatusLabel.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Muted");
     }
 
     /// <summary>Leitura leve da lateral: continua atualizando mesmo com a aba de Stress fechada.</summary>

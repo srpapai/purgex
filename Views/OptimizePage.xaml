@@ -346,9 +346,9 @@
                                     Aplica os ajustes de jogos (sem hibernação nem CompactOS), limpa a memória e fecha os programas marcados.
                                     Para liberar espaço em disco e compactar o sistema, use "Máximo desempenho".
                                 </TextBlock>
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                                <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="GameOptStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="GameOptStatus" Text="Pronto quando você quiser. O preset aplica só ajustes seguros para jogos." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de otimizar para jogos"/>
                                 </DockPanel>
                             </Border>
@@ -369,9 +369,9 @@
                                 <Button Style="{StaticResource OutlineButton}" Content="MÁXIMO DESEMPENHO" Padding="12,7" Margin="0,0,8,8" Click="BtnMaxPerf_Click" auto:AutomationProperties.Name="Aplicar preset Máximo desempenho"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="ECONOMIA DE BATERIA" Padding="12,7" Margin="0,0,8,8" Click="BtnBattery_Click" auto:AutomationProperties.Name="Aplicar preset Economia de bateria"/>
                             </WrapPanel>
-                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                            <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="PresetStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="PresetStatus" Text="Escolha um preset para aplicar ajustes com confirmação." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de presets"/>
                                 </DockPanel>
                             </Border>
@@ -409,9 +409,9 @@
                                         Padding="12,7" Margin="0,0,8,8" IsEnabled="False" Click="BtnClearHistory_Click"
                                         ToolTip="Apaga o histórico exibido. Não altera nenhum ajuste já aplicado." auto:AutomationProperties.Name="Limpar histórico de ações"/>
                             </StackPanel>
-                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                            <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="HistoryStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="HistoryStatus" Text="Nenhuma ação registrada ainda." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status do histórico" Margin="0"/>
                                 </DockPanel>
                             </Border>
@@ -436,7 +436,7 @@
                                             </Style>
                                         </Border.Style>
                                         <DockPanel>
-                                            <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                            <TextBlock x:Name="SnapshotStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                             <TextBlock x:Name="SnapshotStatus" Text="Nenhum snapshot ainda. Crie um para guardar o estado atual." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status dos snapshots" Margin="0"/>
                                         </DockPanel>
                                     </Border>

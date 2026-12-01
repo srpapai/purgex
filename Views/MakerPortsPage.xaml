@@ -9,7 +9,7 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Portas COM" Style="{StaticResource H1}"/>
                 <TextBlock Text="Veja portas seriais conectadas e libere números COM presos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,6,0,0">
+                <Border Style="{StaticResource StatusCard}" Margin="0,6,0,0">
                 <DockPanel>
                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                     <TextBlock x:Name="UsbStatus" Text="Carregando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>

@@ -31,7 +31,7 @@
                                             auto:AutomationProperties.Name="Reiniciar o PC na BIOS ou UEFI"
                                             ToolTip="Reinicia o PC para abrir a BIOS/UEFI. Salve seu trabalho antes."/>
                                 </WrapPanel>
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                                <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="OcAnalyzeStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"
@@ -170,7 +170,7 @@
                                         </Border.RenderTransform>
                                     </Border>
                                 </Grid>
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,8,0,0">
+                                <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="OcStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status da verificação de estabilidade" Margin="0"/>

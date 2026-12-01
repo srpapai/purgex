@@ -239,6 +239,8 @@ public partial class LauncherPage : UserControl
         if (LStatusBorder != null)
             LStatusBorder.Visibility = string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
         LStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
+        if (LStatusIcon != null)
+            LStatusIcon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
     }
 
     /// <summary>Infere o tom do status vindo do GameLauncher: mensagens de falha viram aviso.</summary>

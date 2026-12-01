@@ -14,14 +14,9 @@
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
                         <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
                             <Grid>
-                                <Border Height="3" VerticalAlignment="Top" CornerRadius="20,20,0,0">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#EF4444" Offset="0"/>
-                                            <GradientStop Color="#7F1D1D" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
+                                <Border Height="3" VerticalAlignment="Top" CornerRadius="20,20,0,0"
+                                        Background="{DynamicResource AccentSoft}"
+                                        BorderBrush="{DynamicResource Accent}"/>
                                 <StackPanel Margin="20,16,20,12">
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">

@@ -143,7 +143,7 @@
     <!-- Dica curta abaixo do subtítulo: mesma leitura em todas as páginas -->
     <Style x:Key="Hint" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11.5"/>
-        <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
+        <Setter Property="Foreground" Value="{DynamicResource FaintReadable}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="Margin" Value="0,6,0,0"/>
     </Style>
@@ -445,6 +445,15 @@
         <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
         <Setter Property="TextBlock.Foreground" Value="{DynamicResource Warn}"/>
+    </Style>
+
+    <!-- Cartao de status central: reaproveitado pelas proximas fatias. -->
+    <Style x:Key="StatusCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Card}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="12,8"/>
     </Style>
 
     <!-- ===== Badge de categoria das ferramentas de reparo ===== -->

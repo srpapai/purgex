@@ -95,7 +95,7 @@ public partial class UpdatePage : UserControl
                 UpdResult.Text = hasAsset
                     ? msg + " Clique em BAIXAR E INSTALAR para atualizar pelo próprio app."
                     : msg + " Clique em BAIXAR ATUALIZAÇÃO para abrir a página de download.";
-                UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
+                SetStatusBrush("Warn");
                 if (Settings.UpdateNotify && !manual)
                     Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
             }
@@ -135,7 +135,14 @@ public partial class UpdatePage : UserControl
     {
         SetSidebarStatus(msg);
         UpdResult.Text = msg;
+        SetStatusBrush(brush);
+    }
+
+    /// <summary>Aplica o mesmo brush ao texto de status e ao ícone do banner que o representa.</summary>
+    private void SetStatusBrush(string brush)
+    {
         UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
+        UpdIconBanner?.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
     }
 
     private async void BtnUpdateCheck_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
@@ -145,7 +152,7 @@ public partial class UpdatePage : UserControl
         string url = _lastUpdateUrl ?? Settings.UpdateFeedUrl ?? UpdateChecker.ReleasesUrl;
         if (string.IsNullOrWhiteSpace(url)) url = UpdateChecker.ReleasesUrl;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn"); }
+        catch (Exception ex) { UpdResult.Text = "Não foi possível abrir o site: " + ex.Message; SetStatusBrush("Warn"); }
     }
 
     public void RefreshUpdatePage()
@@ -200,6 +207,7 @@ public partial class UpdatePage : UserControl
                 UpdateAvailableBanner.Visibility = dot;
                 if (newer)
                 {
+                    UpdIconBanner?.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
                     UpdateBannerTitle.Text = "Nova atualização disponível";
                     UpdateBannerText.Text = $"Versão {Settings.LastUpdateTag} está disponível. Você está na v{CurrentVersion}.";
                 }
@@ -450,7 +458,7 @@ public partial class UpdatePage : UserControl
         if (!hasAsset)
         {
             UpdResult.Text = "Não encontrei um instalador confiável nesta checagem. Use PÁGINA DE VERSÕES.";
-            UpdResult.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Warn");
+            SetStatusBrush("Warn");
             return;
         }
         if (_downloadCts != null) return;
