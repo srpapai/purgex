@@ -122,8 +122,14 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Programas -->
-                        <Border x:Name="OptAppsCard" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
-                            <StackPanel>
+                        <Border x:Name="OptAppsCard" Style="{StaticResource CardBorder}" Padding="0" VerticalAlignment="Top">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                                <StackPanel Grid.Row="1" Margin="20,16,20,12">
                                 <Grid Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource Label}"/>
@@ -162,11 +168,18 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
+                            </Grid>
                         </Border>
 
                         <!-- Ajustes do Windows -->
-                        <Border x:Name="OptGamesCard" Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
-                            <StackPanel>
+                        <Border x:Name="OptGamesCard" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="0" VerticalAlignment="Top">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                                <StackPanel Grid.Row="1" Margin="20,16,20,12">
                                 <Grid Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource Label}"/>
@@ -221,12 +234,19 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
+                            </Grid>
                         </Border>
                     </Grid>
 
                     <!-- Ajustes de sistema: antes estavam rotulados como limpeza -->
-                    <Border x:Name="OptSystemCard" Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                        <StackPanel>
+                    <Border x:Name="OptSystemCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,14,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                            <StackPanel Grid.Row="1" Margin="20,16,20,12">
                             <Grid Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
@@ -279,11 +299,18 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+                        </Grid>
                     </Border>
 
                     <!-- Privacidade e telemetria saíram da Limpeza: mesmo IDs, mesmo backup, agora aqui -->
-                    <Border x:Name="OptPrivacyCard" Style="{StaticResource CardBorder}" Margin="0,14,0,0">
-                        <StackPanel>
+                    <Border x:Name="OptPrivacyCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,14,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                            <StackPanel Grid.Row="1" Margin="20,16,20,12">
                             <Grid Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
@@ -336,6 +363,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+                        </Grid>
                     </Border>
                 </StackPanel>
             </Expander>
