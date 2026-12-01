@@ -53,54 +53,63 @@
 
             <!-- Botão principal -->
             <Expander Header="MEMÓRIA RAM" Style="{StaticResource SectionExpander}" IsExpanded="True">
-                <Border Style="{StaticResource CardBorder}" Padding="24,20">
+                <Border Style="{StaticResource CardBorder}" Padding="0">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,24,0">
-                            <Grid>
-                                <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="OptRamText" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
-                            </Grid>
-                            <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
-                                <Border Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="OptRamBar" ScaleX="0"/>
-                                    </Border.RenderTransform>
-                                </Border>
-                            </Grid>
-                            <TextBlock Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0">
-                                Um clique: limpa a memória em espera e fecha os programas marcados na lista abaixo.
-                                Use antes de abrir um jogo.
-                            </TextBlock>
-                            <WrapPanel Margin="0,12,0,0">
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryRam" Text="RAM: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryApps" Text="Apps marcados: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
-                                </Border>
-                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryTweaks" Text="Ajustes ativos: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
-                                </Border>
-                            </WrapPanel>
-                            <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                            <Border x:Name="OptBeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,10,0,0">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                        <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Success}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="ANTES x DEPOIS" Style="{StaticResource Label}" Margin="0"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Height="3" Grid.Row="0" Grid.ColumnSpan="2" CornerRadius="20,20,0,0"
+                                Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                        <Grid Grid.Row="1" Margin="20,16,20,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,24,0">
+                                <Grid>
+                                    <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource Label}"/>
+                                    <TextBlock x:Name="OptRamText" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
+                                    <Border Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
+                                        <Border.RenderTransform>
+                                            <ScaleTransform x:Name="OptRamBar" ScaleX="0"/>
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0">
+                                    Um clique: limpa a memória em espera e fecha os programas marcados na lista abaixo.
+                                    Use antes de abrir um jogo.
+                                </TextBlock>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryRam" Text="RAM: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryApps" Text="Apps marcados: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,8,8">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D5;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/><TextBlock x:Name="OptSummaryTweaks" Text="Ajustes ativos: —" Foreground="{DynamicResource Muted}" FontSize="12"/></StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock x:Name="OptResult" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <Border x:Name="OptBeforeAfterCard" Visibility="Collapsed" Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Success}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="ANTES x DEPOIS" Style="{StaticResource Label}" Margin="0"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="OptBeforeAfterText" Text="" FontSize="12" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <TextBlock x:Name="OptBeforeAfterText" Text="" FontSize="12" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                        <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA"
-                                FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click" auto:AutomationProperties.Name="Executar PurgeX Otimiza"/>
+                                </Border>
+                            </StackPanel>
+                            <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA"
+                                    FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click" auto:AutomationProperties.Name="Executar PurgeX Otimiza"/>
+                        </Grid>
                     </Grid>
                 </Border>
+
             </Expander>
 
             <Expander Header="AJUSTES AVANÇADOS (OPCIONAL)" Style="{StaticResource SectionExpander}" IsExpanded="False">
