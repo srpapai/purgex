@@ -14,8 +14,11 @@
                     VerticalAlignment="Top" Click="BtnDiskRefresh_Click" auto:AutomationProperties.Name="Atualizar informações dos discos"/>
         </Grid>
 
-        <TextBlock x:Name="NoDisksText" Text="Nenhum disco encontrado. Clique em ATUALIZAR para tentar novamente." Visibility="Collapsed"
-                   Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,12"/>
+        <StackPanel x:Name="NoDisksText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,8,0,16">
+            <TextBlock Text="&#xEDA2;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <TextBlock Text="Nenhum disco encontrado. Clique em ATUALIZAR para tentar novamente." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+            <TextBlock Text="Verifique a conexão e tente atualizar a lista." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
         <ItemsControl x:Name="DiskCards" auto:AutomationProperties.Name="Lista de discos">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>

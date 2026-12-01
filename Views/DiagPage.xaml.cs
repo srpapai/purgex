@@ -43,7 +43,7 @@ public partial class DiagPage : UserControl
             DiagSub.Text = "Aguardando os sensores…";
             DiagList.ItemsSource = null;
             NoDiagText.Text = "Aguardando os sensores…";
-            NoDiagText.Visibility = Visibility.Visible;
+            NoDiagPanel.Visibility = Visibility.Visible;
             return;
         }
 
@@ -51,13 +51,13 @@ public partial class DiagPage : UserControl
         BtnDiagRefresh.IsEnabled = false;
         DiagSub.Text = "Verificando o que este PC consegue ler…";
         NoDiagText.Text = "Verificando…";
-        NoDiagText.Visibility = Visibility.Visible;
+        NoDiagPanel.Visibility = Visibility.Visible;
         DiagList.ItemsSource = null;
         try
         {
             var items = await Task.Run(() => CollectDiagnostics(Monitor, force));
             DiagList.ItemsSource = items;
-            NoDiagText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoDiagPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (items.Count == 0) NoDiagText.Text = "Nenhuma verificação disponível. Clique em VERIFICAR DE NOVO.";
             DiagSub.Text = items.Count == 0 ? "Nenhuma verificação disponível." : $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
 
@@ -99,7 +99,7 @@ public partial class DiagPage : UserControl
             DiagSub.Text = friendlyError;
             DiagList.ItemsSource = null;
             NoDiagText.Text = friendlyError;
-            NoDiagText.Visibility = Visibility.Visible;
+            NoDiagPanel.Visibility = Visibility.Visible;
         }
         finally
         {

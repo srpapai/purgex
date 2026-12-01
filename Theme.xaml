@@ -485,7 +485,18 @@
     </Style>
 
     <!-- ===== Botões ===== -->
+    <Style x:Key="PurgeXFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" CornerRadius="14" BorderBrush="{DynamicResource Accent}" BorderThickness="2" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
         <Setter Property="Background" Value="{DynamicResource AccentButton}"/>
         <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AccentButton}"/>
@@ -594,6 +605,7 @@
         <Setter Property="Margin" Value="0,0,6,0"/>
         <Style.Triggers>
             <Trigger Property="Tag" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
                 <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                 <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             </Trigger>
@@ -1305,13 +1317,15 @@
                         <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding Meta}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" BorderBrush="{DynamicResource Fg}" BorderThickness="1" Padding="12,4">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="1" Padding="12,4" CornerRadius="8">
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Background" Value="{DynamicResource Card}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsAlert}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource Fg}"/>
+                                        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -1319,10 +1333,10 @@
                         <TextBlock Text="{Binding VerdictText}" FontSize="11" FontWeight="SemiBold">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsAlert}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
