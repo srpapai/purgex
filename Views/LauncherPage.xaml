@@ -179,7 +179,11 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock x:Name="NoHelpersText" Text="Nenhum programa auxiliar adicionado." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,6" Visibility="Collapsed"/>
+                                    <StackPanel x:Name="NoHelpersText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,12,0,6">
+                                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Nenhum programa auxiliar adicionado." Foreground="{DynamicResource Muted}" FontSize="11" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Adicione um programa para iniciar junto." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                    </StackPanel>
                                     <WrapPanel Margin="0,6,0,0">
                                         <Button Style="{StaticResource OutlineButton}" Content="+ ADICIONAR PROGRAMA" Padding="14,8" Margin="0,0,14,0" Click="BtnAddHelper_Click" auto:AutomationProperties.Name="Adicionar programa auxiliar"/>
                                         <CheckBox x:Name="LHelperClose" Content="Fechar junto com o jogo" IsChecked="True" VerticalAlignment="Center"/>

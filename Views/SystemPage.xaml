@@ -117,8 +117,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <TextBlock x:Name="NoCategoriesText" Text="Nenhuma informação carregada ainda." Visibility="Collapsed"
-                                   Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="12,8"/>
+                        <StackPanel x:Name="NoCategoriesText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="12,12,12,12"><TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,6"/><TextBlock Text="Nenhuma informação carregada ainda." Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Center"/><TextBlock Text="Clique em atualizar para carregar os dados." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
                     </Grid>
                 </Grid>
             </Border>
@@ -172,8 +171,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock x:Name="NoDrivesText" Text="Nenhuma unidade encontrada." Visibility="Collapsed"
-                                       Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <StackPanel x:Name="NoDrivesText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="12,12,12,12"><TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,6"/><TextBlock Text="Nenhuma unidade encontrada." Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Center"/><TextBlock Text="Verifique se o disco está conectado." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
                                 <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Info}"
                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -186,8 +184,7 @@
                         <local:GpuOverview x:Name="SystemGpuOverview" Visibility="Collapsed" Margin="0,0,0,10"
                                            auto:AutomationProperties.Name="Especificações e sensores da placa de vídeo"/>
 
-                        <TextBlock x:Name="NoDetailsText" Text="Nenhum detalhe para mostrar." Visibility="Collapsed"
-                                   Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <StackPanel x:Name="NoDetailsText" Visibility="Collapsed" HorizontalAlignment="Center" Margin="12,12,12,12"><TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,6"/><TextBlock Text="Nenhum detalhe para mostrar." Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Center"/><TextBlock Text="Selecione uma categoria para ver os detalhes." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel>
                         <ItemsControl x:Name="InfoDetails" auto:AutomationProperties.Name="Detalhes da categoria selecionada"/>
                     </StackPanel>
                 </ScrollViewer>
