@@ -19,10 +19,6 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
     private static string? CheckedTag(Panel panel)
         => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
 
-    private Brush Fg => (Brush)FindResource("Fg");
-    private Brush Ink => (Brush)FindResource("Ink");
-    private Brush Muted => (Brush)FindResource("Muted");
-    private Brush Card => (Brush)FindResource("Card");
 // ---------------- Gargalo ----------------
 
     public void Init()
@@ -66,15 +62,29 @@ public partial class BottleneckPage : System.Windows.Controls.UserControl
 
         if (IsVisible || _bnSession != null)
         {
-            BnLiveTitle.Text = BottleneckAnalyzer.Title(lim);
-            BnLiveAdvice.Text = BottleneckAnalyzer.Advice(lim);
+            // Sem jogo em primeiro plano (ou sem leituras de sensores) não há diagnóstico: apenas aguardamos.
+            bool awaiting = frames == null ||
+                (s.GpuLoad == null && s.CpuTotal == null && s.CpuMaxCore == null &&
+                 s.VramPct == null && s.RamPct == null);
+            bool alert = !awaiting && lim is Limiter.Cpu or Limiter.Vram or Limiter.Ram or Limiter.Thermal;
+            bool ok = !awaiting && lim is Limiter.Gpu; // GPU no limite é o cenário normal/ideal
+
+            BnLiveTitle.Text = awaiting ? "Aguardando jogo…" : BottleneckAnalyzer.Title(lim);
+            BnLiveAdvice.Text = awaiting
+                ? "O diagnóstico aparece quando um jogo estiver em primeiro plano."
+                : BottleneckAnalyzer.Advice(lim);
             BnLiveGame.Text = frames != null
                 ? $"{frames.ProcessName} \u00B7 {frames.Fps:0} FPS \u00B7 1% low {frames.Low1Fps:0}"
                 : "Nenhum jogo em primeiro plano (o FPS aparece quando o jogo estiver na tela)";
-            bool alert = lim is Limiter.Cpu or Limiter.Vram or Limiter.Ram or Limiter.Thermal;
-            BnLiveCard.Background = alert ? Fg : Card;
-            BnLiveTitle.Foreground = alert ? Ink : Fg;
-            BnLiveLabel.Foreground = BnLiveGame.Foreground = BnLiveAdvice.Foreground = alert ? Ink : Muted;
+
+            string bgKey = alert ? "WarnSoft" : ok ? "SuccessSoft" : "Card";
+            string titleKey = alert ? "Warn" : ok ? "Success" : "Info";
+            string textKey = alert ? "Warn" : ok ? "Success" : "Muted";
+            BnLiveCard.SetResourceReference(Border.BackgroundProperty, bgKey);
+            BnLiveTitle.SetResourceReference(TextBlock.ForegroundProperty, titleKey);
+            BnLiveLabel.SetResourceReference(TextBlock.ForegroundProperty, textKey);
+            BnLiveGame.SetResourceReference(TextBlock.ForegroundProperty, textKey);
+            BnLiveAdvice.SetResourceReference(TextBlock.ForegroundProperty, textKey);
 
             BnMeters.ItemsSource = new[]
             {

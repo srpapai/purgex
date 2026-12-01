@@ -54,6 +54,12 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="DarkTextBrush" Color="#1F1A18"/>
 
+    <!-- Vidro do GlassySidebar: fallback dark; ThemeManager reatribui em runtime (Dark/Warm). -->
+    <SolidColorBrush x:Key="GlassFill" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="GlassFillStrong" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="GlassStroke" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="GlassHighlight" Color="#26FFFFFF"/>
+
     <!-- Fundo atmosférico (padrão dark; ThemeManager troca em runtime) -->
     <DrawingBrush x:Key="BgGradient" Stretch="Fill" TileMode="None">
         <DrawingBrush.Drawing>
@@ -112,7 +118,8 @@
     <!-- Canto entre as barras de rolagem e afins -->
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#09090B"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#00000000"/>
+    <!-- Seleção: alinhada ao runtime (ThemeManager Dark = #27272A; Warm redefine em #E5D5CD). -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#27272A"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#27272A"/>
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">

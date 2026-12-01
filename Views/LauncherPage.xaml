@@ -36,7 +36,18 @@
                                 <DataTemplate>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.6"/>
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -46,7 +57,13 @@
                     </Grid>
 
                     <!-- Detalhes do jogo -->
-                    <TextBlock x:Name="LEmpty" Grid.Column="2" Text="Escolha um jogo na lista para ver e ajustar o perfil." Foreground="{DynamicResource Muted}" VerticalAlignment="Top" Margin="0,60,0,0" TextWrapping="Wrap"/>
+                    <Border x:Name="LEmptyPanel" Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top" Margin="0,40,0,0" Padding="24,20">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource Icons}" FontSize="30" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                            <TextBlock x:Name="LEmpty" Text="Escolha um jogo na lista para ver e ajustar o perfil." Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Os ajustes ficam salvos por jogo, prontos para o próximo JOGAR." Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <ScrollViewer x:Name="LDetail" Grid.Column="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,6,0">
                             <Grid Margin="0,0,0,6">
@@ -57,10 +74,10 @@
                                 <Button x:Name="BtnPlay" Style="{StaticResource PrimaryButton}" Content="JOGAR" Padding="40,14" FontSize="16"
                                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnPlay_Click" auto:AutomationProperties.Name="Jogar ou parar acompanhamento"/>
                             </Grid>
-                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,16">
+                            <Border x:Name="LStatusBorder" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,16" auto:AutomationProperties.Name="Status do perfil do jogo">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                    <TextBlock x:Name="LStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"/>
+                                    <TextBlock x:Name="LStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Mensagem de status do perfil"/>
                                 </DockPanel>
                             </Border>
 
@@ -127,8 +144,12 @@
                                     <TextBox x:Name="LExtra" Tag="ex.: -novid -high +fps_max 0" Margin="0,4,0,8" TextChanged="LExtra_Changed"
                                              auto:AutomationProperties.Name="Argumentos extras de inicialização do jogo"/>
                                     <WrapPanel x:Name="LExtraPresets" Margin="0,0,0,12"/>
-                                    <TextBlock Text="LINHA FINAL" Style="{StaticResource Label}"/>
-                                    <TextBlock x:Name="LPreview" FontFamily="{StaticResource Mono}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                    <Grid Margin="0,4,0,10">
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,92,0">
+                                            <TextBlock x:Name="LPreview" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource Info}" TextWrapping="Wrap" auto:AutomationProperties.Name="Linha final de argumentos de inicialização"/>
+                                        </Border>
+                                        <Button Style="{StaticResource OutlineButton}" Content="COPIAR" Padding="12,7" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnCopyArgs_Click" auto:AutomationProperties.Name="Copiar linha de argumentos"/>
+                                    </Grid>
                                     <StackPanel x:Name="LSteamBox" Visibility="Collapsed">
                                         <TextBlock x:Name="LSteamNow" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <Button x:Name="BtnSteamApply" Style="{StaticResource PrimaryButton}" Content="APLICAR NAS OPÇÕES DA STEAM"

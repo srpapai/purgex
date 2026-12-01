@@ -18,8 +18,7 @@
             </StackPanel>
             <TextBox x:Name="GameSearch" Width="260" HorizontalAlignment="Right" VerticalAlignment="Center"
                      Tag="Buscar jogo…" TextChanged="GameSearch_Changed"
-                     BorderThickness="0" Background="Transparent" Padding="8,7"
-                     auto:AutomationProperties.Name="Buscar jogo"/>
+                     Padding="8,7" auto:AutomationProperties.Name="Buscar jogo"/>
         </Grid>
 
         <!-- Configuração -->
@@ -80,6 +79,7 @@
         <!-- Cartões dos jogos -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
             <StackPanel>
+                <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados" MaxWidth="1400">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -94,15 +94,106 @@
                                 <TextBlock Text="{Binding Genre}" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10"/>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding FpsText}" FontFamily="{StaticResource Mono}" FontSize="30"/>
+                                        <TextBlock Text="{Binding FpsText}" FontFamily="{StaticResource Mono}" FontSize="30">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Info}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rating}" Value="FRACO">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                         <TextBlock Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Rating}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Muted}"/>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="6" Padding="8,3">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource Card}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                        <Setter Property="Background" Value="{DynamicResource InfoSoft}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="FRACO">
+                                                        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Rating}" FontSize="10" FontWeight="Bold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Info}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Rating}" Value="FRACO">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
                                 </Grid>
                                 <!-- Barra: escala até 240 FPS -->
                                 <Grid Height="3" Margin="0,8,0,8" Background="{DynamicResource Line}">
-                                    <Border Background="{DynamicResource Fg}" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                                    <Border HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
+                                                        <Setter Property="Background" Value="{DynamicResource Success}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                        <Setter Property="Background" Value="{DynamicResource Success}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                        <Setter Property="Background" Value="{DynamicResource Info}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="FRACO">
+                                                        <Setter Property="Background" Value="{DynamicResource Warn}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
                                         <Border.RenderTransform>
                                             <ScaleTransform ScaleX="{Binding Bar}"/>
                                         </Border.RenderTransform>
@@ -119,8 +210,13 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="NoGamesText" Text="Nenhum jogo encontrado para este filtro." Visibility="Collapsed"
-                           Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                <StackPanel x:Name="NoGamesPanel" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource Icons}" FontSize="32" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="NoGamesText" Text="Nenhum jogo encontrado para este filtro." Foreground="{DynamicResource Muted}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="Tente outro termo de busca ou limpe o filtro." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <Button Style="{StaticResource OutlineButton}" Content="LIMPAR BUSCA" Padding="12,6" Margin="0,10,0,0"
+                            HorizontalAlignment="Center" Click="BtnClearGameSearch_Click" auto:AutomationProperties.Name="Limpar busca de jogos"/>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

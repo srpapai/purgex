@@ -9,13 +9,12 @@
              d:DesignHeight="600" d:DesignWidth="280">
 
     <UserControl.Resources>
-        <!-- ===== Glassy Sidebar: "glassmorphism" sobre o tema escuro do PurgeX =====
+        <!-- ===== Glassy Sidebar: "glassmorphism" sobre o tema do PurgeX =====
              WPF não tem backdrop-blur nativo; o efeito vítreo é feito com
-             fundo translúcido + borda clara + realce interno. -->
-        <SolidColorBrush x:Key="GlassFill" Color="#1AFFFFFF"/>
-        <SolidColorBrush x:Key="GlassFillStrong" Color="#24FFFFFF"/>
-        <SolidColorBrush x:Key="GlassStroke" Color="#33FFFFFF"/>
-        <SolidColorBrush x:Key="GlassHighlight" Color="#26FFFFFF"/>
+             fundo translúcido + borda clara + realce interno.
+             Os brushes Glass* vivem no Theme.xaml e são reatribuídos pelo
+             ThemeManager em runtime (Dark/Warm) — não definir cópias locais,
+             senão o DynamicResource resolveria aqui e ignoraria o tema. -->
 
         <local:GlassyBoolToVisibilityConverter x:Key="BoolToVis"/>
         <local:GlassySelectedToAccentConverter x:Key="SelectedToAccent"/>

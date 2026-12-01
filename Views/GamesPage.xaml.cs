@@ -50,6 +50,7 @@ public partial class GamesPage : UserControl
         GameList.ItemsSource = _gameView;
         RefreshGames();
         UpdateNoGamesText();
+        UpdateGamesSummary();
     }
 
     /// <summary>Cancela a consulta à API quando a janela fecha.</summary>
@@ -66,13 +67,34 @@ public partial class GamesPage : UserControl
         string q = GameSearch.Text.Trim();
         _gameView.Filter = q.Length == 0 ? null : o => ((GameRow)o).Name.Contains(q, StringComparison.OrdinalIgnoreCase);
         UpdateNoGamesText();
+        UpdateGamesSummary();
+    }
+
+    private void BtnClearGameSearch_Click(object sender, RoutedEventArgs e)
+    {
+        GameSearch.Clear(); // dispara GameSearch_Changed, que atualiza filtro e resumo
     }
 
     private void UpdateNoGamesText()
     {
-        if (NoGamesText == null) return;
+        if (NoGamesPanel == null) return;
         int visible = _gameView?.Cast<object>().Count() ?? _gameRows.Count;
-        NoGamesText.Visibility = visible == 0 ? Visibility.Visible : Visibility.Collapsed;
+        NoGamesPanel.Visibility = visible == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateGamesSummary()
+    {
+        if (GamesSummary == null) return;
+        int visible = _gameView?.Cast<object>().Count() ?? _gameRows.Count;
+        int total = _gameRows.Count;
+        if (visible == 0)
+        {
+            GamesSummary.Text = "";
+            return;
+        }
+        double avg = _gameView?.Cast<GameRow>().Average(r => r.Fps) ?? 0;
+        string src = _fpsApi.Configured ? "dados reais" : "estimativa local";
+        GamesSummary.Text = $"{visible} de {total} jogos · FPS médio {avg:0} · {src}";
     }
 
     private void ApiKeyBox_Changed(object sender, RoutedEventArgs e)
@@ -85,6 +107,7 @@ public partial class GamesPage : UserControl
         _settings.Save();
         _fpsApi.ApiKey = _settings.HowManyFpsKey;
         RefreshGames();
+        UpdateGamesSummary();
     }
 
     /// <summary>Recalcula a estimativa local de todos os jogos e, com chave configurada, busca os dados reais na API.</summary>
@@ -158,6 +181,7 @@ public partial class GamesPage : UserControl
             int ok = results.Count(r => r);
             if (!ct.IsCancellationRequested && !fatal)
                 GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
+            UpdateGamesSummary();
         }
         finally { _fpsApi.Flush(); }
     }

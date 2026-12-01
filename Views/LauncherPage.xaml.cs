@@ -142,9 +142,9 @@ public partial class LauncherPage : UserControl
     private async void LGameList_Changed(object sender, SelectionChangedEventArgs e)
     {
         _lg = LGameList.SelectedItem as LibGame;
-        if (_lg == null) { LDetail.Visibility = Visibility.Collapsed; LEmpty.Visibility = Visibility.Visible; _lp = null; return; }
+        if (_lg == null) { LDetail.Visibility = Visibility.Collapsed; LEmptyPanel.Visibility = Visibility.Visible; _lp = null; return; }
         LDetail.Visibility = Visibility.Visible;
-        LEmpty.Visibility = Visibility.Collapsed;
+        LEmptyPanel.Visibility = Visibility.Collapsed;
 
         var g = _lg;
         if (!Settings.GameProfiles.TryGetValue(g.Key, out var p)) { p = new GameProfile(); Settings.GameProfiles[g.Key] = p; }
@@ -171,7 +171,7 @@ public partial class LauncherPage : UserControl
             : g.LaunchUri != null
                 ? "Esta loja abre o jogo por um atalho que não aceita argumentos: use as opções de inicialização da própria loja. Desempenho e programas auxiliares funcionam normalmente."
                 : "Os argumentos são enviados direto ao .exe quando você clica em JOGAR.";
-        LStatus.Text = "";
+        SetLStatus("");
         _lLoading = false;
         UpdateLauncherPreview();
         await ShowExeAsync(g, p);
@@ -232,6 +232,34 @@ public partial class LauncherPage : UserControl
     private void LProfile_Changed(object sender, RoutedEventArgs e) => SaveProfileFromControls();
     private void LExtra_Changed(object sender, TextChangedEventArgs e) => SaveProfileFromControls();
 
+    private void SetLStatus(string text, string brush = "Muted")
+    {
+        if (LStatus == null) return;
+        LStatus.Text = text;
+        if (LStatusBorder != null)
+            LStatusBorder.Visibility = string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
+        LStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brush);
+    }
+
+    /// <summary>Infere o tom do status vindo do GameLauncher: mensagens de falha viram aviso.</summary>
+    private static string StatusToneFor(string text)
+    {
+        string[] markers = { "não foi possível", "não detectei", "falhou", "erro", "cancelado" };
+        return markers.Any(m => text.Contains(m, StringComparison.OrdinalIgnoreCase)) ? "Warn" : "Info";
+    }
+
+    private void BtnCopyArgs_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string text = LPreview?.Text ?? "";
+            if (string.IsNullOrWhiteSpace(text) || text == "(nenhum argumento)") { SetLStatus("Não há argumentos para copiar.", "Warn"); return; }
+            System.Windows.Clipboard.SetText(text);
+            SetLStatus("Linha de argumentos copiada.", "Success");
+        }
+        catch (Exception ex) { SetLStatus("Não foi possível copiar: " + ex.Message, "Warn"); }
+    }
+
     private void UpdateLauncherPreview()
     {
         if (_lp == null || LPreview == null) return;
@@ -249,7 +277,7 @@ public partial class LauncherPage : UserControl
         LChkFso.IsChecked = true;
         _lLoading = false;
         SaveProfileFromControls();
-        LStatus.Text = "Perfil para mais FPS ligado: prioridade alta, Alto desempenho, GPU dedicada e sem otimizações de tela cheia.";
+        SetLStatus("Perfil para mais FPS ligado: prioridade alta, Alto desempenho, GPU dedicada e sem otimizações de tela cheia.", "Success");
     }
 
     private async void BtnPickExe_Click(object sender, RoutedEventArgs e)
@@ -313,11 +341,11 @@ public partial class LauncherPage : UserControl
                     "Fechar a Steam agora? Jogos abertos serão encerrados. Feito um backup do arquivo antes de alterar.",
                     "PURGEX JOGOS \u00B7 Steam", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (ask != MessageBoxResult.Yes) return;
-                LStatus.Text = "Fechando a Steam…";
-                if (!await SteamInfo.ShutdownAsync()) { LStatus.Text = "A Steam não fechou. Feche-a manualmente e tente de novo."; return; }
+                SetLStatus("Fechando a Steam…", "Info");
+                if (!await SteamInfo.ShutdownAsync()) { SetLStatus("A Steam não fechou. Feche-a manualmente e tente de novo.", "Warn"); return; }
             }
             string? err = await Task.Run(() => SteamInfo.SetLaunchOptions(g.Id, opts));
-            LStatus.Text = err ?? (opts.Length > 0 ? $"Opções gravadas na Steam: {opts}. Clique em JOGAR (a Steam abre sozinha)." : "Opções da Steam limpas para este jogo.");
+            SetLStatus(err ?? (opts.Length > 0 ? $"Opções gravadas na Steam: {opts}. Clique em JOGAR (a Steam abre sozinha)." : "Opções da Steam limpas para este jogo."), err == null ? "Success" : "Warn");
             LSteamNow.Text = "Opções atuais na Steam: " + (SteamInfo.GetLaunchOptions(g.Id) is { Length: > 0 } cur ? cur : "(nenhuma)");
         }
         finally { BtnSteamApply.IsEnabled = true; }
@@ -338,7 +366,7 @@ public partial class LauncherPage : UserControl
         try
         {
             await GameLauncher.RunAsync(g, p,
-                t => Dispatcher.BeginInvoke(new Action(() => LStatus.Text = t)),
+                t => Dispatcher.BeginInvoke(new Action(() => SetLStatus(t, StatusToneFor(t)))),
                 exe => Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (!string.Equals(p.ExePath, exe, StringComparison.OrdinalIgnoreCase))
