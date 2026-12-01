@@ -115,10 +115,13 @@
                                 <Button x:Name="BtnCleanCleanup" Style="{StaticResource OutlineButton}" Content="LIMPAR SELECIONADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanCleanup_Click" ToolTip="Remove somente os itens marcados na lista. Arquivos em uso podem ser ignorados." auto:AutomationProperties.Name="Limpar itens selecionados"/>
                             </WrapPanel>
                             <Border Style="{StaticResource StatusCard}" Margin="0,10,0,0">
-                                <DockPanel>
-                                    <TextBlock x:Name="CleanResultIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                    <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0"/>
-                                </DockPanel>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock x:Name="CleanResultIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                        <TextBlock x:Name="CleanupStatus" TextWrapping="Wrap" Margin="0"/>
+                                    </DockPanel>
+                                    <ProgressBar x:Name="CleanupProgress" Height="4" Margin="20,8,0,0" IsIndeterminate="True" Visibility="Collapsed"/>
+                                </StackPanel>
                             </Border>
                             <Border x:Name="CleanupResultCard" Visibility="Collapsed" Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,10,0,0">
                                 <StackPanel>

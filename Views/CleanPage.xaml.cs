@@ -403,6 +403,7 @@ public partial class CleanPage : UserControl
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = false;
         BtnCleanCleanup.Content = "LIMPANDO…";
         CleanupStatus.Text = "Limpando…";
+        if (CleanupProgress != null) CleanupProgress.Visibility = Visibility.Visible;
         var progress = new Progress<string>(s => CleanupStatus.Text = s);
         long freeBefore = ReadyFreeBytes();
         var (ramTotalB, ramAvailB) = Optimizer.MemoryStatus();
@@ -412,6 +413,7 @@ public partial class CleanPage : UserControl
         BtnCleanCleanup.IsEnabled = true;
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = true;
         BtnCleanCleanup.Content = "LIMPAR SELECIONADOS";
+        if (CleanupProgress != null) CleanupProgress.Visibility = Visibility.Collapsed;
         long freedMb = result.FreedBytes / 1048576;
         bool cleanOk = result.Errors == 0;
         string statusBrush = cleanOk ? "Success" : "Accent";

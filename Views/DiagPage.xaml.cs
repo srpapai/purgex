@@ -58,6 +58,7 @@ public partial class DiagPage : UserControl
             var items = await Task.Run(() => CollectDiagnostics(Monitor, force));
             DiagList.ItemsSource = items;
             NoDiagPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (DiagProgress != null) DiagProgress.Visibility = Visibility.Collapsed;
             if (items.Count == 0) NoDiagText.Text = "Nenhuma verificação disponível. Clique em VERIFICAR DE NOVO.";
             DiagSub.Text = items.Count == 0 ? "Nenhuma verificação disponível." : $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
 
@@ -99,6 +100,7 @@ public partial class DiagPage : UserControl
             DiagSub.Text = friendlyError;
             DiagList.ItemsSource = null;
             NoDiagText.Text = friendlyError;
+            if (DiagProgress != null) DiagProgress.Visibility = Visibility.Collapsed;
             NoDiagPanel.Visibility = Visibility.Visible;
         }
         finally
