@@ -375,6 +375,11 @@ public partial class OptimizePage : UserControl
         if (OptGamesCount != null) OptGamesCount.Text = $"{gamesOn}/{GameTweaks.Count} ativos";
         if (OptSystemCount != null) OptSystemCount.Text = $"{sysOn}/{SystemTweaks.Count} ativos";
         if (OptPrivacyCount != null) OptPrivacyCount.Text = $"{privOn}/{PrivacyTweaks.Count} ativos";
+        if (ChipAll != null) ChipAll.Content = $"TODOS ({totalTweaks})";
+        if (ChipGames != null) ChipGames.Content = $"JOGOS ({gamesOn}/{GameTweaks.Count})";
+        if (ChipSystem != null) ChipSystem.Content = $"SISTEMA ({sysOn}/{SystemTweaks.Count})";
+        if (ChipPrivacy != null) ChipPrivacy.Content = $"PRIVACIDADE ({privOn}/{PrivacyTweaks.Count})";
+        if (ChipApps != null) ChipApps.Content = $"PROGRAMAS ({marked}/{_apps.Count})";
     }
 
     /// <summary>Usado por RestoreAllTweaksCore e pelo undo: reapresenta as três listas na interface.</summary>
