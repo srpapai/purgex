@@ -419,8 +419,21 @@ public partial class CleanPage : UserControl
         string statusBrush = cleanOk ? "Success" : "Accent";
         CleanupStatus.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
         CleanResultIcon?.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
-        CleanupStatus.Text = $"Liberados: {freedMb:N0} MB \u00B7 {result.Errors} erro(s). " + string.Join(" ", result.Messages);
-        CleanupStatus.Text += $" \u00B7 {DiskDelta(freeBefore, freeAfter)}";
+        string suffix = $" · {result.Errors} erro(s). " + string.Join(" ", result.Messages) + $" · {DiskDelta(freeBefore, freeAfter)}";
+        if (freedMb > 0)
+        {
+            int steps = 20;
+            for (int i = 1; i <= steps; i++)
+            {
+                long v = freedMb * i / steps;
+                CleanupStatus.Text = $"Liberados: {v:N0} MB" + (i == steps ? suffix : "");
+                await Task.Delay(20);
+            }
+        }
+        else
+        {
+            CleanupStatus.Text = $"Liberados: {freedMb:N0} MB" + suffix;
+        }
         if (CleanupResultCard != null && CleanupResultText != null)
         {
             long diskDelta = freeAfter - freeBefore;

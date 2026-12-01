@@ -823,6 +823,23 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         foreach (var p in pts) line.Points.Add(p);
         DashChart.Children.Add(line);
 
+        // Min/Max discreto da série principal
+        if (pts.Count > 0)
+        {
+            var vals = new System.Collections.Generic.List<double>();
+            foreach (var dp in data)
+                if (cpu(dp) is float cvVal) vals.Add(cvVal);
+            if (vals.Count > 0)
+            {
+                double vMin = vals.Min(), vMax = vals.Max();
+                var mm = new TextBlock { Text = $"máx {vMax:0}{unit.Trim()}  ·  mín {vMin:0}{unit.Trim()}", FontSize = 10, Foreground = faint };
+                mm.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Canvas.SetLeft(mm, Math.Max(left, w - mm.DesiredSize.Width - 8));
+                Canvas.SetTop(mm, top + 2);
+                DashChart.Children.Add(mm);
+            }
+        }
+
         // Marcador do valor atual com balão (como o "76,000 B" da referência)
         var last = pts[^1];
         DashChart.Children.Add(new Line { X1 = last.X, X2 = last.X, Y1 = top, Y2 = top + plotH, Stroke = faint, StrokeDashArray = new DoubleCollection { 3, 3 } });
