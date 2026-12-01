@@ -36,7 +36,7 @@ public partial class NetPage : UserControl
         BtnNetTest.Content = "CANCELAR";
         System.Windows.Automation.AutomationProperties.SetName(BtnNetTest, "Cancelar teste de rede");
         NetCards.ItemsSource = null;
-        NoNetText.Visibility = Visibility.Collapsed;
+        NoNetPanel.Visibility = Visibility.Collapsed;
         NetProgress.ScaleX = 0;
         try
         {
@@ -48,7 +48,7 @@ public partial class NetPage : UserControl
             var list = cards?.ToList() ?? new List<DiskHealthCard>();
             _lastNet = list;
             NetCards.ItemsSource = list;
-            NoNetText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoNetPanel.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             NetStatus.Text = list.Count == 0
                 ? "O teste terminou, mas não foi possível obter resultado. Tente novamente."
                 : $"Concluído às {DateTime.Now:HH:mm:ss}. Você pode salvar essas informações no relatório do sistema.";
