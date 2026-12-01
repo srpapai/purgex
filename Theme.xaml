@@ -489,7 +489,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-3" CornerRadius="14" BorderBrush="{DynamicResource Accent}" BorderThickness="2" SnapsToDevicePixels="True"/>
+                    <Border Margin="-3" CornerRadius="12" BorderBrush="{DynamicResource Accent}" BorderThickness="2" SnapsToDevicePixels="True"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
