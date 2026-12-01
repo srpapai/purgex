@@ -10,6 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Discos" Style="{StaticResource H1}"/>
                     <TextBlock x:Name="DiskHealthStatus" Text="Veja a saúde, temperatura e uso dos seus discos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Veja informações dos seus discos e espaço livre." Style="{StaticResource Hint}"/>
                 </StackPanel>
             </Grid>
 

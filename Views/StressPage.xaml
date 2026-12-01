@@ -17,6 +17,7 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                         <TextBlock Text="Teste de estresse" Style="{StaticResource H1}"/>
                         <TextBlock Text="Teste CPU, RAM e GPU com limite automático de temperatura" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Teste de stress para validar a estabilidade do seu PC." Style="{StaticResource Hint}"/>
                         <Border Style="{StaticResource StatusCard}" Margin="0,6,0,0">
                                 <DockPanel>
                                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>

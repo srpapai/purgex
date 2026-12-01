@@ -10,6 +10,7 @@
                                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                                 <TextBlock Text="Integração" Style="{StaticResource H1}"/>
                                 <TextBlock Text="Iluminação e efeitos do PC &#183; Corsair iCUE, OpenRGB (MSI, Gigabyte, ASUS...) e Razer Chroma (em teste)" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Integre o PurgeX com outros recursos do sistema." Style="{StaticResource Hint}"/>
                             </StackPanel>
                             <Button x:Name="BtnLightConnect" Style="{StaticResource OutlineButton}" Content="CONECTAR TUDO" Padding="20,9"
                                     HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnLightConnect_Click"

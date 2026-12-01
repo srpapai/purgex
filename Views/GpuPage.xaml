@@ -14,6 +14,7 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Placa de vídeo" Style="{StaticResource H1}"/>
                 <TextBlock x:Name="GpuStatus" Text="Veja os detalhes da sua placa de vídeo e as leituras ao vivo" Style="{StaticResource Sub}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status da página de placa de vídeo"/>
+<TextBlock Text="Veja especificações e leituras da sua placa de vídeo." Style="{StaticResource Hint}"/>
             </StackPanel>
             <WrapPanel x:Name="GpuChips" HorizontalAlignment="Right" VerticalAlignment="Bottom" auto:AutomationProperties.Name="Seleção de placa de vídeo"/>
         </Grid>

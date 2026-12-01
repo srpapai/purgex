@@ -9,6 +9,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Rede" Style="{StaticResource H1}"/>
                     <TextBlock Text="Descubra se o lag vem do seu PC, do Wi-Fi ou do provedor" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Veja informações de rede e conexão." Style="{StaticResource Hint}"/>
                 </StackPanel>
                 <Button x:Name="BtnNetTest" Style="{StaticResource PrimaryButton}" Content="TESTAR" Padding="22,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnNetTest_Click"

@@ -10,6 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Instalar apps" Style="{StaticResource H1}"/>
                     <TextBlock Text="Instale os programas essenciais depois de formatar o PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Gerencie os programas instalados no seu PC." Style="{StaticResource Hint}"/>
                 </StackPanel>
                 <Button x:Name="BtnAppsInstall" Style="{StaticResource PrimaryButton}" Content="INSTALAR SELECIONADOS" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnAppsInstall_Click" auto:AutomationProperties.Name="Instalar aplicativos selecionados"/>

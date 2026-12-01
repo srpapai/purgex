@@ -10,6 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Driver" Style="{StaticResource H1}"/>
                     <TextBlock Text="Verifique e atualize drivers da placa de vídeo, placa-mãe e dispositivos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Verifique, baixe e instale drivers do seu PC." Style="{StaticResource Hint}"/>
                 </StackPanel>
                 <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click" auto:AutomationProperties.Name="Verificar drivers e dispositivos"/>

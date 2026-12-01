@@ -10,6 +10,7 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Energia" Style="{StaticResource H1}"/>
                     <TextBlock Text="Veja a bateria, a alimentação e o consumo do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Veja planos de energia e sensores do seu PC." Style="{StaticResource Hint}"/>
                 </StackPanel>
             </Grid>
             <local:EnergyOverview x:Name="EnergyOverview"/>

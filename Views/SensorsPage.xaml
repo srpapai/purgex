@@ -16,6 +16,7 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sensores" Style="{StaticResource H1}"/>
                 <TextBlock Text="Veja temperaturas, uso e leituras do seu PC em tempo real" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+<TextBlock Text="Monitore sensores de temperatura e desempenho." Style="{StaticResource Hint}"/>
                 <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                     <DockPanel>
                         <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
