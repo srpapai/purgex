@@ -552,8 +552,8 @@
     <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        <!-- Hover de contorno: fundo suave em vez de preencher de vermelho, igual ao painel web. -->
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+        <!-- Contorno neutro no repouso; Accent só no hover/foco para não competir com o CTA principal. -->
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -564,6 +564,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
