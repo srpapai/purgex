@@ -4,9 +4,6 @@
              xmlns:local="clr-namespace:PurgeX"
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <UserControl.Resources>
-        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
-            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
-        </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="36,30,36,30">

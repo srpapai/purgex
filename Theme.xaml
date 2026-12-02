@@ -46,18 +46,11 @@
     <SolidColorBrush x:Key="ThumbDrag" Color="#EF4444"/>
     <SolidColorBrush x:Key="RenderBackdrop" Color="#050505"/>
 
-    <!-- Recursos Warm Glass (disponíveis para páginas/componentes) -->
-    <LinearGradientBrush x:Key="WarmBgGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#EDE2DC" Offset="0"/>
-        <GradientStop Color="#DFC7BC" Offset="1"/>
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="GlassSurfaceBrush" Color="#8CFFFFFF"/>
-    <SolidColorBrush x:Key="GlassBorderBrush" Color="#80FFFFFF"/>
-    <LinearGradientBrush x:Key="CoralAccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#E0533C" Offset="0"/>
-        <GradientStop Color="#C83E28" Offset="1"/>
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="DarkTextBrush" Color="#1F1A18"/>
+
+
+
+
+
 
     <!-- Vidro do GlassySidebar: fallback dark; ThemeManager reatribui em runtime (Dark/Warm). -->
     <SolidColorBrush x:Key="GlassFill" Color="#1AFFFFFF"/>
@@ -160,6 +153,11 @@
         <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
     <!-- Número principal em preto/grafite forte (slate-900, font-bold); o vermelho fica no ícone/título -->
+    <!-- Rotulo de secao: estilo unico compartilhado por todas as paginas. -->
+    <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+
     <Style x:Key="Big" TargetType="TextBlock">
         <Setter Property="FontSize" Value="22"/>
         <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
@@ -194,61 +192,11 @@
         </Setter>
     </Style>
 
-    <!-- Estilos solicitados: Warm Glassmorphism -->
-    <Style x:Key="GlassCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource GlassSurfaceBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.08" Color="#1F1A18"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    
 
-    <Style x:Key="AccentCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource CoralAccentGradient}"/>
-        <Setter Property="CornerRadius" Value="24"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.30" Color="#E0533C"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    
 
-    <Style x:Key="GlassPillButtonStyle" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource DarkTextBrush}"/>
-        <Setter Property="Background" Value="#99FFFFFF"/>
-        <Setter Property="BorderBrush" Value="#99FFFFFF"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,10"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#CCFFFFFF"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.92"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    
 
     <!-- Tile de ícone KPI: quadrado arredondado coral suave + ícone coral -->
     <Style x:Key="IconTile" TargetType="Border">
@@ -439,20 +387,8 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ===== Badges de status (reaproveita Success/Warn) ===== -->
-    <Style x:Key="StatusBadge" TargetType="Border">
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}"/>
-        <Setter Property="Padding" Value="8,3"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
-        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Success}"/>
-    </Style>
-    <Style x:Key="WarnBadge" TargetType="Border" BasedOn="{StaticResource StatusBadge}">
-        <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
-        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Warn}"/>
-    </Style>
+    
+    
 
     <!-- Cartao de status central: reaproveitado pelas proximas fatias. -->
     <Style x:Key="StatusCard" TargetType="Border">
@@ -739,14 +675,7 @@
         </Setter>
     </Style>
 
-    <!-- Título de categoria no menu lateral: caixa alta + vermelho -->
-    <Style x:Key="NavHeader" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
-        <Setter Property="Margin" Value="26,20,0,8"/>
-        <Setter Property="Opacity" Value="0.95"/>
-    </Style>
+    
 
     <!-- Subgrupo visual: separa itens dentro da categoria sem criar outro clique -->
     <Style x:Key="NavSubHeader" TargetType="TextBlock" BasedOn="{StaticResource Label}">
