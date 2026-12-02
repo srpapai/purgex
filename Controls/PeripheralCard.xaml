@@ -21,7 +21,7 @@
                                     <TextBlock Text="{Binding Name}" FontSize="13"/>
                                     <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="10"
+                                <Button Grid.Column="1" Style="{StaticResource OutlineButton}" Content="SUPORTE" Padding="10,4" FontSize="11"
                                         Visibility="{Binding SupportVis}" Tag="{Binding SupportUrl}" Click="PeriphSupport_Click" VerticalAlignment="Center"
                                         auto:AutomationProperties.Name="{Binding Name, StringFormat=Abrir suporte de {0}}"/>
                             </Grid>

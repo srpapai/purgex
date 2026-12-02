@@ -130,7 +130,7 @@ public void Init()
         {
             if (b < 0) continue;
             var (x, y, w, h) = Runtime.Bench.Buckets[b];
-            var rect = new Rectangle { Width = w, Height = h, Stroke = Brushes.White, StrokeThickness = 1.5 };
+            var rect = new Rectangle { Width = w, Height = h, Stroke = (TryFindResource("Fg") as Brush ?? Brushes.White), StrokeThickness = 1.5 };
             Canvas.SetLeft(rect, x); Canvas.SetTop(rect, y);
             BenchBuckets.Children.Add(rect);
         }

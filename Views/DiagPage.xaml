@@ -56,7 +56,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding Group}" FontSize="10"
+                                        <TextBlock Text="{Binding Group}" FontSize="11"
                                                    Foreground="{DynamicResource Faint}"/>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource Fg}" Margin="0,2,0,0"/>

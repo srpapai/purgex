@@ -144,7 +144,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Rating}" FontSize="10" FontWeight="Bold">
+                                        <TextBlock Text="{Binding Rating}" FontSize="11" FontWeight="Bold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Foreground" Value="{DynamicResource Muted}"/>

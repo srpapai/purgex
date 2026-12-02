@@ -111,7 +111,7 @@
                     </Border>
 
                     <!-- Leituras -->
-                    <UniformGrid Grid.Row="2" Columns="8" Margin="-4,0,-4,14" MaxWidth="1400">
+                    <UniformGrid Grid.Row="2" Columns="4" Margin="-4,0,-4,14" MaxWidth="1200">
                         <UniformGrid.Resources>
                             <Style TargetType="Border" BasedOn="{StaticResource CardBorder}">
                                 <Setter Property="Margin" Value="4,0"/>

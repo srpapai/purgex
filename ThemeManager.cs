@@ -19,7 +19,7 @@ public static class ThemeManager
     {
         ("Bg", "#09090B"), ("Panel", "#990A0A0A"), ("Card", "#990A0A0A"),
         ("Hover", "#1AFFFFFF"), ("Line", "#26FFFFFF"), ("LineStrong", "#33FFFFFF"),
-        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#8C8C94"), ("FaintReadable", "#8C8C94"),
+        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#5C524D"), ("FaintReadable", "#5C524D"),
         ("Accent", "#EF4444"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#33DC2626"),
         ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
         ("Info", "#59C7E8"), ("InfoSoft", "#122A33"),
@@ -45,7 +45,7 @@ public static class ThemeManager
     {
         ("Bg", "#EDE2DC"), ("Panel", "#8CFFFFFF"), ("Card", "#8CFFFFFF"),
         ("Hover", "#14000000"), ("Line", "#80FFFFFF"), ("LineStrong", "#99FFFFFF"),
-        ("Fg", "#1F1A18"), ("Muted", "#5C524D"), ("Faint", "#8C8C94"), ("FaintReadable", "#5C524D"),
+        ("Fg", "#1F1A18"), ("Muted", "#5C524D"), ("Faint", "#5C524D"), ("FaintReadable", "#5C524D"),
         ("Accent", "#E0533C"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#1FE0533C"),
         ("AccentButton", "#E0533C"), ("AccentButtonHover", "#C83E28"),
         ("Info", "#2A7FA8"), ("InfoSoft", "#1A2A7FA8"),
@@ -58,7 +58,7 @@ public static class ThemeManager
         ("Ink", "#FFFFFF"), ("ThumbBrush", "#B8AAA2"), ("ThumbHover", "#9C8D85"), ("ThumbDrag", "#E0533C"),
         ("SidebarBg", "#D93A2D28"), ("SidebarCard", "#33FFFFFF"), ("SidebarFg", "#F5EDE8"),
         ("SidebarMuted", "#C9BBB2"), ("SidebarFaint", "#9A9AA2"), ("SidebarFaintReadable", "#C9BBB2"), ("SidebarLine", "#26FFFFFF"),
-        ("SidebarHover", "#1AFFFFFF"), ("SidebarCategory", "#E0533C"),
+        ("SidebarHover", "#1AFFFFFF"), ("SidebarCategory", "#D8CFC7"),
         ("SidebarActiveBg", "#E0533C"), ("SidebarActiveFg", "#FFFFFF"), ("SidebarRailBg", "#CC352922"),
         ("GlassFill", "#1AFFFFFF"), ("GlassFillStrong", "#33FFFFFF"),
         ("GlassStroke", "#26FFFFFF"), ("GlassHighlight", "#26FFFFFF"),

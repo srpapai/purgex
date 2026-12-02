@@ -44,10 +44,10 @@
                                             Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
                                             auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="10"
+                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="11"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerMemBar" Height="4" Margin="0,6,0,0"
                                                          ToolTip="Percentual de RAM em uso; o número ao lado mostra a memória livre"
@@ -60,10 +60,10 @@
                                             Tag="PageDisks" ToolTip="Abrir Discos" Click="DashGo_Click" Margin="6,0"
                                             auto:AutomationProperties.Name="Discos — abrir Discos">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="10"
+                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="11"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
                                                          Minimum="0" Maximum="100" Value="0"
@@ -75,10 +75,10 @@
                                             Tag="PageUpdate" ToolTip="Abrir Atualizações" Click="DashGo_Click" Margin="6,0,0,0"
                                             auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="9.5" Foreground="{DynamicResource Faint}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="10"
+                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="11"
                                                        Foreground="{DynamicResource Faint}"/>
                                         </StackPanel>
                                     </Button>
@@ -107,7 +107,7 @@
                                                     <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
                                                                Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashChartLive" Text="" Foreground="{DynamicResource Faint}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Top" auto:AutomationProperties.Name="Horário da última amostra"/>
+                                                <TextBlock x:Name="DashChartLive" Text="" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Top" auto:AutomationProperties.Name="Horário da última amostra"/>
                                             </Grid>
                                             <Grid Margin="0,16,0,8">
                                                 <StackPanel x:Name="DashRangePanel" Orientation="Horizontal">
@@ -136,19 +136,19 @@
                                                 Background="{DynamicResource Line}" IsHitTestVisible="False"/>
                                         <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
                                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
-                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="10" Margin="0,0,0,4"/>
+                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="11" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" auto:AutomationProperties.Name="Memória em uso"/>
-                                            <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="10" Margin="0,2,0,6"/>
+                                            <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,6"/>
                                             <Canvas x:Name="DashRings" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,4,0,6" ToolTip="Anéis: RAM (branco), VRAM (cinza) e disco C: (fundo)" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
-                                            <ItemsControl x:Name="DashRingLegend" FontSize="10">
+                                            <ItemsControl x:Name="DashRingLegend" FontSize="11">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Grid Margin="0,2">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <Ellipse Width="8" Height="8" Fill="{Binding Swatch}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontSize="10"/>
+                                                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                                             </StackPanel>
-                                                            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="10" HorizontalAlignment="Right"/>
+                                                            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="11" HorizontalAlignment="Right"/>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>

@@ -217,7 +217,6 @@
                             </RadioButton>
                             <ToggleButton x:Name="GrpZero" Style="{StaticResource NavGroup}" Content="PURGEX SISTEMA"/>
                             <StackPanel x:Name="GrpZeroItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpZero, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="INVENTÁRIO" Style="{StaticResource NavSubHeader}"/>
                             <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
