@@ -3,6 +3,41 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PurgeX"
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="TweakItemsPanel">
+            <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="TweakItemTemplate">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
+                              auto:AutomationProperties.Name="{Binding Title}"
+                              auto:AutomationProperties.AutomationId="{Binding Id}"
+                              VerticalAlignment="Top" Margin="0,1,12,0"/>
+                    <StackPanel Grid.Column="1">
+                        <Grid>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                        </Grid>
+                        <WrapPanel Margin="0,4,0,0">
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding SafetyBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding ImpactBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding RestartBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
+                        <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
+                        <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,30,36,30">
             <Grid Margin="0,0,0,20">
@@ -21,9 +56,9 @@
                                 Click="BtnExportTweakReport_Click" Margin="0,0,8,0"
                                 auto:AutomationProperties.AutomationId="BtnExportTweakReport"
                                 ToolTip="Somente leitura: título, ID, estado atual e valor salvo no backup. Não escreve registry nem altera o backup."/>
-                        <Button x:Name="BtnCompact" Style="{StaticResource OutlineButton}" Content="Modo compacto" Padding="10,4" FontSize="11"
+                        <Button x:Name="BtnCompact" Style="{StaticResource OutlineButton}" Content="MODO COMPACTO" Padding="10,4" FontSize="11"
                                 Click="BtnCompact_Click"
-                                ToolTip="Mostra menos detalhes para caber mais na tela" auto:AutomationProperties.Name="Alternar modo compacto"/>
+                                ToolTip="Ocultar descrições e colocar mais colunas" auto:AutomationProperties.Name="Alternar modo compacto"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -68,7 +103,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,24,0">
                                 <Grid>
-                                    <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource SectionLabel}" FontSize="11.5"/>
                                     <TextBlock x:Name="OptRamText" FontFamily="{StaticResource Mono}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
@@ -98,7 +133,7 @@
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                             <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Success}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="ANTES x DEPOIS" Style="{StaticResource Label}" Margin="0"/>
+                                            <TextBlock Text="ANTES x DEPOIS" Style="{StaticResource SectionLabel}" FontSize="11.5" Margin="0"/>
                                         </StackPanel>
                                         <TextBlock x:Name="OptBeforeAfterText" Text="" FontSize="12" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -132,7 +167,7 @@
                                 <StackPanel Grid.Row="1" Margin="20,16,20,12">
                                 <Grid Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="PROGRAMAS PARA FECHAR" Style="{StaticResource SectionLabel}" FontSize="11.5"/>
                                         <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                             <TextBlock x:Name="OptAppsCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                         </Border>
@@ -182,7 +217,7 @@
                                 <StackPanel Grid.Row="1" Margin="20,16,20,12">
                                 <Grid Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="AJUSTES DO WINDOWS PARA JOGOS" Style="{StaticResource SectionLabel}" FontSize="11.5"/>
                                         <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                             <TextBlock x:Name="OptGamesCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                         </Border>
@@ -194,45 +229,7 @@
                                     O interruptor mostra o estado atual e aplica na hora. O valor original é guardado na primeira
                                     alteração. Não mexemos em segurança (Defender, Integridade de Memória, UAC, Windows Update).
                                 </TextBlock>
-                                <ItemsControl x:Name="OptTweaks" auto:AutomationProperties.Name="Ajustes do Windows para jogos">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
-                                                              auto:AutomationProperties.Name="{Binding Title}"
-                                                              auto:AutomationProperties.AutomationId="{Binding Id}"
-                                                              VerticalAlignment="Top" Margin="0,1,12,0"/>
-                                                    <StackPanel Grid.Column="1">
-                                                        <Grid>
-                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                                        </Grid>
-                                                        <WrapPanel Margin="0,4,0,0">
-                                                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding SafetyBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding ImpactBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding RestartBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                        </WrapPanel>
-                                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                        <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                        <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                                   Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl x:Name="OptTweaks" auto:AutomationProperties.Name="Ajustes do Windows para jogos" ItemsPanel="{StaticResource TweakItemsPanel}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                             </StackPanel>
                             </Grid>
                         </Border>
@@ -249,7 +246,7 @@
                             <StackPanel Grid.Row="1" Margin="20,16,20,12">
                             <Grid Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="AJUSTES DE SISTEMA E SEGURANÇA" Style="{StaticResource SectionLabel}" FontSize="11.5"/>
                                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                         <TextBlock x:Name="OptSystemCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                     </Border>
@@ -259,45 +256,7 @@
                                 Desempenho visual, serviços em segundo plano e recursos legados. Não mexemos em segurança
                                 (Defender, Integridade de Memória, UAC, Windows Update).
                             </TextBlock>
-                            <ItemsControl x:Name="OptSystemTweaks" auto:AutomationProperties.Name="Ajustes de sistema e segurança">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
-                                                          auto:AutomationProperties.Name="{Binding Title}"
-                                                          auto:AutomationProperties.AutomationId="{Binding Id}"
-                                                          VerticalAlignment="Top" Margin="0,1,12,0"/>
-                                                <StackPanel Grid.Column="1">
-                                                    <Grid>
-                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                                    </Grid>
-                                                    <WrapPanel Margin="0,4,0,0">
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding SafetyBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding ImpactBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding RestartBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                    </WrapPanel>
-                                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                    <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                    <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <ItemsControl x:Name="OptSystemTweaks" auto:AutomationProperties.Name="Ajustes de sistema e segurança" ItemsPanel="{StaticResource TweakItemsPanel}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                         </StackPanel>
                         </Grid>
                     </Border>
@@ -313,7 +272,7 @@
                             <StackPanel Grid.Row="1" Margin="20,16,20,12">
                             <Grid Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
+                                    <TextBlock Text="PRIVACIDADE E TELEMETRIA" Style="{StaticResource SectionLabel}" FontSize="11.5"/>
                                     <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center">
                                         <TextBlock x:Name="OptPrivacyCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                     </Border>
@@ -323,45 +282,7 @@
                                 Telemetria, publicidade e histórico de atividades. O interruptor aplica na hora e o valor original
                                 é guardado na primeira alteração.
                             </TextBlock>
-                            <ItemsControl x:Name="OptPrivacyTweaks" auto:AutomationProperties.Name="Ajustes de privacidade e telemetria">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="{Binding TweakColumns, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}}"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <CheckBox IsChecked="{Binding IsOn, Mode=OneWay}" Tag="{Binding}" Click="Tweak_Click"
-                                                          auto:AutomationProperties.Name="{Binding Title}"
-                                                          auto:AutomationProperties.AutomationId="{Binding Id}"
-                                                          VerticalAlignment="Top" Margin="0,1,12,0"/>
-                                                <StackPanel Grid.Column="1">
-                                                    <Grid>
-                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                                    </Grid>
-                                                    <WrapPanel Margin="0,4,0,0">
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding SafetyBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding ImpactBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding RestartBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
-                                                    </WrapPanel>
-                                                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                    <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                    <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
-                                                               Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <ItemsControl x:Name="OptPrivacyTweaks" auto:AutomationProperties.Name="Ajustes de privacidade e telemetria" ItemsPanel="{StaticResource TweakItemsPanel}" ItemTemplate="{StaticResource TweakItemTemplate}"/>
                         </StackPanel>
                         </Grid>
                     </Border>
@@ -398,7 +319,7 @@
                     <!-- Presets -->
                     <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
-                            <TextBlock Text="PRESETS" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Text="PRESETS" Style="{StaticResource SectionLabel}" FontSize="11.5" Margin="0,0,0,10"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Aplica vários ajustes de uma vez. Você confirma antes e pode desfazer depois.
                             </TextBlock>
@@ -418,7 +339,7 @@
                     <!-- Histórico/undo por ação -->
                     <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
-                            <TextBlock Text="HISTÓRICO DE AÇÕES" Style="{StaticResource Label}" Margin="0,0,0,10"/>
+                            <TextBlock Text="HISTÓRICO DE AÇÕES" Style="{StaticResource SectionLabel}" FontSize="11.5" Margin="0,0,0,10"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Aqui ficam as mudanças feitas. Você pode desfazer a última ação ou escolher uma ação específica.
                             </TextBlock>
@@ -455,15 +376,16 @@
 
                             <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,12,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="SNAPSHOTS PURGEX" Style="{StaticResource Label}" Margin="0,0,0,8"/>
+                                    <TextBlock Text="SNAPSHOTS PURGEX" Style="{StaticResource SectionLabel}" FontSize="11.5" Margin="0,0,0,8"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <TextBox x:Name="SnapshotNameBox" Width="220" Margin="0,0,8,0" ToolTip="Nome do snapshot" auto:AutomationProperties.Name="Nome do snapshot"/>
                                         <Button Style="{StaticResource OutlineButton}" Content="CRIAR SNAPSHOT" Padding="10,6" Click="BtnCreateSnapshot_Click" auto:AutomationProperties.Name="Criar snapshot"/>
                                     </StackPanel>
                                     <ListBox x:Name="SnapshotList" Height="72" Margin="0,0,0,8" auto:AutomationProperties.Name="Lista de snapshots"/>
-                                    <Border x:Name="SnapshotStatusBorder" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="12,8" Margin="0,0,0,8">
+                                    <Border x:Name="SnapshotStatusBorder">
                                         <Border.Style>
-                                            <Style TargetType="Border">
+                                            <Style TargetType="Border" BasedOn="{StaticResource StatusCard}">
+                                                <Setter Property="Margin" Value="0,0,0,8"/>
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Items.Count, ElementName=SnapshotList}" Value="0">

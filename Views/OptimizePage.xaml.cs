@@ -114,6 +114,7 @@ public partial class OptimizePage : UserControl
         if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         bool json = string.Equals(Path.GetExtension(dlg.FileName), ".json", StringComparison.OrdinalIgnoreCase);
 
+        var oldContent = BtnExportTweakReport.Content;
         BtnExportTweakReport.IsEnabled = false;
         BtnExportTweakReport.Content = "GERANDO…";
         try
@@ -128,11 +129,10 @@ public partial class OptimizePage : UserControl
                 string key = canonical + kv.Key[prefix.Length..];
                 if (!backup.ContainsKey(key)) backup[key] = kv.Value;
             }
-            var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).DistinctBy(t => t.Id);
             var data = new ReportData
             {
                 AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "",
-                Tweaks = all.Select(t => ReportBuilder.FromTweak(t, backup)).ToList()
+                Tweaks = AllTweaks().Select(t => ReportBuilder.FromTweak(t, backup)).ToList()
             };
             string text = json ? ReportBuilder.Json(data) : ReportBuilder.HtmlTweaks(data);
             await File.WriteAllTextAsync(dlg.FileName, text, new UTF8Encoding(true));
@@ -145,7 +145,7 @@ public partial class OptimizePage : UserControl
         }
         finally
         {
-            BtnExportTweakReport.Content = "EXPORTAR RELATÓRIO DE AJUSTES";
+            BtnExportTweakReport.Content = oldContent;
             BtnExportTweakReport.IsEnabled = true;
         }
     }
@@ -165,11 +165,17 @@ public partial class OptimizePage : UserControl
         UpdateCompactUi();
     }
 
+    private IEnumerable<Tweak> AllTweaks(bool distinct = true)
+    {
+        var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks);
+        return distinct ? all.DistinctBy(t => t.Id, StringComparer.OrdinalIgnoreCase) : all;
+    }
+
     private void UpdateCompactUi()
     {
         if (BtnCompact == null) return;
         bool compact = Settings?.CompactTweaks == true;
-        BtnCompact.Content = compact ? "DETALHADO" : "COMPACTO";
+        BtnCompact.Content = compact ? "DETALHADO" : "MODO COMPACTO";
         BtnCompact.ToolTip = compact ? "Mostrar descrição, efeito e status" : "Ocultar descrições e colocar mais colunas";
         UpdateColumns();
     }
@@ -441,7 +447,7 @@ public partial class OptimizePage : UserControl
         BtnUndoLastAction.IsEnabled = items.Count > 0;
         BtnClearHistory.IsEnabled = items.Count > 0;
         if (BtnUndoSelectedAction != null) BtnUndoSelectedAction.IsEnabled = ActionHistoryList.SelectedIndex >= 0;
-        if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada.";
+        if (items.Count == 0) HistoryStatus.Text = "Nenhuma ação registrada ainda.";
         SupportReportContext.LastActionsSummary = string.Join(" | ", _displayedActionHistory.Take(10).Select(a => $"{a.When:dd/MM HH:mm} {a.Name} ({a.States.Count})"));
         RefreshSnapshots();
     }
@@ -486,7 +492,7 @@ public partial class OptimizePage : UserControl
             ? "Nenhum ajuste precisa mudar (já estão no estado desejado)."
             : $"Vão mudar {willChange.Count} ajuste(s):\n  • " + string.Join("\n  • ", willChange.Take(12)) + (willChange.Count > 12 ? $"\n  • ... e mais {willChange.Count - 12}" : "");
         string msg = $"Desfazer ação \"{rec.Name}\" ({rec.When:dd/MM HH:mm})?\n\n{preview}\n\nJá no estado desejado: {alreadyOk}. Não encontrados: {unknown}.\n\nMelhor esforço: se ações posteriores alteraram os mesmos ajustes, o resultado pode diferir do original.";
-        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
             var failed = new List<string>();
@@ -570,7 +576,7 @@ public partial class OptimizePage : UserControl
             ? "Nenhum ajuste precisa mudar (já estão no estado salvo)."
             : $"Vão mudar {willChange.Count} ajuste(s):\n  • " + string.Join("\n  • ", willChange.Take(12)) + (willChange.Count > 12 ? $"\n  • ... e mais {willChange.Count - 12}" : "");
         string msg = $"Restaurar snapshot '{snap.Name}' ({snap.When:dd/MM HH:mm})?\n\n{preview}\n\nJá no estado salvo: {alreadyOk}. Não encontrados: {unknown}.";
-        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         try
         {
             var all = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks).ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
@@ -607,7 +613,7 @@ public partial class OptimizePage : UserControl
         if (Settings.ActionHistory.Count == 0) { RefreshActionHistory(); return "Nenhuma ação para desfazer."; }
         var last = Settings.ActionHistory[^1];
         string msg = CoreLogic.BuildUndoConfirmation(last.Name, last.When, last.States.Count);
-        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return "Cancelado.";
+        if (ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return "Cancelado.";
         try
         {
             var failed = new List<string>();
@@ -841,7 +847,7 @@ public partial class OptimizePage : UserControl
         var toClose = _apps.Where(a => a.Selected).ToList();
         string list = toClose.Count == 0 ? "nenhum programa marcado"
                                          : string.Join("\n", toClose.Select(a => $"  • {a.Title}"));
-        var r = ThemedDialog.Show("O PURGEX OTIMIZA vai:\n\n" +
+        var r = ThemedDialog.Show(Window.GetWindow(this), "O PURGEX OTIMIZA vai:\n\n" +
                                 "1. Limpar a memória em espera e enxugar a RAM dos programas.\n" +
                                 $"2. Fechar os programas marcados:\n{list}\n\n" +
                                 "Salve o que estiver aberto nesses programas antes. Continuar?",
@@ -883,7 +889,7 @@ public partial class OptimizePage : UserControl
         bool turnOn = box.IsChecked == true;
         string acao = turnOn ? "Ativar" : "Desativar";
         string msg = $"{acao} \"{t.Title}\"?\n\nO que faz: {t.Description}\nEfeito: {t.Effect}\n\n{t.SafetyBadge} · {t.ImpactBadge} · {t.RestartBadge}\nPode desfazer em \"Desfazer última ação\" ou \"Restaurar originais\".";
-        if (ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             box.IsChecked = t.IsOn;
             return;
@@ -913,7 +919,7 @@ public partial class OptimizePage : UserControl
     {
         if (Settings.TweakBackup.Count == 0)
         {
-            ThemedDialog.Show("Nenhum ajuste foi alterado pelo PURGEX ainda.", "PURGEX OTIMIZA",
+            ThemedDialog.Show(Window.GetWindow(this), "Nenhum ajuste foi alterado pelo PURGEX ainda.", "PURGEX OTIMIZA",
                             MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -923,7 +929,7 @@ public partial class OptimizePage : UserControl
         string preview = affected.Count == 0
             ? "Há backups salvos, mas nenhum ajuste atual foi identificado para restauração."
             : $"Serão restaurados {affected.Count} ajuste(s):\n  • " + string.Join("\n  • ", affected.Take(12).Select(t => t.Title)) + (affected.Count > 12 ? $"\n  • ... e mais {affected.Count - 12}" : "");
-        var r = ThemedDialog.Show("Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?\n\n" + preview,
+        var r = ThemedDialog.Show(Window.GetWindow(this), "Voltar todos os ajustes do Windows para como estavam antes do PURGEX alterá-los?\n\n" + preview,
                                 "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         RestoreTweaks(all);
