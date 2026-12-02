@@ -679,8 +679,8 @@
 
     <!-- Subgrupo visual: separa itens dentro da categoria sem criar outro clique -->
     <Style x:Key="NavSubHeader" TargetType="TextBlock" BasedOn="{StaticResource Label}">
-        <Setter Property="FontSize" Value="10"/>
-        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarMuted}"/>
         <Setter Property="Margin" Value="24,12,0,4"/>
         <Setter Property="Opacity" Value="0.9"/>
     </Style>
@@ -690,9 +690,9 @@
     <!-- Categoria recolhível do menu lateral: caixa alta + vermelho; clica e mostra/esconde as sub-abas -->
     <Style x:Key="NavGroup" TargetType="ToggleButton">
         <Setter Property="FocusVisualStyle" Value="{StaticResource PurgeXFocusVisual}"/>
-        <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SidebarFg}"/>
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Margin" Value="12,8,12,2"/>
         <Setter Property="Template">
@@ -712,7 +712,8 @@
                             <Setter TargetName="bg" Property="Background" Value="{DynamicResource SidebarHover}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource SidebarCategory}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
                                 <DoubleAnimation Storyboard.TargetName="chev" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="0" Duration="0:0:0.16"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
