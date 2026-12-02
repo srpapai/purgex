@@ -877,10 +877,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             ? $"de RAM em uso \u00B7 {avail / 1073741824.0:0.0} GB livres de {total / 1073741824.0:0} GB"
             : "";
 
-        Brush fg = (Brush)FindResource("Fg"), muted = (Brush)FindResource("Muted"), faint = (Brush)FindResource("Faint");
-        var rings = new List<(double Frac, Brush Brush, string Label)> { (ram, fg, "RAM") };
-        if (vram is double v) rings.Add((v, muted, "VRAM"));
-        if (c0 != null) rings.Add((c0.UsedFraction, faint, $"Disco {c0.Letter}"));
+        Brush fg = (Brush)FindResource("Fg"), muted = (Brush)FindResource("Muted");
+        Brush info = (Brush)FindResource("Info"), devices = (Brush)FindResource("CatDevices");
+        // Mesma linguagem do grafico: RAM=Info (leitura), VRAM=CatDevices, Disco=Muted (secundario).
+        var rings = new List<(double Frac, Brush Brush, string Label)> { (ram, info, "RAM") };
+        if (vram is double v) rings.Add((v, devices, "VRAM"));
+        if (c0 != null) rings.Add((c0.UsedFraction, muted, $"Disco {c0.Letter}"));
 
         DashRings.Children.Clear();
         double cx = DashRings.Width / 2, cy = DashRings.Height / 2;
