@@ -71,6 +71,12 @@ public partial class DiagPage : UserControl
             if (DiagProgress != null) { DiagProgress.Visibility = Visibility.Collapsed; DiagProgress.IsIndeterminate = true; }
             if (items.Count == 0) NoDiagText.Text = "Nenhuma verificação disponível. Clique em VERIFICAR DE NOVO.";
             DiagSub.Text = items.Count == 0 ? "Nenhuma verificação disponível." : $"{items.Count} verificações · {DateTime.Now:HH:mm:ss}";
+            try
+            {
+                AppSettings.Load().RecordLastAction($"Verificação: {items.Count} itens");
+                AppSettings.Load().Save();
+            }
+            catch { }
 
             bool monitorNotReady = Monitor is null || !Monitor.IsOpen;
             bool hasIssue = items.Any(i =>

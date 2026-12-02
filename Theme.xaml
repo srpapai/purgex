@@ -2,6 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:PurgeX">
 
+    <!-- ===== Tokens de raio (família única) ===== -->
+    <CornerRadius x:Key="RadiusLg">20</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">12</CornerRadius>
+    <CornerRadius x:Key="RadiusSm">10</CornerRadius>
+
     <!-- ===== Paleta: Dark Glassmorphism (padrão) =====
          Fundo escuro + superfícies de vidro fosco + acento vermelho.
          ThemeManager reatribui as cores em runtime (Dark/Warm). -->
@@ -173,7 +178,7 @@
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusLg}"/>
         <Setter Property="Padding" Value="20"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
@@ -436,7 +441,7 @@
 
     <!-- ===== Badges de status (reaproveita Success/Warn) ===== -->
     <Style x:Key="StatusBadge" TargetType="Border">
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}"/>
         <Setter Property="Padding" Value="8,3"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
@@ -454,7 +459,7 @@
         <Setter Property="Background" Value="{DynamicResource Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}"/>
         <Setter Property="Padding" Value="12,8"/>
     </Style>
 

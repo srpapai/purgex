@@ -292,7 +292,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         var last = Runtime?.Settings?.ActionHistory?.LastOrDefault();
         if (last == null)
         {
-            LastProfileStatus.Text = string.Empty;
+            string? fallback = Runtime?.Settings?.LastActionText;
+            DateTime? when = Runtime?.Settings?.LastActionUtc;
+            LastProfileStatus.Text = !string.IsNullOrWhiteSpace(fallback)
+                ? $"Última ação: {fallback}" + (when.HasValue ? $" ({when.Value.ToLocalTime():dd/MM HH:mm})" : "")
+                : string.Empty;
             SupportReportContext.LastProfileAction = "";
             return;
         }

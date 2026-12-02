@@ -461,6 +461,12 @@ public partial class CleanPage : UserControl
         {
             CleanupStatus.Text = $"Liberados: {freedMb:N0} MB" + suffix;
         }
+        try
+        {
+            Settings?.RecordLastAction($"Limpeza: {freedMb:N0} MB liberados");
+            Settings?.Save();
+        }
+        catch { }
         if (CleanupResultCard != null && CleanupResultText != null)
         {
             long diskDelta = freeAfter - freeBefore;
@@ -474,8 +480,9 @@ public partial class CleanPage : UserControl
             CleanupResultCard.SetResourceReference(Border.BackgroundProperty, cleanOk ? "SuccessSoft" : "AccentSoft");
         }
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
-        ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
-            $"{sel.Count} item(ns) \u00B7 {freedMb:N0} MB liberados \u00B7 {result.Errors} erro(s)");
+        if (Settings != null)
+            ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
+                $"{sel.Count} item(ns) \u00B7 {freedMb:N0} MB liberados \u00B7 {result.Errors} erro(s)");
     }
 
     private void CleanupSelectAll_Click(object sender, RoutedEventArgs e)

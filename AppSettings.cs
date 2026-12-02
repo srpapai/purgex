@@ -155,6 +155,16 @@ public sealed class AppSettings
     public bool EnableLocalUpdates { get; set; }
     public DateTime? FirstRunUtc { get; set; }
 
+    // Resumo "última ação" exibido no Dashboard (somente leitura; não altera regras)
+    /// <summary>Descrição da última ação relevante registrada (limpeza, otimização, verificação).</summary>
+    public string? LastActionText { get; set; }
+    public DateTime? LastActionUtc { get; set; }
+    public void RecordLastAction(string text)
+    {
+        LastActionText = text;
+        LastActionUtc = DateTime.UtcNow;
+    }
+
     // Aparência
     /// <summary>Tema visual: "dark" (padrão) ou "warm".</summary>
     public string ThemePreference { get; set; } = "dark";
