@@ -180,7 +180,7 @@
                                 Verifica e repara arquivos do Windows. Pode demorar alguns minutos. Se não souber qual usar, comece por “Verificar arquivos do Windows”.
                             </TextBlock>
                             <Grid Height="6" Background="{DynamicResource Line}" Margin="0,0,0,12">
-                                <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                     <Border.RenderTransform>
                                         <ScaleTransform x:Name="MaintBar" ScaleX="0"/>
                                     </Border.RenderTransform>

@@ -163,12 +163,12 @@
                                     </StackPanel>
                                 </WrapPanel>
 
-                                <Button x:Name="BtnOcCheck" Style="{StaticResource PrimaryButton}" Content="INICIAR VERIFICAÇÃO"
+                                <Button x:Name="BtnOcCheck" Style="{StaticResource OutlineButton}" Content="INICIAR VERIFICAÇÃO"
                                         HorizontalAlignment="Left" Padding="24,10" Margin="0,14,0,0" Click="BtnOcCheck_Click"
                                         auto:AutomationProperties.Name="Iniciar verificação de estabilidade"/>
 
                                 <Grid Height="4" Margin="0,12,0,8" Background="{DynamicResource Line}" auto:AutomationProperties.Name="Progresso da verificação de estabilidade">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform>
                                             <ScaleTransform x:Name="OcProgress" ScaleX="0"/>
                                         </Border.RenderTransform>

@@ -47,7 +47,7 @@
                                     </Viewbox>
                                 </Border>
                                 <Grid Height="3" Margin="0,12,0,8" Background="{DynamicResource Line}">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform>
                                             <ScaleTransform x:Name="BenchProgress" ScaleX="0"/>
                                         </Border.RenderTransform>
@@ -156,7 +156,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <Grid Height="3" Margin="0,14,0,8" Background="{DynamicResource Line}">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform><ScaleTransform x:Name="GbProgress" ScaleX="0"/></Border.RenderTransform>
                                     </Border>
                                 </Grid>
@@ -227,7 +227,7 @@
                                             </StackPanel>
                                         </Grid>
                                         <Grid Height="3" Margin="0,14,0,8" Background="{DynamicResource Line}">
-                                            <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                            <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                                 <Border.RenderTransform><ScaleTransform x:Name="RtProgress" ScaleX="0"/></Border.RenderTransform>
                                             </Border>
                                         </Grid>
@@ -318,7 +318,7 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Grid>
                                 <Grid Height="3" Margin="0,12,0,8" Background="{DynamicResource Line}" auto:AutomationProperties.Name="Progresso da simulação">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform><ScaleTransform x:Name="SimProgress" ScaleX="0"/></Border.RenderTransform>
                                     </Border>
                                 </Grid>
@@ -388,7 +388,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <Grid Height="3" Margin="0,16,0,8" Background="{DynamicResource Line}">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform><ScaleTransform x:Name="MemProgress" ScaleX="0"/></Border.RenderTransform>
                                     </Border>
                                 </Grid>
@@ -444,7 +444,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <Grid Height="3" Margin="0,16,0,8" Background="{DynamicResource Line}">
-                                    <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                                    <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                                         <Border.RenderTransform><ScaleTransform x:Name="DiskProgress" ScaleX="0"/></Border.RenderTransform>
                                     </Border>
                                 </Grid>
@@ -481,7 +481,7 @@
                                             Só lê a unidade escolhida acima (não grava nada) e anota setores ilegíveis e leituras muito lentas.
                                             O modo completo de um disco grande pode levar horas; dá para cancelar.
                                         </TextBlock>
-                                        <Button x:Name="BtnDiskScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR" Click="BtnDiskScan_Click" auto:AutomationProperties.Name="Verificar setores do disco"/>
+                                        <Button x:Name="BtnDiskScan" Style="{StaticResource OutlineButton}" Content="VERIFICAR" Click="BtnDiskScan_Click" auto:AutomationProperties.Name="Verificar setores do disco"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">

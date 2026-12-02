@@ -16,7 +16,7 @@
                         auto:AutomationProperties.Name="Testar rede"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
-                <Border Background="{DynamicResource Fg}" RenderTransformOrigin="0,0.5">
+                <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="NetProgress" ScaleX="0"/></Border.RenderTransform>
                 </Border>
             </Grid>

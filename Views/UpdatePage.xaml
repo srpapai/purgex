@@ -177,7 +177,7 @@
                                             <Button x:Name="BtnLocalOpenFolder" Style="{StaticResource OutlineButton}"
                                                     Content="ABRIR PASTA" Padding="16,9" Margin="8,0,0,0" Click="BtnLocalOpenFolder_Click"
                                                     AutomationProperties.AutomationId="BtnLocalOpenFolder" auto:AutomationProperties.Name="Abrir pasta de pacotes locais"/>
-                                            <Button x:Name="BtnLocalInstall" Style="{StaticResource PrimaryButton}"
+                                            <Button x:Name="BtnLocalInstall" Style="{StaticResource OutlineButton}"
                                                     Content="INSTALAR PACOTE LOCAL" Padding="16,9" Margin="8,0,0,0"
                                                     IsEnabled="False" Click="BtnLocalInstall_Click"
                                                     AutomationProperties.AutomationId="BtnLocalInstall" auto:AutomationProperties.Name="Instalar pacote local"/>
