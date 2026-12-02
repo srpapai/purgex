@@ -190,6 +190,12 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         OvQuickCpuTemp.IsChecked = OvShow.Contains("cpu_temp");
         OvQuickRam.IsChecked = OvShow.Contains("ram_used");
         OvQuickGame.IsChecked = OvShow.Contains("game");
+        if (OvQuickLow1 != null) OvQuickLow1.IsChecked = OvShow.Contains("low1");
+        if (OvQuickGpuLoad != null) OvQuickGpuLoad.IsChecked = OvShow.Contains("gpu_load");
+        if (OvQuickGpuPower != null) OvQuickGpuPower.IsChecked = OvShow.Contains("gpu_power");
+        if (OvQuickCpuLoad != null) OvQuickCpuLoad.IsChecked = OvShow.Contains("cpu_load");
+        if (OvQuickVram != null) OvQuickVram.IsChecked = OvShow.Contains("vram_used");
+        if (OvQuickClock != null) OvQuickClock.IsChecked = OvShow.Contains("clock");
     }
 
     private void OvQuick_Click(object sender, RoutedEventArgs e)
@@ -218,6 +224,8 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
             "competitive" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_temp", "cpu_temp", "ram_used" },
             "streaming" => new HashSet<string> { "fps", "frametime", "gpu_load", "gpu_temp", "cpu_load", "cpu_temp", "ram_used", "clock" },
             "diagnostic" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
+            "performance" => new HashSet<string> { "fps", "frametime", "low1", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "vram_pct", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
+            "frametime" => new HashSet<string> { "fps", "frametime", "low1", "graph" },
             _ => OverlayMetrics.Defaults(),
         };
         _ovShow = keys;
