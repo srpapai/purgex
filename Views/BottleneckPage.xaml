@@ -21,7 +21,7 @@
                             <!-- Equilíbrio teórico -->
                             <Border Style="{StaticResource CardBorder}">
                                 <StackPanel>
-                                    <TextBlock Text="EQUILÍBRIO DO HARDWARE" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="EQUILÍBRIO DO HARDWARE" Style="{StaticResource SectionLabel}"/>
                                     <Grid Margin="0,4,0,0">
                                         <TextBlock x:Name="BnCpuName" Foreground="{DynamicResource Muted}"/>
                                         <TextBlock x:Name="BnGpuName" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
@@ -48,7 +48,7 @@
                             <!-- Veredito ao vivo -->
                             <Border x:Name="BnLiveCard" Grid.Column="2" Style="{StaticResource CardBorder}">
                                 <StackPanel>
-                                    <TextBlock x:Name="BnLiveLabel" Text="AGORA" Style="{StaticResource Label}"/>
+                                    <TextBlock x:Name="BnLiveLabel" Text="AGORA" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="BnLiveTitle" Text="Aguardando leituras" FontSize="24" FontWeight="SemiBold" auto:AutomationProperties.Name="Veredito ao vivo do gargalo"/>
                                     <TextBlock x:Name="BnLiveGame" Foreground="{DynamicResource Muted}" Margin="0,4,0,10" TextWrapping="Wrap" Text="As leituras aparecem em alguns instantes." auto:AutomationProperties.Name="Jogo ou status ao vivo"/>
                                     <TextBlock x:Name="BnLiveAdvice" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" auto:AutomationProperties.Name="Recomendação ao vivo"/>
@@ -59,7 +59,7 @@
                         <!-- Leituras ao vivo -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,16,18,6" MaxWidth="1400">
                             <StackPanel>
-                                <TextBlock Text="LEITURAS AO VIVO" Style="{StaticResource Label}"/>
+                                <TextBlock Text="LEITURAS AO VIVO" Style="{StaticResource SectionLabel}"/>
                                 <ItemsControl x:Name="BnMeters" ItemTemplate="{StaticResource Meter}" Margin="0,4,0,0" auto:AutomationProperties.Name="Leituras ao vivo de gargalo">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -80,7 +80,7 @@
                             <StackPanel>
                                 <Grid>
                                     <StackPanel>
-                                        <TextBlock Text="ANÁLISE DE SESSÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="ANÁLISE DE SESSÃO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock Text="Clique em iniciar, abra o jogo e jogue normalmente. Ao final você recebe o diagnóstico."
                                                    Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                     </StackPanel>

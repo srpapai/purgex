@@ -65,13 +65,13 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="TESTE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="TESTE" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="BenchModePanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="BenchMode" Content="Multi-core" Tag="mt" auto:AutomationProperties.Name="Modo Multi-core"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="BenchMode" Content="Single-core" Tag="st" auto:AutomationProperties.Name="Modo Single-core"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="BenchMode" Content="Ambos" Tag="both" IsChecked="True" auto:AutomationProperties.Name="Modo Ambos"/>
                                         </WrapPanel>
-                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource Label}" Margin="0,10,0,8"/>
+                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource SectionLabel}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="BenchDurationPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="BenchDur" Content="1 passada" Tag="0" IsChecked="True" auto:AutomationProperties.Name="Duração 1 passada"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="BenchDur" Content="Mínimo 10 min" Tag="10" auto:AutomationProperties.Name="Duração mínimo 10 minutos"/>
@@ -83,7 +83,7 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESULTADO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESULTADO" Style="{StaticResource SectionLabel}"/>
                                         <Grid>
                                             <TextBlock Text="Multi-core" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -104,7 +104,7 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="DURANTE O TESTE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="DURANTE O TESTE" Style="{StaticResource SectionLabel}"/>
                                         <ItemsControl x:Name="BenchLive">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -120,7 +120,7 @@
 
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="BenchHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}"/>
                                         <ItemsControl x:Name="BenchHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de render CPU"/>
                                     </StackPanel>
@@ -138,7 +138,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20">
                             <StackPanel>
-                                <TextBlock Text="VALE &#183; CENA DE JOGO" Style="{StaticResource Label}"/>
+                                <TextBlock Text="VALE &#183; CENA DE JOGO" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}">
                                     Sobrevoo de um vale com terreno gerado por ruído fractal (~500 mil triângulos), 40 mil árvores
                                     por instancing, sombras em tempo real (mapa 4096² com bordas suaves), água com ondas, neblina,
@@ -147,11 +147,11 @@
                                 </TextBlock>
                                 <Grid Margin="0,22,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="FPS AGORA" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="GbFpsNow" Text="—" FontFamily="{StaticResource Mono}" FontSize="44"/>
                                     </StackPanel>
                                     <StackPanel HorizontalAlignment="Right">
-                                        <TextBlock Text="GPU" Style="{StaticResource Label}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="GPU" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
                                         <TextBlock x:Name="GbGpuNow" Text="—" FontFamily="{StaticResource Mono}" FontSize="20" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                 </Grid>
@@ -167,13 +167,13 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESOLUÇÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESOLUÇÃO" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="GbResPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GbRes" Content="1080p" Tag="1920x1080" IsChecked="True" auto:AutomationProperties.Name="Resolução 1080p"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GbRes" Content="1440p" Tag="2560x1440" auto:AutomationProperties.Name="Resolução 1440p"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GbRes" Content="4K" Tag="3840x2160" auto:AutomationProperties.Name="Resolução 4K"/>
                                         </WrapPanel>
-                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource Label}" Margin="0,10,0,8"/>
+                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource SectionLabel}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="GbDurPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GbDur" Content="30 s" Tag="30" auto:AutomationProperties.Name="Duração 30 segundos"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="GbDur" Content="60 s" Tag="60" IsChecked="True" auto:AutomationProperties.Name="Duração 60 segundos"/>
@@ -183,13 +183,13 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESULTADO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESULTADO" Style="{StaticResource SectionLabel}"/>
                                         <ItemsControl x:Name="GbResult" ItemTemplate="{StaticResource KeyValueRow}" auto:AutomationProperties.Name="Resultado do teste de GPU"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="GbHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
                                         <ItemsControl x:Name="GbHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de cena de jogo GPU"/>
                                     </StackPanel>
@@ -209,7 +209,7 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="CIDADE DE OBJETOS &#183; RAY TRACING POR HARDWARE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="CIDADE DE OBJETOS &#183; RAY TRACING POR HARDWARE" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}">
                                             Direct3D 12 com DXR 1.1: usa os núcleos de ray tracing da placa (RTX 20 ou mais nova, Radeon RX 6000
                                             ou mais nova, Intel Arc). 4 mil objetos em materiais fosco, metal e espelho; por pixel, path tracing com
@@ -218,11 +218,11 @@
                                         </TextBlock>
                                         <Grid Margin="0,22,0,0">
                                             <StackPanel>
-                                                <TextBlock Text="FPS AGORA" Style="{StaticResource Label}"/>
+                                                <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}"/>
                                                 <TextBlock x:Name="RtFpsNow" Text="—" FontFamily="{StaticResource Mono}" FontSize="44"/>
                                             </StackPanel>
                                             <StackPanel HorizontalAlignment="Right">
-                                                <TextBlock Text="ETAPA" Style="{StaticResource Label}" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="ETAPA" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
                                                 <TextBlock x:Name="RtPhase" Text="—" FontFamily="{StaticResource Mono}" FontSize="20" HorizontalAlignment="Right"/>
                                             </StackPanel>
                                         </Grid>
@@ -236,7 +236,7 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Padding="24,20">
                                     <StackPanel>
-                                        <TextBlock Text="COMO COMPARAR COM CONFIANÇA" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="COMO COMPARAR COM CONFIANÇA" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12">
                                             O teste aquece a placa sem medir (o clock e a temperatura se estabilizam) e depois roda 3 passadas
                                             iguais. A nota usa a MEDIANA das passadas, e a variação entre elas mostra se o resultado é
@@ -244,7 +244,7 @@
                                             com a mesma resolução e o mesmo preset, com o PC na tomada, sem outros programas pesados abertos
                                             e com o mesmo driver. A cena é sempre a mesma (sementes fixas), em qualquer PC.
                                         </TextBlock>
-                                        <TextBlock Text="REFERÊNCIA MEDIDA" Style="{StaticResource Label}" Margin="0,14,0,4"/>
+                                        <TextBlock Text="REFERÊNCIA MEDIDA" Style="{StaticResource SectionLabel}" Margin="0,14,0,4"/>
                                         <TextBlock TextWrapping="Wrap" FontSize="12">
                                             AMD Radeon RX 9070 &#183; Alta 1440p &#183; modo Padrão: 878 pts (87,8 FPS, 1% low 77), variação 0,5%.
                                         </TextBlock>
@@ -256,13 +256,13 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESOLUÇÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESOLUÇÃO" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="RtResPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtRes" Content="1080p" Tag="1920x1080" auto:AutomationProperties.Name="Resolução 1080p"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtRes" Content="1440p" Tag="2560x1440" IsChecked="True" auto:AutomationProperties.Name="Resolução 1440p"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtRes" Content="4K" Tag="3840x2160" auto:AutomationProperties.Name="Resolução 4K"/>
                                         </WrapPanel>
-                                        <TextBlock Text="PRESET" Style="{StaticResource Label}" Margin="0,10,0,8"/>
+                                        <TextBlock Text="PRESET" Style="{StaticResource SectionLabel}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="RtPresetPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtPreset" Content="Normal" Tag="normal" auto:AutomationProperties.Name="Preset Normal"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtPreset" Content="Alta" Tag="alta" IsChecked="True" auto:AutomationProperties.Name="Preset Alta"/>
@@ -271,7 +271,7 @@
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
                                             Normal: 2 amostras e 2 rebatidas por pixel &#183; Alta: 4 e 3 &#183; Extrema: 8 e 4.
                                         </TextBlock>
-                                        <TextBlock Text="MODO" Style="{StaticResource Label}" Margin="0,10,0,8"/>
+                                        <TextBlock Text="MODO" Style="{StaticResource SectionLabel}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="RtModePanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="RtMode" Content="Padrão" Tag="std" IsChecked="True"
                                                          ToolTip="Aquece 20 s e mede 3 passadas de 30 s (~2 min). Use para comparar."
@@ -285,14 +285,14 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESULTADO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESULTADO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="RtVerdict" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                         <ItemsControl x:Name="RtResult" ItemTemplate="{StaticResource KeyValueRow}" auto:AutomationProperties.Name="Resultado do teste de Ray tracing"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="RtHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
                                         <ItemsControl x:Name="RtHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de Ray tracing"/>
                                     </StackPanel>
@@ -337,7 +337,7 @@
                                             e prepara o desenho; as outras threads calculam física, colisão e IA de 30 mil unidades.
                                             A nota é quantos frames por segundo a CPU aguenta.
                                         </TextBlock>
-                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="SimDurPanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="SimDur" Content="20 s" Tag="20" IsChecked="True" auto:AutomationProperties.Name="Duração 20 segundos"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="SimDur" Content="60 s" Tag="60" auto:AutomationProperties.Name="Duração 60 segundos"/>
@@ -347,13 +347,13 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="RESULTADO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="RESULTADO" Style="{StaticResource SectionLabel}"/>
                                         <ItemsControl x:Name="SimResult" ItemTemplate="{StaticResource KeyValueRow}" auto:AutomationProperties.Name="Resultado da simulação de jogo"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="SimHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
                                         <ItemsControl x:Name="SimHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de simulação"/>
                                     </StackPanel>
@@ -371,7 +371,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20">
                             <StackPanel>
-                                <TextBlock Text="RESULTADOS" Style="{StaticResource Label}"/>
+                                <TextBlock Text="RESULTADOS" Style="{StaticResource SectionLabel}"/>
                                 <ItemsControl x:Name="MemResult" Margin="0,4,0,0" auto:AutomationProperties.Name="Resultados de memória e carregamento">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -409,7 +409,7 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="MemHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
                                         <ItemsControl x:Name="MemHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de memória e carregamento"/>
                                     </StackPanel>
@@ -427,7 +427,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Style="{StaticResource CardBorder}" VerticalAlignment="Top" Padding="24,20">
                             <StackPanel>
-                                <TextBlock Text="RESULTADOS" Style="{StaticResource Label}"/>
+                                <TextBlock Text="RESULTADOS" Style="{StaticResource SectionLabel}"/>
                                 <ItemsControl x:Name="DiskResult" Margin="0,4,0,0" auto:AutomationProperties.Name="Resultados do disco">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -455,9 +455,9 @@
                             <StackPanel>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="UNIDADE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="UNIDADE" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="DiskDrivePanel"/>
-                                        <TextBlock Text="TAMANHO DO TESTE" Style="{StaticResource Label}" Margin="0,10,0,8"/>
+                                        <TextBlock Text="TAMANHO DO TESTE" Style="{StaticResource SectionLabel}" Margin="0,10,0,8"/>
                                         <WrapPanel x:Name="DiskSizePanel">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DiskSize" Content="512 MB" Tag="512" auto:AutomationProperties.Name="Tamanho do teste 512 MB"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DiskSize" Content="1 GB" Tag="1024" IsChecked="True" auto:AutomationProperties.Name="Tamanho do teste 1 GB"/>
@@ -472,7 +472,7 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="SETORES DEFEITUOSOS" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="SETORES DEFEITUOSOS" Style="{StaticResource SectionLabel}"/>
                                         <WrapPanel x:Name="DiskScanPanel" Margin="0,0,0,0">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DiskScan" Content="Rápido (10%)" Tag="quick" IsChecked="True" auto:AutomationProperties.Name="Verificação rápida, 10 por cento"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="DiskScan" Content="Completo" Tag="full" auto:AutomationProperties.Name="Verificação completa"/>
@@ -486,7 +486,7 @@
                                 </Border>
                                 <Border Style="{StaticResource CardBorder}">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock x:Name="DiskHistoryEmpty" Text="Nenhum resultado ainda." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
                                         <ItemsControl x:Name="DiskHistory" ItemTemplate="{StaticResource Meter}" auto:AutomationProperties.Name="Histórico de disco"/>
                                     </StackPanel>
