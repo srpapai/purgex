@@ -174,6 +174,8 @@ public sealed class AppSettings
     public bool CompactTweaks { get; set; }
     /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
     public bool SidebarCollapsed { get; set; }
+    /// <summary>Estado aberto/fechado das categorias do menu lateral (chave = nome do ToggleButton do grupo).</summary>
+    public Dictionary<string, bool> SidebarGroupExpanded { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>
     public bool AdvancedMode { get; set; }
 
@@ -271,6 +273,9 @@ public sealed class AppSettings
         s.AlertHistory ??= new();
         s.GameProfiles ??= new();
         s.CustomGames ??= new();
+        s.SidebarGroupExpanded = s.SidebarGroupExpanded == null
+            ? new(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, bool>(s.SidebarGroupExpanded, StringComparer.OrdinalIgnoreCase);
     }
 
     private static void QuarantineSettings()

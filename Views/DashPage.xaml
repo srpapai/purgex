@@ -8,6 +8,25 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="36,30,36,30">
 
+                        <!-- Estado de erro/timeout do carregamento do dashboard -->
+                        <Border x:Name="DashLoadErrorPanel" Style="{StaticResource CardBorder}" Padding="20,16" Margin="0,0,0,16"
+                                Visibility="Collapsed" BorderBrush="{DynamicResource Accent}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource Icons}" FontSize="18"
+                                               Foreground="{DynamicResource Accent}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Não foi possível carregar o dashboard" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Fg}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="DashLoadErrorText" Text="Ocorreu um erro ao carregar as informações. Tente novamente."
+                                           Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button x:Name="BtnDashRetryLoad" Style="{StaticResource PrimaryButton}" Content="TENTAR NOVAMENTE"
+                                        Padding="18,10" HorizontalAlignment="Left" Click="BtnDashRetryLoad_Click"
+                                        auto:AutomationProperties.Name="Tentar carregar o dashboard novamente"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel x:Name="DashContent">
                         <!-- Cartão do iniciante: resumo simples, uma recomendação e ações explícitas de modo. -->
                         <Border x:Name="BeginnerCard" Style="{StaticResource CardBorder}" Padding="0" Margin="0,0,0,16">
                             <Grid>
@@ -469,6 +488,7 @@
                         </Grid>
 
                             </StackPanel>
+                        </StackPanel>
                         </StackPanel>
                     </StackPanel>
     </ScrollViewer>

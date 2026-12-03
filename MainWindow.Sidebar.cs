@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -28,6 +29,7 @@ public partial class MainWindow
     private string? _currentPage;
     private Border? _railUpdateDot;
     private Border? _railDiagDot;
+    private bool _restoringSidebarGroups;
 
     private static readonly DependencyProperty SidebarWidthProperty =
         DependencyProperty.Register(nameof(SidebarWidth), typeof(double), typeof(MainWindow),
@@ -61,6 +63,7 @@ public partial class MainWindow
     {
         if (NavRailItems.Children.Count > 0) return;
         WireCategoryAnimations();
+        InitSidebarGroupPersistence();
 
         string? lastGroup = null;
         foreach (RadioButton nav in FindVisualChildren<RadioButton>(NavScroll))
@@ -333,6 +336,56 @@ public partial class MainWindow
                 };
             }
         }
+    }
+
+    private IEnumerable<ToggleButton> GetSidebarGroups()
+    {
+        foreach (var tb in FindVisualChildren<ToggleButton>(NavScroll))
+        {
+            if (tb.Name?.StartsWith("Grp", StringComparison.Ordinal) == true
+                && !tb.Name.EndsWith("Items", StringComparison.Ordinal))
+                yield return tb;
+        }
+    }
+
+    private void InitSidebarGroupPersistence()
+    {
+        foreach (var group in GetSidebarGroups())
+        {
+            group.Checked += SidebarGroup_Toggled;
+            group.Unchecked += SidebarGroup_Toggled;
+        }
+        RestoreSidebarGroups();
+    }
+
+    private void RestoreSidebarGroups()
+    {
+        if (_settings.SidebarGroupExpanded.Count == 0) return;
+        _restoringSidebarGroups = true;
+        try
+        {
+            foreach (var group in GetSidebarGroups())
+            {
+                if (_settings.SidebarGroupExpanded.TryGetValue(group.Name, out bool expanded))
+                    group.IsChecked = expanded;
+            }
+        }
+        finally { _restoringSidebarGroups = false; }
+    }
+
+    private void SidebarGroup_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_restoringSidebarGroups) return;
+        SaveSidebarGroups();
+    }
+
+    private void SaveSidebarGroups()
+    {
+        var state = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var group in GetSidebarGroups())
+            state[group.Name] = group.IsChecked == true;
+        _settings.SidebarGroupExpanded = state;
+        _settings.Save();
     }
 
 }

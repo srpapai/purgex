@@ -37,6 +37,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private string _beginnerStatus = "Nenhuma alteração feita ainda.";
     private string _beginnerRecommendation = "coletando informações do PC…";
     private bool _freshInstall;
+    private bool _dashLoadFailed;
+    private bool _dashLoadRetryRequested;
 
     // ---------------- coleta (a cada segundo, mesmo com a página fechada) ----------------
 
@@ -131,6 +133,35 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     }
 
     // ---------------- atualização ----------------
+
+    private void ShowDashLoadError(string message)
+    {
+        _dashLoadFailed = true;
+        _dashLoadRetryRequested = false;
+        if (DashLoadErrorText != null) DashLoadErrorText.Text = message;
+        if (DashLoadErrorPanel != null) DashLoadErrorPanel.Visibility = Visibility.Visible;
+        if (DashContent != null) DashContent.Visibility = Visibility.Collapsed;
+    }
+
+    private void HideDashLoadError()
+    {
+        _dashLoadFailed = false;
+        if (DashLoadErrorPanel != null) DashLoadErrorPanel.Visibility = Visibility.Collapsed;
+        if (DashContent != null) DashContent.Visibility = Visibility.Visible;
+    }
+
+    private void BtnDashRetryLoad_Click(object sender, RoutedEventArgs e)
+    {
+        _dashLoadRetryRequested = true;
+        HideDashLoadError();
+        Update(full: true);
+    }
+
+    private static void CheckDashLoadTimeout(System.Diagnostics.Stopwatch sw)
+    {
+        if (sw.Elapsed > TimeSpan.FromSeconds(10))
+            throw new TimeoutException("Tempo limite ao carregar o dashboard.");
+    }
 
     private void DashOption_Checked(object sender, RoutedEventArgs e) { if (DashChart != null) DrawDashChart(); }
     private void DashChart_SizeChanged(object sender, SizeChangedEventArgs e) => DrawDashChart();
@@ -626,39 +657,59 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     public void Update(bool full = true)
     {
-        UpdateBeginnerBadge(); // agora o Runtime já foi injetado pelo MainWindow
-        if (!_profileRestored && Runtime?.Settings != null)
+        if (_dashLoadFailed && !_dashLoadRetryRequested) return;
+        _dashLoadRetryRequested = false;
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        try
         {
-            _profileRestored = true;
-            var saved = Runtime.Settings.SelectedOptimizationProfile;
-            if (!string.IsNullOrWhiteSpace(saved)) _selectedProfileId = saved;
-            UpdateCustomProfileVisibility();
-            foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>())
-                rb.IsChecked = string.Equals(rb.Tag as string, _selectedProfileId, StringComparison.OrdinalIgnoreCase);
-            UpdateProfileSummary(_selectedProfileId);
-            UpdateObjectiveSubtitles(_selectedProfileId);
+            UpdateBeginnerBadge(); // agora o Runtime já foi injetado pelo MainWindow
+            if (!_profileRestored && Runtime?.Settings != null)
+            {
+                _profileRestored = true;
+                var saved = Runtime.Settings.SelectedOptimizationProfile;
+                if (!string.IsNullOrWhiteSpace(saved)) _selectedProfileId = saved;
+                UpdateCustomProfileVisibility();
+                foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>())
+                    rb.IsChecked = string.Equals(rb.Tag as string, _selectedProfileId, StringComparison.OrdinalIgnoreCase);
+                UpdateProfileSummary(_selectedProfileId);
+                UpdateObjectiveSubtitles(_selectedProfileId);
+                UpdateLastProfileStatus();
+                if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
+                if (ChkAutoSnapshot != null) { _syncingUi = true; ChkAutoSnapshot.IsChecked = Runtime.Settings.AutoSnapshotBeforeProfile; _syncingUi = false; }
+                RefreshQuickActions();
+            }
+            CheckDashLoadTimeout(sw);
+            var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
+            DrawDashChart();
+            UpdateDashComponents(mem);
+            UpdateDashRings(mem);
+            UpdateBeginnerIndicators(mem);
             UpdateLastProfileStatus();
-            if (ChkSuggestGameProfile != null) { _syncingUi = true; ChkSuggestGameProfile.IsChecked = Runtime.Settings.SuggestGameProfile; _syncingUi = false; }
-            if (ChkAutoSnapshot != null) { _syncingUi = true; ChkAutoSnapshot.IsChecked = Runtime.Settings.AutoSnapshotBeforeProfile; _syncingUi = false; }
-            RefreshQuickActions();
+            UpdateDashScores();
+            CheckDashLoadTimeout(sw);
+            // Recalcular a lista também nos ciclos curtos: o "hoje" dos eventos vira "dd/MM" após a meia-noite.
+            ShowEvents();
+            // Event Log, registry e SetupDi só quando a Visão geral está na tela.
+            if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60))
+            {
+                UpdateDashHealth();
+            }
+            CheckDashLoadTimeout(sw);
+            UpdateBeginnerDetailsSummary(); // reaproveita CPU/GPU/saúde já lidas neste ciclo
+            // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
+            UpdateBeginnerRecommendation(mem);
+
+            if (_dashLoadFailed) HideDashLoadError();
         }
-        var mem = Optimizer.MemoryStatus(); // uma leitura por ciclo, reaproveitada pelos três blocos
-        DrawDashChart();
-        UpdateDashComponents(mem);
-        UpdateDashRings(mem);
-        UpdateBeginnerIndicators(mem);
-        UpdateLastProfileStatus();
-        UpdateDashScores();
-        // Recalcular a lista também nos ciclos curtos: o "hoje" dos eventos vira "dd/MM" após a meia-noite.
-        ShowEvents();
-        // Event Log, registry e SetupDi só quando a Visão geral está na tela.
-        if (IsVisible && (full || (DateTime.Now - _healthAt).TotalSeconds > 60))
+        catch (TimeoutException)
         {
-            UpdateDashHealth();
+            ShowDashLoadError("O carregamento do dashboard demorou mais que o esperado. Verifique se o PC está muito ocupado e tente novamente.");
         }
-        UpdateBeginnerDetailsSummary(); // reaproveita CPU/GPU/saúde já lidas neste ciclo
-        // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
-        UpdateBeginnerRecommendation(mem);
+        catch (Exception ex)
+        {
+            ShowDashLoadError("Não foi possível carregar o dashboard agora. (" + ex.Message + ")");
+        }
     }
 
     private static string F(float? v, string fmt, string unit) => v is float x ? x.ToString(fmt) + unit : "—";
