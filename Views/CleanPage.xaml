@@ -17,6 +17,13 @@
                 </WrapPanel>
             </StackPanel>
 
+            <Border Background="{DynamicResource SuccessSoft}" BorderBrush="{DynamicResource Success}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="✓ Área segura: " FontWeight="SemiBold" Foreground="{DynamicResource Success}"/>
+                    <Run Text="limpar arquivos temporários e memória em espera não apaga seus documentos, fotos ou programas instalados."/>
+                </TextBlock>
+            </Border>
+
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
