@@ -53,27 +53,35 @@ public partial class StressPage : System.Windows.Controls.UserControl
     private static string? CheckedTag(Panel panel)
         => panel.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string;
 
+    /// <summary>Dica de validação inválida: destaca em Warn até o próximo início de teste.</summary>
+    private void ValidationError(string message)
+    {
+        StressHint.Text = message;
+        StressHint.SetResourceReference(TextBlock.ForegroundProperty, "Warn");
+    }
+
     private void StartStress()
     {
         StressHint.Text = "";
+        StressHint.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         bool cpu = ChkCpu.IsChecked == true, ram = ChkRam.IsChecked == true, gpu = ChkGpu.IsChecked == true;
-        if (!cpu && !ram && !gpu) { StressHint.Text = "Ative CPU, RAM ou GPU."; return; }
+        if (!cpu && !ram && !gpu) { ValidationError("Ative CPU, RAM ou GPU."); return; }
 
         if (!double.TryParse(TempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _tempLimit)
             || _tempLimit < 40 || _tempLimit > 110)
         {
-            StressHint.Text = "Limite da CPU deve estar entre 40 e 110 °C.";
+            ValidationError("Limite da CPU deve estar entre 40 e 110 °C.");
             return;
         }
         if (gpu && (!double.TryParse(GpuTempLimit.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out _gpuTempLimit)
                     || _gpuTempLimit < 40 || _gpuTempLimit > 100))
         {
-            StressHint.Text = "Limite da GPU deve estar entre 40 e 100 °C.";
+            ValidationError("Limite da GPU deve estar entre 40 e 100 °C.");
             return;
         }
         if (!double.TryParse(TxtDuration.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double minutes) || minutes < 0)
         {
-            StressHint.Text = "Duração inválida.";
+            ValidationError("Duração inválida.");
             return;
         }
         if ((cpu || ram) && Runtime.Monitor.CpuTemperature == null)
@@ -182,13 +190,15 @@ public partial class StressPage : System.Windows.Controls.UserControl
                 : StressPageStatus.Text;
     }
 
-    /// <summary>Alerta = cartão com fundo WarnSoft e texto Warn (atenção).</summary>
+    /// <summary>Alerta = cartão com fundo WarnSoft e texto Warn (atenção); banner superior acompanha o KPI.</summary>
     private void SetStatus(string text, bool alert)
     {
         StStatus.Text = text;
         StatusCard.SetResourceReference(Border.BackgroundProperty, alert ? "WarnSoft" : "Card");
         StStatus.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Fg");
         StStatusLabel.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Muted");
+        StressPageStatusIcon.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Info");
+        StressPageStatus.SetResourceReference(TextBlock.ForegroundProperty, alert ? "Warn" : "Muted");
     }
 
     /// <summary>Leitura leve da lateral: continua atualizando mesmo com a aba de Stress fechada.</summary>
@@ -305,7 +315,7 @@ public partial class StressPage : System.Windows.Controls.UserControl
             Stroke = b, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 3 }
         });
         LimitLine(_tempLimit, Muted);
-        if (ChkGpu.IsChecked == true) LimitLine(_gpuTempLimit, (Brush)FindResource("Faint"));
+        if (ChkGpu.IsChecked == true) LimitLine(_gpuTempLimit, Muted);
 
         double step = plotW / (HistoryLength - 1);
         void Series(List<double> data, Brush stroke, bool fill)

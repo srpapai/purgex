@@ -19,7 +19,7 @@
 <TextBlock Text="Monitore sensores de temperatura e desempenho." Style="{StaticResource Hint}"/>
                 <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                     <DockPanel>
-                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="SensorStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                         <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                     </DockPanel>
                 </Border>

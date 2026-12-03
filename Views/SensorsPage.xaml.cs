@@ -49,7 +49,21 @@ public partial class SensorsPage : UserControl
     public string Status
     {
         get => SensorStatusText?.Text ?? "";
-        set { if (SensorStatusText != null) SensorStatusText.Text = value; }
+        set
+        {
+            if (SensorStatusText == null) return;
+            SensorStatusText.Text = value;
+            bool isError = IsErrorStatus(value);
+            SensorStatusText.SetResourceReference(TextBlock.ForegroundProperty, isError ? "Warn" : "Muted");
+            SensorStatusIcon?.SetResourceReference(TextBlock.ForegroundProperty, isError ? "Warn" : "Info");
+        }
+    }
+
+    /// <summary>Infere o tom do status: mensagens de falha viram aviso, as demais voltam ao tom normal.</summary>
+    private static bool IsErrorStatus(string text)
+    {
+        string[] markers = { "indisponível", "indisponíveis", "não foi possível", "falhou", "erro" };
+        return markers.Any(m => text.Contains(m, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Liga a grade ao monitor depois da injeção de dependência.</summary>
@@ -190,36 +204,44 @@ public partial class SensorsPage : UserControl
     {
         var border = new Border
         {
-            Background = (Brush)FindResource("Card"),
-            BorderBrush = (Brush)FindResource("Line"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(10),
             Padding = new Thickness(10, 7, 10, 7),
             Margin = new Thickness(0, 0, 8, 8)
         };
+        border.SetResourceReference(Border.BackgroundProperty, "Card");
+        border.SetResourceReference(Border.BorderBrushProperty, "Line");
+
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock
+        var titleText = new TextBlock
         {
             Text = label,
             FontSize = 10,
-            FontWeight = FontWeights.Bold,
-            Foreground = (Brush)FindResource("Faint")
-        });
-        stack.Children.Add(new TextBlock
+            FontWeight = FontWeights.Bold
+        };
+        titleText.SetResourceReference(TextBlock.ForegroundProperty, "Faint");
+        stack.Children.Add(titleText);
+
+        var valueText = new TextBlock
         {
             Text = value,
             FontSize = 13,
-            Foreground = (Brush)FindResource("Fg"),
             Margin = new Thickness(0, 2, 0, 0)
-        });
+        };
+        valueText.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+        stack.Children.Add(valueText);
+
         if (!string.IsNullOrWhiteSpace(note))
-            stack.Children.Add(new TextBlock
+        {
+            var noteText = new TextBlock
             {
                 Text = note,
-                FontSize = 10,
-                Foreground = (Brush)FindResource("Muted"),
+                FontSize = 11,
                 Margin = new Thickness(0, 2, 0, 0)
-            });
+            };
+            noteText.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            stack.Children.Add(noteText);
+        }
         border.Child = stack;
         SensorSources.Children.Add(border);
     }
