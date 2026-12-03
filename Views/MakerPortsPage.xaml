@@ -16,6 +16,12 @@
                 </DockPanel>
             </Border>
             </StackPanel>
+            <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="⚠ Área avançada — use com cuidado: " FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
+                    <Run Text="indicada para liberar portas COM de placas USB/seriais. Se você não usa isso, não precisa alterar nada."/>
+                </TextBlock>
+            </Border>
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">

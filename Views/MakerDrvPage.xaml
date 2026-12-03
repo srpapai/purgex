@@ -17,6 +17,12 @@
                 <Button x:Name="BtnMakerScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnMakerScan_Click" auto:AutomationProperties.Name="Verificar dispositivos e drivers seriais"/>
             </Grid>
+            <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="⚠ Área avançada — use com cuidado: " FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
+                    <Run Text="indicada para placas USB seriais (como Arduino/ESP). Se você não usa essas placas, não precisa mexer aqui."/>
+                </TextBlock>
+            </Border>
             <Border Style="{StaticResource StatusCard}" Margin="0,0,0,16">
                 <DockPanel>
                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
