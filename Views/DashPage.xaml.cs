@@ -362,8 +362,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             delta = $" | RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB{stable}";
         }
         LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
-        if (BeforeAfterCard != null) BeforeAfterCard.Visibility = string.IsNullOrEmpty(beforeAfter) ? Visibility.Collapsed : Visibility.Visible;
-        if (BeforeAfterText != null) BeforeAfterText.Text = beforeAfter;
+        DashBeforeAfterCard?.SetResult(beforeAfter);
         SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes){delta}";
     }
 
