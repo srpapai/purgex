@@ -9,9 +9,8 @@
                             <StackPanel Margin="0,0,250,0">
                                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                                 <TextBlock Text="Atualizações" Style="{StaticResource H1}"/>
-                                <TextBlock Text="Veja se há uma nova versão e baixe quando quiser."
+                                <TextBlock Text="Veja se há uma nova versão, baixe e instale atualizações com segurança quando quiser."
                                            Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Verifique, baixe e instale atualizações com segurança." Style="{StaticResource Hint}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource OutlineButton}" Content="VERIFICAR AGORA"

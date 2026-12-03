@@ -10,10 +10,9 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Driver" Style="{StaticResource H1}"/>
                     <TextBlock Text="Verifique e atualize drivers da placa de vídeo, placa-mãe e dispositivos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Verifique, baixe e instale drivers do seu PC." Style="{StaticResource Hint}"/>
                 </StackPanel>
-                <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click" auto:AutomationProperties.Name="Verificar drivers e dispositivos"/>
+                <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" auto:AutomationProperties.Name="Verificar todos os drivers" Padding="20,9"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
@@ -27,9 +26,9 @@
                 </DockPanel>
             </Border>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                <Button x:Name="BtnDrvFixDevices" Style="{StaticResource OutlineButton}" Content="CORRIGIR DISPOSITIVOS" Padding="18,8"
+                <Button x:Name="BtnDrvFixDevices" Style="{StaticResource OutlineButton}" Content="CORRIGIR DISPOSITIVOS" auto:AutomationProperties.Name="Corrigir dispositivos com problema" Padding="18,8"
                         ToolTip="Abre a aba Corrigir erros com filtro em dispositivos."
-                        Click="BtnDrvFixDevices_Click" auto:AutomationProperties.Name="Abrir correção de dispositivos"/>
+                        Click="BtnDrvFixDevices_Click"/>
                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0">
                     Abre a aba Corrigir erros. Nada será executado automaticamente.
                 </TextBlock>
@@ -68,8 +67,8 @@
                 <StackPanel>
                     <TextBlock Text="PLACA-MÃE / FABRICANTE" Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="DrvBoard" Margin="0,10,0,0" TextWrapping="Wrap" Text="Clique em VERIFICAR TUDO para ver as informações da placa-mãe."/>
-                    <Button x:Name="BtnDrvBoardPage" Style="{StaticResource OutlineButton}" Content="ABRIR SUPORTE DO FABRICANTE" Padding="18,8" Margin="0,14,0,8"
-                            HorizontalAlignment="Left" Click="BtnDrvBoardPage_Click" IsEnabled="False" auto:AutomationProperties.Name="Abrir suporte do fabricante da placa-mãe"/>
+                    <Button x:Name="BtnDrvBoardPage" Style="{StaticResource OutlineButton}" Content="ABRIR SUPORTE DO FABRICANTE" auto:AutomationProperties.Name="Abrir suporte do fabricante da placa-mãe" Padding="18,8" Margin="0,14,0,8"
+                            HorizontalAlignment="Left" Click="BtnDrvBoardPage_Click" IsEnabled="False"/>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
                         Abrimos o suporte oficial do fabricante para você procurar chipset, áudio, rede e BIOS. Se necessário, pesquise pelo modelo mostrado acima.
                     </TextBlock>
@@ -92,8 +91,8 @@
                     <TextBlock Text="BACKUP DOS DRIVERS" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"
                                Text="Exporta todos os drivers de terceiros para Documentos\PurgeX-Drivers. Útil antes de formatar ou de trocar um driver."/>
-                    <Button x:Name="BtnDrvBackup" Style="{StaticResource OutlineButton}" Content="FAZER BACKUP" Padding="18,8" Margin="0,14,0,0"
-                            HorizontalAlignment="Left" Click="BtnDrvBackup_Click" auto:AutomationProperties.Name="Fazer backup dos drivers"/>
+                    <Button x:Name="BtnDrvBackup" Style="{StaticResource OutlineButton}" Content="FAZER BACKUP" auto:AutomationProperties.Name="Fazer backup de drivers" Padding="18,8" Margin="0,14,0,0"
+                            HorizontalAlignment="Left" Click="BtnDrvBackup_Click"/>
                 </StackPanel>
             </Border>
 

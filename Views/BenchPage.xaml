@@ -13,7 +13,6 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                         <TextBlock Text="Testes de desempenho" Style="{StaticResource H1}"/>
                         <TextBlock x:Name="BenchSub" Text="Compare o desempenho do seu PC com testes de CPU, GPU, memória e disco" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Teste o desempenho do seu PC em CPU, GPU, RAM e disco." Style="{StaticResource Hint}"/>
                     </StackPanel>
 
                     <!-- Seletor de teste -->

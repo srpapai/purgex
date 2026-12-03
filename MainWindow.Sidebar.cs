@@ -26,6 +26,24 @@ public partial class MainWindow
     private bool _syncingRail;
     private bool _sidebarHoverExpanded;
     private string? _currentPage;
+    private Border? _railUpdateDot;
+    private Border? _railDiagDot;
+
+    private static readonly DependencyProperty SidebarWidthProperty =
+        DependencyProperty.Register(nameof(SidebarWidth), typeof(double), typeof(MainWindow),
+            new PropertyMetadata(ExpandedSidebarWidth, OnSidebarWidthChanged));
+
+    private double SidebarWidth
+    {
+        get => (double)GetValue(SidebarWidthProperty);
+        set => SetValue(SidebarWidthProperty, value);
+    }
+
+    private static void OnSidebarWidthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is MainWindow mw && e.NewValue is double w)
+            mw.SideCol.Width = new GridLength(w);
+    }
 
     private static IEnumerable<T> FindVisualChildren<T>(DependencyObject root) where T : DependencyObject
     {
@@ -71,25 +89,54 @@ public partial class MainWindow
                 });
             lastGroup = group;
 
+            Border? dot = null;
+            if (page is "PageUpdate" or "PageDiag")
+            {
+                dot = new Border
+                {
+                    Width = 7,
+                    Height = 7,
+                    CornerRadius = new CornerRadius(4),
+                    Background = (Brush)FindResource(page == "PageDiag" ? "Warn" : "SidebarFg"),
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, 8, 14, 0),
+                    IsHitTestVisible = false,
+                    Visibility = Visibility.Collapsed
+                };
+                if (page == "PageUpdate") _railUpdateDot = dot;
+                else _railDiagDot = dot;
+            }
+
+            var content = new Grid { Width = 56, Height = 38 };
+            content.Children.Add(new TextBlock
+            {
+                Text = icon,
+                FontFamily = (FontFamily)FindResource("Icons"),
+                FontSize = 16,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            if (dot != null) content.Children.Add(dot);
+
             var railItem = new RadioButton
             {
                 Style = (Style)FindResource("NavRailItem"),
                 Tag = page,
-                Content = new TextBlock
-                {
-                    Text = icon,
-                    FontFamily = (FontFamily)FindResource("Icons"),
-                    FontSize = 16,
-                    TextAlignment = TextAlignment.Center
-                }
+                Content = content
             };
             AutomationProperties.SetAutomationId(railItem, "Rail" + page);
             AutomationProperties.SetName(railItem, label);
+            AutomationProperties.SetHelpText(railItem, "");
             railItem.ToolTip = label;
             railItem.Checked += RailNav_Checked;
             NavRailItems.Children.Add(railItem);
             _railByPage[page] = railItem;
         }
+
+        // Sincroniza indicadores que podem já estar visíveis antes da criação do rail.
+        SetRailUpdateIndicator(UpdateNavDot?.Visibility == Visibility.Visible);
+        SetRailDiagIndicator(DiagNavDot?.Visibility == Visibility.Visible);
     }
 
     private void BtnSidebarToggle_Click(object sender, RoutedEventArgs e)
@@ -132,13 +179,17 @@ public partial class MainWindow
         _sidebarHoverExpanded = false;
     }
 
-    private void ApplySidebarCollapsed(bool collapsed, bool save = true)
+    private void ApplySidebarCollapsed(bool collapsed, bool save = true, bool animate = true)
     {
         BuildNavRail();
-        SideCol.Width = new GridLength(collapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth);
-        NavScroll.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-        NavRail.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
-        SidebarFooter.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        double target = collapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth;
+        double current = SideCol.ActualWidth > 0 ? SideCol.ActualWidth : (SidebarWidth > 0 ? SidebarWidth : target);
+
+        BeginAnimation(SidebarWidthProperty, null);
+        NavScroll.BeginAnimation(UIElement.OpacityProperty, null);
+        NavRail.BeginAnimation(UIElement.OpacityProperty, null);
+        SidebarFooter.BeginAnimation(UIElement.OpacityProperty, null);
+
         if (SidebarLogoImg != null) SidebarLogoImg.Height = collapsed ? 32 : 40;
         if (SidebarLogoArea != null) SidebarLogoArea.Padding = collapsed ? new Thickness(8, 12, 8, 6) : new Thickness(16, 14, 16, 8);
         BtnSidebarToggle.Content = "\uE700";
@@ -150,6 +201,66 @@ public partial class MainWindow
             _settings.Save();
         }
         if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
+
+        var duration = TimeSpan.FromMilliseconds(220);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        void SetNavState(bool showRail)
+        {
+            NavScroll.Visibility = showRail ? Visibility.Collapsed : Visibility.Visible;
+            NavRail.Visibility = showRail ? Visibility.Visible : Visibility.Collapsed;
+            NavScroll.Opacity = 1;
+            NavRail.Opacity = 1;
+            NavScroll.IsHitTestVisible = !showRail;
+            NavRail.IsHitTestVisible = showRail;
+            SidebarFooter.Visibility = showRail ? Visibility.Collapsed : Visibility.Visible;
+            SidebarFooter.Opacity = 1;
+        }
+
+        if (!animate || Math.Abs(current - target) < 0.5)
+        {
+            SidebarWidth = target;
+            SetNavState(collapsed);
+            return;
+        }
+
+        if (collapsed)
+        {
+            // Recolher: mostra rail, some com conteúdo expandido.
+            NavRail.Visibility = Visibility.Visible;
+            NavRail.Opacity = 0;
+            NavRail.IsHitTestVisible = false;
+            NavScroll.IsHitTestVisible = false;
+            SidebarFooter.IsHitTestVisible = false;
+            NavScroll.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0, duration) { EasingFunction = ease });
+            NavRail.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+            SidebarFooter.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
+        }
+        else
+        {
+            // Expandir: mostra conteúdo expandido, some com rail.
+            NavScroll.Visibility = Visibility.Visible;
+            NavScroll.Opacity = 0;
+            NavScroll.IsHitTestVisible = false;
+            NavRail.IsHitTestVisible = false;
+            SidebarFooter.Visibility = Visibility.Visible;
+            SidebarFooter.Opacity = 0;
+            SidebarFooter.IsHitTestVisible = false;
+            NavScroll.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+            NavRail.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease });
+            SidebarFooter.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease, BeginTime = TimeSpan.FromMilliseconds(60) });
+        }
+
+        var anim = new DoubleAnimation(current, target, duration) { EasingFunction = ease };
+        anim.Completed += (_, _) =>
+        {
+                SidebarWidth = target;
+            NavScroll.BeginAnimation(UIElement.OpacityProperty, null);
+            NavRail.BeginAnimation(UIElement.OpacityProperty, null);
+            SidebarFooter.BeginAnimation(UIElement.OpacityProperty, null);
+            SetNavState(collapsed);
+        };
+        BeginAnimation(SidebarWidthProperty, anim);
     }
 
     private void SyncRailSelection(string page)
@@ -179,6 +290,27 @@ public partial class MainWindow
         LoadPageData(page);
         CancelSidebarHover();
         ApplySidebarCollapsed(true);
+    }
+
+    internal void SetRailUpdateIndicator(bool visible)
+    {
+        if (_railUpdateDot != null) _railUpdateDot.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        UpdateRailIndicatorA11y("PageUpdate", "Atualizações", visible, "Nova versão disponível");
+    }
+
+    internal void SetRailDiagIndicator(bool visible)
+    {
+        if (_railDiagDot != null) _railDiagDot.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        UpdateRailIndicatorA11y("PageDiag", "Diagnóstico", visible, "Diagnóstico com avisos");
+    }
+
+    private void UpdateRailIndicatorA11y(string page, string label, bool visible, string alert)
+    {
+        if (!_railByPage.TryGetValue(page, out RadioButton? rail)) return;
+        var name = visible ? $"{label} — {alert}" : label;
+        AutomationProperties.SetName(rail, name);
+        AutomationProperties.SetHelpText(rail, visible ? alert : "");
+        rail.ToolTip = name;
     }
 
     private void WireCategoryAnimations()

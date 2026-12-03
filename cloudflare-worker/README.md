@@ -188,11 +188,12 @@ Corpos aceitos:
 { "action": "planos" }
 { "action": "criar", "requestId": "<uuid>", "plan": "30", "name": "...", "taxId": "...", "email": "...", "machineId": "PX-..." }
 { "action": "status", "reference": "<uuid do pedido>" }
+{ "action": "revelar", "reference": "<uuid do pedido>", "accessToken": "<token do pedido>" }
 ```
 
-A resposta de `criar` traz o QR Code (`qrText` e `qrPngUrl`) e o `reference` do pedido; a chave **nunca** volta para a
-página — ela é enviada por e-mail pelo webhook do PagBank. Limite: 12 chamadas por minuto por IP, em bucket separado
-do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seção 13.
+A resposta de `criar` traz o QR Code (`qrText` e `qrPngUrl`), o `reference` do pedido e um `accessToken` de acesso (guardar no cliente; o servidor guarda apenas hash SHA-256 em `store_orders.access_token_hash`). A chave também é enviada por e-mail pelo webhook do PagBank. Após confirmação (ISSUED/EMAIL_SENT/EMAIL_FAILED), a página pode chamar `revelar` com `reference + accessToken` para exibir a chave na tela; o `status` **nunca** retorna a chave. Limite: 12 chamadas por minuto por IP, em bucket separado do `/v1/validate`. Detalhes completos em `docs\ARQUITETURA-LICENCIAS.md`, seção 13.
+
+Novo segredo de servidor (Supabase Edge Functions): `ORDER_TOKEN_ENC_KEY` — usado para derivar a chave AES-GCM que criptografa `license_code_enc` em `store_orders` (revelação segura na tela). Configure nas funções `loja-api` e `webhook-pagbank`; nunca exponha no Worker, no navegador ou em logs.
 
 O desafio anti-bot do Turnstile também é **opt-in**: coloque a chave pública do site em `painel/loja/config.js`
 (`window.PURGEX_TURNSTILE_SITE_KEY`) e o segredo no Worker com `npx wrangler secret put TURNSTILE_SECRET`. Com os dois

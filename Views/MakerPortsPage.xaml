@@ -9,7 +9,6 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Portas COM" Style="{StaticResource H1}"/>
                 <TextBlock Text="Veja portas seriais conectadas e libere números COM presos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Gerencie portas e conexões do seu PC." Style="{StaticResource Hint}"/>
                 <Border Style="{StaticResource StatusCard}" Margin="0,6,0,0">
                 <DockPanel>
                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
@@ -21,8 +20,8 @@
                 <StackPanel>
                     <Grid Margin="0,0,0,6">
                         <TextBlock Text="DISPOSITIVOS E NÚMEROS COM" Style="{StaticResource SectionLabel}"/>
-                        <Button x:Name="BtnUsbScan" Style="{StaticResource OutlineButton}" Content="PROCURAR" Padding="10,4" FontSize="11"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnUsbScan_Click" auto:AutomationProperties.Name="Procurar dispositivos e portas COM"/>
+                        <Button x:Name="BtnUsbScan" Style="{StaticResource OutlineButton}" Content="PROCURAR" auto:AutomationProperties.Name="Procurar portas seriais" Padding="10,4" FontSize="11"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnUsbScan_Click"/>
                     </Grid>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12">
                         Quando uma placa é ligada em portas USB diferentes, o Windows pode guardar registros antigos e prender números COM. Remover registros de dispositivos desconectados é seguro: ao plugar de novo, o Windows reinstala.
@@ -71,12 +70,12 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <WrapPanel Margin="0,12,0,0">
-                        <Button x:Name="BtnUsbRemove" Style="{StaticResource PrimaryButton}" Content="REMOVER SELECIONADOS"
-                                Padding="18,9" Margin="0,0,10,8" Click="BtnUsbRemove_Click" auto:AutomationProperties.Name="Remover registros selecionados"/>
-                        <Button x:Name="BtnComDb" Style="{StaticResource OutlineButton}" Content="LIBERAR NÚMEROS COM PRESOS"
-                                Padding="18,9" Margin="0,0,10,8" Click="BtnComDb_Click" auto:AutomationProperties.Name="Liberar números COM presos"/>
-                        <Button x:Name="BtnComDbRestore" Style="{StaticResource OutlineButton}" Content="DESFAZER LIBERAÇÃO"
-                                Padding="18,9" Margin="0,0,10,8" Click="BtnComDbRestore_Click" auto:AutomationProperties.Name="Desfazer liberação de números COM"/>
+                        <Button x:Name="BtnUsbRemove" Style="{StaticResource PrimaryButton}" Content="REMOVER SELECIONADOS" auto:AutomationProperties.Name="Remover dispositivos selecionados"
+                                Padding="18,9" Margin="0,0,10,8" Click="BtnUsbRemove_Click"/>
+                        <Button x:Name="BtnComDb" Style="{StaticResource OutlineButton}" Content="LIBERAR NÚMEROS COM PRESOS" auto:AutomationProperties.Name="Liberar números COM presos"
+                                Padding="18,9" Margin="0,0,10,8" Click="BtnComDb_Click"/>
+                        <Button x:Name="BtnComDbRestore" Style="{StaticResource OutlineButton}" Content="DESFAZER LIBERAÇÃO" auto:AutomationProperties.Name="Desfazer liberação de números COM"
+                                Padding="18,9" Margin="0,0,10,8" Click="BtnComDbRestore_Click"/>
                         <CheckBox x:Name="UsbShowAll" Content="Mostrar todos os ausentes (não só portas COM e placas)"
                                   VerticalAlignment="Center" Margin="6,0,0,8" Checked="UsbShowAll_Changed" Unchecked="UsbShowAll_Changed" auto:AutomationProperties.Name="Mostrar todos os dispositivos ausentes"/>
                     </WrapPanel>

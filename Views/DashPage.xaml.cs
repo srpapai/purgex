@@ -23,7 +23,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         public string When => At.Date == DateTime.Today ? $"hoje {At:HH:mm}" : $"{At:dd/MM HH:mm}";
     }
     public sealed record DashRingItem(Brush Swatch, string Label, string Value);
-    public sealed record DashCheck(string Title, string Detail, bool Ok);
+    public sealed record DashCheck(string Title, string Detail, bool Ok, bool Available = true);
 
     private readonly record struct DashSample(float? CpuT, float? GpuT, float? CpuL, float? GpuL, float? CpuW, float? GpuW);
 
@@ -764,6 +764,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             : cNow == null && metric != "load" ? "sem leitura da CPU neste período" : "coletando…";
         DashChartStats.Text = CoreLogic.RangeStatsText(
             data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
+        string chartSummary = $"Gráfico de {name.ToLower()} da CPU e GPU. CPU {DashChartValue.Text}, GPU {DashChartValue2.Text}. {DashChartDelta.Text}. {DashChartStats.Text}";
+        System.Windows.Automation.AutomationProperties.SetName(DashChart, chartSummary);
+        System.Windows.Automation.AutomationProperties.SetHelpText(DashChart, "Gráfico visual; resumo textual disponível neste nome e nos textos ao lado.");
 
         var all = data.SelectMany(s => new[] { cpu(s), gpu(s) }).Where(v => v != null).Select(v => (double)v!.Value).ToList();
         double yMin = metric == "temp" ? 20 : 0;
@@ -906,6 +909,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
         DashRingLegend.ItemsSource = rings.Select(r => new DashRingItem(r.Brush, r.Label,
             r.Label == "RAM" ? (total > 0 ? $"{ram:P0}" : "—") : $"{r.Frac:P0}")).ToList();
+        string ringsSummary = total > 0
+            ? string.Join(", ", rings.Select(r => r.Label == "RAM" ? $"RAM {ram:P0}" : $"{r.Label} {r.Frac:P0}"))
+            : "sem leitura de memória";
+        System.Windows.Automation.AutomationProperties.SetName(DashRings, $"Anéis de uso: {ringsSummary}");
+        System.Windows.Automation.AutomationProperties.SetHelpText(DashRings, "Representação visual dos anéis; percentuais disponíveis neste resumo e na legenda ao lado.");
     }
 
     private static Geometry RingArc(double frac, double cx, double cy, double r)
@@ -947,9 +955,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         try { gm?.Refresh(); dvr?.Refresh(); } catch { tweaksRead = false; }
         if (gm != null && dvr != null && !tweaksRead)
         {
-            // Falha de leitura não é um problema do PC: mostrar o item como indisponível, sem gerar alerta.
-            list.Add(new DashCheck("Modo de Jogo ligado", "Não foi possível consultar.", true));
-            list.Add(new DashCheck("Gravação em segundo plano desligada", "Não foi possível consultar.", true));
+            // Falha de leitura não é um problema do PC: mostrar como indisponível, sem inflar contagem OK.
+            list.Add(new DashCheck("Modo de Jogo ligado", "Não foi possível consultar.", false, false));
+            list.Add(new DashCheck("Gravação em segundo plano desligada", "Não foi possível consultar.", false, false));
         }
         else
         {
@@ -967,22 +975,25 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         catch
         {
-            list.Add(new DashCheck("Portas COM livres", "Não foi possível consultar.", true));
+            list.Add(new DashCheck("Portas COM livres", "Não foi possível consultar.", false, false));
         }
 
         _health = list;
         DashHealth.ItemsSource = _health;
-        int ok = list.Count(h => h.Ok);
+        int ok = list.Count(h => h.Ok && h.Available);
+        int available = list.Count(h => h.Available);
+        int unknown = list.Count(h => !h.Available);
         int total = list.Count;
         string verifiedSuffix = _healthAt != DateTime.MinValue
             ? " · verificado às " + _healthAt.ToLocalTime().ToString("HH:mm")
             : "";
+        string unknownSuffix = unknown > 0 ? $" · {unknown} indisponível(is)" : "";
         if (DashHealthSummary != null)
-            DashHealthSummary.Text = (total == 0 ? "Sem verificações disponíveis." : $"{ok} de {total} verificações OK" + (ok == total ? " — PC em bom estado." : " — veja os itens pendentes.")) + verifiedSuffix;
+            DashHealthSummary.Text = (available == 0 ? "Sem verificações disponíveis." : $"{ok} de {available} verificações OK" + (ok == available ? " — PC em bom estado." : " — veja os itens pendentes.") + unknownSuffix) + verifiedSuffix;
         if (BeginnerHealthSummary != null) BeginnerHealthSummary.Text = DashHealthSummary?.Text ?? "Verificando...";
-        Brush healthBrush = (Brush)FindResource(total > 0 && ok == total ? "Success" : "Muted");
+        Brush healthBrush = (Brush)FindResource(available > 0 && ok == available ? "Success" : "Muted");
         if (DashHealthSummary != null) DashHealthSummary.Foreground = healthBrush;
         if (BeginnerHealthSummary != null) BeginnerHealthSummary.Foreground = healthBrush;
-        SupportReportContext.HealthSummary = total == 0 ? "" : $"{ok}/{total} OK";
+        SupportReportContext.HealthSummary = available == 0 ? (unknown > 0 ? $"{unknown} indisponível(is)" : "") : $"{ok}/{available} OK" + (unknown > 0 ? $", {unknown} indisponível(is)" : "");
     }
 }

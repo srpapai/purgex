@@ -9,7 +9,6 @@
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                             <TextBlock Text="Overclock" Style="{StaticResource H1}"/>
                             <TextBlock Text="Analise seu PC, ajuste a GPU NVIDIA com cuidado e verifique a estabilidade antes de usar no dia a dia" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Overclock e otimização avançada do seu PC." Style="{StaticResource Hint}"/>
                         </StackPanel>
 
                         <!-- Analisador: sugestões concretas, sem aplicar nada -->

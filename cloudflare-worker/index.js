@@ -389,7 +389,7 @@ export default {
       if (!shape || typeof shape !== 'object' || Array.isArray(shape) || typeof shape.action !== 'string') {
         return badRequest();
       }
-      if (!['planos', 'criar', 'status'].includes(shape.action)) return badRequest();
+      if (!['planos', 'criar', 'status', 'revelar', 'reveal'].includes(shape.action)) return badRequest();
 
       if (shape.action === 'criar') {
         const emailOk =

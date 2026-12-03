@@ -173,3 +173,65 @@ export async function sendLicenseEmail(
   });
   if (!response.ok) throw new HttpError(502, 'email_failed');
 }
+
+export function base64ToBytes(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/** Token de acesso do pedido: 32 bytes aleatórios, base64url sem padding. */
+export function randomAccessToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+let cachedOrderTokenKey: Promise<CryptoKey> | null = null;
+let cachedOrderTokenKeySrc = '';
+
+/** Chave AES-GCM derivada de ORDER_TOKEN_ENC_KEY (SHA-256 do segredo). */
+function getOrderTokenKey(): Promise<CryptoKey> {
+  const src = Deno.env.get('ORDER_TOKEN_ENC_KEY') ?? '';
+  if (!src) throw new HttpError(500, 'server_misconfigured');
+  if (!cachedOrderTokenKey || cachedOrderTokenKeySrc !== src) {
+    cachedOrderTokenKeySrc = src;
+    cachedOrderTokenKey = crypto.subtle.digest('SHA-256', new TextEncoder().encode(src))
+      .then((digest) => crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']))
+      .catch(() => {
+        cachedOrderTokenKey = null;
+        cachedOrderTokenKeySrc = '';
+        throw new HttpError(500, 'server_misconfigured');
+      });
+  }
+  return cachedOrderTokenKey;
+}
+
+/** Criptografa texto sensível para armazenamento no pedido. Formato: v1.<iv_b64url>.<ct_b64url> */
+export async function encryptOrderToken(plain: string): Promise<string> {
+  const key = await getOrderTokenKey();
+  const iv = new Uint8Array(12);
+  crypto.getRandomValues(iv);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain)));
+  const b64u = (b: Uint8Array) => bytesToBase64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  return `v1.${b64u(iv)}.${b64u(ct)}`;
+}
+
+function b64uToBytes(s: string): Uint8Array {
+  const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+  return base64ToBytes(b64 + pad);
+}
+
+/** Descriptografa token do pedido. Nunca logar entrada/saída. */
+export async function decryptOrderToken(enc: string): Promise<string> {
+  if (typeof enc !== 'string' || !enc.startsWith('v1.')) throw new HttpError(500, 'server_misconfigured');
+  const parts = enc.split('.');
+  if (parts.length !== 3) throw new HttpError(500, 'server_misconfigured');
+  const iv = b64uToBytes(parts[1]);
+  const ct = b64uToBytes(parts[2]);
+  const key = await getOrderTokenKey();
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return new TextDecoder().decode(plain);
+}

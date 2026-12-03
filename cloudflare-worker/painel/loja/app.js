@@ -15,11 +15,15 @@ const qrImg = document.getElementById('qrImg');
 const pixText = document.getElementById('pixText');
 const pixStatus = document.getElementById('pixStatus');
 const copyTrackBtn = document.getElementById('copyTrackBtn');
+const tokenReveal = document.getElementById('tokenReveal');
+const licenseCodeText = document.getElementById('licenseCodeText');
+const copyLicenseBtn = document.getElementById('copyLicenseBtn');
 
 let requestId = null;
 let requestMachineId = null;
 let reference = null;
 let pollTimer = null;
+let tokenShown = false;
 
 // Link de acompanhamento: /loja/?ref=<uuid> reabre o status sem depender da sessão.
 const trackingRef = (() => {
@@ -37,6 +41,36 @@ function syncTrackingUrl() {
   if (!reference) return;
   window.history.replaceState(null, '', trackingUrl());
   copyTrackBtn.hidden = false;
+}
+
+function accessTokenKey(ref) {
+  return `purgex-access-token-${ref}`;
+}
+
+function saveAccessToken(ref, token) {
+  if (!ref || !token) return;
+  try { sessionStorage.setItem(accessTokenKey(ref), token); } catch {}
+}
+
+function loadAccessToken(ref) {
+  if (!ref) return '';
+  try { return sessionStorage.getItem(accessTokenKey(ref)) || ''; } catch { return ''; }
+}
+
+async function revealLicense() {
+  if (tokenShown || !reference) return;
+  const accessToken = loadAccessToken(reference);
+  if (!accessToken) return;
+  try {
+    const data = await call({ action: 'revelar', reference, accessToken });
+    if (data && data.ok && typeof data.code === 'string' && data.code) {
+      licenseCodeText.value = data.code;
+      tokenReveal.hidden = false;
+      tokenShown = true;
+    }
+  } catch {
+    // Se não conseguir revelar agora, mantém o e-mail como backup e tenta no próximo poll.
+  }
 }
 
 function openTracking() {
@@ -247,6 +281,9 @@ function watchOrder() {
       const kind = data.status === 'EMAIL_SENT' ? 'ok'
         : ['EMAIL_FAILED', 'DECLINED', 'CANCELED'].includes(data.status) ? 'error' : '';
       setStatus(pixStatus, statusText[data.status] || 'Atualizando…', kind);
+      if (['ISSUED', 'EMAIL_SENT', 'EMAIL_FAILED'].includes(data.status)) {
+        await revealLicense();
+      }
       falhas = 0;
       if (done) clearInterval(pollTimer);
     } catch (error) {
@@ -316,6 +353,9 @@ form.addEventListener('submit', async (event) => {
     });
 
     reference = data.reference;
+    if (typeof data.accessToken === 'string' && data.accessToken) {
+      saveAccessToken(reference, data.accessToken);
+    }
     syncTrackingUrl();
     qrImg.src = data.qrPngUrl || '';
     qrImg.hidden = !data.qrPngUrl;
@@ -326,6 +366,9 @@ form.addEventListener('submit', async (event) => {
     setStatus(pixStatus, data.reused && data.status !== 'WAITING'
       ? (statusText[data.status] || 'Pedido anterior recuperado.')
       : 'Aguardando pagamento…');
+    if (['ISSUED', 'EMAIL_SENT', 'EMAIL_FAILED'].includes(data.status)) {
+      await revealLicense();
+    }
     watchOrder();
   } catch (error) {
     setStatus(formStatus, describe(error), 'error');
@@ -342,6 +385,16 @@ document.getElementById('copyPixBtn').addEventListener('click', async () => {
   } catch {
     pixText.select();
     setStatus(pixStatus, 'Selecione e copie o código acima.');
+  }
+});
+
+copyLicenseBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(licenseCodeText.value);
+    setStatus(pixStatus, 'Chave copiada. Guarde-a em local seguro.', 'ok');
+  } catch {
+    licenseCodeText.select();
+    setStatus(pixStatus, 'Selecione e copie a chave acima.', 'ok');
   }
 });
 

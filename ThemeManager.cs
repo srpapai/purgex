@@ -19,7 +19,7 @@ public static class ThemeManager
     {
         ("Bg", "#09090B"), ("Panel", "#990A0A0A"), ("Card", "#990A0A0A"),
         ("Hover", "#1AFFFFFF"), ("Line", "#26FFFFFF"), ("LineStrong", "#33FFFFFF"),
-        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#5C524D"), ("FaintReadable", "#5C524D"),
+        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#8C8C94"), ("FaintReadable", "#8C8C94"),
         ("Accent", "#EF4444"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#33DC2626"),
         ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
         ("Info", "#59C7E8"), ("InfoSoft", "#122A33"),
@@ -37,7 +37,9 @@ public static class ThemeManager
         ("GlassFill", "#1AFFFFFF"), ("GlassFillStrong", "#24FFFFFF"),
         ("GlassStroke", "#33FFFFFF"), ("GlassHighlight", "#26FFFFFF"),
         ("RenderBackdrop", "#050505"),
-        (SystemColors.ControlBrushKey, "#09090B"), (SystemColors.HighlightBrushKey, "#27272A"),
+        ("OverlayScrim", "#88000000"), ("OverlayPanelBg", "#C8000000"), ("OverlayPanelBorder", "#55FFFFFF"),
+        ("TooltipBg", "#141416"), ("TooltipFg", "#FFFFFF"), ("TooltipBorderBrush", "#26FFFFFF"),
+        (SystemColors.ControlBrushKey, "#09090B"), (SystemColors.ControlTextBrushKey, "#FFFFFF"), (SystemColors.HighlightBrushKey, "#27272A"),
         (SystemColors.InactiveSelectionHighlightBrushKey, "#27272A"),
     };
 
@@ -63,7 +65,9 @@ public static class ThemeManager
         ("GlassFill", "#1AFFFFFF"), ("GlassFillStrong", "#33FFFFFF"),
         ("GlassStroke", "#26FFFFFF"), ("GlassHighlight", "#26FFFFFF"),
         ("RenderBackdrop", "#DFC7BC"),
-        (SystemColors.ControlBrushKey, "#EDE2DC"), (SystemColors.HighlightBrushKey, "#E5D5CD"),
+        ("OverlayScrim", "#88000000"), ("OverlayPanelBg", "#C8000000"), ("OverlayPanelBorder", "#55FFFFFF"),
+        ("TooltipBg", "#141416"), ("TooltipFg", "#FFFFFF"), ("TooltipBorderBrush", "#26FFFFFF"),
+        (SystemColors.ControlBrushKey, "#EDE2DC"), (SystemColors.ControlTextBrushKey, "#1F1A18"), (SystemColors.HighlightBrushKey, "#E5D5CD"),
         (SystemColors.InactiveSelectionHighlightBrushKey, "#E5D5CD"),
     };
 

@@ -132,7 +132,7 @@ public partial class MainWindow : Window
         FitToWorkArea(); // 1320x840 não cabe em notebook 1366x768: sem isto a barra ficava cortada
         App.Mark("ctor: XAML + paginas");
         BuildNavRail();
-        ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false);
+        ApplySidebarCollapsed(_settings.SidebarCollapsed, save: false, animate: false);
         _hoverCollapseTimer.Tick += HoverCollapseTimer_Tick;
         ApplyContentFrame();
         App.Mark("ctor: navegacao");
@@ -648,7 +648,7 @@ public partial class MainWindow : Window
     private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; });
     private BenchPage PageBench => GetOrCreatePage("PageBench", ref _pageBench, p => { p.Runtime = _perf; });
     private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Status = "Detectando o hardware…"; p.Bind(); if (_monitor.Rows.Count > 0) p.AddCategoryChips(); });
-    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); });
+    private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; SetRailDiagIndicator(v); }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); });
     private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
     private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; });
     private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { });
@@ -660,7 +660,7 @@ public partial class MainWindow : Window
     private MakerDrvPage PageMakerDrv => GetOrCreatePage("PageMakerDrv", ref _pageMakerDrv, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
     private OcPage PageOc => GetOrCreatePage("PageOc", ref _pageOc, p => { p.Runtime = _perf; });
     private StressPage PageStress => GetOrCreatePage("PageStress", ref _pageStress, p => { p.Runtime = _perf; });
-    private UpdatePage PageUpdate => GetOrCreatePage("PageUpdate", ref _pageUpdate, p => { p.Settings = _settings; p.Monitor = _monitor; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.IsRestoringAll = () => _restoringAll; p.SetSidebarStatus = msg => { UpdateStatus.Text = msg; SupportReportContext.LastResult = msg ?? ""; }; p.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; }; p.RestoreAllChanges = () => RestoreAllChangesAsync(); p.RefreshUpdatePage(); });
+    private UpdatePage PageUpdate => GetOrCreatePage("PageUpdate", ref _pageUpdate, p => { p.Settings = _settings; p.Monitor = _monitor; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.IsRestoringAll = () => _restoringAll; p.SetSidebarStatus = msg => { UpdateStatus.Text = msg; SupportReportContext.LastResult = msg ?? ""; }; p.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; SetRailUpdateIndicator(v == Visibility.Visible); }; p.RestoreAllChanges = () => RestoreAllChangesAsync(); p.RefreshUpdatePage(); });
 
     private void ShowPage(string name)
     {

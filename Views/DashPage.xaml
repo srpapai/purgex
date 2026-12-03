@@ -50,7 +50,9 @@
                                                          ToolTip="Percentual de RAM em uso; o número ao lado mostra a memória livre"
                                                          Minimum="0" Maximum="100" Value="0"
                                                          Foreground="{DynamicResource Warn}"
-                                                         Background="{DynamicResource Hover}"/>
+                                                         Background="{DynamicResource Hover}"
+                                                         auto:AutomationProperties.Name="Uso de memória RAM"
+                                                         auto:AutomationProperties.HelpText="Percentual de RAM em uso; o número ao lado mostra a memória livre."/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnBeginnerDisks" Style="{StaticResource IndicatorButton}"
@@ -65,7 +67,9 @@
                                             <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
                                                          Minimum="0" Maximum="100" Value="0"
                                                          Foreground="{DynamicResource Accent}"
-                                                         Background="{DynamicResource Hover}"/>
+                                                         Background="{DynamicResource Hover}"
+                                                         auto:AutomationProperties.Name="Uso do disco"
+                                                         auto:AutomationProperties.HelpText="Percentual de espaço usado no disco principal."/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="BtnBeginnerUpdate" Style="{StaticResource IndicatorButton}"
@@ -89,8 +93,8 @@
                                 <Border Style="{StaticResource CardBorder}" Padding="16,14" Margin="0,10,0,0">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="330"/>
+                                            <ColumnDefinition Width="*" MinWidth="320"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Stretch">
                                             <Grid>
@@ -132,7 +136,7 @@
                                         <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Margin="0,8,0,8"
                                                 Background="{DynamicResource Line}" IsHitTestVisible="False"/>
                                         <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
-                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
+<StackPanel Grid.Column="1" Margin="12,0,0,0" MinWidth="260" MaxWidth="330" Width="330" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
                                             <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="11" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" auto:AutomationProperties.Name="Memória em uso"/>
                                             <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,6"/>
@@ -403,8 +407,8 @@
                                                     <TextBlock Grid.Column="3" Text="{Binding Clock}" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
                                                     <TextBlock Grid.Column="4" Text="{Binding Power}" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
                                                     <Button Grid.Column="5" Style="{StaticResource CaptionButton}" Width="30" Height="30" Content="&#xE72A;"
-                                                            HorizontalAlignment="Right" Tag="{Binding Target}" Click="DashGo_Click" ToolTip="Abrir detalhes"
-                                                            auto:AutomationProperties.Name="Abrir detalhes"/>
+                                                            HorizontalAlignment="Right" Tag="{Binding Target}" Click="DashGo_Click" ToolTip="{Binding Name, StringFormat='Abrir detalhes de {0}'}"
+                                                            auto:AutomationProperties.Name="{Binding Name, StringFormat='Abrir detalhes de {0}'}"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -450,6 +454,10 @@
                                                     <DataTrigger Binding="{Binding Ok}" Value="True">
                                                         <Setter TargetName="chk" Property="Text" Value="&#xE73D;"/>
                                                         <Setter TargetName="chk" Property="Foreground" Value="{DynamicResource Fg}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Available}" Value="False">
+                                                        <Setter TargetName="chk" Property="Text" Value="&#xE946;"/>
+                                                        <Setter TargetName="chk" Property="Foreground" Value="{DynamicResource Muted}"/>
                                                     </DataTrigger>
                                                 </DataTemplate.Triggers>
                                             </DataTemplate>

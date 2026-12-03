@@ -6,9 +6,11 @@ import {
   assertConfig,
   corsHeaders,
   db,
+  decryptOrderToken,
   HttpError,
   Json,
   json,
+  randomAccessToken,
   readPlans,
   sha256Hex,
   supabaseUrl,
@@ -70,6 +72,14 @@ async function createCharge(body: Json): Promise<Response> {
     `/rest/v1/store_orders?select=reference_id,status,qr_text,qr_png_url,expires_at&request_id=eq.${encodeURIComponent(requestId)}&limit=1`,
   );
   if (previous[0]) {
+    // Rotaciona o segredo de acesso: só o hash fica no banco; o token em claro volta ao cliente.
+    const accessToken = randomAccessToken();
+    const accessTokenHash = await sha256Hex(accessToken);
+    await db(`/rest/v1/store_orders?request_id=eq.${encodeURIComponent(requestId)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ access_token_hash: accessTokenHash }),
+    });
     return json({
       ok: true,
       reused: true,
@@ -78,6 +88,7 @@ async function createCharge(body: Json): Promise<Response> {
       qrText: previous[0].qr_text ?? '',
       qrPngUrl: previous[0].qr_png_url ?? null,
       expiresAt: previous[0].expires_at ?? null,
+      accessToken,
     });
   }
 
@@ -145,6 +156,10 @@ async function createCharge(body: Json): Promise<Response> {
   const paidExpiration = charge?.payment_method?.pix?.expiration_date;
   const qrExpiresAt = typeof paidExpiration === 'string' ? new Date(paidExpiration).toISOString() : expiresAt;
 
+  // Segredo de acesso: só o hash é persistido; o token em claro volta uma vez ao cliente.
+  const accessToken = randomAccessToken();
+  const accessTokenHash = await sha256Hex(accessToken);
+
   const rows = await db<Array<Json>>('/rest/v1/store_orders', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
@@ -163,6 +178,7 @@ async function createCharge(body: Json): Promise<Response> {
       qr_text: qrText,
       qr_png_url: qrPngUrl,
       expires_at: qrExpiresAt,
+      access_token_hash: accessTokenHash,
     }),
   });
   if (!rows[0]) throw new HttpError(500, 'db_error');
@@ -175,6 +191,7 @@ async function createCharge(body: Json): Promise<Response> {
     qrText,
     qrPngUrl,
     expiresAt: qrExpiresAt,
+    accessToken,
   });
 }
 
@@ -197,6 +214,48 @@ async function orderStatus(body: Json): Promise<Response> {
     qrText: typeof order.qr_text === 'string' ? order.qr_text : '',
     qrPngUrl: typeof order.qr_png_url === 'string' && order.qr_png_url ? order.qr_png_url : null,
   });
+}
+
+const REVEALABLE = new Set(['ISSUED', 'EMAIL_SENT', 'EMAIL_FAILED']);
+
+async function revealOrder(body: Json): Promise<Response> {
+  assertConfig(['ORDER_TOKEN_ENC_KEY']);
+  const reference = onlyText(body.reference, 80);
+  const accessToken = onlyText(body.accessToken, 256);
+  if (!reference || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reference)) {
+    throw new HttpError(400, 'invalid_request');
+  }
+  if (!accessToken) throw new HttpError(400, 'invalid_request');
+
+  const rows = await db<Array<Json>>(
+    `/rest/v1/store_orders?select=status,access_token_hash,license_code_enc,revealed_at&reference_id=eq.${encodeURIComponent(reference)}&limit=1`,
+  );
+  const order = rows[0];
+  if (!order) throw new HttpError(404, 'not_found');
+
+  const expectedHash = typeof order.access_token_hash === 'string' ? order.access_token_hash : '';
+  const providedHash = await sha256Hex(accessToken);
+  if (!expectedHash || !timingSafeEqual(providedHash, expectedHash)) {
+    throw new HttpError(403, 'forbidden');
+  }
+
+  const status = typeof order.status === 'string' ? order.status : '';
+  if (!REVEALABLE.has(status)) throw new HttpError(409, 'not_ready');
+
+  const enc = typeof order.license_code_enc === 'string' ? order.license_code_enc : '';
+  if (!enc) throw new HttpError(409, 'not_ready');
+
+  const code = await decryptOrderToken(enc);
+
+  if (!order.revealed_at) {
+    await db(`/rest/v1/store_orders?reference_id=eq.${encodeURIComponent(reference)}&revealed_at=is.null`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ revealed_at: new Date().toISOString() }),
+    });
+  }
+
+  return json({ ok: true, status, code });
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -229,6 +288,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (action === 'criar') return await createCharge(body);
     if (action === 'status') return await orderStatus(body);
+    if (action === 'revelar' || action === 'reveal') return await revealOrder(body);
     throw new HttpError(400, 'invalid_request');
   } catch (error) {
     const status = error instanceof HttpError ? error.status : 500;

@@ -300,3 +300,15 @@
   .topnav { display: none; }
   .form-card .actions .button { min-width: 0; }
 }
+
+
+/* ---------- Chave revelada ---------- */
+.token-reveal {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.token-reveal .field { margin-bottom: 8px; }
+.token-reveal textarea { min-height: 96px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }

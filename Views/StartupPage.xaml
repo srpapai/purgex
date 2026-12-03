@@ -9,8 +9,7 @@
                 <StackPanel Margin="0,0,190,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Inicialização" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Veja o que abre junto com o Windows e desative o que não precisa" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Gerencie o que inicia com o Windows para deixar o boot mais leve." Style="{StaticResource Hint}"/>
+                    <TextBlock Text="Veja o que abre junto com o Windows e desative o que não precisa para deixar a inicialização mais leve" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                     <TextBlock x:Name="StartupStatusText" Text="Carregando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <Button x:Name="BtnStartupScan" Style="{StaticResource PrimaryButton}" Content="ATUALIZAR" Padding="20,9"
@@ -33,7 +32,7 @@
                         <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                         <TextBlock Text="Nenhum programa encontrado na inicialização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
                         <TextBlock Text="Atualize a lista para verificar os itens de inicialização." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,8"/>
-                        <Button Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="12,6" Click="BtnStartupScan_Click" HorizontalAlignment="Center"/>
+                        <Button Style="{StaticResource OutlineButton}" Content="ATUALIZAR" Padding="12,6" Click="BtnStartupScan_Click" HorizontalAlignment="Center" auto:AutomationProperties.Name="Atualizar itens de inicialização"/>
                     </StackPanel>
                     <ItemsControl x:Name="StartupList" auto:AutomationProperties.Name="Programas de inicialização">
                         <ItemsControl.ItemTemplate>

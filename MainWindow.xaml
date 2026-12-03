@@ -353,7 +353,8 @@
             </Grid>
 
             <!-- Busca global (Ctrl+K) -->
-            <Border x:Name="SearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#88000000" Panel.ZIndex="200" MouseDown="SearchOverlay_MouseDown" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle">
+            <Border x:Name="SearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{DynamicResource OverlayScrim}" Panel.ZIndex="200" MouseDown="SearchOverlay_MouseDown" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"
+                    auto:AutomationProperties.Name="Busca global" auto:AutomationProperties.LiveSetting="Polite">
                 <Border Width="640" MaxHeight="420" VerticalAlignment="Top" Margin="0,80,0,0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="12">
                     <StackPanel>
                         <TextBox x:Name="SearchBox" Padding="10,8" FontSize="14" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"

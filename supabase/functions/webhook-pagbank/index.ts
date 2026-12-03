@@ -6,6 +6,7 @@ import {
   assertConfig,
   corsHeaders,
   db,
+  encryptOrderToken,
   getSellerId,
   HttpError,
   Json,
@@ -60,7 +61,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json({ received: false }, 405);
 
   try {
-    assertConfig(['PAGBANK_TOKEN', 'LICENSE_PRIVATE_PEM', 'EMAIL_API_KEY', 'EMAIL_FROM']);
+    assertConfig(['PAGBANK_TOKEN', 'LICENSE_PRIVATE_PEM', 'EMAIL_API_KEY', 'EMAIL_FROM', 'ORDER_TOKEN_ENC_KEY']);
 
     const raw = await req.text();
     if (!raw) return json({ received: false }, 400);
@@ -130,6 +131,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const expires = new Date(now.getTime() + Number(order.plan_days) * 86_400_000).toISOString();
     const code = await signLicense({ n: order.customer_name, m: order.machine_id, e: expires });
     const keyHash = await sha256Hex(code);
+    const licenseCodeEnc = await encryptOrderToken(code);
     const sellerId = await getSellerId();
 
     const inserted = await db<Array<Json>>('/rest/v1/licenses', {
@@ -168,7 +170,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       console.error('audit_issue_store_failed');
     }
 
-    await updateOrder(order.reference_id, { license_id: licenseId });
+    await updateOrder(order.reference_id, { license_id: licenseId, license_code_enc: licenseCodeEnc });
 
     try {
       await sendLicenseEmail(

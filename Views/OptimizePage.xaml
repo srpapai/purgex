@@ -55,6 +55,7 @@
                                 Content="Exportar relatório" Padding="10,4" FontSize="11"
                                 Click="BtnExportTweakReport_Click" Margin="0,0,8,0"
                                 auto:AutomationProperties.AutomationId="BtnExportTweakReport"
+                                auto:AutomationProperties.Name="Exportar relatório de ajustes"
                                 ToolTip="Somente leitura: título, ID, estado atual e valor salvo no backup. Não escreve registry nem altera o backup."/>
                         <Button x:Name="BtnCompact" Style="{StaticResource OutlineButton}" Content="MODO COMPACTO" Padding="10,4" FontSize="11"
                                 Click="BtnCompact_Click"

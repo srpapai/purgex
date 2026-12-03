@@ -9,11 +9,9 @@
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Rede" Style="{StaticResource H1}"/>
                     <TextBlock Text="Descubra se o lag vem do seu PC, do Wi-Fi ou do provedor" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
-<TextBlock Text="Veja informações de rede e conexão." Style="{StaticResource Hint}"/>
                 </StackPanel>
-                <Button x:Name="BtnNetTest" Style="{StaticResource PrimaryButton}" Content="TESTAR" Padding="22,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnNetTest_Click"
-                        auto:AutomationProperties.Name="Testar rede"/>
+                <Button x:Name="BtnNetTest" Style="{StaticResource PrimaryButton}" Content="TESTAR" auto:AutomationProperties.Name="Testar rede" Padding="22,9"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnNetTest_Click"/>
             </Grid>
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
@@ -30,7 +28,7 @@
                 <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="28" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                 <TextBlock x:Name="NoNetText" Text="Nenhum teste feito ainda." Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Center"/>
                 <TextBlock Text="Clique em TESTAR para verificar sua conexão." Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,8"/>
-                <Button Style="{StaticResource OutlineButton}" Content="TESTAR" Padding="12,6" Click="BtnNetTest_Click" HorizontalAlignment="Center"/>
+                <Button Style="{StaticResource OutlineButton}" Content="TESTAR" auto:AutomationProperties.Name="Testar rede" Padding="12,6" Click="BtnNetTest_Click" HorizontalAlignment="Center"/>
             </StackPanel>
             <ItemsControl x:Name="NetCards" ItemTemplate="{StaticResource CardTemplate}" auto:AutomationProperties.Name="Resultados do teste de rede"/>
             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">

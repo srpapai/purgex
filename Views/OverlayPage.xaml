@@ -8,8 +8,7 @@
             <StackPanel Margin="0,0,0,20">
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Overlay" Style="{StaticResource H1}"/>
-                <TextBlock Text="Mostra informações na tela durante o jogo" Style="{StaticResource Sub}"/>
-                <TextBlock Text="Escolha o que aparecer e veja a prévia. As mudanças valem na hora." Style="{StaticResource Hint}"/>
+                <TextBlock Text="Mostra informações na tela durante o jogo. Escolha o que aparecer e veja a prévia; as mudanças valem na hora." Style="{StaticResource Sub}" TextWrapping="Wrap"/>
             </StackPanel>
 
             <Grid>
@@ -92,7 +91,7 @@
                                     ClipToBounds="True" Padding="8">
                                 <Grid>
                                     <Border x:Name="OvPreviewCard" HorizontalAlignment="Left" VerticalAlignment="Top"
-                                            Background="#C8000000" BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="4"
+                                            Background="{DynamicResource OverlayPanelBg}" BorderBrush="{DynamicResource OverlayPanelBorder}" BorderThickness="1" CornerRadius="4"
                                             Padding="10,7">
                                         <Border.LayoutTransform>
                                             <ScaleTransform x:Name="OvPreviewScale" ScaleX="1" ScaleY="1"/>

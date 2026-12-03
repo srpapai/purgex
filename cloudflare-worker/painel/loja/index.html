@@ -126,6 +126,17 @@
           </div>
 
           <p id="pixStatus" class="status" role="status" aria-live="polite">Aguardando pagamento…</p>
+          <div id="tokenReveal" class="token-reveal" hidden>
+            <p class="section-kicker">Sua chave</p>
+            <label class="field" for="licenseCodeText">
+              <span>Chave de ativação</span>
+              <textarea id="licenseCodeText" rows="4" readonly spellcheck="false"></textarea>
+            </label>
+            <div class="actions">
+              <button id="copyLicenseBtn" class="button button--primary" type="button">COPIAR CHAVE</button>
+            </div>
+            <p class="hint hint--tight">Guarde esta chave em local seguro. Ela também foi enviada por e-mail como backup.</p>
+          </div>
           <p class="hint hint--tight">Você pode fechar esta página: o pagamento é confirmado pelo banco e a chave é enviada automaticamente. Guarde o link de acompanhamento para consultar o pedido depois.</p>
         </section>
       </div>

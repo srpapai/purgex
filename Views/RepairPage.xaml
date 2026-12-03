@@ -18,8 +18,7 @@
             <StackPanel>
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
-                <TextBlock Text="Ferramentas para corrigir problemas comuns do Windows, rede e dispositivos" Style="{StaticResource Sub}"/>
-                <TextBlock Text="Selecione uma ferramenta, confira os detalhes e confirme antes de executar. Quando possível, você pode desfazer." Style="{StaticResource Hint}" Foreground="{DynamicResource Muted}"/>
+                <TextBlock Text="Ferramentas para corrigir problemas comuns do Windows, rede e dispositivos. Selecione uma ferramenta, confira os detalhes e confirme antes de executar. Quando possível, você pode desfazer." Style="{StaticResource Sub}" TextWrapping="Wrap"/>
             </StackPanel>
             <TextBlock x:Name="UndoSummary" Text="Nada para desfazer." Foreground="{DynamicResource Muted}"
                        FontSize="11" FontFamily="{StaticResource Mono}" TextWrapping="Wrap" TextAlignment="Right"
@@ -165,14 +164,14 @@
                             </ScrollViewer>
                         </Grid>
                         <WrapPanel Grid.Row="6" Margin="0,10,0,0">
-                            <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)"
+                            <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)" auto:AutomationProperties.Name="Confirmar reparo"
                                     Padding="14,7" Margin="0,0,6,0" Click="BtnRepairRun_Click"
-                                    ToolTip="Executa somente a ferramenta selecionada." auto:AutomationProperties.Name="Confirmar execução da ferramenta selecionada"/>
-                            <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="REVERTER (R)"
+                                    ToolTip="Executa somente a ferramenta selecionada."/>
+                            <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="REVERTER (R)" auto:AutomationProperties.Name="Reverter reparo"
                                     Padding="12,7" Margin="0,0,6,0" Click="BtnRepairRevert_Click"
-                                    ToolTip="Volta serviços e adaptadores ao estado da última correção." auto:AutomationProperties.Name="Reverter última correção"/>
-                            <Button x:Name="BtnRepairCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR"
-                                    Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False" auto:AutomationProperties.Name="Cancelar correção em andamento"/>
+                                    ToolTip="Volta serviços e adaptadores ao estado da última correção."/>
+                            <Button x:Name="BtnRepairCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" auto:AutomationProperties.Name="Cancelar reparo"
+                                    Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False"/>
                         </WrapPanel>
                     </Grid>
                 </Border>
