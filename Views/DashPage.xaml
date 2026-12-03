@@ -171,7 +171,9 @@
                                             <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}" TabIndex="1"
-                                                        Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
+                                                        Content="OTIMIZAR EM 1 CLIQUE" Padding="20,11" Click="BtnBeginnerApply_Click"
+                                                        ToolTip="Aplica o perfil seguro selecionado em um clique, sem mexer em nada arriscado."
+                                                        auto:AutomationProperties.Name="Otimizar em 1 clique"/>
                                                 <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}" TabIndex="2"
                                                         Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
                                             </StackPanel>
