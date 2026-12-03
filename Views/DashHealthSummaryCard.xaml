@@ -1,0 +1,12 @@
+<UserControl x:Class="PurgeX.DashHealthSummaryCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+    <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,8"
+            auto:AutomationProperties.Name="Resumo da saúde do PC">
+        <StackPanel>
+            <TextBlock Text="SAÚDE DO PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+            <TextBlock x:Name="SummaryTextBlock" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1061,10 +1061,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string unknownSuffix = unknown > 0 ? $" · {unknown} indisponível(is)" : "";
         if (DashHealthSummary != null)
             DashHealthSummary.Text = (available == 0 ? "Sem verificações disponíveis." : $"{ok} de {available} verificações OK" + (ok == available ? " — PC em bom estado." : " — veja os itens pendentes.") + unknownSuffix) + verifiedSuffix;
-        if (BeginnerHealthSummary != null) BeginnerHealthSummary.Text = DashHealthSummary?.Text ?? "Verificando...";
         Brush healthBrush = (Brush)FindResource(available > 0 && ok == available ? "Success" : "Muted");
         if (DashHealthSummary != null) DashHealthSummary.Foreground = healthBrush;
-        if (BeginnerHealthSummary != null) BeginnerHealthSummary.Foreground = healthBrush;
+        DashHealthSummaryCard?.SetSummary(DashHealthSummary?.Text ?? "Verificando...", healthBrush);
         SupportReportContext.HealthSummary = available == 0 ? (unknown > 0 ? $"{unknown} indisponível(is)" : "") : $"{ok}/{available} OK" + (unknown > 0 ? $", {unknown} indisponível(is)" : "");
     }
 }
