@@ -199,15 +199,7 @@
                                             </StackPanel>
                                         </Button>
                                     </UniformGrid>
-                                    <Expander Header="Ações rápidas" Margin="0,0,0,6" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
-                                        <StackPanel Margin="0,8,0,0">
-                                            <DockPanel Margin="0,0,0,8">
-                                                <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
-                                                <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" VerticalAlignment="Center"/>
-                                            </DockPanel>
-                                            <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
-                                        </StackPanel>
-                                    </Expander>
+                                    <local:DashQuickActionsCard x:Name="DashQuickActionsCard" CustomizeRequested="BtnCustomizeQuickActions_Click"/>
                                     <!-- Eventos recentes (como "Transactions") -->
                                     <local:DashRecentEventsCard x:Name="DashRecentEventsCard"/>
                                     </StackPanel>

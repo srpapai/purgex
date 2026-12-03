@@ -11,6 +11,7 @@ public partial class DashPage : System.Windows.Controls.UserControl
     public DashPage()
     {
         InitializeComponent();
+        DashQuickActionsCard.ActionRequested += (_, id) => QuickActionById(id);
         Loaded += (_, _) => { UpdateProfileSummary(_selectedProfileId); UpdateLastProfileStatus(); };
     }
 
@@ -519,26 +520,17 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void RefreshQuickActions()
     {
-        if (QuickActionsGrid == null || Runtime?.Settings == null) return;
+        if (DashQuickActionsCard == null || Runtime?.Settings == null) return;
         bool custom = Runtime.Settings.QuickActions is { Count: > 0 };
         var ids = (custom ? Runtime.Settings.QuickActions : DefaultQuickActions)!
             .Where(id => QuickActionCatalog.Any(a => a.Id == id)).Distinct().Take(custom ? 3 : 5).ToList();
         while (!custom && ids.Count < 5) { var next = QuickActionCatalog.FirstOrDefault(a => !ids.Contains(a.Id)).Id; if (next == null) break; ids.Add(next); }
-        QuickActionsGrid.Children.Clear();
-        for (int i = 0; i < ids.Count; i++)
-        {
-            var id = ids[i];
-            var label = QuickActionCatalog.First(a => a.Id == id).Label;
-            var btn = new System.Windows.Controls.Button { Content = label, Tag = id, Padding = new Thickness(10, 10, 10, 10), Margin = new Thickness(0, 0, i < ids.Count - 1 ? 8 : 0, 0) };
-            btn.Style = (Style)FindResource("OutlineButton");
-            btn.Click += QuickAction_Click;
-            QuickActionsGrid.Children.Add(btn);
-        }
+        var actions = ids.Select(id => (id, QuickActionCatalog.First(a => a.Id == id).Label)).ToList();
+        DashQuickActionsCard.SetActions(actions);
     }
 
-    private async void QuickAction_Click(object sender, RoutedEventArgs e)
+    private async void QuickActionById(string id)
     {
-        if (sender is not System.Windows.Controls.Button b || b.Tag is not string id) return;
         switch (id)
         {
             case "cleanram":
@@ -547,13 +539,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             case "profile_games":
                 _selectedProfileId = "games";
                 foreach (var rb in ProfilePanel.Children.OfType<System.Windows.Controls.RadioButton>()) rb.IsChecked = string.Equals(rb.Tag as string, "games", StringComparison.OrdinalIgnoreCase);
-                BtnBeginnerApply_Click(sender, e);
+                BtnBeginnerApply_Click(this, new RoutedEventArgs());
                 break;
             case "export_report":
-                BtnExportReport_Click(sender, e);
+                BtnExportReport_Click(this, new RoutedEventArgs());
                 break;
             case "undo":
-                BtnUndoProfile_Click(sender, e);
+                BtnUndoProfile_Click(this, new RoutedEventArgs());
                 break;
             case "checkupdate":
                 Runtime.NavigateTo("PageUpdate");
