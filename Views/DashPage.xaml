@@ -240,16 +240,7 @@
                                                 </WrapPanel>
                                             </Expander>
                                             <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
-                                            <Border x:Name="ProfileDetailsBox" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,10">
-                                                <StackPanel>
-                                                    <TextBlock x:Name="ProfileImpact" Text="Seguro · Reversível · Sem reinício esperado" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Success}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="O que vai mudar" Style="{StaticResource SectionLabel}" Margin="0,8,0,4"/>
-                                                    <TextBlock x:Name="ProfileChanges" Text="—" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
-                                                    <TextBlock x:Name="ProfileDelta" Text="" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                                    <TextBlock Text="O que não mexe" Style="{StaticResource SectionLabel}" Margin="0,8,0,4"/>
-                                                    <TextBlock x:Name="ProfileNoTouch" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
-                                                </StackPanel>
-                                            </Border>
+                                            <local:DashProfileDetailsCard x:Name="DashProfileDetailsCard"/>
                                             <local:DashBeforeAfterCard x:Name="DashBeforeAfterCard"/>
                                             <CheckBox x:Name="ChkSuggestGameProfile" Content="Avisar quando detectar jogo e sugerir perfil Jogos" Margin="0,10,0,0" Foreground="{DynamicResource Muted}" Checked="ChkSuggestGameProfile_Changed" Unchecked="ChkSuggestGameProfile_Changed" auto:AutomationProperties.Name="Avisar quando detectar jogo e sugerir perfil Jogos"/>
                                             <CheckBox x:Name="ChkAutoSnapshot" Content="Salvar ponto de volta automático antes de aplicar perfil" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" Checked="ChkAutoSnapshot_Changed" Unchecked="ChkAutoSnapshot_Changed" auto:AutomationProperties.Name="Salvar ponto de volta automático antes de aplicar perfil"/>

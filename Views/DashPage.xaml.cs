@@ -277,19 +277,17 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void UpdateProfileSummary(string profileId)
     {
-        if (ProfileImpact == null || ProfileChanges == null || ProfileNoTouch == null) return;
+        if (DashProfileDetailsCard == null) return;
         var (count, highlights, impact, noTouch) = CoreLogic.GetProfileUiSummary(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
         var p = CoreLogic.GetOptimizationProfile(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
         SupportReportContext.CurrentProfile = p?.Name ?? profileId;
-        ProfileImpact.Text = impact;
-        ProfileChanges.Text = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
-        ProfileNoTouch.Text = noTouch;
-        if (ProfileDelta != null)
+        string changes = count == 0 ? "—" : $"{count} ajustes: {string.Join(" · ", highlights)}" + (count > highlights.Length ? " · ..." : "");
+        string delta = "";
+        try
         {
-            try
+            var profile = CoreLogic.GetOptimizationProfile(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
+            if (profile != null)
             {
-                var profile = CoreLogic.GetOptimizationProfile(profileId, Runtime?.Settings?.CustomOptimizationProfileIds);
-                if (profile == null) { ProfileDelta.Text = ""; return; }
                 var all = WindowsTweaks.All().ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
                 var willChange = new List<string>();
                 int already = 0;
@@ -299,12 +297,13 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                     bool cur; try { cur = t.Read() ?? t.IsOn; } catch { cur = t.IsOn; }
                     if (cur) already++; else willChange.Add(t.Title);
                 }
-                ProfileDelta.Text = willChange.Count == 0
+                delta = willChange.Count == 0
                     ? $"Estado atual: já está alinhado com este perfil ({already} ajustes)."
                     : $"Estado atual vs perfil: {willChange.Count} vão mudar, {already} já estão ok. Mudanças: {string.Join(", ", willChange.Take(4))}" + (willChange.Count > 4 ? ", ..." : "");
             }
-            catch { ProfileDelta.Text = ""; }
         }
+        catch { delta = ""; }
+        DashProfileDetailsCard.SetDetails(impact, changes, delta, noTouch);
     }
 
     private void BtnBeginnerApply_Click(object sender, RoutedEventArgs e)
@@ -375,8 +374,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void ChkProfileDetails_Changed(object sender, RoutedEventArgs e)
     {
-        if (ProfileDetailsBox == null) return;
-        ProfileDetailsBox.Visibility = ChkProfileDetails?.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        DashProfileDetailsCard?.SetVisible(ChkProfileDetails?.IsChecked == true);
     }
 
     private void ChkSuggestGameProfile_Changed(object sender, RoutedEventArgs e)
