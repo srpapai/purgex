@@ -1049,20 +1049,17 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
 
         _health = list;
-        DashHealth.ItemsSource = _health;
         int ok = list.Count(h => h.Ok && h.Available);
         int available = list.Count(h => h.Available);
         int unknown = list.Count(h => !h.Available);
-        int total = list.Count;
         string verifiedSuffix = _healthAt != DateTime.MinValue
             ? " · verificado às " + _healthAt.ToLocalTime().ToString("HH:mm")
             : "";
         string unknownSuffix = unknown > 0 ? $" · {unknown} indisponível(is)" : "";
-        if (DashHealthSummary != null)
-            DashHealthSummary.Text = (available == 0 ? "Sem verificações disponíveis." : $"{ok} de {available} verificações OK" + (ok == available ? " — PC em bom estado." : " — veja os itens pendentes.") + unknownSuffix) + verifiedSuffix;
+        string summary = (available == 0 ? "Sem verificações disponíveis." : $"{ok} de {available} verificações OK" + (ok == available ? " — PC em bom estado." : " — veja os itens pendentes.") + unknownSuffix) + verifiedSuffix;
         Brush healthBrush = (Brush)FindResource(available > 0 && ok == available ? "Success" : "Muted");
-        if (DashHealthSummary != null) DashHealthSummary.Foreground = healthBrush;
-        DashHealthSummaryCard?.SetSummary(DashHealthSummary?.Text ?? "Verificando...", healthBrush);
+        DashHealthCard?.SetHealth(_health, summary, healthBrush);
+        DashHealthSummaryCard?.SetSummary(summary, healthBrush);
         SupportReportContext.HealthSummary = available == 0 ? (unknown > 0 ? $"{unknown} indisponível(is)" : "") : $"{ok}/{available} OK" + (unknown > 0 ? $", {unknown} indisponível(is)" : "");
     }
 }

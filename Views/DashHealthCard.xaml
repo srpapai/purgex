@@ -1,0 +1,47 @@
+<UserControl x:Class="PurgeX.DashHealthCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+    <Border Style="{StaticResource CardBorder}" Padding="22,20">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13" Click="Optimize_Click" auto:AutomationProperties.Name="Abrir PurgeX Otimiza"/>
+                <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="20,9" Margin="0,8,0,0" Click="ExportReport_Click" auto:AutomationProperties.Name="Exportar relatório do PC"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Saúde do PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="SummaryText" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                <ItemsControl x:Name="HealthList" auto:AutomationProperties.Name="Saúde do PC">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="chk" Text="&#xE739;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource Faint}"
+                                               Margin="0,0,12,0" VerticalAlignment="Top"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Ok}" Value="True">
+                                    <Setter TargetName="chk" Property="Text" Value="&#xE73D;"/>
+                                    <Setter TargetName="chk" Property="Foreground" Value="{DynamicResource Fg}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Available}" Value="False">
+                                    <Setter TargetName="chk" Property="Text" Value="&#xE946;"/>
+                                    <Setter TargetName="chk" Property="Foreground" Value="{DynamicResource Muted}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>
