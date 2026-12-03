@@ -211,6 +211,26 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         BeginnerQuick.Visibility = Visibility.Visible;
         BtnBeginnerApply.Visibility = Visibility.Visible;
         AdvancedDashboard.Visibility = Visibility.Visible;
+        UpdateOnboardingChecklist();
+    }
+
+    private void UpdateOnboardingChecklist()
+    {
+        if (OnboardingChecklistCard == null) return;
+        bool show = Runtime?.Settings != null
+            && !Runtime.Settings.OnboardingChecklistDismissed
+            && (AppSettings.FreshInstall || !Runtime.Settings.FirstRunUtc.HasValue);
+        OnboardingChecklistCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void BtnDismissOnboarding_Click(object sender, RoutedEventArgs e)
+    {
+        if (Runtime?.Settings == null) return;
+        Runtime.Settings.OnboardingChecklistDismissed = true;
+        Runtime.Settings.MarkOnboardingSeen();
+        UpdateOnboardingChecklist();
+        BeginnerStatus.Text = "Checklist inicial dispensado. Você pode explorar o PurgeX no seu ritmo.";
+        _beginnerStatus = BeginnerStatus.Text;
     }
 
     /// <summary>Selo do cartão, recalculado quando o preset é aplicado ou o modo muda.</summary>
@@ -664,6 +684,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         try
         {
             UpdateBeginnerBadge(); // agora o Runtime já foi injetado pelo MainWindow
+            UpdateOnboardingChecklist();
             if (!_profileRestored && Runtime?.Settings != null)
             {
                 _profileRestored = true;

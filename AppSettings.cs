@@ -178,6 +178,8 @@ public sealed class AppSettings
     public Dictionary<string, bool> SidebarGroupExpanded { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Libera ações com efeito permanente ou de alto impacto (BIOS, drivers, OC, stress).</summary>
     public bool AdvancedMode { get; set; }
+    /// <summary>Usuário dispensou o checklist de primeiros passos no dashboard.</summary>
+    public bool OnboardingChecklistDismissed { get; set; }
 
     // Overlay
     public string OverlayCorner { get; set; } = "TL";
