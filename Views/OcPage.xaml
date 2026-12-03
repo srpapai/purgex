@@ -11,6 +11,13 @@
                             <TextBlock Text="Analise seu PC, ajuste a GPU NVIDIA com cuidado e verifique a estabilidade antes de usar no dia a dia" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                         </StackPanel>
 
+                        <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                <Run Text="⚠ Área avançada — use com cuidado: " FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
+                                <Run Text="se você é iniciante, comece apenas clicando em ANALISAR MEU PC (ele só lê as peças e não altera nada)."/>
+                            </TextBlock>
+                        </Border>
+
                         <!-- Analisador: sugestões concretas, sem aplicar nada -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
