@@ -298,7 +298,7 @@
                                             auto:AutomationProperties.Name="Resumo da saúde do PC">
                                         <StackPanel>
                                             <TextBlock Text="SAÚDE DO PC" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
-                                            <TextBlock x:Name="BeginnerHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="BeginnerHealthSummary" Text="Verificando..." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,0">
@@ -311,20 +311,20 @@
                                                 <RadioButton x:Name="ProfileAggressive" GroupName="OptProfile" Content="Agressivo (seguro)" Tag="aggressive" Style="{StaticResource Chip}" Margin="0,0,8,8" Checked="Profile_Checked" auto:AutomationProperties.Name="Perfil Agressivo seguro"/>
                                                 <RadioButton x:Name="ProfileCustom" GroupName="OptProfile" Content="Meu perfil" Tag="custom" Style="{StaticResource Chip}" Margin="0,0,8,8" Visibility="Collapsed" Checked="Profile_Checked" auto:AutomationProperties.Name="Meu perfil personalizado"/>
                                             </WrapPanel>
-                                            <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="ProfileDesc" Text="Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <Button x:Name="BtnBeginnerApply" Style="{StaticResource PrimaryButton}" TabIndex="1"
                                                         Content="OTIMIZAR COM ESTE PERFIL" Padding="20,11" Click="BtnBeginnerApply_Click" auto:AutomationProperties.Name="Otimizar com este perfil"/>
                                                 <Button x:Name="BtnUndoProfile" Style="{StaticResource OutlineButton}" TabIndex="2"
                                                         Content="DESFAZER ÚLTIMA AÇÃO" Padding="14,11" Margin="10,0,0,0" Click="BtnUndoProfile_Click" auto:AutomationProperties.Name="Desfazer última ação"/>
                                             </StackPanel>
-                                            <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="LastProfileStatus" Text="Nenhum perfil aplicado ainda." Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                             <Expander Header="Mais opções de perfil" Margin="0,0,0,4" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                                 <WrapPanel Margin="0,8,0,0">
-                                                    <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
-                                                    <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
-                                                    <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIL" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnImportProfile_Click" auto:AutomationProperties.Name="Importar perfil"/>
-                                                    <Button Style="{StaticResource OutlineButton}" Content="COMPARAR PERFIS" Padding="10,5" FontSize="11" Margin="0,0,8,8" Click="BtnCompareProfiles_Click" auto:AutomationProperties.Name="Comparar perfis"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="SALVAR COMO MEU PERFIL" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,8,8" Click="BtnSaveCustomProfile_Click" auto:AutomationProperties.Name="Salvar como meu perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR PERFIL" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,8,8" Click="BtnExportProfile_Click" auto:AutomationProperties.Name="Exportar perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="IMPORTAR PERFIL" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,8,8" Click="BtnImportProfile_Click" auto:AutomationProperties.Name="Importar perfil"/>
+                                                    <Button Style="{StaticResource OutlineButton}" Content="COMPARAR PERFIS" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,8,8" Click="BtnCompareProfiles_Click" auto:AutomationProperties.Name="Comparar perfis"/>
                                                 </WrapPanel>
                                             </Expander>
                                             <CheckBox x:Name="ChkProfileDetails" Content="Mostrar detalhes do perfil" IsChecked="False" Margin="0,0,0,8" Foreground="{DynamicResource Muted}" Checked="ChkProfileDetails_Changed" Unchecked="ChkProfileDetails_Changed" auto:AutomationProperties.Name="Mostrar detalhes do perfil"/>
