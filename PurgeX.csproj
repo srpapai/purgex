@@ -17,6 +17,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- R2R desligado: adicionava ~81 MB ao bundle sem ganho perceptível (JIT já é otimizado). -->
     <PublishReadyToRun>false</PublishReadyToRun>
+    <!-- Self-contained win-x64: dispensa .NET Desktop Runtime instalado no Windows. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
