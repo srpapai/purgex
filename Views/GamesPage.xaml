@@ -26,7 +26,7 @@
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
             <WrapPanel>
                 <StackPanel Margin="0,0,32,0">
-                    <TextBlock Text="RESOLUÇÃO" Style="{StaticResource Label}"/>
+                    <TextBlock Text="RESOLUÇÃO" Style="{StaticResource SectionLabel}"/>
                     <StackPanel x:Name="GameResPanel" Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1080p" Tag="1920x1080" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1440p" Tag="2560x1440" Margin="0,0,6,0" Checked="GameOption_Changed"/>
@@ -34,7 +34,7 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel x:Name="GamePresetBox" Margin="0,0,32,0">
-                    <TextBlock Text="GRÁFICOS" Style="{StaticResource Label}"/>
+                    <TextBlock Text="GRÁFICOS" Style="{StaticResource SectionLabel}"/>
                     <StackPanel x:Name="GamePresetPanel" Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Baixo" Tag="Baixo" Margin="0,0,6,0" Checked="GameOption_Changed"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Médio" Tag="Médio" Margin="0,0,6,0" Checked="GameOption_Changed"/>
@@ -43,7 +43,7 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Margin="0,0,32,0">
-                    <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource Label}"/>
+                    <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}"/>
                     <StackPanel x:Name="GameUpscalePanel" Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Nativo" Tag="Native" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Qualidade" Tag="Quality" Margin="0,0,6,0" Checked="GameOption_Changed"/>

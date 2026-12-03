@@ -85,7 +85,7 @@
                             <!-- Desempenho -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                 <StackPanel>
-                                    <TextBlock Text="DESEMPENHO" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="DESEMPENHO" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock Text="Prioridade do processo" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0"/>
                                     <WrapPanel x:Name="LPriorityPanel" Margin="0,4,0,10">
                                     <RadioButton Style="{StaticResource Chip}" GroupName="LPriority" Content="Normal" Tag="normal" IsChecked="True" Checked="LProfile_Changed"/>
@@ -110,7 +110,7 @@
                             <!-- Gráficos -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                 <StackPanel>
-                                    <TextBlock Text="GRÁFICOS (ARGUMENTOS DE INICIALIZAÇÃO)" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="GRÁFICOS (ARGUMENTOS DE INICIALIZAÇÃO)" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock Text="Modo de janela" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0"/>
                                     <WrapPanel x:Name="LModePanel" Margin="0,4,0,10">
                                     <RadioButton Style="{StaticResource Chip}" GroupName="LMode" Content="Padrão do jogo" Tag="default" IsChecked="True" Checked="LProfile_Changed"/>
@@ -163,7 +163,7 @@
                             <!-- Programas auxiliares -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                 <StackPanel>
-                                    <TextBlock Text="PROGRAMAS AUXILIARES" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="PROGRAMAS AUXILIARES" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,10">
                                         Ferramentas de terceiros que abrem antes do jogo (monitoramento, comandos, mixer de áudio, script...). O PURGEX JOGOS as abre
                                         sozinho ao clicar em JOGAR e pode fechá-las junto com o jogo. Nada é escrito nas opções da Steam.

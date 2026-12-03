@@ -29,7 +29,7 @@
                 <StackPanel>
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}" Margin="0,0,0,10"/>
+                            <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
                                 passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
@@ -63,7 +63,7 @@
                     <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource SectionLabel}"/>
                                 <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Top">
                                     <Button x:Name="BtnCalcCleanup" Style="{StaticResource OutlineButton}" Content="CALCULAR ESPAÇO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnCalcCleanup_Click" auto:AutomationProperties.Name="Calcular espaço para limpeza"/>
                                     <Button Style="{StaticResource OutlineButton}" Content="RECOMENDADO" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="CleanupRecommended_Click" ToolTip="Marca só os itens seguros recomendados." auto:AutomationProperties.Name="Selecionar itens recomendados para limpeza"/>
@@ -127,7 +127,7 @@
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                         <TextBlock x:Name="CleanupResultIcon" Text="&#xE73E;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Success}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="RESULTADO DA LIMPEZA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}" Margin="0"/>
+                                        <TextBlock Text="RESULTADO DA LIMPEZA" Style="{StaticResource SectionLabel}" Margin="0"/>
                                     </StackPanel>
                                     <TextBlock x:Name="CleanupResultText" Text="" FontSize="12" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -140,7 +140,7 @@
                 <StackPanel Grid.Column="2">
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="LIMPEZAS RÁPIDAS" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}" Margin="0,0,0,10"/>
+                            <TextBlock Text="LIMPEZAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Ações rápidas para resolver problemas comuns. Algumas não podem ser desfeitas — o PurgeX avisa antes.
                             </TextBlock>
@@ -172,7 +172,7 @@
                     <Border Style="{StaticResource CardBorder}" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="MANUTENÇÃO DO SISTEMA" Style="{StaticResource Label}" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Text="MANUTENÇÃO DO SISTEMA" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="MaintProgress" FontFamily="{StaticResource Mono}" FontSize="11"
                                            Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
                             </Grid>
