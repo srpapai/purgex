@@ -15,7 +15,7 @@
                         <!-- Analisador: sugestões concretas, sem aplicar nada -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="ANÁLISE DE OVERCLOCK" Style="{StaticResource Label}"/>
+                                <TextBlock Text="ANÁLISE DE OVERCLOCK" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0">
                                     Lê o PC e mostra o que vale a pena ajustar, com valores iniciais e o caminho exato. Nada é aplicado
                                     automaticamente: CPU e RAM são ajustadas na BIOS; GPU NVIDIA pode ser ajustada no próprio painel.
@@ -59,7 +59,7 @@
                                                             <ColumnDefinition Width="130"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="AGORA" Style="{StaticResource Label}"/>
+                                                        <TextBlock Text="AGORA" Style="{StaticResource SectionLabel}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding Current}" Foreground="{DynamicResource Muted}"
                                                                    FontSize="12" TextWrapping="Wrap"/>
                                                     </Grid>
@@ -68,7 +68,7 @@
                                                             <ColumnDefinition Width="130"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="COLOCAR" Style="{StaticResource Label}"/>
+                                                        <TextBlock Text="COLOCAR" Style="{StaticResource SectionLabel}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding Suggestion}" FontFamily="{StaticResource Mono}"
                                                                    FontSize="12" TextWrapping="Wrap"/>
                                                     </Grid>
@@ -77,7 +77,7 @@
                                                             <ColumnDefinition Width="130"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="ONDE" Style="{StaticResource Label}"/>
+                                                        <TextBlock Text="ONDE" Style="{StaticResource SectionLabel}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding Where}" FontSize="12" TextWrapping="Wrap"/>
                                                     </Grid>
                                                     <TextBlock Text="{Binding Why}" Foreground="{DynamicResource Muted}" FontSize="12"
@@ -95,11 +95,11 @@
                         <!-- GPU: limite de energia e teto de clock -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock x:Name="OcGpuTitle" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="OcGpuTitle" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="OcGpuState" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,16" auto:AutomationProperties.Name="Estado dos ajustes de GPU"/>
 
                                 <Grid>
-                                    <TextBlock Text="LIMITE DE ENERGIA" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="LIMITE DE ENERGIA" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="OcPowerValue" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Slider x:Name="OcPower" Minimum="175" Maximum="300" Value="250" TickFrequency="5"
@@ -109,7 +109,7 @@
                                     Mais energia = clocks mais altos sustentados (e mais calor). Menos energia = PC mais frio e silencioso.
                                 </TextBlock>
 
-                                <TextBlock Text="TETO DE CLOCK (UNDERVOLT)" Style="{StaticResource Label}"/>
+                                <TextBlock Text="TETO DE CLOCK (UNDERVOLT)" Style="{StaticResource SectionLabel}"/>
                                 <WrapPanel x:Name="OcClockPanel" Margin="0,4,0,0"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,16">
                                     Limitar o clock máximo faz a placa usar menos tensão: costuma perder 1–3% de FPS e economizar bastante
@@ -135,18 +135,18 @@
                         <!-- Verificador de estabilidade -->
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="VERIFICADOR DE ESTABILIDADE" Style="{StaticResource Label}"/>
+                                <TextBlock Text="VERIFICADOR DE ESTABILIDADE" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12">
                                     Depois de mudar algo (aqui ou na BIOS): mede a nota, roda stress, vigia temperatura e procura erros de
                                     hardware (WHEA) e reinícios do driver de vídeo no registro do Windows.
                                 </TextBlock>
 
-                                <TextBlock Text="CONFIGURAÇÃO TESTADA" Style="{StaticResource Label}"/>
+                                <TextBlock Text="CONFIGURAÇÃO TESTADA" Style="{StaticResource SectionLabel}"/>
                                 <TextBox x:Name="OcLabel" auto:AutomationProperties.Name="Nome do perfil de overclock" Tag="ex.: PBO + Curve Optimizer -15, GPU 220 W" Margin="0,0,0,12"/>
 
                                 <WrapPanel>
                                     <StackPanel Margin="0,0,36,0">
-                                        <TextBlock Text="TESTAR" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="TESTAR" Style="{StaticResource SectionLabel}"/>
                                         <StackPanel x:Name="OcTargetPanel" Orientation="Horizontal">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="CPU + RAM" Tag="cpu" Margin="0,0,6,0" IsChecked="True" auto:AutomationProperties.Name="Testar CPU e RAM"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="OcTarget" Content="GPU" Tag="gpu" Margin="0,0,6,0" auto:AutomationProperties.Name="Testar GPU"/>
@@ -154,7 +154,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="DURAÇÃO" Style="{StaticResource SectionLabel}"/>
                                         <StackPanel x:Name="OcDurPanel" Orientation="Horizontal">
                                             <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="5 min" Tag="5" Margin="0,0,6,0" auto:AutomationProperties.Name="Duração 5 minutos"/>
                                             <RadioButton Style="{StaticResource Chip}" GroupName="OcDur" Content="15 min" Tag="15" Margin="0,0,6,0" IsChecked="True" auto:AutomationProperties.Name="Duração 15 minutos"/>
@@ -204,10 +204,10 @@
                                     </StackPanel>
                                 </Border>
 
-                                <TextBlock Text="ERROS DE HARDWARE RECENTES" Style="{StaticResource Label}" Margin="0,16,0,4"/>
+                                <TextBlock Text="ERROS DE HARDWARE RECENTES" Style="{StaticResource SectionLabel}" Margin="0,16,0,4"/>
                                 <TextBlock x:Name="OcRecentErrors" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Erros de hardware recentes"/>
 
-                                <TextBlock Text="HISTÓRICO" Style="{StaticResource Label}" Margin="0,16,0,8"/>
+                                <TextBlock Text="HISTÓRICO" Style="{StaticResource SectionLabel}" Margin="0,16,0,8"/>
                                 <StackPanel x:Name="OcHistoryEmpty" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,8,0,4">
                                     <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="24" Foreground="{DynamicResource Faint}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                     <TextBlock Text="Nenhum resultado ainda." Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Center"/>
@@ -220,7 +220,7 @@
                         <!-- Guia de overclock na BIOS -->
                         <Border Style="{StaticResource CardBorder}">
                             <StackPanel>
-                                <TextBlock x:Name="OcGuideTitle" Text="GUIA: OVERCLOCK NA BIOS" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="OcGuideTitle" Text="GUIA: OVERCLOCK NA BIOS" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="OcGuideIntro" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                 <ItemsControl x:Name="OcGuide" auto:AutomationProperties.Name="Guia de overclock na BIOS">
                                     <ItemsControl.ItemTemplate>

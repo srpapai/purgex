@@ -19,7 +19,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="INTEGRAÇÕES" Style="{StaticResource Label}"/>
+                                <TextBlock Text="INTEGRAÇÕES" Style="{StaticResource SectionLabel}"/>
 
                                 <TextBlock Text="Corsair iCUE / iCUE LINK" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,2"/>
                                 <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
@@ -73,7 +73,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="DISPOSITIVOS" Style="{StaticResource Label}"/>
+                                <TextBlock Text="DISPOSITIVOS" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="LightDevicesHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status dos dispositivos de iluminação"/>
                                 <ItemsControl x:Name="LightDevices" auto:AutomationProperties.Name="Dispositivos de iluminação">
                                     <ItemsControl.ItemTemplate>
@@ -98,7 +98,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="EFEITO" Style="{StaticResource Label}"/>
+                                <TextBlock Text="EFEITO" Style="{StaticResource SectionLabel}"/>
                                 <WrapPanel x:Name="LightFxPanel" Margin="0,4,0,12">
                                     <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Cor fixa" Tag="static" IsChecked="True" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito cor fixa"/>
                                     <RadioButton Style="{StaticResource Chip}" GroupName="LightFx" Content="Respiração" Tag="breath" Checked="LightFx_Checked" auto:AutomationProperties.Name="Efeito respiração"/>
@@ -113,29 +113,29 @@
                                     Cor fixa e Respiração usam a cor escolhida abaixo.
                                 </TextBlock>
 
-                                <TextBlock Text="COR" Style="{StaticResource Label}"/>
+                                <TextBlock Text="COR" Style="{StaticResource SectionLabel}"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
                                     <Border x:Name="LightPreview" Width="46" Height="46" Margin="0,0,16,0" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" VerticalAlignment="Top"/>
                                     <WrapPanel x:Name="LightSwatches" Width="360"/>
                                 </StackPanel>
-                                <Grid Margin="0,0,0,2"><TextBlock Text="VERMELHO" Style="{StaticResource Label}"/></Grid>
+                                <Grid Margin="0,0,0,2"><TextBlock Text="VERMELHO" Style="{StaticResource SectionLabel}"/></Grid>
                                 <Slider x:Name="LightR" Minimum="0" Maximum="255" Value="255" ValueChanged="LightColor_Changed"
                                         auto:AutomationProperties.Name="Intensidade do vermelho, de 0 a 255"/>
-                                <Grid Margin="0,8,0,2"><TextBlock Text="VERDE" Style="{StaticResource Label}"/></Grid>
+                                <Grid Margin="0,8,0,2"><TextBlock Text="VERDE" Style="{StaticResource SectionLabel}"/></Grid>
                                 <Slider x:Name="LightG" Minimum="0" Maximum="255" Value="255" ValueChanged="LightColor_Changed"
                                         auto:AutomationProperties.Name="Intensidade do verde, de 0 a 255"/>
-                                <Grid Margin="0,8,0,2"><TextBlock Text="AZUL" Style="{StaticResource Label}"/></Grid>
+                                <Grid Margin="0,8,0,2"><TextBlock Text="AZUL" Style="{StaticResource SectionLabel}"/></Grid>
                                 <Slider x:Name="LightB" Minimum="0" Maximum="255" Value="255" ValueChanged="LightColor_Changed"
                                         auto:AutomationProperties.Name="Intensidade do azul, de 0 a 255"/>
 
                                 <Grid Margin="0,16,0,2">
-                                    <TextBlock Text="BRILHO" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="BRILHO" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="LightBrightText" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Slider x:Name="LightBright" Minimum="0" Maximum="100" Value="100" ValueChanged="LightColor_Changed"
                                         auto:AutomationProperties.Name="Brilho em porcentagem"/>
                                 <Grid Margin="0,8,0,2">
-                                    <TextBlock Text="VELOCIDADE (RESPIRAÇÃO E ARCO-ÍRIS)" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="VELOCIDADE (RESPIRAÇÃO E ARCO-ÍRIS)" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="LightSpeedText" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <Slider x:Name="LightSpeed" Minimum="1" Maximum="10" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="LightColor_Changed"
@@ -156,7 +156,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="DIAGNÓSTICO" Style="{StaticResource Label}"/>
+                                <TextBlock Text="DIAGNÓSTICO" Style="{StaticResource SectionLabel}"/>
                                 <TextBox x:Name="LightDiag" auto:AutomationProperties.Name="Diagnóstico das luzes" IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="11" TextWrapping="Wrap"
                                          MinHeight="90" MaxHeight="260" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0">

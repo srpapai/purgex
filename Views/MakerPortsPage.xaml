@@ -20,7 +20,7 @@
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">
-                        <TextBlock Text="DISPOSITIVOS E NÚMEROS COM" Style="{StaticResource Label}"/>
+                        <TextBlock Text="DISPOSITIVOS E NÚMEROS COM" Style="{StaticResource SectionLabel}"/>
                         <Button x:Name="BtnUsbScan" Style="{StaticResource OutlineButton}" Content="PROCURAR" Padding="10,4" FontSize="11"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnUsbScan_Click" auto:AutomationProperties.Name="Procurar dispositivos e portas COM"/>
                     </Grid>
@@ -33,11 +33,11 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="CONECTADOS AGORA" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="CONECTADOS AGORA" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                             <TextBlock x:Name="UsbConnected" Text="Carregando..." TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="NÚMEROS COM RESERVADOS" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                            <TextBlock Text="NÚMEROS COM RESERVADOS" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                             <TextBlock x:Name="UsbComDb" Text="Carregando..." TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>
