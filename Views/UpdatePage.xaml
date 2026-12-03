@@ -35,7 +35,7 @@
 
                         <Border x:Name="UpdateDownloadPanel" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,14" auto:AutomationProperties.Name="Painel de download da atualização">
                             <StackPanel>
-                                <TextBlock Text="BAIXAR E INSTALAR" Style="{StaticResource Label}"/>
+                                <TextBlock Text="BAIXAR E INSTALAR" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="UpdDownloadStatus" Text="Pronto para baixar a atualização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status do download da atualização"/>
                                 <ProgressBar x:Name="PbUpdateDownload" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8" auto:AutomationProperties.Name="Progresso do download da atualização"/>
                                 <StackPanel Orientation="Horizontal">
@@ -53,15 +53,15 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="VERSÃO INSTALADA" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="VERSÃO INSTALADA" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="UpdCurrent" Text="—" Style="{StaticResource Big}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="ÚLTIMA VERSÃO" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="ÚLTIMA VERSÃO" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="UpdLatest" Text="—" Style="{StaticResource Big}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="ÚLTIMA VERIFICAÇÃO" Style="{StaticResource Label}"/>
+                                    <TextBlock Text="ÚLTIMA VERIFICAÇÃO" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock x:Name="UpdLastCheck" Text="nunca" FontFamily="{StaticResource Mono}"
                                                FontSize="13" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -70,7 +70,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="STATUS" Style="{StaticResource Label}"/>
+                                <TextBlock Text="STATUS" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="UpdResult" Text="Ainda não verificado. Clique em VERIFICAR AGORA."
                                            Foreground="{DynamicResource Fg}" FontSize="13" TextWrapping="Wrap" MinHeight="36"/>
                                 <TextBlock x:Name="UpdFeed" Text="" Foreground="{DynamicResource Faint}" FontSize="11"
@@ -80,7 +80,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="O QUE MUDOU" Style="{StaticResource Label}"/>
+                                <TextBlock Text="O QUE MUDOU" Style="{StaticResource SectionLabel}"/>
                                 <RichTextBox x:Name="UpdNotes" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Muted}" FontSize="12" IsDocumentEnabled="True" VerticalScrollBarVisibility="Auto" MaxHeight="220" Padding="0">
                                     <FlowDocument PagePadding="0">
                                         <Paragraph>
@@ -93,7 +93,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource Label}"/>
+                                <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource SectionLabel}"/>
                                 <CheckBox x:Name="ChkAutoUpdate" Content="Verificar atualização ao abrir o PURGEX"
                                           Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12" auto:AutomationProperties.Name="Verificar atualização ao abrir o PURGEX"/>
                                 <Grid Margin="0,0,0,12">
@@ -120,7 +120,7 @@
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="CANAL DE ATUALIZAÇÃO (AVANÇADO)" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="CANAL DE ATUALIZAÇÃO (AVANÇADO)" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
                                             Só mude se souber o endereço correto. Deixe o canal oficial para receber atualizações normais.
                                         </TextBlock>
@@ -143,7 +143,7 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="INSTALAR POR ARQUIVO (AVANÇADO)" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="INSTALAR POR ARQUIVO (AVANÇADO)" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
                                             Procura pacotes PurgeX-v* em uma pasta local, sem internet. A segurança do arquivo é verificada antes de instalar.
                                         </TextBlock>
@@ -191,7 +191,7 @@
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource SectionLabel}"/>
                                         <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e temperatura alta da CPU"
                                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e temperatura alta da CPU"/>
                                         <StackPanel Orientation="Horizontal">
@@ -209,7 +209,7 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="HISTÓRICO DE ALTERAÇÕES" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="HISTÓRICO DE ALTERAÇÕES" Style="{StaticResource SectionLabel}"/>
                                         <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
                                             Registro do que o PurgeX mudou neste PC. Limpar o histórico não desfaz ajustes.
                                         </TextBlock>
