@@ -142,7 +142,7 @@
                                                     <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
                                                                Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
                                                 </StackPanel>
-                                                <TextBlock x:Name="DashChartLive" Text="" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Top" auto:AutomationProperties.Name="Horário da última amostra"/>
+                                                <TextBlock x:Name="DashChartLive" Text="" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" HorizontalAlignment="Right" VerticalAlignment="Top" auto:AutomationProperties.Name="Horário da última amostra"/>
                                             </Grid>
                                             <Grid Margin="0,16,0,8">
                                                 <StackPanel x:Name="DashRangePanel" Orientation="Horizontal">
@@ -159,31 +159,31 @@
                                             <Canvas x:Name="DashChart" Height="170" ClipToBounds="True" SizeChanged="DashChart_SizeChanged" auto:AutomationProperties.Name="Gráfico de desempenho"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                                 <Rectangle Width="14" Height="2" Fill="{DynamicResource Info}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="CPU" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,0,16,0"/>
+                                                <TextBlock Text="CPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,16,0"/>
                                                 <Line X1="0" X2="14" Stroke="{DynamicResource CatDevices}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                                <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}"/>
                                             </StackPanel>
                                             <TextBlock x:Name="DashChartStats" Text="coletando…" Foreground="{DynamicResource Faint}"
-                                                       FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap" auto:AutomationProperties.Name="Mínimo, média e máximo da série"/>
+                                                       FontSize="{StaticResource FontSizeCaption}" Margin="0,5,0,0" TextWrapping="Wrap" auto:AutomationProperties.Name="Mínimo, média e máximo da série"/>
                                         </StackPanel>
 
                                         <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Margin="0,8,0,8"
                                                 Background="{DynamicResource Line}" IsHitTestVisible="False"/>
                                         <!-- Anéis concêntricos (como o "Annual Profit" da referência) -->
 <StackPanel Grid.Column="1" Margin="12,0,0,0" MinWidth="260" MaxWidth="330" Width="330" VerticalAlignment="Center" auto:AutomationProperties.Name="Uso de memória e disco">
-                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="11" Margin="0,0,0,4"/>
+                                            <TextBlock Text="MEMÓRIA E DISCO" Style="{StaticResource SectionLabel}" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,0,4"/>
                                             <TextBlock x:Name="DashMemHero" Text="—" FontFamily="{StaticResource Mono}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" auto:AutomationProperties.Name="Memória em uso"/>
-                                            <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,6"/>
+                                            <TextBlock x:Name="DashMemSub" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" Margin="0,2,0,6"/>
                                             <Canvas x:Name="DashRings" Width="120" Height="120" HorizontalAlignment="Center" Margin="0,4,0,6" ToolTip="Anéis: RAM (branco), VRAM (cinza) e disco C: (fundo)" auto:AutomationProperties.Name="Anéis de uso de memória, VRAM e disco"/>
-                                            <ItemsControl x:Name="DashRingLegend" FontSize="11">
+                                            <ItemsControl x:Name="DashRingLegend" FontSize="{StaticResource FontSizeCaption}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Grid Margin="0,2">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <Ellipse Width="8" Height="8" Fill="{Binding Swatch}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}"/>
                                                             </StackPanel>
-                                                            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="11" HorizontalAlignment="Right"/>
+                                                            <TextBlock Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="{StaticResource FontSizeCaption}" HorizontalAlignment="Right"/>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
