@@ -138,15 +138,14 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         _dashLoadFailed = true;
         _dashLoadRetryRequested = false;
-        if (DashLoadErrorText != null) DashLoadErrorText.Text = message;
-        if (DashLoadErrorPanel != null) DashLoadErrorPanel.Visibility = Visibility.Visible;
+        DashLoadError?.Show(message);
         if (DashContent != null) DashContent.Visibility = Visibility.Collapsed;
     }
 
     private void HideDashLoadError()
     {
         _dashLoadFailed = false;
-        if (DashLoadErrorPanel != null) DashLoadErrorPanel.Visibility = Visibility.Collapsed;
+        DashLoadError?.Hide();
         if (DashContent != null) DashContent.Visibility = Visibility.Visible;
     }
 
