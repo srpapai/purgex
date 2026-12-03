@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:local="clr-namespace:PurgeX">
 
     <!-- ===== Tokens de raio (família única) ===== -->
@@ -126,6 +127,19 @@
     <!-- Seleção: alinhada ao runtime (ThemeManager Dark = #27272A; Warm redefine em #E5D5CD). -->
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#27272A"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#27272A"/>
+    <!-- ===== Tokens de tipografia e espaçamento (base - fatia 1) ===== -->
+    <sys:Double x:Key="FontSizeTitle">26</sys:Double>
+    <sys:Double x:Key="FontSizeSubtitle">13</sys:Double>
+    <sys:Double x:Key="FontSizeBody">12.5</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">10.5</sys:Double>
+
+    <Thickness x:Key="SpacingXs">4</Thickness>
+    <Thickness x:Key="SpacingS">8</Thickness>
+    <Thickness x:Key="SpacingM">12</Thickness>
+    <Thickness x:Key="SpacingL">16</Thickness>
+    <Thickness x:Key="SpacingXl">24</Thickness>
+
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">
         <Setter Property="FontSize" Value="26"/>
