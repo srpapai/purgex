@@ -770,7 +770,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         if (Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase)) is { } c0)
             rows.Add(new("", $"Disco {c0.Letter}", c0.Disk.Length > 0 ? c0.Disk : c0.Kind, "—", c0.UsedPercent, "—",
                          $"{DriveCard.Fmt(c0.Free)} livres", "PageDisks"));
-        DashComponents.ItemsSource = rows;
+        DashComponentsCard?.SetItems(rows);
     }
 
     private void UpdateDashScores()

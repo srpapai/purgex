@@ -1,0 +1,60 @@
+<UserControl x:Class="PurgeX.DashComponentsCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
+    <Border Style="{StaticResource CardBorder}" Padding="22,14,22,8" Margin="0,0,0,16">
+        <StackPanel>
+            <Grid Margin="0,4,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.2*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="56"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="COMPONENTE" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="1" Text="TEMPERATURA" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="2" Text="CARGA" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="3" Text="CLOCK" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="4" Text="CONSUMO / USO" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="5" Text="VER" Style="{StaticResource SectionLabel}" Margin="0" HorizontalAlignment="Right"/>
+            </Grid>
+            <ItemsControl x:Name="ComponentsList" auto:AutomationProperties.Name="Componentes do PC">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.2*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="56"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource Hover}" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="{StaticResource FontSizeSubtitle}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeSubtitle}"/>
+                                        <TextBlock Text="{Binding Model}" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding Temp}" FontFamily="{StaticResource Mono}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Load}" FontFamily="{StaticResource Mono}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Clock}" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="4" Text="{Binding Power}" FontFamily="{StaticResource Mono}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                                <Button Grid.Column="5" Style="{StaticResource CaptionButton}" Width="30" Height="30" Content="&#xE72A;"
+                                        HorizontalAlignment="Right" Tag="{Binding Target}" Click="Go_Click" ToolTip="{Binding Name, StringFormat='Abrir detalhes de {0}'}"
+                                        auto:AutomationProperties.Name="{Binding Name, StringFormat='Abrir detalhes de {0}'}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>
