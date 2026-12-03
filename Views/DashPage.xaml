@@ -428,12 +428,12 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Orientation="Horizontal">
                                                         <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource Hover}" Margin="0,0,12,0">
-                                                            <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="13"
+                                                            <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="{StaticResource FontSizeSubtitle}"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         </Border>
                                                         <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Name}" FontSize="13"/>
-                                                            <TextBlock Text="{Binding Model}" Foreground="{DynamicResource Faint}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSizeSubtitle}"/>
+                                                            <TextBlock Text="{Binding Model}" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>
                                                     </StackPanel>
                                                     <TextBlock Grid.Column="1" Text="{Binding Temp}" FontFamily="{StaticResource Mono}" VerticalAlignment="Center"/>
