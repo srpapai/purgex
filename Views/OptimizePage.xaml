@@ -306,7 +306,7 @@
                                 </TextBlock>
                                 <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock x:Name="GameOptStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="GameOptStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="GameOptStatus" Text="Pronto quando você quiser. O preset aplica só ajustes seguros para jogos." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de otimizar para jogos"/>
                                 </DockPanel>
                             </Border>
@@ -329,7 +329,7 @@
                             </WrapPanel>
                             <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock x:Name="PresetStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="PresetStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="PresetStatus" Text="Escolha um preset para aplicar ajustes com confirmação." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0" auto:AutomationProperties.Name="Status de presets"/>
                                 </DockPanel>
                             </Border>
@@ -369,7 +369,7 @@
                             </StackPanel>
                             <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>
-                                    <TextBlock x:Name="HistoryStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                    <TextBlock x:Name="HistoryStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                     <TextBlock x:Name="HistoryStatus" Text="Nenhuma ação registrada ainda." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status do histórico" Margin="0"/>
                                 </DockPanel>
                             </Border>
@@ -395,7 +395,7 @@
                                             </Style>
                                         </Border.Style>
                                         <DockPanel>
-                                            <TextBlock x:Name="SnapshotStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                            <TextBlock x:Name="SnapshotStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                                             <TextBlock x:Name="SnapshotStatus" Text="Nenhum snapshot ainda. Crie um para guardar o estado atual." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" auto:AutomationProperties.Name="Status dos snapshots" Margin="0"/>
                                         </DockPanel>
                                     </Border>

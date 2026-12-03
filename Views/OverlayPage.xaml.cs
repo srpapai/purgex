@@ -162,7 +162,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         {
             OvItemsPanel.Children.Add(new TextBlock
             {
-                Text = group.Key.ToUpperInvariant(), Style = (Style)FindResource("Label"), Margin = new Thickness(0, 10, 0, 4),
+                Text = group.Key.ToUpperInvariant(), Style = (Style)FindResource("SectionLabel"), Margin = new Thickness(0, 10, 0, 4),
             });
             var wrap = new WrapPanel();
             foreach (var m in group)

@@ -32,11 +32,11 @@
 
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="APARÊNCIA" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="APARÊNCIA" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Escolha onde aparece, o tamanho e a transparência.
                             </TextBlock>
-                            <TextBlock Text="POSIÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="POSIÇÃO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvCornerPanel" Margin="0,0,0,14">
                                 <RadioButton x:Name="OvCornerTL" Style="{StaticResource Chip}" GroupName="OvCorner" Content="Sup. esq." Tag="TL" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Posição superior esquerda"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Sup. dir." Tag="TR" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Posição superior direita"/>
@@ -44,28 +44,28 @@
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvCorner" Content="Inf. dir." Tag="BR" Checked="OvOption_Changed" auto:AutomationProperties.Name="Posição inferior direita"/>
                             </WrapPanel>
 
-                            <TextBlock Text="LAYOUT" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="LAYOUT" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvLayoutPanel" Margin="0,0,0,14">
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Padrão" Tag="default" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Layout padrão"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Vertical" Tag="vertical" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Layout vertical"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvLayout" Content="Barra horizontal fina" Tag="bar" Checked="OvOption_Changed" auto:AutomationProperties.Name="Layout barra horizontal fina"/>
                             </WrapPanel>
 
-                            <TextBlock Text="TAMANHO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="TAMANHO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvScalePanel" Margin="0,0,0,14">
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Pequeno" Tag="0.85" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Tamanho pequeno"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Médio" Tag="1" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Tamanho médio"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvScale" Content="Grande" Tag="1.3" Checked="OvOption_Changed" auto:AutomationProperties.Name="Tamanho grande"/>
                             </WrapPanel>
 
-                            <TextBlock Text="OPACIDADE DO FUNDO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="OPACIDADE DO FUNDO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvOpacityPanel" Margin="0,0,0,14">
                                 <RadioButton x:Name="OvOpacityLow" Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Baixa" Tag="0.55" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Opacidade baixa"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Média" Tag="0.78" Margin="0,0,6,0" Checked="OvOption_Changed" auto:AutomationProperties.Name="Opacidade média"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="OvOpacity" Content="Alta" Tag="0.92" Checked="OvOption_Changed" auto:AutomationProperties.Name="Opacidade alta"/>
                             </WrapPanel>
 
-                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="ATUALIZAÇÃO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6">
                                 Rápida atualiza mais vezes; Economia usa menos recursos.
                             </TextBlock>
@@ -83,7 +83,7 @@
                     <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                         <StackPanel>
                             <Grid Margin="0,0,0,8">
-                                <TextBlock Text="PRÉVIA" Style="{StaticResource Label}" Margin="0"/>
+                                <TextBlock Text="PRÉVIA" Style="{StaticResource SectionLabel}" Margin="0"/>
                                 <TextBlock Text="sem abrir o jogo" Foreground="{DynamicResource Faint}" FontSize="10.5"
                                            HorizontalAlignment="Right" VerticalAlignment="Top"/>
                             </Grid>
@@ -121,7 +121,7 @@
 
                     <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="O QUE MOSTRAR" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Escolha o que aparece na tela durante o jogo. "Só FPS" é o mais simples; "Padrão" é o recomendado.
                             </TextBlock>
@@ -135,7 +135,7 @@
                                 <Button Style="{StaticResource OutlineButton}" Content="DIAGNÓSTICO" Tag="diagnostic" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay diagnóstico"/>
                                 <Button x:Name="OvPresetAll" Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay mostrar tudo"/>
                             </WrapPanel>
-                            <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                            <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvQuickPanel" Margin="0,0,0,2">
                                 <CheckBox x:Name="OvQuickFps" Content="FPS" Tag="fps" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar FPS"/>
                                 <CheckBox x:Name="OvQuickFt" Content="Frametime" Tag="frametime" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar frametime"/>
@@ -163,7 +163,7 @@
 
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="STATUS E PERFIS" Style="{StaticResource Label}"/>
+                            <TextBlock Text="STATUS E PERFIS" Style="{StaticResource SectionLabel}"/>
                             <TextBlock x:Name="OvStatus" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" Text="Overlay desligado" auto:AutomationProperties.Name="Status do overlay"/>
                             <TextBlock x:Name="OvProfileStatus" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,6,0,0" Text="Perfil ativo: padrão" auto:AutomationProperties.Name="Status do perfil do overlay"/>
                             <CheckBox x:Name="OvAutoProfile" Content="Aplicar perfil automaticamente por jogo" Foreground="{DynamicResource Fg}" Margin="0,8,0,0" Checked="OvAutoProfile_Changed" Unchecked="OvAutoProfile_Changed" auto:AutomationProperties.Name="Aplicar perfil do overlay automaticamente por jogo"/>

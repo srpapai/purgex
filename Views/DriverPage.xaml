@@ -22,7 +22,7 @@
             </Grid>
             <Border Style="{StaticResource StatusCard}" Margin="0,0,0,16">
                 <DockPanel>
-                    <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                    <TextBlock x:Name="DrvStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
                     <TextBlock x:Name="DrvStatus" Text="Clique em VERIFICAR TUDO para buscar drivers e dispositivos." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"/>
                 </DockPanel>
             </Border>
@@ -37,7 +37,7 @@
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource Label}"/>
+                    <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="NoGpuText" Text="Clique em VERIFICAR TUDO para ver a placa de vídeo." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                     <ItemsControl x:Name="DrvGpus" auto:AutomationProperties.Name="Placas de vídeo detectadas">
                         <ItemsControl.ItemTemplate>
@@ -53,7 +53,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <CheckBox x:Name="DrvStudio" Content="Driver Studio (criação) em vez de Game Ready" Margin="0,14,0,0"/>
+                    <CheckBox x:Name="DrvStudio" Content="Driver Studio (criação) em vez de Game Ready" Margin="0,14,0,0" FocusVisualStyle="{StaticResource PurgeXFocusVisual}"/>
                     <WrapPanel Margin="0,14,0,0">
                         <Button x:Name="BtnDrvInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvInstall_Click" IsEnabled="False" auto:AutomationProperties.Name="Baixar e instalar driver da placa de vídeo"/>
                         <Button x:Name="BtnDrvGpuPage" Style="{StaticResource OutlineButton}" Content="ABRIR PÁGINA OFICIAL" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvGpuPage_Click" auto:AutomationProperties.Name="Abrir página oficial da placa de vídeo"/>
@@ -66,7 +66,7 @@
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="PLACA-MÃE / FABRICANTE" Style="{StaticResource Label}"/>
+                    <TextBlock Text="PLACA-MÃE / FABRICANTE" Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="DrvBoard" Margin="0,10,0,0" TextWrapping="Wrap" Text="Clique em VERIFICAR TUDO para ver as informações da placa-mãe."/>
                     <Button x:Name="BtnDrvBoardPage" Style="{StaticResource OutlineButton}" Content="ABRIR SUPORTE DO FABRICANTE" Padding="18,8" Margin="0,14,0,8"
                             HorizontalAlignment="Left" Click="BtnDrvBoardPage_Click" IsEnabled="False" auto:AutomationProperties.Name="Abrir suporte do fabricante da placa-mãe"/>
@@ -78,7 +78,7 @@
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="WINDOWS UPDATE (DRIVERS CERTIFICADOS)" Style="{StaticResource Label}"/>
+                    <TextBlock Text="WINDOWS UPDATE (DRIVERS CERTIFICADOS)" Style="{StaticResource SectionLabel}"/>
                     <TextBlock x:Name="DrvWuList" Margin="0,10,0,0" TextWrapping="Wrap" Text="Ainda não pesquisado."/>
                     <WrapPanel Margin="0,14,0,0">
                         <Button x:Name="BtnDrvWuSearch" Style="{StaticResource OutlineButton}" Content="PROCURAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvWuSearch_Click" auto:AutomationProperties.Name="Procurar drivers no Windows Update"/>
@@ -89,7 +89,7 @@
 
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="BACKUP DOS DRIVERS" Style="{StaticResource Label}"/>
+                    <TextBlock Text="BACKUP DOS DRIVERS" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"
                                Text="Exporta todos os drivers de terceiros para Documentos\PurgeX-Drivers. Útil antes de formatar ou de trocar um driver."/>
                     <Button x:Name="BtnDrvBackup" Style="{StaticResource OutlineButton}" Content="FAZER BACKUP" Padding="18,8" Margin="0,14,0,0"
@@ -102,7 +102,7 @@
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
                     <Grid Margin="0,0,0,0">
-                        <TextBlock Text="DRIVERS INSTALADOS" Style="{StaticResource Label}"/>
+                        <TextBlock Text="DRIVERS INSTALADOS" Style="{StaticResource SectionLabel}"/>
                         <TextBlock x:Name="DrvCountText" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
                     <TextBlock x:Name="NoDrvText" Text="Clique em VERIFICAR TUDO para listar os drivers instalados." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>

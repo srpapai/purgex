@@ -11,6 +11,13 @@ public partial class GpuPage : UserControl
 
     public GpuPage() => InitializeComponent();
 
+    /// <summary>Mantém o texto visível e o nome de automação do status sempre sincronizados.</summary>
+    private void SetStatus(string text)
+    {
+        GpuStatus.Text = text;
+        System.Windows.Automation.AutomationProperties.SetName(GpuStatus, text);
+    }
+
     /// <summary>Monitor compartilhado, também injetado no card de visão geral.</summary>
     public SensorMonitor? Monitor
     {
@@ -30,7 +37,7 @@ public partial class GpuPage : UserControl
         {
             _gpu = null;
             GpuOverview.Clear();
-            GpuStatus.Text = "Nenhuma placa de vídeo foi detectada.";
+            SetStatus("Nenhuma placa de vídeo foi detectada.");
             return;
         }
 
@@ -50,9 +57,9 @@ public partial class GpuPage : UserControl
             GpuChips.Children.Add(chip);
         }
         ShowGpu(gpus[0]);
-        GpuStatus.Text = gpus.Count > 1
+        SetStatus(gpus.Count > 1
             ? $"{gpus.Count} placas de vídeo detectadas. Selecione uma acima."
-            : "Detalhes e leituras ao vivo da sua placa de vídeo.";
+            : "Detalhes e leituras ao vivo da sua placa de vídeo.");
     }
 
     private void ShowGpu(GpuInfo g)

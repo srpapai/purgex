@@ -4,7 +4,7 @@
              xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
     <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
         <StackPanel>
-            <TextBlock Text="PERIFÉRICOS DETECTADOS" Style="{StaticResource Label}"/>
+            <TextBlock Text="PERIFÉRICOS DETECTADOS" Style="{StaticResource SectionLabel}"/>
             <TextBlock x:Name="PeriphHint" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
                        Text="Detectando mouse, teclado, headset e outros periféricos conectados..."
                        auto:AutomationProperties.Name="Status da detecção de periféricos"/>

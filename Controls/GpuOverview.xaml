@@ -15,7 +15,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}"/>
+                <Border Height="3" Grid.Row="0" CornerRadius="20,20,0,0" Background="{DynamicResource AccentSoft}"/>
                 <Grid Grid.Row="1" Margin="20,16,20,12">
                     <StackPanel>
                         <TextBlock x:Name="GpuName" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -48,7 +48,7 @@
             <!-- Sensores (equivalente à aba Sensors do GPU-Z) -->
             <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="20,16,12,12">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="SENSORES AO VIVO" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                    <TextBlock DockPanel.Dock="Top" Text="SENSORES AO VIVO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                     <ItemsControl x:Name="GpuExtras" DockPanel.Dock="Top" Margin="0,0,8,6" auto:AutomationProperties.Name="Informações extras da placa de vídeo">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

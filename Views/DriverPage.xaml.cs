@@ -28,11 +28,21 @@ public partial class DriverPage : UserControl
 
     private Window? Owner => Window.GetWindow(this);
 
-    private void SetStatus(string text, double? frac = null)
+    /// <summary>Atualiza texto, tom (Info/Warn/Success) e progresso do cartão de status.</summary>
+    private void SetStatus(string text, double? frac = null, string tone = "Info")
     {
         DrvStatus.Text = text;
+        DrvStatus.SetResourceReference(TextBlock.ForegroundProperty, tone);
+        DrvStatusIcon.SetResourceReference(TextBlock.ForegroundProperty, tone == "Warn" || tone == "Success" ? tone : "Info");
         if (frac.HasValue) DrvProgress.ScaleX = Math.Clamp(frac.Value, 0, 1);
     }
+
+    /// <summary>Infere o tom das mensagens devolvidas pelo DriverManager, sem alterar a lógica de drivers.</summary>
+    private static string ToneForResult(string text) =>
+        text.Contains("não foi possível", StringComparison.OrdinalIgnoreCase)
+        || text.Contains("nada foi exportado", StringComparison.OrdinalIgnoreCase)
+        || text.Contains("terminou com código", StringComparison.OrdinalIgnoreCase)
+            ? "Warn" : "Success";
 
     private void Busy(bool busy)
     {
@@ -83,9 +93,9 @@ public partial class DriverPage : UserControl
             DrvGpus.ItemsSource = _gpus;
             NoGpuText.Visibility = _gpus.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             NoGpuText.Text = _gpus.Count == 0 ? "Nenhuma placa de vídeo detectada." : "";
-            SetStatus($"Verificação concluída às {DateTime.Now:HH:mm:ss}.", 1);
+            SetStatus($"Verificação concluída às {DateTime.Now:HH:mm:ss}.", 1, "Success");
         }
-        catch (Exception ex) { SetStatus("Não foi possível buscar drivers. (" + ex.Message + ")", 0); }
+        catch (Exception ex) { SetStatus("Não foi possível buscar drivers. (" + ex.Message + ")", 0, "Warn"); }
         finally { Busy(false); }
     }
 
@@ -126,9 +136,9 @@ public partial class DriverPage : UserControl
         try
         {
             string r = await DriverManager.DownloadAndLaunchAsync(g, (t, f) => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, f))), _cts.Token);
-            SetStatus(r, 1);
+            SetStatus(r, 1, ToneForResult(r));
         }
-        catch (Exception ex) { SetStatus("Não foi possível baixar/abrir o instalador. (" + ex.Message + ")", 0); }
+        catch (Exception ex) { SetStatus("Não foi possível baixar/abrir o instalador. (" + ex.Message + ")", 0, "Warn"); }
         finally { Busy(false); }
     }
 
@@ -143,9 +153,9 @@ public partial class DriverPage : UserControl
             DrvWuList.Text = _wu.Count == 0
                 ? "Nenhum driver novo no Windows Update."
                 : string.Join("\n", _wu.Select(w => "• " + w.Title + (w.SizeBytes > 0 ? $" ({w.SizeBytes / 1048576.0:F0} MB)" : "")));
-            SetStatus($"{_wu.Count} driver(s) encontrados.", 1);
+            SetStatus($"{_wu.Count} driver(s) encontrados.", 1, "Success");
         }
-        catch (Exception ex) { DrvWuList.Text = "Não foi possível procurar drivers. (" + ex.Message + ")"; SetStatus("Não foi possível procurar drivers no Windows Update. (" + ex.Message + ")", 0); }
+        catch (Exception ex) { DrvWuList.Text = "Não foi possível procurar drivers. (" + ex.Message + ")"; SetStatus("Não foi possível procurar drivers no Windows Update. (" + ex.Message + ")", 0, "Warn"); }
         finally { Busy(false); }
     }
 
@@ -159,11 +169,11 @@ public partial class DriverPage : UserControl
         try
         {
             string r = await DriverManager.InstallWindowsUpdateAsync(_wu, t => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, 0.5))));
-            SetStatus(r, 1);
+            SetStatus(r, 1, ToneForResult(r));
             _wu = new();
             DrvWuList.Text = r;
         }
-        catch (Exception ex) { SetStatus("Não foi possível instalar os drivers do Windows Update. (" + ex.Message + ")", 0); }
+        catch (Exception ex) { SetStatus("Não foi possível instalar os drivers do Windows Update. (" + ex.Message + ")", 0, "Warn"); }
         finally { Busy(false); }
     }
 
@@ -175,9 +185,9 @@ public partial class DriverPage : UserControl
         try
         {
             string r = await DriverManager.BackupAsync(t => Dispatcher.BeginInvoke(new Action(() => SetStatus(t, 0.5))), _cts.Token);
-            SetStatus(r, 1);
+            SetStatus(r, 1, ToneForResult(r));
         }
-        catch (Exception ex) { SetStatus("Não foi possível fazer o backup dos drivers. (" + ex.Message + ")", 0); }
+        catch (Exception ex) { SetStatus("Não foi possível fazer o backup dos drivers. (" + ex.Message + ")", 0, "Warn"); }
         finally { Busy(false); }
     }
 
