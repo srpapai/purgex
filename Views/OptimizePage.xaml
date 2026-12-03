@@ -44,11 +44,12 @@
                 <StackPanel>
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                     <TextBlock Text="Otimiza" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Libera memória, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}"/>
-                    <TextBlock Text="Escolha o que quiser ajustar. Você pode desfazer depois." Style="{StaticResource Hint}"/>
+                    <TextBlock Text="Libera memória, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Escolha o que quiser ajustar. Você pode desfazer depois." Style="{StaticResource Hint}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                     <CheckBox x:Name="ChkShowAdvancedOpt" Content="Mostrar opções avançadas" VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="Mostra ajustes avançados e botões extras no topo da página."
                               Foreground="{DynamicResource Muted}" Checked="ChkShowAdvancedOpt_Changed" Unchecked="ChkShowAdvancedOpt_Changed" auto:AutomationProperties.Name="Mostrar opções avançadas"/>
                     <StackPanel x:Name="AdvancedTopButtons" Orientation="Horizontal" Visibility="Collapsed">
                         <Button x:Name="BtnExportTweakReport" Style="{StaticResource OutlineButton}"
