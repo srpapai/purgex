@@ -206,7 +206,7 @@
                                             <TextBlock x:Name="BeginnerNext" Text="coletando informações do PC…" Margin="12,0,0,0"
                                                        FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
                                             <Button Style="{StaticResource OutlineButton}" Content="RODAR BENCHMARK"
-                                                    Padding="10,5" FontSize="11" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                    Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="12,0,0,0" VerticalAlignment="Center"
                                                     Click="DashBench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
                                         </StackPanel>
                                     </Border>
@@ -216,33 +216,33 @@
                                         <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="games" auto:AutomationProperties.Name="Objetivo Mais FPS para jogos">
                                             <StackPanel>
                                                 <TextBlock Text="Mais FPS" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock x:Name="ObjectiveGamesSub" Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                                <TextBlock x:Name="ObjectiveGamesSub" Text="Jogos e latência" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeSmall}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="editing" auto:AutomationProperties.Name="Objetivo Editar sem travar">
                                             <StackPanel>
                                                 <TextBlock Text="Editar sem travar" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock x:Name="ObjectiveEditingSub" Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                                <TextBlock x:Name="ObjectiveEditingSub" Text="Criação e resposta" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeSmall}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="10,10" Click="Objective_Click" Tag="normal" auto:AutomationProperties.Name="Objetivo Dia a dia leve">
                                             <StackPanel>
                                                 <TextBlock Text="Dia a dia leve" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock x:Name="ObjectiveNormalSub" Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                                <TextBlock x:Name="ObjectiveNormalSub" Text="Seguro e simples" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeSmall}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource OutlineButton}" Padding="10,10" Click="Objective_Click" Tag="aggressive" auto:AutomationProperties.Name="Objetivo Máximo seguro">
                                             <StackPanel>
                                                 <TextBlock Text="Máximo seguro" FontWeight="SemiBold" FontSize="12"/>
-                                                <TextBlock x:Name="ObjectiveAggressiveSub" Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="10.5"/>
+                                                <TextBlock x:Name="ObjectiveAggressiveSub" Text="Mais desempenho" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeSmall}"/>
                                             </StackPanel>
                                         </Button>
                                     </UniformGrid>
                                     <Expander Header="Ações rápidas" Margin="0,0,0,6" IsExpanded="False" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                                         <StackPanel Margin="0,8,0,0">
                                             <DockPanel Margin="0,0,0,8">
-                                                <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="11" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
-                                                <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center"/>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}" Content="PERSONALIZAR" Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Click="BtnCustomizeQuickActions_Click" auto:AutomationProperties.Name="Personalizar ações rápidas"/>
+                                                <TextBlock Text="Atalhos que você mais usa" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" VerticalAlignment="Center"/>
                                             </DockPanel>
                                             <UniformGrid x:Name="QuickActionsGrid" Columns="3"/>
                                         </StackPanel>
