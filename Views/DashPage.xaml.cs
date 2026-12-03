@@ -775,33 +775,8 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private void UpdateDashScores()
     {
-        if (Runtime?.Settings?.BenchRuns is null || Runtime.Settings.BenchRecords is null) return;
-        var runs = Runtime.Settings.BenchRuns.Where(r => r.Multi != null).ToList();
-        if (runs.Count > 0)
-        {
-            DashScore.Text = $"{runs[0].Multi:N0}";
-            DashScoreSub.Text = $"pts \u00B7 render multi-core \u00B7 {runs[0].Date:dd/MM HH:mm}";
-            if (runs.Count > 1)
-            {
-                double d = runs[0].Multi!.Value - runs[1].Multi!.Value;
-                DashScoreDelta.Text = d >= 0 ? $"▲ {d:N0}" : $"▼ {-d:N0}";
-            }
-            else DashScoreDelta.Text = "";
-        }
-        else { DashScore.Text = "—"; DashScoreDelta.Text = ""; DashScoreSub.Text = "rode o PURGEX BENCH para ter uma nota"; }
-
-        string Last(string test) => Runtime.Settings.BenchRecords.FirstOrDefault(r => r.Test == test) is { } record
-            ? FirstSummaryPart(record.Summary)
-            : "—";
-        var single = Runtime.Settings.BenchRuns.FirstOrDefault(r => r.Single != null)?.Single;
-        DashScores.ItemsSource = new[]
-        {
-            new KeyValuePair<string, string>("Render single-core", single is double s ? $"{s:N0} pts" : "—"),
-            new KeyValuePair<string, string>("Cena de jogo (GPU)", Last("gpu")),
-            new KeyValuePair<string, string>("Simulação de jogo", Last("sim")),
-        };
-        DashCpuName.Text = GameCatalog.ShortCpuName(Runtime.CpuName);
-        DashGpuName.Text = Runtime.Gpus.Count > 0 ? GameCatalog.ShortGpuName(Runtime.Gpus[0].Name) : "—";
+        if (Runtime?.Settings == null) return;
+        DashPerformanceCard?.Update(Runtime.Settings.BenchRuns, Runtime.Settings.BenchRecords, Runtime.CpuName, Runtime.Gpus);
     }
 
     // ---------------- gráfico de área ----------------
