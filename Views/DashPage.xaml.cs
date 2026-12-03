@@ -219,7 +219,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         bool show = Runtime?.Settings != null
             && !Runtime.Settings.OnboardingChecklistDismissed
             && (AppSettings.FreshInstall || !Runtime.Settings.FirstRunUtc.HasValue);
-        OnboardingChecklistCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show) OnboardingChecklistCard.Show(); else OnboardingChecklistCard.Hide();
     }
 
     private void BtnDismissOnboarding_Click(object sender, RoutedEventArgs e)
