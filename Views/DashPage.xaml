@@ -48,10 +48,10 @@
                                         <TextBlock x:Name="BeginnerBadge" Text="simples" Style="{StaticResource Label}" Margin="0" Foreground="{DynamicResource Accent}"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="BeginnerIntro" Margin="0,12,0,0" FontSize="12.5" TextWrapping="Wrap"
+                                <TextBlock x:Name="BeginnerIntro" Margin="0,12,0,0" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource Muted}"
                                            Text="Escolha o que você quer melhorar e clique em otimizar. Tudo pode ser desfeito."/>
-                                <TextBlock x:Name="BeginnerStatus" Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap"
+                                <TextBlock x:Name="BeginnerStatus" Margin="0,4,0,0" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource Faint}" Text="Nenhuma alteração feita ainda."/>
 
                                 <Border x:Name="OnboardingChecklistCard" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
@@ -78,7 +78,7 @@
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="11"
+                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="{StaticResource FontSizeCaption}"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerMemBar" Height="4" Margin="0,6,0,0"
                                                          ToolTip="Percentual de RAM em uso; o número ao lado mostra a memória livre"
@@ -96,7 +96,7 @@
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="11"
+                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="{StaticResource FontSizeCaption}"
                                                        Foreground="{DynamicResource Faint}"/>
                                             <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
                                                          Minimum="0" Maximum="100" Value="0"
@@ -113,13 +113,13 @@
                                             <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="11" Foreground="{DynamicResource Faint}"/></TextBlock>
                                             <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
                                                        FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="11"
+                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="{StaticResource FontSizeCaption}"
                                                        Foreground="{DynamicResource Faint}"/>
                                         </StackPanel>
                                     </Button>
                                 </UniformGrid>
 
-                                <TextBlock x:Name="BeginnerDetailsSummary" Text="coletando detalhes do PC..." FontSize="11"
+                                <TextBlock x:Name="BeginnerDetailsSummary" Text="coletando detalhes do PC..." FontSize="{StaticResource FontSizeCaption}"
                                            Foreground="{DynamicResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap"
                                            auto:AutomationProperties.Name="Resumo de CPU, GPU e saúde do PC"/>
 
