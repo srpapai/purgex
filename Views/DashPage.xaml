@@ -42,54 +42,7 @@
                                 <local:DashOnboardingChecklistCard x:Name="OnboardingChecklistCard" DismissRequested="BtnDismissOnboarding_Click"/>
 
                                 <!-- Indicadores rápidos: memória, discos e versão — sem abrir outras páginas. -->
-                                <UniformGrid x:Name="BeginnerQuick" Columns="3" Margin="0,14,0,0">
-                                    <Button x:Name="BtnBeginnerMem" Style="{StaticResource IndicatorButton}"
-                                            Tag="PageClean" ToolTip="Abrir Limpeza" Click="DashGo_Click" Margin="0,0,6,0"
-                                            auto:AutomationProperties.Name="Memória livre — abrir Limpeza">
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="MEMÓRIA"/><Run Text="  · livre" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Faint}"/></TextBlock>
-                                            <TextBlock x:Name="BeginnerMem" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerMemSub" Text="coletando…" FontSize="{StaticResource FontSizeCaption}"
-                                                       Foreground="{DynamicResource Faint}"/>
-                                            <ProgressBar x:Name="BeginnerMemBar" Height="4" Margin="0,6,0,0"
-                                                         ToolTip="Percentual de RAM em uso; o número ao lado mostra a memória livre"
-                                                         Minimum="0" Maximum="100" Value="0"
-                                                         Foreground="{DynamicResource Warn}"
-                                                         Background="{DynamicResource Hover}"
-                                                         auto:AutomationProperties.Name="Uso de memória RAM"
-                                                         auto:AutomationProperties.HelpText="Percentual de RAM em uso; o número ao lado mostra a memória livre."/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="BtnBeginnerDisks" Style="{StaticResource IndicatorButton}"
-                                            Tag="PageDisks" ToolTip="Abrir Discos" Click="DashGo_Click" Margin="6,0"
-                                            auto:AutomationProperties.Name="Discos — abrir Discos">
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="DISCOS"/><Run Text="  · espaço" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Faint}"/></TextBlock>
-                                            <TextBlock x:Name="BeginnerDisks" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerDisksSub" Text="detectando…" FontSize="{StaticResource FontSizeCaption}"
-                                                       Foreground="{DynamicResource Faint}"/>
-                                            <ProgressBar x:Name="BeginnerDisksBar" Height="4" Margin="0,6,0,0"
-                                                         Minimum="0" Maximum="100" Value="0"
-                                                         Foreground="{DynamicResource Accent}"
-                                                         Background="{DynamicResource Hover}"
-                                                         auto:AutomationProperties.Name="Uso do disco"
-                                                         auto:AutomationProperties.HelpText="Percentual de espaço usado no disco principal."/>
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="BtnBeginnerUpdate" Style="{StaticResource IndicatorButton}"
-                                            Tag="PageUpdate" ToolTip="Abrir Atualizações" Click="DashGo_Click" Margin="6,0,0,0"
-                                            auto:AutomationProperties.Name="Versão e atualização — abrir Atualizações">
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionLabel}" Margin="0,0,0,8"><Run Text="ATUALIZAÇÃO"/><Run Text="  · versão" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Faint}"/></TextBlock>
-                                            <TextBlock x:Name="BeginnerUpdate" Text="—" FontFamily="{StaticResource Mono}"
-                                                       FontSize="17" Foreground="{DynamicResource Muted}"/>
-                                            <TextBlock x:Name="BeginnerUpdateSub" Text="toque para verificar" FontSize="{StaticResource FontSizeCaption}"
-                                                       Foreground="{DynamicResource Faint}"/>
-                                        </StackPanel>
-                                    </Button>
-                                </UniformGrid>
+                                <local:DashBeginnerIndicators x:Name="BeginnerQuick" NavigateRequested="DashGo_Click"/>
 
                                 <TextBlock x:Name="BeginnerDetailsSummary" Text="coletando detalhes do PC..." FontSize="{StaticResource FontSizeCaption}"
                                            Foreground="{DynamicResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap"

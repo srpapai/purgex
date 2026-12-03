@@ -56,13 +56,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private float? MainGpuPower() => Runtime.MainGpuPower();
     private string MainGpuPerfCap() => Runtime.MainGpuPerfCap();
 
-    /// <summary>Tom dos indicadores: vermelho no alerta, cinza sem leitura, branco no normal.</summary>
-    private Brush Tone(CoreLogic.DashIndicatorTone tone) => (Brush)FindResource(tone switch
-    {
-        CoreLogic.DashIndicatorTone.Alert => "Accent",
-        CoreLogic.DashIndicatorTone.Unavailable => "Muted",
-        _ => "Fg",
-    });
 
     public void CollectSample()
     {
@@ -584,66 +577,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         win.ShowDialog();
     }
 
-    private void UpdateBeginnerIndicators((long Total, long Available) mem)
-    {
-        bool hasMem = mem.Total > 0;
-        int memUsedPercent = hasMem ? CoreLogic.UsedPercent(mem.Total, mem.Available) : 0;
-        bool lowRam = hasMem && (double)mem.Available / mem.Total < CoreLogic.BeginnerLowRamFraction;
-        BeginnerMem.Text = hasMem ? $"{mem.Available / 1073741824.0:0.0} GB" : "—";
-        BeginnerMemSub.Text = hasMem
-            ? $"{CoreLogic.UsedPercent(mem.Total, mem.Available)}% em uso · de {mem.Total / 1073741824.0:0} GB instalados"
-            : "sem leitura";
-        BeginnerMemBar.Value = memUsedPercent;
-        BeginnerMem.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasMem, lowRam));
-        if (hasMem && !lowRam && memUsedPercent < 80)
-            BeginnerMem.Foreground = (Brush)FindResource("Info");
-        // Alerta antigo (<10% livre) continua vermelho; uso >= 80% acrescenta âmbar.
-        if (hasMem && !lowRam && memUsedPercent >= 80)
-            BeginnerMem.Foreground = (Brush)FindResource("Warn");
-        BeginnerMemBar.Foreground = BeginnerMem.Foreground;
-
-        var drives = Runtime.Drives.Where(d => !d.Removable).ToList();
-        bool hasDrives = drives.Count > 0;
-        double minFreeGb = hasDrives ? drives.Min(d => d.Free) / 1073741824.0 : 0;
-        DriveCard? smallest = hasDrives ? drives.MinBy(d => d.Free) : null;
-        bool lowDiskGb = hasDrives && minFreeGb < CoreLogic.BeginnerLowDiskGb;
-        string diskNoun = drives.Count == 1 ? "disco" : "discos";
-        BeginnerDisks.Text = hasDrives ? $"{drives.Count}" : "—";
-        BeginnerDisksSub.Text = hasDrives
-            ? $"{drives.Count} {diskNoun} · {smallest!.Letter}: {DriveCard.Fmt(smallest.Free)} livres ({smallest.UsedPercent.Replace(" ", "").Replace("\u00A0", "")})"
-            : "detectando unidades…";
-        BeginnerDisksBar.Value = hasDrives && smallest != null && smallest.Total > 0
-            ? Math.Clamp(smallest.UsedFraction * 100.0, 0, 100)
-            : 0;
-        BeginnerDisks.Foreground = Tone(CoreLogic.BeginnerIndicatorTone(hasDrives, lowDiskGb));
-        if (hasDrives && !lowDiskGb && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total >= 0.10)
-            BeginnerDisks.Foreground = (Brush)FindResource("Info");
-        if (hasDrives && lowDiskGb && smallest != null && smallest.Total > 0 &&
-            (double)smallest.Free / smallest.Total >= 0.10)
-            BeginnerDisks.Foreground = (Brush)FindResource("Warn");
-        // Regra antiga (<15 GB) mantida; agora também vermelho se livre <10% do total.
-        if (hasDrives && smallest != null && smallest.Total > 0 && (double)smallest.Free / smallest.Total < 0.10)
-            BeginnerDisks.Foreground = (Brush)FindResource("Accent");
-        BeginnerDisksBar.Foreground = BeginnerDisks.Foreground;
-
-        string current = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
-        string? tag = Runtime.Settings.LastUpdateTag;
-        bool newer = CoreLogic.IsNewerVersion(current, tag);
-        bool failed = Runtime.Settings.LastUpdateCheckFailed;
-        string emDia = Runtime.Settings.LastUpdateCheckUtc.HasValue
-            ? $"em dia · verificado às {Runtime.Settings.LastUpdateCheckUtc.Value.ToLocalTime():HH:mm}"
-            : "em dia";
-        string state = failed ? "verificação falhou"
-                     : newer ? $"v{tag} disponível"
-                     : tag != null ? emDia
-                     : Runtime.Settings.LastUpdateCheckUtc.HasValue ? "verificada" : "sem verificação";
-        BeginnerUpdate.Text = $"v{current}";
-        BeginnerUpdateSub.Text = state;
-        BeginnerUpdate.Foreground = failed ? (Brush)FindResource("Accent")
-                                   : newer ? (Brush)FindResource("Warn")
-                                   : tag != null ? (Brush)FindResource("Success")
-                                   : (Brush)FindResource("Muted");
-    }
 
     /// <summary>
     /// Escolhe o próximo passo com os valores já coletados no ciclo de update (memória passa pelo
@@ -692,7 +625,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             DrawDashChart();
             UpdateDashComponents(mem);
             UpdateDashRings(mem);
-            UpdateBeginnerIndicators(mem);
+            if (Runtime != null) BeginnerQuick?.Update(Runtime, mem);
             UpdateLastProfileStatus();
             UpdateDashScores();
             CheckDashLoadTimeout(sw);
