@@ -128,8 +128,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             list.Add(e);
             if (list.Count == 3) break;
         }
-        DashEvents.ItemsSource = list;
-        DashEventsEmpty.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        DashRecentEventsCard?.SetItems(list);
     }
 
     // ---------------- atualização ----------------
