@@ -205,7 +205,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         UpdateBeginnerBadge(fresh);
         BeginnerIntro.Text = "Escolha um perfil e aplique otimizações reversíveis. Nada de BIOS, drivers ou segurança.";
         BeginnerStatus.Text = _beginnerStatus;
-        BeginnerNext.Text = _beginnerRecommendation;
+        DashNextStepCard?.SetText(_beginnerRecommendation);
         BeginnerQuick.Visibility = Visibility.Visible;
         BtnBeginnerApply.Visibility = Visibility.Visible;
         AdvancedDashboard.Visibility = Visibility.Visible;
@@ -668,9 +668,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         _beginnerRecommendation = CoreLogic.BeginnerNextStep(
             _health.Count(h => !h.Ok), ram.Total, ram.Available, cFreeGb,
             Runtime.Settings.BenchRuns.Count, Runtime.Settings.FirstRunUtc.HasValue);
-        BeginnerNext.Text = string.IsNullOrWhiteSpace(_beginnerRecommendation)
+        DashNextStepCard?.SetText(string.IsNullOrWhiteSpace(_beginnerRecommendation)
             ? "Escolha um perfil e otimize quando quiser."
-            : _beginnerRecommendation;
+            : _beginnerRecommendation);
     }
 
     public void Update(bool full = true)
