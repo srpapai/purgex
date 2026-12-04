@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     private bool _hardwareReady;
     // Páginas lazy: criadas na primeira navegação para acelerar startup.
     private readonly Dictionary<string, FrameworkElement> _createdPages = new(StringComparer.OrdinalIgnoreCase);
+    private List<InfoNode>? _cachedSystemInfo;
+    private bool _gpuPageReady;
     private SystemPage? _pageSystem;
     private DisksPage? _pageDisks;
     private EnergyPage? _pageEnergy;
@@ -253,30 +255,34 @@ public partial class MainWindow : Window
                 Toast("Configuração recuperada",
                       "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
                       "O app começou com valores padrão; nada foi enviado para fora.", "");
-            string curVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
-            bool dueUpdate = CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
-                                                _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
-                                                DateTime.UtcNow);
-            if (dueUpdate)
-                _ = PageUpdate.CheckForUpdatesAsync(false);
-            else
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
             {
-                if (_settings.UpdateNotify && CoreLogic.IsNewerVersion(curVer, _settings.LastUpdateTag))
-                    Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
-            }
-            if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&
-                !string.Equals(_settings.LastSeenAppVersion, curVer, StringComparison.OrdinalIgnoreCase))
-            {
-                Toast("PurgeX atualizado", $"Você está na v{curVer}. Veja o que mudou em Atualizações.", "\uE946");
-            }
-            _settings.LastSeenAppVersion = curVer;
-            _settings.Save();
-            PageUpdate.RefreshUpdatePage();
-            ShowFirstRunGuideOnce();
+    string curVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
+                bool dueUpdate = CoreLogic.ShouldCheckForUpdates(_settings.AutoCheckUpdates, _settings.UpdateFeedUrl,
+                                                    _settings.LastUpdateCheckUtc, _settings.UpdateCheckIntervalHours,
+                                                    DateTime.UtcNow);
+                if (dueUpdate)
+                    _ = PageUpdate.CheckForUpdatesAsync(false);
+                else
+                {
+                    if (_settings.UpdateNotify && CoreLogic.IsNewerVersion(curVer, _settings.LastUpdateTag))
+                        Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
+                }
+                if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&
+                    !string.Equals(_settings.LastSeenAppVersion, curVer, StringComparison.OrdinalIgnoreCase))
+                {
+                    Toast("PurgeX atualizado", $"Você está na v{curVer}. Veja o que mudou em Atualizações.", "\uE946");
+                }
+                _settings.LastSeenAppVersion = curVer;
+                _settings.Save();
+                PageUpdate.RefreshUpdatePage();
+                ShowFirstRunGuideOnce();
+            }));
         };
 
-        // A limpeza automática de memória pertence à página Limpeza, mas o timer deve iniciar no arranque.
-        if (_settings.AutoCleanMemory) PageClean.RestoreAutoCleanSettings();
+        // A limpeza autom?tica de mem?ria pertence ? p?gina Limpeza, mas o timer deve iniciar no arranque.
+        if (_settings.AutoCleanMemory)
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => { if (_settings.AutoCleanMemory) PageClean.RestoreAutoCleanSettings(); });
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += (_, _) =>
@@ -358,20 +364,24 @@ public partial class MainWindow : Window
             {
                 var info = await Task.Run(SystemInfoCollector.Collect);
                 App.Mark("hw: sistema (WMI)");
-                PageSystem.SetCategories(info, 0);
-                PageSystem.Status = $"{Environment.MachineName} \u00B7 {info.Count} categorias";
+                _cachedSystemInfo = info;
+                if (_pageSystem != null)
+                {
+                    PageSystem.SetCategories(info, 0);
+                    PageSystem.Status = $"{Environment.MachineName} \u00B7 {info.Count} categorias";
+                }
             }
-            catch (Exception ex) { PageSystem.Status = $"Não foi possível ler as informações do sistema: {ex.Message}"; }
+            catch (Exception ex) { if (_pageSystem != null) PageSystem.Status = $"N?o foi poss?vel ler as informa??es do sistema: {ex.Message}"; }
         }
 
         async Task LoadSensors()
         {
             try { await _monitor.OpenAsync(); }
-            catch (Exception ex) { PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
+            catch (Exception ex) { if (_pageSensors != null) PageSensors.Status = $"Sensores indispon?veis: {ex.Message}"; return; }
             App.Mark($"hw: sensores (LHM {_monitor.OpenMs} ms)");
             _monitor.Refresh();
             UpdateCpuSensorWarning();
-            PageSensors.AddCategoryChips();
+            if (_pageSensors != null) PageSensors.AddCategoryChips();
             UpdateDashboard();
         }
 
@@ -380,15 +390,12 @@ public partial class MainWindow : Window
             try { _gpus = await Task.Run(GpuInfoCollector.Collect); }
             catch { _gpus = new(); }
             App.Mark("hw: gpu (DXGI/NVML/WMI)");
-            PageGpu.SetGpus(_gpus);
-            // A página de Sistema pode ainda não existir: injete só se já foi criada.
+            _gpuPageReady = true;
+            if (_pageGpu != null) PageGpu.SetGpus(_gpus);
             if (_pageSystem != null) _pageSystem.Gpus = _gpus;
-
-            // Dependem do nome da GPU/CPU. Gargalo/OC não são abertos aqui: ETW e NVML
-            // só valem o custo quando o usuário entra nessas páginas (EnsurePageReady).
-            InitGames();
-            PageOverlay.Init();
             UpdateDashboard();
+            // Inicializa Jogos em idle (n?o bloqueia abertura) para manter nomes/?ndices prontos.
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => { if (_gpus.Count > 0) InitGames(); }));
         }
 
         await Task.WhenAll(LoadInfo(), LoadSensors(), LoadGpu());
@@ -702,12 +709,12 @@ public partial class MainWindow : Window
     private IntegPage PageInteg => GetOrCreatePage("PageInteg", ref _pageInteg, p => { p.Monitor = _monitor; });
     private LauncherPage PageLauncher => GetOrCreatePage("PageLauncher", ref _pageLauncher, p => { p.Settings = _settings; });
     private BottleneckPage PageBottleneck => GetOrCreatePage("PageBottleneck", ref _pageBottleneck, p => { p.Runtime = _perf; });
-    private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; });
+    private OverlayPage PageOverlay => GetOrCreatePage("PageOverlay", ref _pageOverlay, p => { p.Runtime = _perf; p.Init(); });
     private BenchPage PageBench => GetOrCreatePage("PageBench", ref _pageBench, p => { p.Runtime = _perf; });
     private SensorsPage PageSensors => GetOrCreatePage("PageSensors", ref _pageSensors, p => { p.Monitor = _monitor; p.Status = "Detectando o hardware…"; p.Bind(); if (_monitor.Rows.Count > 0) p.AddCategoryChips(); });
     private DiagPage PageDiag => GetOrCreatePage("PageDiag", ref _pageDiag, p => { p.Monitor = _monitor; p.SetDiagDot = v => { if (DiagNavDot != null) DiagNavDot.Visibility = v ? Visibility.Visible : Visibility.Collapsed; SetRailDiagIndicator(v); }; p.RequestPawnIoInstall = () => PromptInstallPawnIO("O PawnIO não está instalado. Ele permite ler sensores da CPU."); });
     private RepairPage PageRepair => GetOrCreatePage("PageRepair", ref _pageRepair, p => { p.AddEvent = AddEvent; });
-    private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; });
+    private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; if (_gpuPageReady && _gpus.Count > 0) p.SetGpus(_gpus); });
     private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { });
     private OptimizePage PageOptimize => GetOrCreatePage("PageOptimize", ref _pageOptimize, p => { p.Settings = _settings; p.GameTweaks = _tweaks; p.SystemTweaks = _systemTweaks; p.PrivacyTweaks = _cleanTweaks; p.AddEvent = AddEvent; p.RefreshChangeHistory = () => PageUpdate.RefreshChangeHistory(); p.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); }; });
     private CleanPage PageClean => GetOrCreatePage("PageClean", ref _pageClean, p => { p.Settings = _settings; p.AddEvent = AddEvent; p.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null; });
