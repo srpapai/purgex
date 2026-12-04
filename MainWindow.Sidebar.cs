@@ -119,7 +119,7 @@ public partial class MainWindow
                 FontSize = 16,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0)
+                Margin = new Thickness(-10, 0, 10, 0)
             });
             if (dot != null) content.Children.Add(dot);
 
