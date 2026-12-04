@@ -1174,6 +1174,86 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         PcSummaryText.Text = $"Windows: {win}\nCPU: {cpu}\nGPU: {gpu}\nRAM: {ram}\nDiscos: {disks}\nPurgeX: v{ver}";
     }
 
+    private sealed class AlertHistoryEntry { public string When { get; set; } = ""; public string Text { get; set; } = ""; }
+    private readonly List<string> _alertHistory = new();
+    private bool _alertHistoryLoaded;
+    private string _lastAlertSignature = "";
+
+    private static string AlertHistoryPath()
+    {
+        var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PurgeX");
+        return System.IO.Path.Combine(dir, "alert-history.json");
+    }
+
+    private void EnsureAlertHistoryLoaded()
+    {
+        if (_alertHistoryLoaded) return;
+        _alertHistoryLoaded = true;
+        try
+        {
+            var path = AlertHistoryPath();
+            if (!System.IO.File.Exists(path)) return;
+            var json = System.IO.File.ReadAllText(path);
+            var items = System.Text.Json.JsonSerializer.Deserialize<List<AlertHistoryEntry>>(json);
+            if (items == null) return;
+            foreach (var it in items.Where(x => !string.IsNullOrWhiteSpace(x?.Text)).Take(10))
+                _alertHistory.Add($"[{it.When}] {it.Text}");
+        }
+        catch { }
+    }
+
+    private void SaveAlertHistory()
+    {
+        try
+        {
+            var path = AlertHistoryPath();
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            var items = _alertHistory.Take(10).Select(line =>
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(line, @"^\[(?<w>[^\]]+)\]\s(?<t>.*)$");
+                return new AlertHistoryEntry { When = m.Success ? m.Groups["w"].Value : "", Text = m.Success ? m.Groups["t"].Value : line };
+            }).ToList();
+            var json = System.Text.Json.JsonSerializer.Serialize(items);
+            System.IO.File.WriteAllText(path, json);
+        }
+        catch { }
+    }
+
+    private void RecordAlerts(List<string> reasons, string status)
+    {
+        EnsureAlertHistoryLoaded();
+        var signature = status + "|" + string.Join("|", reasons);
+        if (string.Equals(signature, _lastAlertSignature, StringComparison.Ordinal))
+        {
+            if (AlertHistoryList != null) AlertHistoryList.ItemsSource = _alertHistory.ToList();
+            return;
+        }
+        var previous = _lastAlertSignature;
+        _lastAlertSignature = signature;
+
+        if (reasons.Count > 0)
+        {
+            string line = $"[{DateTime.Now:dd/MM HH:mm}] {status}: {string.Join(" ", reasons)}";
+            if (_alertHistory.Count == 0 || !string.Equals(_alertHistory[0], line, StringComparison.Ordinal))
+                _alertHistory.Insert(0, line);
+        }
+        else if (!string.IsNullOrEmpty(previous) && !previous.StartsWith("OK|", StringComparison.Ordinal))
+        {
+            string line = $"[{DateTime.Now:dd/MM HH:mm}] OK: alertas normalizados.";
+            if (_alertHistory.Count == 0 || !string.Equals(_alertHistory[0], line, StringComparison.Ordinal))
+                _alertHistory.Insert(0, line);
+        }
+        else
+        {
+            if (AlertHistoryList != null) AlertHistoryList.ItemsSource = _alertHistory.ToList();
+            return;
+        }
+
+        if (_alertHistory.Count > 10) _alertHistory.RemoveRange(10, _alertHistory.Count - 10);
+        SaveAlertHistory();
+        if (AlertHistoryList != null) AlertHistoryList.ItemsSource = _alertHistory.ToList();
+    }
+
     private void UpdateHealthQuickStatus()
     {
         if (HealthQuickSummary == null) return;
@@ -1224,5 +1304,6 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string gpu = gpuT is float gt ? $"{gpuName} ({gt:0} °C)" : gpuName;
         HealthQuickSummary.Text = $"CPU: {cpu} • RAM: {ram} • Disco C: {disk} • GPU: {gpu}";
         HealthQuickReasons.Text = reasons.Count > 0 ? "Alertas: " + string.Join(" ", reasons) : "Nenhum alerta no momento (pelos dados disponíveis).";
+        RecordAlerts(reasons, status);
     }
 }

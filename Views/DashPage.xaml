@@ -60,6 +60,30 @@
                                         <TextBlock x:Name="BeginnerDetailsSummary" Text="coletando detalhes do PC..." FontSize="{StaticResource FontSizeCaption}"
                                                    Foreground="{DynamicResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap"
                                                    auto:AutomationProperties.Name="Resumo de CPU, GPU e sa?de do PC"/>
+                                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,10,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="HISTÓRICO DE ALERTAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                                                <ItemsControl x:Name="AlertHistoryList" auto:AutomationProperties.Name="Histórico de alertas">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding}" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="Nenhum alerta registrado ainda." Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Items.Count, ElementName=AlertHistoryList}" Value="0">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
