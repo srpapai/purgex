@@ -21,9 +21,18 @@ public partial class DisksPage : UserControl
 
     public void Reload() => _ = RefreshAsync();
 
-    private Task RefreshAsync()
+    private async Task RefreshAsync()
     {
+        DiskHealthStatus.Text = "Carregando informações dos discos...";
         DiskOverview.Monitor = _monitor;
-        return DiskOverview.ReloadAsync();
+        try
+        {
+            await DiskOverview.ReloadAsync();
+            DiskHealthStatus.Text = "Veja a saúde, temperatura e uso dos seus discos.";
+        }
+        catch
+        {
+            DiskHealthStatus.Text = "Não foi possível carregar as informações dos discos agora.";
+        }
     }
 }

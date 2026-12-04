@@ -796,20 +796,24 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string name = metric switch { "load" => "CARGA", "power" => "CONSUMO", _ => "TEMPERATURA" };
         var data = _dash.Skip(Math.Max(0, _dash.Count - range)).ToList();
 
-        // Cabeçalho: valor atual grande + variação no período (como o par e a cotação da referência).
+                // Cabeçalho: valor atual + período (ao vivo / últimos minutos).
         float? cNow = data.Count > 0 ? cpu(data[^1]) : null, gNow = data.Count > 0 ? gpu(data[^1]) : null;
         DashChartLabel.Text = $"CPU \u00B7 {name}";
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
         DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
-        DashChartLive.Text = DateTime.Now.ToString("HH:mm") + " · ao vivo";
-        // Uma única amostra não é tendência; mostrar "+0" sugeriria uma variação que não existe.
+        DashChartLive.Text = "Ao vivo · " + DateTime.Now.ToString("HH:mm");
+        if (DashChartPeriod != null)
+            DashChartPeriod.Text = range >= 900 ? "Últimos 15 min" : "Últimos 5 min";
+        // Uma única amostra não é tendência; mostrar "+0" sugeriria variação que não existe.
         var firstC = data.Count >= 2 ? data.Select(cpu).FirstOrDefault(v => v != null) : null;
         string window = data.Count >= 60 ? $"{data.Count / 60.0:0.#} min" : $"{data.Count} s";
+        bool hasData = data.Any(s => cpu(s) != null || gpu(s) != null);
         DashChartDelta.Text = cNow is float a && firstC is float b
             ? $"{(a - b >= 0 ? "+" : "")}{a - b:0.#}{unit} em {window}"
-            : cNow == null && metric != "load" ? "sem leitura da CPU neste período" : "coletando…";
-        DashChartStats.Text = CoreLogic.RangeStatsText(
-            data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
+            : !hasData ? "Coletando dados..." : (cNow == null && metric != "load" ? "Sem leitura da CPU neste período" : "Coletando dados...");
+        DashChartStats.Text = !hasData
+            ? "Coletando dados do desempenho (ao vivo)."
+            : CoreLogic.RangeStatsText(data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
         string chartSummary = $"Gráfico de {name.ToLower()} da CPU e GPU. CPU {DashChartValue.Text}, GPU {DashChartValue2.Text}. {DashChartDelta.Text}. {DashChartStats.Text}";
         System.Windows.Automation.AutomationProperties.SetName(DashChart, chartSummary);
         System.Windows.Automation.AutomationProperties.SetHelpText(DashChart, "Gráfico visual; resumo textual disponível neste nome e nos textos ao lado.");
@@ -1296,6 +1300,20 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             }).ToList();
             var json = System.Text.Json.JsonSerializer.Serialize(items);
             System.IO.File.WriteAllText(path, json);
+        }
+        catch { }
+    }
+
+    private void BtnClearAlertHistory_Click(object sender, RoutedEventArgs e)
+    {
+        EnsureAlertHistoryLoaded();
+        _alertHistory.Clear();
+        if (AlertHistoryList != null) AlertHistoryList.ItemsSource = new List<string>();
+        try
+        {
+            var path = AlertHistoryPath();
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            System.IO.File.WriteAllText(path, "[]");
         }
         catch { }
     }
