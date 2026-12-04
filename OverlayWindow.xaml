@@ -4,19 +4,19 @@
         Title="PURGEX overlay" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" Focusable="False"
         SizeToContent="WidthAndHeight" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <Border x:Name="Box" Background="#C8000000" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="4" Padding="12,9">
+    <Border x:Name="Box" Background="{DynamicResource OverlayPanelBg}" BorderBrush="{DynamicResource OverlayPanelBorder}" BorderThickness="1" CornerRadius="4" Padding="12,9">
         <Border.LayoutTransform>
             <ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1"/>
         </Border.LayoutTransform>
-        <Grid TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="12" TextElement.Foreground="#F5F5F5">
+        <Grid TextElement.FontFamily="Cascadia Mono, Consolas" TextElement.FontSize="12" TextElement.Foreground="{DynamicResource Fg}">
             <StackPanel x:Name="RootPanel">
                 <!-- FPS em destaque (cada parte aparece só se escolhida na aba Overlay) -->
                 <StackPanel x:Name="OFpsRow" Orientation="Horizontal">
-                    <TextBlock x:Name="OFps" Text="—" FontSize="24" FontWeight="Bold" Foreground="#FF5544"/>
-                    <TextBlock x:Name="OFpsUnit" Text=" FPS" Foreground="#8C8C8C" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
-                    <TextBlock x:Name="OFrameTime" Text="" Foreground="#8C8C8C" VerticalAlignment="Bottom" Margin="12,0,0,4"/>
+                    <TextBlock x:Name="OFps" Text="—" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+                    <TextBlock x:Name="OFpsUnit" Text=" FPS" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="OFrameTime" Text="" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="12,0,0,4"/>
                 </StackPanel>
-                <TextBlock x:Name="OLow" Text="1% low —" Foreground="#8C8C8C"/>
+                <TextBlock x:Name="OLow" Text="1% low —" Foreground="{DynamicResource Muted}"/>
                 <!-- Gráfico de frametime -->
                 <Canvas x:Name="OGraph" Width="190" Height="30" Margin="0,6,0,4" ClipToBounds="True"/>
                 <!-- Linhas de sensores: GPU, VRAM, CPU, RAM... montadas pelo que foi escolhido -->
@@ -28,23 +28,23 @@
                                     <ColumnDefinition Width="44"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Label}" Foreground="#8C8C8C"/>
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Value}"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="OGame" Text="" Foreground="#5A5A5A" FontSize="10" Margin="0,5,0,0"/>
+                <TextBlock x:Name="OGame" Text="" Foreground="{DynamicResource Faint}" FontSize="10" Margin="0,5,0,0"/>
             </StackPanel>
 
             <!-- Barra horizontal fina -->
             <StackPanel x:Name="BarPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
-                <TextBlock x:Name="BarFps" Text="—" FontSize="16" FontWeight="Bold" Foreground="#FF5544" VerticalAlignment="Center"/>
-                <TextBlock x:Name="BarFpsUnit" Text=" FPS" Foreground="#8C8C8C" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <TextBlock x:Name="BarFt" Text="" Foreground="#CFCFCF" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <TextBlock x:Name="BarLow" Text="" Foreground="#8C8C8C" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <TextBlock x:Name="BarStats" Text="" Foreground="#E5E5E5" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="BarGame" Text="" Foreground="#6A6A6A" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                <TextBlock x:Name="BarFps" Text="—" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="BarFpsUnit" Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="BarFt" Text="" Foreground="{DynamicResource Fg}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="BarLow" Text="" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="BarStats" Text="" Foreground="{DynamicResource Fg}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="BarGame" Text="" Foreground="{DynamicResource Faint}" FontSize="10" VerticalAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
         </Grid>
     </Border>

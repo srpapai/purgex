@@ -1,6 +1,7 @@
 <Window x:Class="PurgeX.MascotWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
         Title="Krats" SizeToContent="WidthAndHeight"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ResizeMode="NoResize" ShowInTaskbar="False">
@@ -12,9 +13,9 @@
         <!-- Avatar flutuante -->
         <StackPanel VerticalAlignment="Top" Margin="0,4,0,0">
             <Grid HorizontalAlignment="Center">
-                <Ellipse Width="62" Height="62" Fill="#33141417" Stroke="#EF4444" StrokeThickness="1.5">
+                <Ellipse Width="62" Height="62" Fill="{DynamicResource OverlayScrim}" Stroke="{DynamicResource Accent}" StrokeThickness="1.5">
                     <Ellipse.Effect>
-                        <DropShadowEffect Color="#EF4444" BlurRadius="12" ShadowDepth="0" Opacity="0.35"/>
+                        <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="0" Opacity="0.35"/>
                     </Ellipse.Effect>
                 </Ellipse>
                 <!-- Esfera de partículas pulsante (mascote novo) -->
@@ -126,7 +127,7 @@
             </Grid>
         </StackPanel>
         <!-- Balão -->
-        <Border x:Name="Bubble" Grid.Column="1" Visibility="Collapsed" Background="#E6141417" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="14" Padding="10,8" Margin="6,8,0,0" VerticalAlignment="Top">
+        <Border x:Name="Bubble" Grid.Column="1" Visibility="Collapsed" Background="{DynamicResource OverlayPanelBg}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="14" Padding="10,8" Margin="6,8,0,0" VerticalAlignment="Top">
             <Border.Effect>
                 <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.4"/>
             </Border.Effect>
@@ -136,7 +137,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Krats" Foreground="#EF4444" FontWeight="Bold" FontSize="11"/>
+                    <TextBlock Text="Krats" Foreground="{DynamicResource Accent}" FontWeight="Bold" FontSize="11"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button AutomationProperties.Name="Sempre no topo" Background="Transparent" BorderThickness="0" Foreground="#8A8A8A" Padding="2,0" Cursor="Hand" Content="📌" Click="BtnPin_Click" ToolTip="Sempre no topo" FontSize="10"/>
                         <Button AutomationProperties.Name="Ocultar" Background="Transparent" BorderThickness="0" Foreground="#8A8A8A" Padding="2,0" Cursor="Hand" Content="✕" Click="BtnClose_Click" ToolTip="Ocultar" FontSize="10"/>
@@ -144,14 +145,14 @@
                 </Grid>
                 <TextBlock x:Name="Message" Text="Monitorando o PC…" Foreground="White" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"/>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                    <TextBlock Text="CPU " Foreground="#8A8A8A" FontSize="9"/>
-                    <TextBlock x:Name="CpuMetric" Text="— " Foreground="White" FontSize="9" FontWeight="SemiBold"/>
-                    <TextBlock Text="GPU " Foreground="#8A8A8A" FontSize="9" Margin="6,0,0,0"/>
-                    <TextBlock x:Name="GpuMetric" Text="— " Foreground="White" FontSize="9" FontWeight="SemiBold"/>
-                    <TextBlock Text="Carga " Foreground="#8A8A8A" FontSize="9" Margin="6,0,0,0"/>
-                    <TextBlock x:Name="LoadMetric" Text="—" Foreground="White" FontSize="9" FontWeight="SemiBold"/>
+                    <TextBlock Text="CPU " Foreground="{DynamicResource Muted}" FontSize="9"/>
+                    <TextBlock x:Name="CpuMetric" Text="— " Foreground="{DynamicResource Fg}" FontSize="9" FontWeight="SemiBold"/>
+                    <TextBlock Text="GPU " Foreground="{DynamicResource Muted}" FontSize="9" Margin="6,0,0,0"/>
+                    <TextBlock x:Name="GpuMetric" Text="— " Foreground="{DynamicResource Fg}" FontSize="9" FontWeight="SemiBold"/>
+                    <TextBlock Text="Carga " Foreground="{DynamicResource Muted}" FontSize="9" Margin="6,0,0,0"/>
+                    <TextBlock x:Name="LoadMetric" Text="—" Foreground="{DynamicResource Fg}" FontSize="9" FontWeight="SemiBold"/>
                 </StackPanel>
-                <TextBlock x:Name="SystemMetric" Text="—" Foreground="#8A8A8A" FontSize="9" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="SystemMetric" Text="—" Foreground="{DynamicResource Muted}" FontSize="9" Margin="0,2,0,0" TextWrapping="Wrap"/>
                 <!-- Chat compacto -->
                 <Grid x:Name="ChatArea" Margin="0,8,0,0">
                     <Grid.RowDefinitions>
@@ -162,8 +163,8 @@
                     <Grid>
                         <ScrollViewer x:Name="ChatScroll" MaxHeight="90" VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="ChatLog">
-                                <Border Background="#22EF4444" CornerRadius="10" Padding="8,5" Margin="0,0,24,4" HorizontalAlignment="Left">
-                                    <TextBlock Foreground="#F0F0F0" FontSize="10" TextWrapping="Wrap" Text="Olá! Pergunte algo ou clique em Dica."/>
+                                <Border Background="{DynamicResource AccentSoft}" CornerRadius="10" Padding="8,5" Margin="0,0,24,4" HorizontalAlignment="Left">
+                                    <TextBlock Foreground="{DynamicResource Fg}" FontSize="10" TextWrapping="Wrap" Text="Olá! Pergunte algo ou clique em Dica."/>
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>
@@ -174,11 +175,11 @@
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <WrapPanel Margin="0,0,0,6">
-                                    <Button x:Name="AlertFilterAll" AutomationProperties.Name="Filtrar alertas: todos" Content="Todos" Tag="Todos" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#44FFFFFF" Foreground="White" BorderThickness="0"/>
-                                    <Button x:Name="AlertFilterCpu" AutomationProperties.Name="Filtrar alertas: CPU" Content="CPU" Tag="CPU" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
-                                    <Button x:Name="AlertFilterDisk" AutomationProperties.Name="Filtrar alertas: disco" Content="Disco" Tag="Disco" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
-                                    <Button x:Name="AlertFilterFps" AutomationProperties.Name="Filtrar alertas: FPS" Content="FPS" Tag="FPS" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
-                                    <Button x:Name="AlertFilterRam" AutomationProperties.Name="Filtrar alertas: RAM" Content="RAM" Tag="RAM" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="White" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterAll" AutomationProperties.Name="Filtrar alertas: todos" Content="Todos" Tag="Todos" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#44FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterCpu" AutomationProperties.Name="Filtrar alertas: CPU" Content="CPU" Tag="CPU" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterDisk" AutomationProperties.Name="Filtrar alertas: disco" Content="Disco" Tag="Disco" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterFps" AutomationProperties.Name="Filtrar alertas: FPS" Content="FPS" Tag="FPS" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0"/>
+                                    <Button x:Name="AlertFilterRam" AutomationProperties.Name="Filtrar alertas: RAM" Content="RAM" Tag="RAM" FontSize="9" Padding="6,2" Margin="0,0,4,4" Click="AlertFilter_Click" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0"/>
                                 </WrapPanel>
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="160">
                                     <StackPanel x:Name="AlertsList"/>
@@ -187,44 +188,44 @@
                         </Border>
                     </Grid>
                     <WrapPanel Grid.Row="1" Margin="0,4,0,0">
-                        <Button AutomationProperties.Name="Status do sistema" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Status" FontSize="9" Tag="status" Click="QuickChip_Click"/>
-                        <Button AutomationProperties.Name="Limpar RAM" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="9" Tag="ram" Click="QuickChip_Click"/>
-                        <Button AutomationProperties.Name="Ver FPS" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Ver FPS" FontSize="9" Tag="fps" Click="QuickChip_Click"/>
-                        <Button AutomationProperties.Name="Abrir overlay" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Overlay" FontSize="9" Tag="overlay" Click="QuickChip_Click"/>
-                        <Button AutomationProperties.Name="Ver alertas" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="9" Tag="alerts" Click="QuickChip_Click"/>
+                        <Button AutomationProperties.Name="Status do sistema" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Status" FontSize="9" Tag="status" Click="QuickChip_Click"/>
+                        <Button AutomationProperties.Name="Limpar RAM" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="9" Tag="ram" Click="QuickChip_Click"/>
+                        <Button AutomationProperties.Name="Ver FPS" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Ver FPS" FontSize="9" Tag="fps" Click="QuickChip_Click"/>
+                        <Button AutomationProperties.Name="Abrir overlay" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Overlay" FontSize="9" Tag="overlay" Click="QuickChip_Click"/>
+                        <Button AutomationProperties.Name="Ver alertas" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,3" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="9" Tag="alerts" Click="QuickChip_Click"/>
                     </WrapPanel>
                     <Grid Grid.Row="2" Margin="0,0,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="QuestionBox" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="6,4" FontSize="10" KeyDown="QuestionBox_KeyDown" GotFocus="QuestionBox_GotFocus" LostFocus="QuestionBox_LostFocus"/>
-                        <Button Grid.Column="1" AutomationProperties.Name="Enviar pergunta" Background="#DC2626" Foreground="White" BorderThickness="0" Padding="8,4" Margin="4,0,0,0" Cursor="Hand" Content="?" FontSize="10" Click="BtnAsk_Click"/>
+                        <TextBox x:Name="QuestionBox" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="6,4" FontSize="10" KeyDown="QuestionBox_KeyDown" GotFocus="QuestionBox_GotFocus" LostFocus="QuestionBox_LostFocus"/>
+                        <Button Grid.Column="1" AutomationProperties.Name="Enviar pergunta" Background="{DynamicResource AccentButton}" Foreground="{DynamicResource OnAccent}" BorderThickness="0" Padding="8,4" Margin="4,0,0,0" Cursor="Hand" Content="?" FontSize="10" Click="BtnAsk_Click"/>
                     </Grid>
                 </Grid>
                 <!-- Ações -->
                 <WrapPanel x:Name="ActionsArea" Margin="0,8,0,0" Visibility="Collapsed">
-                    <Button AutomationProperties.Name="Pedir dica" Background="#DC2626" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Dica" FontSize="10" Click="BtnTip_Click"/>
-                    <Button AutomationProperties.Name="Limpar RAM" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="10" Click="BtnCleanRam_Click"/>
-                    <Button AutomationProperties.Name="Aplicar ação sugerida" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Aplicar" FontSize="10" Click="BtnApply_Click"/>
-                    <Button AutomationProperties.Name="Alterar avatar" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Avatar" FontSize="10" Click="BtnAvatar_Click"/>
-                    <Button AutomationProperties.Name="Alternar aparência do mascote" ToolTip="Alternar entre a esfera de partículas e o Byte" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="TROCAR LOOK" FontSize="10" Click="BtnMascotStyle_Click"/>
-                    <Button AutomationProperties.Name="Alterar cor" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Cor" FontSize="10" Click="BtnColor_Click"/>
-                    <Button AutomationProperties.Name="Alterar tamanho" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Tamanho" FontSize="10" Click="BtnScale_Click"/>
-                    <Button AutomationProperties.Name="Alterar opacidade" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Opacidade" FontSize="10" Click="BtnOpacity_Click"/>
-                    <Button AutomationProperties.Name="Alterar canto" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Canto" FontSize="10" Click="BtnCorner_Click"/>
-                    <Button AutomationProperties.Name="Alterar velocidade da animação" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Velocidade" FontSize="10" Click="BtnAnimSpeed_Click"/>
+                    <Button AutomationProperties.Name="Pedir dica" Background="{DynamicResource AccentButton}" Foreground="{DynamicResource OnAccent}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Dica" FontSize="10" Click="BtnTip_Click"/>
+                    <Button AutomationProperties.Name="Limpar RAM" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Limpar RAM" FontSize="10" Click="BtnCleanRam_Click"/>
+                    <Button AutomationProperties.Name="Aplicar ação sugerida" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Aplicar" FontSize="10" Click="BtnApply_Click"/>
+                    <Button AutomationProperties.Name="Alterar avatar" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Avatar" FontSize="10" Click="BtnAvatar_Click"/>
+                    <Button AutomationProperties.Name="Alternar aparência do mascote" ToolTip="Alternar entre a esfera de partículas e o Byte" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="TROCAR LOOK" FontSize="10" Click="BtnMascotStyle_Click"/>
+                    <Button AutomationProperties.Name="Alterar cor" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Cor" FontSize="10" Click="BtnColor_Click"/>
+                    <Button AutomationProperties.Name="Alterar tamanho" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Tamanho" FontSize="10" Click="BtnScale_Click"/>
+                    <Button AutomationProperties.Name="Alterar opacidade" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Opacidade" FontSize="10" Click="BtnOpacity_Click"/>
+                    <Button AutomationProperties.Name="Alterar canto" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Canto" FontSize="10" Click="BtnCorner_Click"/>
+                    <Button AutomationProperties.Name="Alterar velocidade da animação" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Velocidade" FontSize="10" Click="BtnAnimSpeed_Click"/>
                     <!-- Voz indisponível nesta versão: botão informativo, sem síntese de voz. -->
-                    <Button AutomationProperties.Name="Voz indisponível" ToolTip="Síntese de voz não disponível nesta versão" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="VOZ INDISPONÍVEL" FontSize="10" Click="BtnVoice_Click"/>
-                    <Button AutomationProperties.Name="Criar lembrete" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Lembrete" FontSize="10" Click="BtnReminder_Click"/>
-                    <Button AutomationProperties.Name="Ver histórico de alertas" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="10" Click="BtnHistory_Click"/>
-                    <Button AutomationProperties.Name="Ver resumo diário" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Resumo" FontSize="10" Click="BtnSummary_Click"/>
-                    <Button AutomationProperties.Name="Exportar resumo" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Exportar" FontSize="10" Click="BtnExport_Click"/>
-                    <Button AutomationProperties.Name="Abrir pasta de skins" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Skin" FontSize="10" Click="BtnSkin_Click"/>
-                    <Button AutomationProperties.Name="Ativar ou desativar apresentação" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Apresentação" FontSize="10" Click="BtnPresentation_Click"/>
-                    <Button AutomationProperties.Name="Alterar intervalo dos lembretes" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Intervalo" FontSize="10" Click="BtnReminderInterval_Click"/>
-                    <Button AutomationProperties.Name="Ocultar janela principal" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Esconder janela" FontSize="10" Click="BtnHideMain_Click"/>
-                    <Button AutomationProperties.Name="Sair do aplicativo" Background="#22FFFFFF" Foreground="White" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Sair" FontSize="10" Click="BtnExit_Click"/>
+                    <Button AutomationProperties.Name="Voz indisponível" ToolTip="Síntese de voz não disponível nesta versão" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="VOZ INDISPONÍVEL" FontSize="10" Click="BtnVoice_Click"/>
+                    <Button AutomationProperties.Name="Criar lembrete" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Lembrete" FontSize="10" Click="BtnReminder_Click"/>
+                    <Button AutomationProperties.Name="Ver histórico de alertas" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Alertas" FontSize="10" Click="BtnHistory_Click"/>
+                    <Button AutomationProperties.Name="Ver resumo diário" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Resumo" FontSize="10" Click="BtnSummary_Click"/>
+                    <Button AutomationProperties.Name="Exportar resumo" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Exportar" FontSize="10" Click="BtnExport_Click"/>
+                    <Button AutomationProperties.Name="Abrir pasta de skins" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Skin" FontSize="10" Click="BtnSkin_Click"/>
+                    <Button AutomationProperties.Name="Ativar ou desativar apresentação" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Apresentação" FontSize="10" Click="BtnPresentation_Click"/>
+                    <Button AutomationProperties.Name="Alterar intervalo dos lembretes" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Intervalo" FontSize="10" Click="BtnReminderInterval_Click"/>
+                    <Button AutomationProperties.Name="Ocultar janela principal" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Esconder janela" FontSize="10" Click="BtnHideMain_Click"/>
+                    <Button AutomationProperties.Name="Sair do aplicativo" Background="#22FFFFFF" Foreground="{DynamicResource Fg}" BorderThickness="0" Padding="8,4" Margin="0,0,4,4" Cursor="Hand" Content="Sair" FontSize="10" Click="BtnExit_Click"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
