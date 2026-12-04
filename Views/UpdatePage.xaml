@@ -22,6 +22,13 @@
                             </StackPanel>
                         </Grid>
 
+                        <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                <Run Text="&#x2139; Como funciona: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                                <Run Text="aqui você pode verificar se existe uma versão nova do PurgeX. Para buscar atualizações, é preciso estar conectado à internet. Se você escolher instalar, o app pode pedir para reiniciar — e, em alguns casos, o PC também pode precisar reiniciar. Tudo acontece só quando você confirmar."/>
+                            </TextBlock>
+                        </Border>
+
                         <Border x:Name="UpdateAvailableBanner" Visibility="Collapsed" Background="{DynamicResource AccentSoft}" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
                             <DockPanel>
                                 <TextBlock x:Name="UpdIconBanner" Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{DynamicResource Info}" Margin="0,0,10,0" VerticalAlignment="Top"/>
@@ -245,7 +252,7 @@
                         </Expander>
 
                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                            O PurgeX só verifica e abre a página de download. Ele nunca baixa ou instala atualizações sozinho.
+                            O PurgeX só verifica atualizações quando você pedir. Se houver uma versão nova, você escolhe se quer baixar e instalar — nada é feito sozinho.
                         </TextBlock>
                     </StackPanel>
                 </ScrollViewer>
