@@ -19,9 +19,10 @@
                     Click="BtnDiagRefresh_Click"
                     auto:AutomationProperties.Name="Verificar diagnóstico novamente"/>
         </Grid>
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="16,14,16,2" Margin="0,0,0,14">
-            <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10">
-                Aqui você vê de onde vêm as informações do PurgeX. Se algo estiver faltando, a última coluna explica o motivo. Nada é instalado sozinho.
+        <Border Grid.Row="1" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+            <TextBlock Foreground="{DynamicResource Fg}" FontSize="12" TextWrapping="Wrap">
+                <Run Text="ℹ Pode ficar tranquilo: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                <Run Text="esta página só verifica e mostra informações do seu PC. Nada é instalado ou alterado sozinho. Se algo estiver faltando, a última coluna explica o motivo de forma simples."/>
             </TextBlock>
         </Border>
         <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="6,14,6,6">

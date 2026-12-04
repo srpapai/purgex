@@ -6,6 +6,7 @@
     <Grid Margin="36,30,36,30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -18,6 +19,13 @@
             <WrapPanel x:Name="GpuChips" HorizontalAlignment="Right" VerticalAlignment="Bottom" auto:AutomationProperties.Name="Seleção de placa de vídeo"/>
         </Grid>
 
-        <local:GpuOverview x:Name="GpuOverview" Grid.Row="1"/>
+        <Border Grid.Row="1" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                <Run Text="ℹ Dica para iniciantes: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                <Run Text="esta tela mostra leituras ao vivo da sua placa de vídeo, como temperatura e uso. Os números mudam em tempo real e servem para acompanhar como o PC está funcionando."/>
+            </TextBlock>
+        </Border>
+
+        <local:GpuOverview x:Name="GpuOverview" Grid.Row="2"/>
     </Grid>
 </UserControl>

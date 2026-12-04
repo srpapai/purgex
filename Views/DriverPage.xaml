@@ -14,6 +14,14 @@
                 <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" auto:AutomationProperties.Name="Verificar todos os drivers" Padding="20,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click"/>
             </Grid>
+
+            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="ℹ Dica para iniciantes: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                    <Run Text="atualizar drivers pode pedir para reiniciar o PC — salve seu trabalho antes. O botão &quot;CORRIGIR DISPOSITIVOS&quot; só abre a correção para você conferir; nada é executado sozinho."/>
+                </TextBlock>
+            </Border>
+
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="DrvProgress" ScaleX="0"/></Border.RenderTransform>

@@ -13,6 +13,14 @@
                 <Button x:Name="BtnNetTest" Style="{StaticResource PrimaryButton}" Content="TESTAR" auto:AutomationProperties.Name="Testar rede" Padding="22,9"
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnNetTest_Click"/>
             </Grid>
+
+            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="ℹ Como funciona: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                    <Run Text="o teste verifica sua conexão com o roteador e com a internet e leva cerca de 30 segundos. Verde indica que está tudo bem; amarelo pede atenção; vermelho mostra que pode haver problema. Para um resultado melhor, evite downloads ou streaming durante o teste."/>
+                </TextBlock>
+            </Border>
+
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="NetProgress" ScaleX="0"/></Border.RenderTransform>
