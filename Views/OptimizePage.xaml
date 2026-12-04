@@ -26,11 +26,37 @@
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding SafetyBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding ImpactBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4"><TextBlock Text="{Binding RestartBadge}" FontSize="11" Foreground="{DynamicResource Muted}"/></Border>
+                            <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Warn}" BorderThickness="1" CornerRadius="8" Padding="6,2" Margin="0,0,6,4">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AdvancedBadge}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding AdvancedBadge}" FontSize="11" Foreground="{DynamicResource Warn}"/>
+                            </Border>
                         </WrapPanel>
                         <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
                                    Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
                         <TextBlock Text="{Binding Effect}" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
                                    Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
+                        <Border Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,6,0,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AdvancedNote}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding AdvancedNote}" Foreground="{DynamicResource Warn}" FontSize="11" TextWrapping="Wrap"/>
+                        </Border>
                         <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
                                    Visibility="{Binding Settings.CompactTweaks, RelativeSource={RelativeSource AncestorType={x:Type local:OptimizePage}}, Converter={StaticResource HiddenWhenCompact}}"/>
                     </StackPanel>
@@ -190,6 +216,13 @@
 
             <Expander Header="AJUSTES AVANÇADOS (OPCIONAL)" Style="{StaticResource SectionExpander}" IsExpanded="False">
                 <StackPanel>
+                    <Border Style="{StaticResource InfoSoft}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Área avançada — use com cuidado" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" Margin="0,0,0,4"/>
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"
+                                       Text="Estes ajustes são opcionais e nada é ativado sozinho: você escolhe e confirma antes de aplicar. Os itens marcados como &quot;Avançado&quot; podem mudar comportamentos do Windows (serviços, recursos ou relatórios). Antes de mudar, leia o que cada um faz. Se quiser voltar atrás, use &quot;RESTAURAR PADRÃO DOS AJUSTES&quot;, &quot;Desfazer última ação&quot; ou um snapshot."/>
+                        </StackPanel>
+                    </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

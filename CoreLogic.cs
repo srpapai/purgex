@@ -68,6 +68,10 @@ public static class CoreLogic
                                    bool NeedsRestart, IReadOnlyList<TweakValueSpec> Values)
     {
         public string Category { get; init; } = "Sistema";
+        /// <summary>Tweak avançado: pede aviso/confirmação extra na UI.</summary>
+        public bool IsAdvanced { get; init; }
+        /// <summary>Explicação simples para iniciantes sobre risco/impacto do tweak avançado.</summary>
+        public string AdvancedNote { get; init; } = "";
     }
 
     private const string Hkcu = "HKCU";
@@ -386,7 +390,7 @@ public static class CoreLogic
         {
             D(Hklm, @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
             D(Hklm, @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
-        }),
+        }) { IsAdvanced = true, AdvancedNote = "Avançado: desativa relatórios de erro do Windows. Útil para menos interrupções, mas você perde o envio automático de diagnósticos. Reversível." },
     };
 
     /// <summary>

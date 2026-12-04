@@ -653,8 +653,16 @@ public partial class OptimizePage : UserControl
     /// <summary>Confirmação de impacto: mostra exatamente o que será mudado antes de aplicar.</summary>
     private static bool ConfirmImpact(string presetName, IEnumerable<Tweak> tweaks, string note)
     {
-        var items = tweaks.Select(t => t.Title + (t.NeedsRestart ? " (requer reiniciar)" : "")).ToList();
-        string msg = CoreLogic.BuildImpactMessage(presetName, items, note);
+        var list = tweaks.ToList();
+        var items = list.Select(t => t.Title
+            + (t.IsAdvanced ? " [avançado]" : "")
+            + (t.NeedsRestart ? " (requer reiniciar)" : "")).ToList();
+        bool hasAdvanced = list.Any(t => t.IsAdvanced);
+        string advNote = hasAdvanced
+            ? "Inclui ajuste(s) avançado(s): leia o impacto antes de confirmar. Nada é ativado sem sua confirmação e você pode desfazer/restaurar depois."
+            : "";
+        string fullNote = string.Join("\n\n", new[] { note, advNote }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        string msg = CoreLogic.BuildImpactMessage(presetName, items, fullNote);
         return ThemedDialog.Show(msg, "PURGEX - confirmação de impacto",
                                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
@@ -897,8 +905,14 @@ public partial class OptimizePage : UserControl
         if (sender is not CheckBox { Tag: Tweak t } box) return;
         bool turnOn = box.IsChecked == true;
         string acao = turnOn ? "Ativar" : "Desativar";
-        string msg = $"{acao} \"{t.Title}\"?\n\nO que faz: {t.Description}\nEfeito: {t.Effect}\n\n{t.SafetyBadge} · {t.ImpactBadge} · {t.RestartBadge}\nPode desfazer em \"Desfazer última ação\" ou \"Restaurar originais\".";
-        if (ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        string advancedWarn = t.IsAdvanced
+            ? "⚠️ Área avançada: este ajuste pode mudar o comportamento do Windows.\n"
+              + (string.IsNullOrWhiteSpace(t.AdvancedNote) ? "" : t.AdvancedNote + "\n")
+              + "Só aplique se entender o impacto. Você pode desfazer depois.\n\n"
+            : "";
+        string msg = $"{advancedWarn}{acao} \"{t.Title}\"?\n\nO que faz: {t.Description}\nEfeito: {t.Effect}\n\n{t.SafetyBadge} · {t.ImpactBadge} · {t.RestartBadge}\nPode desfazer em \"Desfazer última ação\" ou \"Restaurar padrão dos ajustes\".";
+        var icon = t.IsAdvanced ? MessageBoxImage.Warning : MessageBoxImage.Question;
+        if (ThemedDialog.Show(Window.GetWindow(this), msg, t.IsAdvanced ? "PURGEX OTIMIZA · Avançado" : "PURGEX OTIMIZA", MessageBoxButton.YesNo, icon) != MessageBoxResult.Yes)
         {
             box.IsChecked = t.IsOn;
             return;

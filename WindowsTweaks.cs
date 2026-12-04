@@ -22,6 +22,10 @@ public sealed class Tweak : INotifyPropertyChanged
     public string Category { get; init; } = "Jogos";
     /// <summary>Impacto percebido: Baixo, Médio.</summary>
     public string Impact { get; init; } = "Baixo";
+    /// <summary>Tweak avançado: exige aviso/confirmação extra e é explicado com mais cuidado.</summary>
+    public bool IsAdvanced { get; init; }
+    /// <summary>Explicação simples do risco/impacto para iniciantes (usada quando IsAdvanced=true).</summary>
+    public string AdvancedNote { get; init; } = "";
     internal Func<bool?> Read { get; init; } = () => null;
     /// <summary>Recursos do DISM que este ajuste lê. Usado para pré-carregá-los em paralelo.</summary>
     internal string[] Features { get; init; } = Array.Empty<string>();
@@ -35,7 +39,8 @@ public sealed class Tweak : INotifyPropertyChanged
     public string Badge => NeedsRestart ? "REQUER REINICIAR" : "";
     public string RestartBadge => NeedsRestart ? "Pode pedir reinício" : "Sem reinício";
     public string ImpactBadge => $"Impacto {Impact.ToLower()}";
-    public string SafetyBadge => "Seguro · Reversível";
+    public string SafetyBadge => IsAdvanced ? "Avançado · Reversível" : "Seguro · Reversível";
+    public string AdvancedBadge => IsAdvanced ? "Avançado" : "";
 
     public void Refresh() => IsOn = Read() ?? false;
 
@@ -185,26 +190,32 @@ public static class WindowsTweaks
             "Complementa o DiagTrack.", "dmwappushservice", disableRecommended: true),
         ServiceTweak("svc_wer", "Sistema", "Desativar relatório de erros do Windows (WerSvc)",
             "Para o serviço que envia relatórios de travamento para a Microsoft.",
-            "Evita uploads em segundo plano. Você perde o envio automático de relatórios de erro.", "WerSvc", disableRecommended: false),
+            "Evita uploads em segundo plano. Você perde o envio automático de relatórios de erro.", "WerSvc", disableRecommended: false,
+            isAdvanced: true, advancedNote: "Avançado: o Windows deixará de enviar relatórios automáticos de erros. Você pode reativar depois."),
         ServiceTweak("svc_xbox", "Sistema", "Desativar serviços do Xbox (XblAuthManager, XblGameSave, XboxNetApiSvc)",
             "Para os serviços do Xbox no PC. Só use se não joga jogos da Microsoft Store/Xbox.",
-            "Libera recursos. Jogos da Xbox/Microsoft Store podem parar de funcionar.", "XblAuthManager", disableRecommended: false, extraServices: new[] { "XblGameSave", "XboxNetApiSvc" }),
+            "Libera recursos. Jogos da Xbox/Microsoft Store podem parar de funcionar.", "XblAuthManager", disableRecommended: false, extraServices: new[] { "XblGameSave", "XboxNetApiSvc" },
+            isAdvanced: true, advancedNote: "Avançado: pode impedir jogos e apps da Microsoft Store/Xbox de funcionar corretamente. Reversível em \"Restaurar padrão dos ajustes\"."),
         ServiceTweak("svc_maps", "Sistema", "Desativar serviço de mapas offline (MapsBroker)",
             "Para o serviço de download/atualização de mapas offline.",
             "Útil se você não usa o app Mapas do Windows.", "MapsBroker", disableRecommended: false),
         ServiceTweak("svc_remote", "Sistema", "Desativar Registro Remoto (RemoteRegistry)",
             "Para o serviço que permite edição remota do registro.",
-            "Reduz superfície de ataque em rede. Não afeta uso local.", "RemoteRegistry", disableRecommended: true),
+            "Reduz superfície de ataque em rede. Não afeta uso local.", "RemoteRegistry", disableRecommended: true,
+            isAdvanced: true, advancedNote: "Avançado: desativa o Registro Remoto. Normalmente seguro em PC doméstico, mas pode afetar suporte remoto ou ferramentas de rede. Reversível."),
         // ------------------------------------------------------------------ SISTEMA: recursos opcionais legados
         FeatureTweak("feat_smb1", "Sistema", "Desativar SMB 1.0 (protocolo antigo)",
             "Remove o recurso opcional \"SMB 1.0/CIFS File Sharing Support\".",
-            "Recomendado: SMB1 é inseguro e usado por ransomware (EternalBlue). Pode afetar NAS antigos.", "SMB1Protocol", needsRestart: true),
+            "Recomendado: SMB1 é inseguro e usado por ransomware (EternalBlue). Pode afetar NAS antigos.", "SMB1Protocol", needsRestart: true,
+            isAdvanced: true, advancedNote: "Avançado: recomendado por segurança, mas pode impedir acesso a NAS/impressoras muito antigos que só usam SMB1. Reversível (pode pedir reinício)."),
         FeatureTweak("feat_telnet", "Sistema", "Desativar Telnet e TFTP (clientes legados)",
             "Remove os recursos opcionais TelnetClient e TFTP.",
-            "Reduz superfície de ataque; raramente usados hoje.", "TelnetClient", needsRestart: false, extraFeatures: new[] { "TFTP" }),
+            "Reduz superfície de ataque; raramente usados hoje.", "TelnetClient", needsRestart: false, extraFeatures: new[] { "TFTP" },
+            isAdvanced: true, advancedNote: "Avançado: remove clientes Telnet/TFTP. Raramente necessários hoje; pode afetar ferramentas de rede antigas. Reversível."),
         FeatureTweak("feat_ie", "Sistema", "Desativar Internet Explorer 11 (recurso opcional)",
             "Remove o recurso opcional do Internet Explorer 11.",
-            "IE11 é descontinuado; Edge o substitui. Pode afetar sistemas legados.", "Internet-Explorer-Optional-amd64", needsRestart: true),
+            "IE11 é descontinuado; Edge o substitui. Pode afetar sistemas legados.", "Internet-Explorer-Optional-amd64", needsRestart: true,
+            isAdvanced: true, advancedNote: "Avançado: remove o componente IE11. Pode afetar sistemas/portais legados que dependem dele. Reversível (pode pedir reinício)."),
         // ------------------------------------------------------------------ OTIMIZAÇÃO: apps em segundo plano
         RegTweakCat("backgroundapps", "Jogos", "Desativar apps em segundo plano (UWP)",
             "Impede que apps da Microsoft Store rodem em segundo plano.",
@@ -303,6 +314,8 @@ public static class WindowsTweaks
             Effect = spec.Effect,
             Category = spec.Category,
             NeedsRestart = spec.NeedsRestart,
+            IsAdvanced = spec.IsAdvanced,
+            AdvancedNote = spec.AdvancedNote,
             Read = () => values.All(x => Equals(ReadValue(x.v), x.v.On)),
             Write = (on, s) =>
             {
@@ -357,10 +370,11 @@ public static class WindowsTweaks
     // ------------------------------------------------------------------ registro
 
     private static Tweak RegTweak(string id, string title, string desc, string effect, RegistryKey hive, string path, string name,
-                                  int on, int off, bool absentMeansOn, bool needsRestart = false, string category = "Jogos", string impact = "") => new()
+                                  int on, int off, bool absentMeansOn, bool needsRestart = false, string category = "Jogos", string impact = "", bool isAdvanced = false, string advancedNote = "") => new()
     {
         Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category,
         Impact = string.IsNullOrEmpty(impact) ? (needsRestart ? "Médio" : "Baixo") : impact,
+        IsAdvanced = isAdvanced, AdvancedNote = advancedNote,
         Read = () => (ReadDword(hive, path, name) is int v) ? v == on : absentMeansOn,
         Write = (enable, s) => SetDword(s, id, hive, path, name, enable ? on : off),
         Restore = s => RestoreDword(s, id, hive, path, name),
@@ -416,12 +430,12 @@ public static class WindowsTweaks
     }
 
     private static Tweak ServiceTweak(string id, string category, string title, string desc, string effect,
-                                      string serviceName, bool disableRecommended, string[]? extraServices = null)
+                                      string serviceName, bool disableRecommended, string[]? extraServices = null, bool isAdvanced = false, string advancedNote = "")
     {
         var services = new[] { serviceName }.Concat(extraServices ?? Array.Empty<string>()).ToArray();
         return new Tweak
         {
-            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = false, Category = category, Impact = "Médio",
+            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = false, Category = category, Impact = "Médio", IsAdvanced = isAdvanced, AdvancedNote = advancedNote,
             Read = () => services.All(s => !ServiceExists(s) || ServiceStartType(s) == 4),
             Write = (disable, s) =>
             {
@@ -484,12 +498,12 @@ public static class WindowsTweaks
         _featureStates = null;
     }
     private static Tweak FeatureTweak(string id, string category, string title, string desc, string effect,
-                                      string featureName, bool needsRestart, string[]? extraFeatures = null)
+                                      string featureName, bool needsRestart, string[]? extraFeatures = null, bool isAdvanced = false, string advancedNote = "")
     {
         var features = new[] { featureName }.Concat(extraFeatures ?? Array.Empty<string>()).ToArray();
         return new Tweak
         {
-            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category, Impact = "Médio",
+            Id = id, Title = title, Description = desc, Effect = effect, NeedsRestart = needsRestart, Category = category, Impact = "Médio", IsAdvanced = isAdvanced, AdvancedNote = advancedNote,
             Features = features,
             Read = () => features.All(f => !FeatureEnabled(f)),
             Write = (disable, s) =>
