@@ -149,7 +149,7 @@ public static class CoreLogic
         if (benchRuns == 0)
             return presetApplied
                 ? "Rode o benchmark para medir seu PC. Sugestão: perfil Jogos."
-                : "Clique em OTIMIZAR COM ESTE PERFIL. Sugestão: comece pelo Uso básico.";
+                : "Clique em OTIMIZAR EM 1 CLIQUE. Sugestão: comece pelo Uso básico.";
 
         return "Tudo em ordem. Use Jogos antes de jogar ou Trabalho para tarefas pesadas.";
     }

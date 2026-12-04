@@ -70,7 +70,7 @@
                 <StackPanel>
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                     <TextBlock Text="Otimiza" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Libera mem?ria, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Libera memória, fecha o que atrapalha e ajusta o Windows para jogos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                     <TextBlock Text="Escolha o que quiser ajustar. Voc? pode desfazer depois." Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">

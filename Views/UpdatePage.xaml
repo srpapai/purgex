@@ -203,10 +203,10 @@
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="DESEMPENHO DO APP" Style="{StaticResource SectionLabel}"/>
-                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos anima??es e efeitos visuais)"
+                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos animações e efeitos visuais)"
                                                   Checked="PerformanceMode_Changed" Unchecked="PerformanceMode_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo Desempenho"/>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                                            Deixa o PurgeX mais leve ao reduzir anima??es e transi??es. Voc? pode desligar quando quiser.
+                                            Deixa o PurgeX mais leve ao reduzir animações e transições. Você pode desligar quando quiser.
                                         </TextBlock>
                                     </StackPanel>
                                 </Border>

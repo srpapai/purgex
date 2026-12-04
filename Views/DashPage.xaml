@@ -49,17 +49,17 @@
                                         <Grid>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <TextBlock Text="&#xE95E;" FontFamily="{StaticResource Icons}" FontSize="14" Foreground="{DynamicResource Accent}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="SA?DE DO PC" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="SAÚDE DO PC" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
                                             </StackPanel>
                                             <Border x:Name="HealthStatusBadge" HorizontalAlignment="Right" CornerRadius="10" Padding="10,4" Background="{DynamicResource AccentSoft}">
                                                 <TextBlock x:Name="HealthStatusBadgeText" Text="Coletando..." FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
                                             </Border>
                                         </Grid>
-                                        <TextBlock x:Name="HealthQuickSummary" Text="Coletando informa??es do PC..." Margin="0,8,0,0" FontSize="{StaticResource FontSizeBody}" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="HealthQuickSummary" Text="Coletando informações do PC..." Margin="0,8,0,0" FontSize="{StaticResource FontSizeBody}" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="HealthQuickReasons" Text="" Margin="0,4,0,0" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="BeginnerDetailsSummary" Text="coletando detalhes do PC..." FontSize="{StaticResource FontSizeCaption}"
                                                    Foreground="{DynamicResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap"
-                                                   auto:AutomationProperties.Name="Resumo de CPU, GPU e sa?de do PC"/>
+                                                   auto:AutomationProperties.Name="Resumo de CPU, GPU e saúde do PC"/>
                                         <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,10,0,0">
                                             <StackPanel>
                                                 <TextBlock Text="HISTÓRICO DE ALERTAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
