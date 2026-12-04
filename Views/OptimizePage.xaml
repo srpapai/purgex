@@ -65,6 +65,40 @@
                 </StackPanel>
             </Grid>
 
+            <!-- Perfis prontos: 1 clique, ajustes seguros já existentes -->
+            <Border Style="{StaticResource CardBorder}" Padding="20,16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="PERFIS PRONTOS" Style="{StaticResource SectionLabel}" FontSize="11.5" Margin="0,0,0,6"/>
+                    <TextBlock Text="Escolha um perfil pronto para aplicar ajustes seguros com 1 clique. Você pode desfazer depois." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,10">
+                        <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="12,12" Click="ProfileBasic_Click" auto:AutomationProperties.Name="Aplicar perfil Uso básico">
+                            <StackPanel>
+                                <TextBlock Text="Uso básico" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="Dia a dia leve e seguro" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource OutlineButton}" Margin="0,0,8,0" Padding="12,12" Click="ProfileGames_Click" auto:AutomationProperties.Name="Aplicar perfil Jogos">
+                            <StackPanel>
+                                <TextBlock Text="Jogos" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="Mais foco para jogar" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource OutlineButton}" Padding="12,12" Click="ProfileWork_Click" auto:AutomationProperties.Name="Aplicar perfil Trabalho">
+                            <StackPanel>
+                                <TextBlock Text="Trabalho" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="Mais resposta para criar e trabalhar" Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                    <Border Style="{StaticResource StatusCard}" Margin="0,0,0,0">
+                        <DockPanel>
+                            <TextBlock x:Name="ProfileQuickStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                            <TextBlock x:Name="ProfileQuickStatus" Text="Nenhum perfil aplicado ainda. Escolha um para começar." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <!-- Filtro rápido: só esconde linhas da lista; nenhum ajuste é lido, escrito ou restaurado aqui. -->
             <Border x:Name="AdvancedSearchBorder" Visibility="Collapsed" Style="{StaticResource CardBorder}" Padding="14,12" Margin="0,0,0,16">
                 <StackPanel>

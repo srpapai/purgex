@@ -751,10 +751,17 @@ public partial class OptimizePage : UserControl
             ? $"Pronto! Apliquei {tweaks.Count} ajustes seguros no perfil \"{profile.Name}\".{restartMsg}{beforeAfter} Se quiser, você pode desfazer em 'Desfazer última ação'."
             : $"Pronto! Apliquei {tweaks.Count - failed.Count} ajustes do perfil \"{profile.Name}\", mas {failed.Count} não puderam ser aplicados.{restartMsg}{beforeAfter} Veja detalhes em Otimização.";
         PresetStatus.Text = status;
+        if (ProfileQuickStatus != null) ProfileQuickStatus.Text = status;
+        if (ProfileQuickStatusIcon != null)
+            ProfileQuickStatusIcon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, failed.Count == 0 ? "Success" : "Warn");
         AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", $"Perfil {profile.Name}", status);
         RefreshChangeHistory();
         return status;
     }
+
+    private void ProfileBasic_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("normal");
+    private void ProfileGames_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("games");
+    private void ProfileWork_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("editing");
 
     private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)
     {

@@ -145,9 +145,9 @@ public static class CoreLogic
         if (benchRuns == 0)
             return presetApplied
                 ? "Rode o benchmark para medir seu PC. Sugestão: perfil Jogos."
-                : "Clique em OTIMIZAR COM ESTE PERFIL. Sugestão: comece pelo Uso normal.";
+                : "Clique em OTIMIZAR COM ESTE PERFIL. Sugestão: comece pelo Uso básico.";
 
-        return "Tudo em ordem. Use Jogos antes de jogar ou Edição para trabalho pesado.";
+        return "Tudo em ordem. Use Jogos antes de jogar ou Trabalho para tarefas pesadas.";
     }
 
     /// <summary>Tom visual de um indicador do cartão iniciante.</summary>
@@ -658,12 +658,12 @@ public static class CoreLogic
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","power_throttling_off","network_throttle_off",
             "mmcss_games_priority","win32_priority","mouse","gamebar_overlay_off","keyboard_fast","sticky_keys_off","toggle_keys_off"
         }),
-        new("editing", "Edição/Criação", "Menos interrupções e mais resposta para editar vídeo, imagem ou áudio. Mantém visual estável.", new[]
+        new("editing", "Trabalho", "Menos interrupções e mais resposta para editar, criar ou trabalhar. Mantém o visual estável.", new[]
         {
             "backgroundapps","transparency_off","keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off",
             "widgets_off","copilot_off","recall_off","wer_off","start_recommendations_off","show_extensions","power_throttling_off","win32_priority"
         }),
-        new("normal", "Uso normal", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança do Windows.", BeginnerPresetIds),
+        new("normal", "Uso básico", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança do Windows.", BeginnerPresetIds),
         new("aggressive", "Agressivo (seguro)", "Mais otimizações reversíveis para desempenho máximo, sem mexer na segurança do Windows, BIOS, drivers, hibernação ou no CompactOS (compressão do sistema).", new[]
         {
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","transparency_off","aeropeek_off","animations_off",
