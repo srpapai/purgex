@@ -22,7 +22,7 @@ DefaultGroupName=PURGEX
 DisableProgramGroupPage=yes
 LicenseFile=EULA.txt
 InfoBeforeFile=LEIA-ME.txt
-; EULA is shown by app on first run; installer shows license/readme.
+; O contrato de licença também é mostrado pelo app no primeiro uso.
 OutputDir=..\PurgeX-para-mim
 OutputBaseFilename=PURGEX-Setup-{#AppVersion}
 SetupIconFile=Assets\app.ico
@@ -41,7 +41,7 @@ RestartApplications=no
 AllowCancelDuringInstall=yes
 VersionInfoVersion={#AppVersion}
 VersionInfoCompany=Srpapai
-VersionInfoDescription=Instalador do PURGEX
+VersionInfoDescription=Instalador do PurgeX
 VersionInfoProductName=PURGEX
 VersionInfoProductVersion={#AppVersion}
 
@@ -49,7 +49,7 @@ VersionInfoProductVersion={#AppVersion}
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "Atalhos:"; Flags: unchecked
 Name: "launchafter"; Description: "Abrir o PURGEX ao finalizar a instalação"; GroupDescription: "Finalização:";
 
 [Files]
@@ -69,7 +69,8 @@ Name: "{group}\Desinstalar PURGEX"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\PURGEX"; Filename: "{app}\PurgeX.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\PurgeX.exe"; Description: "Abrir o PURGEX agora"; Flags: nowait postinstall skipifsilent; Tasks: launchafter
+Filename: "{app}\PurgeX.exe"; Description: "Abrir o PurgeX agora"; Flags: nowait postinstall skipifsilent; Tasks: launchafter
+Filename: "https://github.com/srpapai/purgex/releases/latest"; Description: "Abrir página de versões e suporte"; Flags: nowait postinstall shellexec runasoriginaluser unchecked skipifsilent
 
 [Code]
 function InitializeSetup(): Boolean;
