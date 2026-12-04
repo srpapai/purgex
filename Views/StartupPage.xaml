@@ -16,6 +16,13 @@
                         HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnStartupScan_Click" auto:AutomationProperties.Name="Atualizar lista de inicialização"/>
             </Grid>
 
+            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="ℹ Dica para iniciantes: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                    <Run Text="desativar um programa aqui não apaga ele do PC — ele só deixa de abrir sozinho quando o Windows liga, e você pode restaurar quando quiser."/>
+                </TextBlock>
+            </Border>
+
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">

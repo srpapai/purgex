@@ -22,6 +22,12 @@
                         <TextBlock x:Name="SensorStatusText" Text="Carregando sensores..." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0" TextWrapping="Wrap"/>
                     </DockPanel>
                 </Border>
+                <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="12,8" Margin="0,8,0,0">
+                    <TextBlock Foreground="{DynamicResource Fg}" FontSize="12" TextWrapping="Wrap">
+                        <Run Text="ℹ Guia rápido: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="abaixo de 75 °C está normal; entre 75 °C e 85 °C merece atenção; acima de 85 °C está quente."/>
+                    </TextBlock>
+                </Border>
             </StackPanel>
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
                 <TextBox x:Name="SensorSearch" Width="260"
