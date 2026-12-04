@@ -8,7 +8,7 @@
             <TextBlock x:Name="ChangesText" Text="—" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
             <TextBlock x:Name="DeltaText" Text="" FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
             <TextBlock Text="O que não mexe" Style="{StaticResource SectionLabel}" Margin="0,8,0,4"/>
-            <TextBlock x:Name="NoTouchText" Text="Não mexe em BIOS, drivers, Defender, UAC, Windows Update." FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="NoTouchText" Text="Não mexe em BIOS, drivers, Windows Defender, controle de conta (UAC) nem no Windows Update." FontSize="{StaticResource FontSizeCaption}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </UserControl>

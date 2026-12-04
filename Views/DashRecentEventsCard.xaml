@@ -5,7 +5,7 @@
     <Border Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,8,0,0">
         <StackPanel>
             <TextBlock Text="Eventos recentes" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
-            <TextBlock x:Name="EmptyText" Text="Nada ainda. Benchmarks, testes e dispositivos conectados aparecem aqui."
+            <TextBlock x:Name="EmptyText" Text="Nada ainda. Testes de desempenho, verificações e dispositivos conectados aparecem aqui."
                        Foreground="{DynamicResource Faint}" TextWrapping="Wrap" FontSize="12"/>
             <ItemsControl x:Name="EventsList" auto:AutomationProperties.Name="Eventos recentes">
                 <ItemsControl.ItemTemplate>

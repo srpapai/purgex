@@ -82,7 +82,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     {
         foreach (var r in Runtime.Settings.BenchRuns)
         {
-            if (r.Multi is double m) yield return new DashEvent("", "PURGEX BENCH", "Render \u00B7 multi-core", $"{m:N0} pts", r.Date);
+            if (r.Multi is double m) yield return new DashEvent("", "PURGEX BENCH", "Teste do processador \u00B7 todos os núcleos", $"{m:N0} pts", r.Date);
             else if (r.Single is double s) yield return new DashEvent("", "PURGEX BENCH", "Render \u00B7 single-core", $"{s:N0} pts", r.Date);
         }
         foreach (var r in Runtime.Settings.BenchRecords)
@@ -152,7 +152,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     private static void CheckDashLoadTimeout(System.Diagnostics.Stopwatch sw)
     {
         if (sw.Elapsed > TimeSpan.FromSeconds(10))
-            throw new TimeoutException("Tempo limite ao carregar o dashboard.");
+            throw new TimeoutException("Tempo limite ao carregar o painel.");
     }
 
     private void DashOption_Checked(object sender, RoutedEventArgs e) { if (DashChart != null) DrawDashChart(); }
@@ -645,11 +645,11 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         catch (TimeoutException)
         {
-            ShowDashLoadError("O carregamento do dashboard demorou mais que o esperado. Verifique se o PC está muito ocupado e tente novamente.");
+            ShowDashLoadError("O carregamento do painel demorou mais que o esperado. Verifique se o PC está muito ocupado e tente novamente.");
         }
         catch (Exception ex)
         {
-            ShowDashLoadError("Não foi possível carregar o dashboard agora. (" + ex.Message + ")");
+            ShowDashLoadError("Não foi possível carregar o painel agora. (" + ex.Message + ")");
         }
     }
 

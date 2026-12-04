@@ -10,7 +10,7 @@
                     <TextBlock x:Name="DashScoreDelta" Foreground="{DynamicResource Muted}" FontSize="12"
                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
-                <TextBlock x:Name="DashScoreSub" Text="multi-core &#183; nenhum teste ainda" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,0"/>
+                <TextBlock x:Name="DashScoreSub" Text="processador · nenhum teste ainda" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,0"/>
                 <Border Height="1" Background="{DynamicResource Line}" Margin="0,16"/>
                 <ItemsControl x:Name="DashScores" ItemTemplate="{StaticResource KeyValueRow}"/>
                 <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14"

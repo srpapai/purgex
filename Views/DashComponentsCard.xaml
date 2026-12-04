@@ -16,7 +16,7 @@
                 <TextBlock Text="COMPONENTE" Style="{StaticResource SectionLabel}" Margin="0"/>
                 <TextBlock Grid.Column="1" Text="TEMPERATURA" Style="{StaticResource SectionLabel}" Margin="0"/>
                 <TextBlock Grid.Column="2" Text="CARGA" Style="{StaticResource SectionLabel}" Margin="0"/>
-                <TextBlock Grid.Column="3" Text="CLOCK" Style="{StaticResource SectionLabel}" Margin="0"/>
+                <TextBlock Grid.Column="3" Text="VELOCIDADE" Style="{StaticResource SectionLabel}" Margin="0"/>
                 <TextBlock Grid.Column="4" Text="CONSUMO / USO" Style="{StaticResource SectionLabel}" Margin="0"/>
                 <TextBlock Grid.Column="5" Text="VER" Style="{StaticResource SectionLabel}" Margin="0" HorizontalAlignment="Right"/>
             </Grid>

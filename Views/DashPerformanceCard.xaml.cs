@@ -20,7 +20,7 @@ public partial class DashPerformanceCard : UserControl
         if (runs.Count > 0)
         {
             DashScore.Text = $"{runs[0].Multi:N0}";
-            DashScoreSub.Text = $"pts · render multi-core · {runs[0].Date:dd/MM HH:mm}";
+            DashScoreSub.Text = $"pontos · teste do processador (todos os núcleos) · {runs[0].Date:dd/MM HH:mm}";
             if (runs.Count > 1)
             {
                 double d = runs[0].Multi!.Value - runs[1].Multi!.Value;
@@ -28,7 +28,7 @@ public partial class DashPerformanceCard : UserControl
             }
             else DashScoreDelta.Text = "";
         }
-        else { DashScore.Text = "—"; DashScoreDelta.Text = ""; DashScoreSub.Text = "rode o PURGEX BENCH para ter uma nota"; }
+        else { DashScore.Text = "—"; DashScoreDelta.Text = ""; DashScoreSub.Text = "faça um teste de desempenho para ver sua pontuação"; }
 
         string Last(string test) => (benchRecords ?? []).FirstOrDefault(r => r.Test == test) is { } record
             ? FirstSummaryPart(record.Summary)
@@ -36,8 +36,8 @@ public partial class DashPerformanceCard : UserControl
         var single = (benchRuns ?? []).FirstOrDefault(r => r.Single != null)?.Single;
         DashScores.ItemsSource = new[]
         {
-            new KeyValuePair<string, string>("Render single-core", single is double s ? $"{s:N0} pts" : "—"),
-            new KeyValuePair<string, string>("Cena de jogo (GPU)", Last("gpu")),
+            new KeyValuePair<string, string>("Processador (1 núcleo)", single is double s ? $"{s:N0} pts" : "—"),
+            new KeyValuePair<string, string>("Cena de jogo (placa de vídeo)", Last("gpu")),
             new KeyValuePair<string, string>("Simulação de jogo", Last("sim")),
         };
         DashCpuName.Text = GameCatalog.ShortCpuName(cpuName);

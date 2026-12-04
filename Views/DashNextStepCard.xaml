@@ -9,9 +9,9 @@
                        VerticalAlignment="Center"/>
             <TextBlock x:Name="NextText" Text="coletando informações do PC…" Margin="12,0,0,0"
                        FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
-            <Button Style="{StaticResource OutlineButton}" Content="RODAR BENCHMARK"
+            <Button Style="{StaticResource OutlineButton}" Content="TESTAR DESEMPENHO"
                     Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="12,0,0,0" VerticalAlignment="Center"
-                    Click="Bench_Click" auto:AutomationProperties.Name="Rodar benchmark"/>
+                    Click="Bench_Click" auto:AutomationProperties.Name="Testar desempenho do PC"/>
         </StackPanel>
     </Border>
 </UserControl>
