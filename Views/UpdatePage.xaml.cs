@@ -67,7 +67,7 @@ public partial class UpdatePage : UserControl
             return;
         }
         BtnUpdateCheck.IsEnabled = false;
-        UpdateStatusPlaceholder("Verificando…", "Info");
+        UpdateStatusPlaceholder("Verificando atualizações... aguarde um pouquinho.", "Info");
         try
         {
             var info = await UpdateChecker.CheckAsync(Settings.UpdateFeedUrl);
@@ -102,7 +102,7 @@ public partial class UpdatePage : UserControl
             else
             {
                 _updateAssetUrl = _updateAssetName = _updateAssetDigest = null; _updateAssetSize = null;
-                UpdateStatusPlaceholder($"Você já tem a versão mais recente ({info.Tag}).", "Success");
+                UpdateStatusPlaceholder($"Tudo atualizado! Você já está na versão mais recente ({info.Tag}).", "Success");
             }
             RefreshUpdatePage();
         }
@@ -471,11 +471,11 @@ public partial class UpdatePage : UserControl
         BtnUpdateOpenDownloadFolder.Visibility = Visibility.Collapsed;
         PbUpdateDownload.Value = 0;
         string sizeTxt = _updateAssetSize.HasValue && _updateAssetSize.Value > 0 ? $" ({_updateAssetSize.Value / 1048576.0:0.0} MB)" : "";
-        UpdDownloadStatus.Text = $"Baixando {_updateAssetName}{sizeTxt}...";
+        UpdDownloadStatus.Text = $"Baixando a atualização {_updateAssetName}{sizeTxt}... aguarde.";
         UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
 
         _downloadCts = new CancellationTokenSource();
-        var progress = new Progress<double>(p => { PbUpdateDownload.Value = p; UpdDownloadStatus.Text = $"Baixando {_updateAssetName}{sizeTxt}... {p:0}%"; });
+        var progress = new Progress<double>(p => { PbUpdateDownload.Value = p; UpdDownloadStatus.Text = $"Baixando a atualização {_updateAssetName}{sizeTxt}... {p:0}%"; });
         try
         {
             var result = await LocalUpdateService.DownloadSetupAsync(_updateAssetUrl!, _updateAssetName!, progress, _downloadCts.Token);
@@ -487,7 +487,7 @@ public partial class UpdatePage : UserControl
             }
 
             PbUpdateDownload.Value = 100;
-            UpdDownloadStatus.Text = "Download concluído. Verificando assinatura e integridade...";
+            UpdDownloadStatus.Text = "Download concluído! Agora estou conferindo a segurança do arquivo...";
             BtnUpdateOpenDownloadFolder.Visibility = Visibility.Visible;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Info");
             _downloadedSetupPath = result.FilePath;
@@ -502,7 +502,7 @@ public partial class UpdatePage : UserControl
                 return;
             }
 
-            UpdDownloadStatus.Text = "Verificado ✔ " + verify.Message + " Clique em confirmar para instalar.";
+            UpdDownloadStatus.Text = "Tudo certo! Verifiquei a segurança do arquivo. " + verify.Message + " Clique em confirmar para instalar.";
             BtnUpdateOpenDownloadFolder.Visibility = Visibility.Visible;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Success");
             var confirm = ThemedDialog.Show(
@@ -516,7 +516,7 @@ public partial class UpdatePage : UserControl
             }
 
             var start = LocalUpdateService.StartDownloadedSetup(_downloadedSetupPath!);
-            UpdDownloadStatus.Text = start.Ok ? "Instalador iniciado. Siga o instalador; o PurgeX pode fechar para concluir a atualização." : start.Message;
+            UpdDownloadStatus.Text = start.Ok ? "Pronto! O instalador foi aberto. Siga os passos na tela; o PurgeX pode fechar para concluir a atualização." : start.Message;
             UpdDownloadStatus.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, start.Ok ? "Success" : "Warn");
         }
         catch (Exception ex)

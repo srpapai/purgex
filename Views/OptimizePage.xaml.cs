@@ -589,7 +589,7 @@ public partial class OptimizePage : UserControl
             Settings.Save();
             RefreshTweakLists();
             RefreshSnapshots();
-            HistoryStatus.Text = failed.Count == 0 ? $"Snapshot '{snap.Name}' restaurado." : $"Snapshot restaurado parcialmente: {string.Join(" | ", failed)}";
+            HistoryStatus.Text = failed.Count == 0 ? $"Pronto! Restaurei o snapshot '{snap.Name}' com sucesso." : $"Quase lá! Restaurei o snapshot '{snap.Name}', mas alguns ajustes não voltaram: {string.Join(" | ", failed)}";
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Snapshot", $"Restaurado: {snap.Name}");
         }
         catch (Exception ex) { HistoryStatus.Text = "Não foi possível restaurar o snapshot. (" + ex.Message + ")"; }
@@ -633,8 +633,8 @@ public partial class OptimizePage : UserControl
             RefreshTweakLists();
             RefreshActionHistory();
             string status = failed.Count == 0
-                ? $"Ação \"{last.Name}\" desfeita."
-                : $"Ação \"{last.Name}\" desfeita parcialmente: {string.Join(" | ", failed)}";
+                ? $"Pronto! Desfiz a ação \"{last.Name}\"."
+                : $"Quase lá! Desfiz a ação \"{last.Name}\", mas alguns ajustes não voltaram: {string.Join(" | ", failed)}";
             HistoryStatus.Text = status;
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Desfazer ação", last.Name);
             return status;
@@ -746,9 +746,10 @@ public partial class OptimizePage : UserControl
             double totalG = totalA / 1073741824.0;
             beforeAfter = $" RAM: {usedB:0.0}→{usedA:0.0}/{totalG:0.0} GB.";
         }
+        string restartMsg = restart > 0 ? $" {restart} podem precisar de reinício." : "";
         string status = failed.Count == 0
-            ? $"{tweaks.Count} ajustes aplicados ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + beforeAfter + " Você pode desfazer em 'Desfazer última ação'."
-            : $"{tweaks.Count - failed.Count} ajustes aplicados, {failed.Count} falharam ({profile.Name})." + (restart > 0 ? $" {restart} podem exigir reinício." : "") + beforeAfter + " Veja detalhes em Otimização.";
+            ? $"Pronto! Apliquei {tweaks.Count} ajustes seguros no perfil \"{profile.Name}\".{restartMsg}{beforeAfter} Se quiser, você pode desfazer em 'Desfazer última ação'."
+            : $"Pronto! Apliquei {tweaks.Count - failed.Count} ajustes do perfil \"{profile.Name}\", mas {failed.Count} não puderam ser aplicados.{restartMsg}{beforeAfter} Veja detalhes em Otimização.";
         PresetStatus.Text = status;
         AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", $"Perfil {profile.Name}", status);
         RefreshChangeHistory();
@@ -764,7 +765,7 @@ public partial class OptimizePage : UserControl
         try
         {
             var failed = ApplyPreset(tweaks, "Máximo desempenho");
-            PresetStatus.Text = failed.Count == 0 ? "Preset \"Máximo desempenho\" aplicado." : "";
+            PresetStatus.Text = failed.Count == 0 ? "Pronto! Apliquei os ajustes do preset \"Máximo desempenho\" com segurança." : "";
             ReportFailures(failed, PresetStatus, "\"Máximo desempenho\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Máximo desempenho");
         }
@@ -781,7 +782,7 @@ public partial class OptimizePage : UserControl
         try
         {
             var failed = ApplyPreset(tweaks, "Economia de bateria");
-            PresetStatus.Text = failed.Count == 0 ? "Preset \"Economia de bateria\" aplicado." : "";
+            PresetStatus.Text = failed.Count == 0 ? "Pronto! Apliquei os ajustes do preset \"Economia de bateria\" com segurança." : "";
             ReportFailures(failed, PresetStatus, "\"Economia de bateria\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", "Economia de bateria");
         }
@@ -821,10 +822,11 @@ public partial class OptimizePage : UserControl
             }
             var closed = await Task.Run(() => Optimizer.CloseApps(toClose));
             var mem = await Task.Run(Optimizer.CleanMemory);
-            GameOptStatus.Text = $"Memória liberada: {mem.FreedBytes / 1048576.0:N0} MB \u00B7 " +
-                                 (mem.StandbyPurged ? "memória em espera limpa" : "memória em espera não limpa") + ".";
-            if (closed.Closed.Count > 0) GameOptStatus.Text += $" Fechados: {string.Join(", ", closed.Closed)}.";
-            if (closed.NotClosed.Count > 0) GameOptStatus.Text += $" Não fecharam: {string.Join(", ", closed.NotClosed)}.";
+            long freedMb = mem.FreedBytes / 1048576;
+            string freedMsg = freedMb > 0 ? $"liberei {freedMb:N0} MB de memória" : "a memória já estava bem leve";
+            GameOptStatus.Text = $"Pronto! Otimizei para jogos: {freedMsg} e apliquei {tweaks.Count - failed.Count} ajuste(s) seguro(s).";
+            if (closed.Closed.Count > 0) GameOptStatus.Text += $" Fechei: {string.Join(", ", closed.Closed)}.";
+            if (closed.NotClosed.Count > 0) GameOptStatus.Text += $" Não consegui fechar: {string.Join(", ", closed.NotClosed)}.";
             if (!string.IsNullOrWhiteSpace(mem.StandbyError)) GameOptStatus.Text += $" Aviso: {mem.StandbyError}.";
             ReportFailures(failed, GameOptStatus, "\"Otimizar para jogos\"");
             RefreshApps();

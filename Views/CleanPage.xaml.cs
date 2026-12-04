@@ -413,8 +413,8 @@ public partial class CleanPage : UserControl
         if (r != MessageBoxResult.Yes) return;
         BtnCleanCleanup.IsEnabled = false;
         if (BtnCleanRecommended != null) BtnCleanRecommended.IsEnabled = false;
-        BtnCleanCleanup.Content = "LIMPANDO…";
-        CleanupStatus.Text = "Limpando…";
+        BtnCleanCleanup.Content = "LIMPANDO...";
+        CleanupStatus.Text = "Limpando arquivos agora... aguarde um pouquinho.";
         if (CleanupProgress != null)
         {
             CleanupProgress.Visibility = Visibility.Visible;
@@ -430,7 +430,7 @@ public partial class CleanPage : UserControl
                 CleanupProgress.Maximum = Math.Max(1, p.total);
                 CleanupProgress.Value = Math.Min(p.done, Math.Max(1, p.total));
             }
-            CleanupStatus.Text = p.total > 0 ? $"Etapa {p.done}/{p.total} · {p.text}" : p.text;
+            CleanupStatus.Text = p.total > 0 ? $"Limpando... etapa {p.done} de {p.total} — {p.text}" : $"Limpando... {p.text}";
         });
         long freeBefore = ReadyFreeBytes();
         var (ramTotalB, ramAvailB) = Optimizer.MemoryStatus();
@@ -446,20 +446,24 @@ public partial class CleanPage : UserControl
         string statusBrush = cleanOk ? "Success" : "Accent";
         CleanupStatus.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
         CleanResultIcon?.SetResourceReference(TextBlock.ForegroundProperty, statusBrush);
-        string suffix = $" · {result.Errors} erro(s). " + string.Join(" ", result.Messages) + $" · {DiskDelta(freeBefore, freeAfter)} · {DateTime.Now:HH:mm}";
+        string detail = $"{result.Errors} erro(s) · {DiskDelta(freeBefore, freeAfter)} · {DateTime.Now:HH:mm}";
+        string human = freedMb > 0
+            ? $"Pronto! Liberei {freedMb:N0} MB de espaço e deixei o PC mais leve."
+            : "Pronto! A limpeza terminou. Não encontrei arquivos para liberar agora, mas seu PC já está mais organizado.";
+        if (!cleanOk) human += " Alguns itens não puderam ser limpos.";
         if (freedMb > 0)
         {
             int steps = 20;
             for (int i = 1; i <= steps; i++)
             {
                 long v = freedMb * i / steps;
-                CleanupStatus.Text = $"Liberados: {v:N0} MB" + (i == steps ? suffix : "");
+                CleanupStatus.Text = i == steps ? $"{human} ({detail})" : $"Limpando... {v:N0} MB liberados até agora";
                 await Task.Delay(20);
             }
         }
         else
         {
-            CleanupStatus.Text = $"Liberados: {freedMb:N0} MB" + suffix;
+            CleanupStatus.Text = $"{human} ({detail})";
         }
         try
         {

@@ -42,7 +42,7 @@
                         <Border x:Name="UpdateDownloadPanel" Visibility="Collapsed" Style="{StaticResource CardBorder}" Margin="0,0,0,14" auto:AutomationProperties.Name="Painel de download da atualização">
                             <StackPanel>
                                 <TextBlock Text="BAIXAR E INSTALAR" Style="{StaticResource SectionLabel}"/>
-                                <TextBlock x:Name="UpdDownloadStatus" Text="Pronto para baixar a atualização." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status do download da atualização"/>
+                                <TextBlock x:Name="UpdDownloadStatus" Text="Quando houver uma atualização, você poderá baixar aqui com segurança." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" auto:AutomationProperties.Name="Status do download da atualização"/>
                                 <ProgressBar x:Name="PbUpdateDownload" Height="8" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,8" auto:AutomationProperties.Name="Progresso do download da atualização"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="BtnUpdateCancelDownload" Style="{StaticResource OutlineButton}" Content="CANCELAR" Padding="14,7" Visibility="Collapsed" Click="BtnUpdateCancelDownload_Click" auto:AutomationProperties.Name="Cancelar download da atualização"/>

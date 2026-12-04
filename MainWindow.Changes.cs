@@ -115,10 +115,14 @@ public partial class MainWindow
             if (failed.Count > 0)
             {
                 AddEvent("!", "PURGEX", actionName, string.Join(" | ", failed));
-                ThemedDialog.Show("Alguns ajustes não voltaram ao original:\n\n" + string.Join("\n", failed),
+                ThemedDialog.Show("Quase lá! Alguns ajustes não voltaram ao original:\n\n" + string.Join("\n", failed),
                                 "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            else if (restart) ThemedDialog.Show("Alguns ajustes só voltam ao original depois de reiniciar o PC.", "PURGEX OTIMIZA");
+            else
+            {
+                string msg = "Pronto! Voltei os ajustes para como estavam antes." + (restart ? " Alguns só mudam totalmente depois de reiniciar o PC." : "");
+                ThemedDialog.Show(msg, "PURGEX OTIMIZA", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
         return failed;
     }
