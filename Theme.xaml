@@ -4,10 +4,10 @@
                     xmlns:local="clr-namespace:PurgeX">
 
     <!-- ===== Tokens de raio (família única) ===== -->
-    <CornerRadius x:Key="RadiusXl">24</CornerRadius>
-    <CornerRadius x:Key="RadiusLg">20</CornerRadius>
-    <CornerRadius x:Key="RadiusMd">12</CornerRadius>
-    <CornerRadius x:Key="RadiusSm">10</CornerRadius>
+    <CornerRadius x:Key="RadiusXl">28</CornerRadius>
+    <CornerRadius x:Key="RadiusLg">24</CornerRadius>
+    <CornerRadius x:Key="RadiusMd">16</CornerRadius>
+    <CornerRadius x:Key="RadiusSm">12</CornerRadius>
 
     <!-- ===== Paleta: Dark Glassmorphism (padrão) =====
          Fundo escuro + superfícies de vidro fosco + acento vermelho.
