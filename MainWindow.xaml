@@ -83,8 +83,6 @@
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
                         WindowChrome.IsHitTestVisibleInChrome="True">
-                <Button x:Name="BtnFrame" auto:AutomationProperties.Name="Alternar enquadramento" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
-                        Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo" Visibility="Collapsed" IsHitTestVisible="False"/>
                 <Button x:Name="BtnAccentPick" Style="{StaticResource CaptionButton}" Content="&#xE790;" Click="BtnAccentPick_Click"
                         ToolTip="Escolher cor de destaque"
                         auto:AutomationProperties.Name="Escolher cor de destaque"/>

@@ -501,12 +501,6 @@ public partial class MainWindow : Window
         ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
     }
 
-    private void BtnFrame_Click(object sender, RoutedEventArgs e)
-    {
-        // Botão oculto (sem efeito visual); handler mantido apenas por compatibilidade.
-        _settings.FramedContent = false;
-        _settings.Save();
-    }
 
     public void ApplyPerformanceMode()
     {
@@ -522,7 +516,12 @@ public partial class MainWindow : Window
         if (ThemeManager.IsGlass)
         {
             BtnThemeToggle.Content = "\uE708";
-            BtnThemeToggle.ToolTip = "Tema: Glass (clique para Escuro)";
+            BtnThemeToggle.ToolTip = "Tema: Glass (clique para Contraste)";
+        }
+        else if (ThemeManager.IsContrast)
+        {
+            BtnThemeToggle.Content = "\uE7F4";
+            BtnThemeToggle.ToolTip = "Tema: Contraste (clique para Escuro)";
         }
         else if (ThemeManager.IsLight)
         {
@@ -542,6 +541,7 @@ public partial class MainWindow : Window
         {
             ThemeManager.Dark => ThemeManager.Light,
             ThemeManager.Light => ThemeManager.Glass,
+            ThemeManager.Glass => ThemeManager.Contrast,
             _ => ThemeManager.Dark
         };
         ThemeManager.Apply(theme, _settings?.AccentPreference);

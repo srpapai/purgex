@@ -15,6 +15,7 @@ public static class ThemeManager
     public const string Warm = "warm";
     public const string Light = "light";
     public const string Glass = "glass";
+    public const string Contrast = "contrast";
 
     public static string Current { get; private set; } = Dark;
 
@@ -141,7 +142,36 @@ public static class ThemeManager
         ("orange", "Laranja", "#EA580C"),
     };
 
+    private static readonly (object Key, string Color)[] ContrastPalette =
+    {
+        ("Bg", "#000000"), ("Panel", "#F2000000"), ("Card", "#F5000000"),
+        ("Hover", "#33FFFFFF"), ("Line", "#FFFFFFFF"), ("LineStrong", "#FFFFFFFF"),
+        ("Fg", "#FFFFFF"), ("Muted", "#FFFFFF"), ("Faint", "#F0F0F0"), ("FaintReadable", "#FFFFFF"),
+        ("Accent", "#00FFFF"), ("OnAccent", "#000000"), ("AccentSoft", "#3300FFFF"),
+        ("AccentButton", "#00FFFF"), ("AccentButtonHover", "#FFFF00"),
+        ("Info", "#00FFFF"), ("InfoSoft", "#1A00FFFF"),
+        ("Warn", "#FFFF00"), ("WarnSoft", "#33FFFF00"),
+        ("Success", "#00FF00"), ("SuccessSoft", "#1A00FF00"),
+        ("CatConnect", "#00FFFF"), ("CatConnectSoft", "#1A00FFFF"),
+        ("CatDevices", "#FF80FF"), ("CatDevicesSoft", "#33FF80FF"),
+        ("CatWindows", "#7CFF7C"), ("CatWindowsSoft", "#1A7CFF7C"),
+        ("CatReversible", "#FFB3FF"), ("CatReversibleSoft", "#33FFB3FF"),
+        ("Ink", "#000000"), ("ThumbBrush", "#FFFFFF"), ("ThumbHover", "#FFFF00"), ("ThumbDrag", "#00FFFF"),
+        ("SidebarBg", "#F5000000"), ("SidebarCard", "#1AFFFFFF"), ("SidebarFg", "#FFFFFF"),
+        ("SidebarMuted", "#FFFFFF"), ("SidebarFaint", "#F0F0F0"), ("SidebarFaintReadable", "#FFFFFF"), ("SidebarLine", "#FFFFFFFF"),
+        ("SidebarHover", "#33FFFFFF"), ("SidebarCategory", "#00FFFF"),
+        ("SidebarActiveBg", "#00FFFF"), ("SidebarActiveFg", "#000000"), ("SidebarRailBg", "#33FFFFFF"),
+        ("GlassFill", "#F2000000"), ("GlassFillStrong", "#FF000000"),
+        ("GlassStroke", "#FFFFFFFF"), ("GlassHighlight", "#FFFFFFFF"),
+        ("RenderBackdrop", "#000000"),
+        ("OverlayScrim", "#CC000000"), ("OverlayPanelBg", "#F5000000"), ("OverlayPanelBorder", "#FFFFFFFF"),
+        ("TooltipBg", "#000000"), ("TooltipFg", "#FFFFFF"), ("TooltipBorderBrush", "#FFFFFFFF"),
+        (SystemColors.ControlBrushKey, "#000000"), (SystemColors.ControlTextBrushKey, "#FFFFFF"), (SystemColors.HighlightBrushKey, "#00FFFF"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#333333"),
+    };
+
     public static bool IsGlass => Current == Glass;
+    public static bool IsContrast => Current == Contrast;
     public static bool IsLight => Current == Light || Current == Warm;
 
     public static void Apply(string? theme = null, string? accent = null)
@@ -150,18 +180,19 @@ public static class ThemeManager
         Current = tname == Warm ? Warm
             : tname == Light || tname == "claro" ? Light
             : tname == Glass || tname == "vidro" ? Glass
+            : tname == Contrast || tname == "contraste" || tname == "alto-contraste" || tname == "altocontraste" ? Contrast
             : Dark;
         var aname = (accent ?? CurrentAccent).Trim().ToLowerInvariant();
         CurrentAccent = AccentOptions.Any(a => a.Id == aname) ? aname : "red";
         var res = Application.Current.Resources;
-        var palette = Current == Warm ? WarmPalette : Current == Light ? LightPalette : Current == Glass ? GlassPalette : DarkPalette;
+        var palette = Current == Warm ? WarmPalette : Current == Light ? LightPalette : Current == Glass ? GlassPalette : Current == Contrast ? ContrastPalette : DarkPalette;
         foreach (var (key, hex) in palette)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
             brush.Freeze();
             res[key] = brush;
         }
-        res["BgGradient"] = Current == Warm ? CreateWarmBg() : Current == Light ? CreateLightBg() : Current == Glass ? CreateGlassBg() : CreateDarkBg();
+        res["BgGradient"] = Current == Warm ? CreateWarmBg() : Current == Light ? CreateLightBg() : Current == Glass ? CreateGlassBg() : Current == Contrast ? CreateContrastBg() : CreateDarkBg();
         ApplyAccent(res);
     }
 
@@ -175,8 +206,22 @@ public static class ThemeManager
             (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
         var hover = Mix(accent, Colors.Black, 0.18);
         bool light = IsLight;
+        bool contrast = IsContrast;
 
         void Set(object key, Color c) { var b = new SolidColorBrush(c); b.Freeze(); res[key] = b; }
+        if (contrast)
+        {
+            // Alto contraste: mantém cores fixas para legibilidade máxima.
+            Set("Accent", (Color)ColorConverter.ConvertFromString("#00FFFF"));
+            Set("AccentSoft", (Color)ColorConverter.ConvertFromString("#3300FFFF"));
+            Set("AccentButton", (Color)ColorConverter.ConvertFromString("#00FFFF"));
+            Set("AccentButtonHover", (Color)ColorConverter.ConvertFromString("#FFFF00"));
+            Set("SidebarCategory", (Color)ColorConverter.ConvertFromString("#00FFFF"));
+            Set("SidebarActiveBg", (Color)ColorConverter.ConvertFromString("#00FFFF"));
+            Set("SidebarActiveFg", (Color)ColorConverter.ConvertFromString("#000000"));
+            Set("ThumbDrag", (Color)ColorConverter.ConvertFromString("#00FFFF"));
+            return;
+        }
         Set("Accent", accent);
         Set("AccentSoft", Soft(light ? (byte)0x1A : (byte)0x33));
         Set("AccentButton", accent);
@@ -267,6 +312,15 @@ public static class ThemeManager
             Center = new Point(0.75, 0.88), GradientOrigin = new Point(0.75, 0.88), RadiusX = 0.55, RadiusY = 0.55,
             GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#22A78BFA"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#00A78BFA"), 1) }
         }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
+        b.Freeze(); return b;
+    }
+
+    private static Brush CreateContrastBg()
+    {
+        var g = new DrawingGroup();
+        g.Children.Add(new GeometryDrawing(new SolidColorBrush((Color)ColorConverter.ConvertFromString("#000000")),
+            null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
         var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
         b.Freeze(); return b;
     }
