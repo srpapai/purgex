@@ -1136,6 +1136,48 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    private async void BtnNetworkTest_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (BtnNetworkTest != null) BtnNetworkTest.IsEnabled = false;
+        if (NetworkTestStatus != null) NetworkTestStatus.Text = "Testando conexão...";
+        try
+        {
+            bool hasNet = System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
+            if (!hasNet)
+            {
+                if (NetworkTestStatus != null) NetworkTestStatus.Text = "Sem conexão de rede no momento.";
+                return;
+            }
+
+            long? latencyMs = null;
+            string target = "1.1.1.1";
+            try
+            {
+                using var ping = new System.Net.NetworkInformation.Ping();
+                var reply = await ping.SendPingAsync(target, 2500);
+                if (reply.Status == System.Net.NetworkInformation.IPStatus.Success)
+                    latencyMs = reply.RoundtripTime;
+            }
+            catch { }
+
+            if (NetworkTestStatus != null)
+            {
+                if (latencyMs is long ms)
+                    NetworkTestStatus.Text = $"Conectado. Latência aproximada: {ms} ms (ping {target}).";
+                else
+                    NetworkTestStatus.Text = "Conectado, mas não foi possível medir a latência agora (ping sem resposta).";
+            }
+        }
+        catch (Exception ex)
+        {
+            if (NetworkTestStatus != null) NetworkTestStatus.Text = "Não foi possível testar a rede. (" + ex.Message + ")";
+        }
+        finally
+        {
+            if (BtnNetworkTest != null) BtnNetworkTest.IsEnabled = true;
+        }
+    }
+
     private void BtnExportPcReport_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try
