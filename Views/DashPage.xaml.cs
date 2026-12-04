@@ -1066,6 +1066,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 .Select(x => new TopProcRow(x.name, $"{x.ws / 1073741824.0:0.00} GB"))
                 .ToList();
             TopProcList.ItemsSource = rows;
+            if (TopProcEmpty != null) TopProcEmpty.Visibility = rows.Count > 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
             if (TopProcUpdated != null) TopProcUpdated.Text = "atualizado " + DateTime.Now.ToString("HH:mm:ss");
         }
         catch
