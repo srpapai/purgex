@@ -134,8 +134,8 @@
                                 <TextBlock Grid.Row="1" Text="GPU" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideGpuTemp" Grid.Row="1" Grid.Column="1" Text="--" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
                                 <TextBlock x:Name="SideGpuLoad" Grid.Row="1" Grid.Column="2" Text="-" FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{DynamicResource SidebarMuted}" Margin="0,3"/>
-                                <TextBlock Grid.Row="2" Text="TESTE" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3"/>
+                                <TextBlock Grid.Row="2" Text="ESTRESSE" Foreground="{DynamicResource SidebarFaint}" FontSize="10.5" FontWeight="Bold" Margin="0,3" VerticalAlignment="Center" ToolTip="Status do teste de estresse"/>
+                                <TextBlock x:Name="SideStress" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="parado" FontFamily="{StaticResource Mono}" FontSize="12" Margin="0,3" ToolTip="Mostra se o teste de estresse está rodando"/>
                             </Grid>
                         </Border>
                         <StackPanel Margin="4,10,0,0">
@@ -200,144 +200,146 @@
                     <Grid x:Name="NavArea">
                     <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Margin="0,2,0,0" Panel.ZIndex="1">
                         <StackPanel Margin="0,0,0,10">
-                            <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True" ToolTip="Visão geral">
+                            <RadioButton x:Name="NavDash" Style="{StaticResource NavItem}" Tag="PageDash" Checked="Nav_Checked" IsChecked="True" ToolTip="Visão geral do seu PC" auto:AutomationProperties.Name="Visão geral">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE80F;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Visão geral" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="NavDiag" Style="{StaticResource NavItem}" Tag="PageDiag" Checked="Nav_Checked" ToolTip="Diagnóstico">
+
+                            <TextBlock Text="COMECE AQUI" Style="{StaticResource NavSubHeader}" Margin="10,10,0,4"/>
+                            <RadioButton x:Name="NavDiag" Style="{StaticResource NavItem}" Tag="PageDiag" Checked="Nav_Checked" ToolTip="Veja como está o seu PC" auto:AutomationProperties.Name="Diagnóstico do PC">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Diagnóstico" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="DiagNavDot" auto:AutomationProperties.Name="Diagnóstico com avisos" Text="&#x2022;" Foreground="{DynamicResource Warn}" FontSize="14" Margin="6,-2,0,0" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="DiagNavDot" auto:AutomationProperties.Name="Diagnóstico com avisos" Text="&#x2022;" Foreground="{DynamicResource Warn}" FontSize="14" Margin="6,-2,0,0" Visibility="Collapsed"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="NavUpdate" Style="{StaticResource NavItem}" Tag="PageUpdate" Checked="Nav_Checked" ToolTip="Atualizações">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE895;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Atualizações" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="•" Foreground="{DynamicResource Fg}" FontSize="10"
-                                               Margin="6,0,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <ToggleButton x:Name="GrpZero" Style="{StaticResource NavGroup}" Content="PURGEX SISTEMA" ToolTip="PURGEX SISTEMA"/>
-                            <StackPanel x:Name="GrpZeroItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpZero, Converter={StaticResource BoolVis}}">
-                            <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked" ToolTip="Sistema">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Sistema" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <TextBlock Text="LEITURAS" Style="{StaticResource NavSubHeader}"/>
-                            <RadioButton x:Name="NavSensors" Style="{StaticResource NavItem}" Tag="PageSensors" Checked="Nav_Checked" ToolTip="Sensores">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9C9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Sensores" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavNet" Style="{StaticResource NavItem}" Tag="PageNet" Checked="Nav_Checked" ToolTip="Rede">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE839;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Rede" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            </StackPanel>
-                            <ToggleButton x:Name="GrpGames" Style="{StaticResource NavGroup}" Content="PURGEX JOGOS" ToolTip="PURGEX JOGOS"/>
-                            <StackPanel x:Name="GrpGamesItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpGames, Converter={StaticResource BoolVis}}">
-                            <RadioButton x:Name="NavLauncher" Style="{StaticResource NavItem}" Tag="PageLauncher" Checked="Nav_Checked" ToolTip="Biblioteca">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Biblioteca" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}" Tag="PageGames" Checked="Nav_Checked" ToolTip="FPS estimado">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xEC49;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="FPS estimado" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavBottleneck" Style="{StaticResource NavItem}" Tag="PageBottleneck" Checked="Nav_Checked" ToolTip="Gargalo">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Gargalo" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="PageOverlay" Checked="Nav_Checked" ToolTip="Overlay">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE81E;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Overlay" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            </StackPanel>
-                            <ToggleButton x:Name="GrpPerf" Style="{StaticResource NavGroup}" Content="PURGEX DESEMPENHO" ToolTip="PURGEX DESEMPENHO"/>
-                            <StackPanel x:Name="GrpPerfItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpPerf, Converter={StaticResource BoolVis}}">
-                            <RadioButton x:Name="NavBench" Style="{StaticResource NavItem}" Tag="PageBench" Checked="Nav_Checked" ToolTip="Benchmark">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8B9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Benchmark" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavStress" Style="{StaticResource NavItem}" Tag="PageStress" Checked="Nav_Checked" ToolTip="Stress test">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Stress test" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavOc" Style="{StaticResource NavItem}" Tag="PageOc" Checked="Nav_Checked" ToolTip="Overclock">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Overclock" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            </StackPanel>
-                            <ToggleButton x:Name="GrpTools" Style="{StaticResource NavGroup}" Content="PURGEX MANUTENÇÃO" ToolTip="PURGEX MANUTENÇÃO"/>
-                            <StackPanel x:Name="GrpToolsItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpTools, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="AJUSTES E REPAROS" Style="{StaticResource NavSubHeader}"/>
-                            <RadioButton x:Name="NavOptimize" Style="{StaticResource NavItem}" Tag="PageOptimize" Checked="Nav_Checked" ToolTip="Otimização">
+                            <RadioButton x:Name="NavOptimize" Style="{StaticResource NavItem}" Tag="PageOptimize" Checked="Nav_Checked" ToolTip="Deixe o PC mais rápido com ajustes seguros" auto:AutomationProperties.Name="Otimização">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE9F3;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Otimização" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            <RadioButton x:Name="NavRepair" Style="{StaticResource NavItem}" Tag="PageRepair" Checked="Nav_Checked" ToolTip="Corrigir erros">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Corrigir erros" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <StackPanel x:Name="GrpCleanItems" Visibility="{Binding IsChecked, ElementName=GrpTools, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="LIMPEZA E ROTINA" Style="{StaticResource NavSubHeader}"/>
-                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="PageClean" Checked="Nav_Checked" ToolTip="Limpeza">
+                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="PageClean" Checked="Nav_Checked" ToolTip="Libere espaço e limpe arquivos desnecessários" auto:AutomationProperties.Name="Limpeza">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                     <TextBlock Text="Limpeza" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavRepair" Style="{StaticResource NavItem}" Tag="PageRepair" Checked="Nav_Checked" ToolTip="Corrija problemas comuns do Windows" auto:AutomationProperties.Name="Corrigir erros">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE90F;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Corrigir erros" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <ToggleButton x:Name="GrpZero" Style="{StaticResource NavGroup}" Content="SISTEMA DO PC" ToolTip="Sistema do PC (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Sistema do PC"/>
+                            <StackPanel x:Name="GrpZeroItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpZero, Converter={StaticResource BoolVis}}">
+                                <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" Tag="PageSystem" Checked="Nav_Checked" ToolTip="Informações do sistema" auto:AutomationProperties.Name="Sistema">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Sistema" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <TextBlock Text="LEITURAS" Style="{StaticResource NavSubHeader}"/>
+                                <RadioButton x:Name="NavSensors" Style="{StaticResource NavItem}" Tag="PageSensors" Checked="Nav_Checked" ToolTip="Temperaturas e sensores do PC" auto:AutomationProperties.Name="Sensores">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE9C9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Sensores" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavNet" Style="{StaticResource NavItem}" Tag="PageNet" Checked="Nav_Checked" ToolTip="Rede e internet" auto:AutomationProperties.Name="Rede">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE839;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Rede" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
                             </StackPanel>
+
+                            <ToggleButton x:Name="GrpGames" Style="{StaticResource NavGroup}" Content="JOGOS" ToolTip="Jogos (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Jogos"/>
+                            <StackPanel x:Name="GrpGamesItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpGames, Converter={StaticResource BoolVis}}">
+                                <RadioButton x:Name="NavLauncher" Style="{StaticResource NavItem}" Tag="PageLauncher" Checked="Nav_Checked" ToolTip="Seus jogos" auto:AutomationProperties.Name="Biblioteca de jogos">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8F1;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Biblioteca" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}" Tag="PageGames" Checked="Nav_Checked" ToolTip="Estimativa de FPS nos jogos" auto:AutomationProperties.Name="FPS nos jogos (estimativa)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xEC49;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="FPS nos jogos (estimativa)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavBottleneck" Style="{StaticResource NavItem}" Tag="PageBottleneck" Checked="Nav_Checked" ToolTip="Descubra o que está limitando o PC" auto:AutomationProperties.Name="Gargalo do PC">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Gargalo do PC" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="PageOverlay" Checked="Nav_Checked" ToolTip="Mostrar informações por cima do jogo" auto:AutomationProperties.Name="Overlay em jogos">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE81E;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Overlay em jogos" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
                             </StackPanel>
-                            <ToggleButton x:Name="GrpMaker" Style="{StaticResource NavGroup}" Content="PURGEX HARDWARE" ToolTip="PURGEX HARDWARE"/>
+
+                            <ToggleButton x:Name="GrpPerf" Style="{StaticResource NavGroup}" Content="DESEMPENHO" ToolTip="Desempenho (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Desempenho"/>
+                            <StackPanel x:Name="GrpPerfItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpPerf, Converter={StaticResource BoolVis}}">
+                                <RadioButton x:Name="NavBench" Style="{StaticResource NavItem}" Tag="PageBench" Checked="Nav_Checked" ToolTip="Teste de desempenho do PC" auto:AutomationProperties.Name="Benchmark">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8B9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Benchmark" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavStress" Style="{StaticResource NavItem}" Tag="PageStress" Checked="Nav_Checked" ToolTip="Teste de estresse para verificar estabilidade" auto:AutomationProperties.Name="Teste de estresse">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Teste de estresse" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavOc" Style="{StaticResource NavItem}" Tag="PageOc" Checked="Nav_Checked" ToolTip="Overclock (avançado) — só para quem sabe o que está fazendo" auto:AutomationProperties.Name="Overclock (avançado)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xEC4A;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Overclock (avançado)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+
+                            <ToggleButton x:Name="GrpTools" Style="{StaticResource NavGroup}" Content="MANUTENÇÃO DO PC" ToolTip="Manutenção do PC (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Manutenção do PC" IsChecked="True"/>
+                            <StackPanel x:Name="GrpToolsItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpTools, Converter={StaticResource BoolVis}}">
+                                <RadioButton x:Name="NavUpdate" Style="{StaticResource NavItem}" Tag="PageUpdate" Checked="Nav_Checked" ToolTip="Atualizações do PurgeX" auto:AutomationProperties.Name="Atualizações">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE895;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Atualizações" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="&#x2022;" Foreground="{DynamicResource Fg}" FontSize="10" Margin="6,0,0,0" Visibility="Collapsed"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+
+                            <ToggleButton x:Name="GrpMaker" Style="{StaticResource NavGroup}" Content="HARDWARE E DISPOSITIVOS" ToolTip="Hardware e dispositivos (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Hardware e dispositivos"/>
                             <StackPanel x:Name="GrpMakerItems" Margin="10,0,0,4" Visibility="{Binding IsChecked, ElementName=GrpMaker, Converter={StaticResource BoolVis}}">
-                            <TextBlock Text="ILUMINAÇÃO" Style="{StaticResource NavSubHeader}"/>
-                            <RadioButton x:Name="NavInteg" Style="{StaticResource NavItem}" Tag="PageInteg" Checked="Nav_Checked" ToolTip="Integração">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE790;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Integração" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <TextBlock Text="DISPOSITIVOS" Style="{StaticResource NavSubHeader}"/>
-                            <RadioButton x:Name="NavDriver" Style="{StaticResource NavItem}" Tag="PageDriver" Checked="Nav_Checked" ToolTip="Drivers">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Drivers" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="NavMakerDrv" Style="{StaticResource NavItem}" Tag="PageMakerDrv" Checked="Nav_Checked" ToolTip="Drivers seriais">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE950;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Drivers seriais" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
+                                <TextBlock Text="ILUMINAÇÃO" Style="{StaticResource NavSubHeader}"/>
+                                <RadioButton x:Name="NavInteg" Style="{StaticResource NavItem}" Tag="PageInteg" Checked="Nav_Checked" ToolTip="Luzes RGB e integração com dispositivos" auto:AutomationProperties.Name="Luzes RGB / Integração">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE790;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Luzes RGB / Integração" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <TextBlock Text="DISPOSITIVOS" Style="{StaticResource NavSubHeader}"/>
+                                <RadioButton x:Name="NavDriver" Style="{StaticResource NavItem}" Tag="PageDriver" Checked="Nav_Checked" ToolTip="Drivers do seu PC" auto:AutomationProperties.Name="Drivers">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Drivers" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="NavMakerDrv" Style="{StaticResource NavItem}" Tag="PageMakerDrv" Checked="Nav_Checked" ToolTip="Drivers de portas seriais (avançado)" auto:AutomationProperties.Name="Drivers de portas (avançados)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE950;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Drivers de portas (avançados)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
