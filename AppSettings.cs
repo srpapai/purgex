@@ -168,6 +168,7 @@ public sealed class AppSettings
     // Aparência
     /// <summary>Tema visual: "dark" (padrão) ou "warm".</summary>
     public string ThemePreference { get; set; } = "dark";
+    public string AccentPreference { get; set; } = "red";
     /// <summary>Conteúdo centralizado numa largura confortável em telas largas/maximizadas.</summary>
     public bool FramedContent { get; set; } = true;
     /// <summary>Listas de ajustes mostram só o título e o interruptor, sem descrição/efeito/status.</summary>

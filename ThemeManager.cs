@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Media;
 
@@ -100,12 +101,25 @@ public static class ThemeManager
         (SystemColors.InactiveSelectionHighlightBrushKey, "#E5E7EB"),
     };
 
+    public static string CurrentAccent { get; private set; } = "red";
+
+    public static readonly (string Id, string Name, string Color)[] AccentOptions =
+    {
+        ("red", "Vermelho", "#DC2626"),
+        ("green", "Verde", "#16A34A"),
+        ("blue", "Azul", "#2563EB"),
+        ("purple", "Roxo", "#7C3AED"),
+        ("orange", "Laranja", "#EA580C"),
+    };
+
     public static bool IsLight => Current == Light || Current == Warm;
 
-    public static void Apply(string? theme = null)
+    public static void Apply(string? theme = null, string? accent = null)
     {
-        var t = (theme ?? Dark).Trim().ToLowerInvariant();
-        Current = t == Warm ? Warm : t == Light || t == "claro" ? Light : Dark;
+        var tname = (theme ?? Current).Trim().ToLowerInvariant();
+        Current = tname == Warm ? Warm : tname == Light || tname == "claro" ? Light : Dark;
+        var aname = (accent ?? CurrentAccent).Trim().ToLowerInvariant();
+        CurrentAccent = AccentOptions.Any(a => a.Id == aname) ? aname : "red";
         var res = Application.Current.Resources;
         var palette = Current == Warm ? WarmPalette : Current == Light ? LightPalette : DarkPalette;
         foreach (var (key, hex) in palette)
@@ -115,6 +129,29 @@ public static class ThemeManager
             res[key] = brush;
         }
         res["BgGradient"] = Current == Warm ? CreateWarmBg() : Current == Light ? CreateLightBg() : CreateDarkBg();
+        ApplyAccent(res);
+    }
+
+    private static void ApplyAccent(ResourceDictionary res)
+    {
+        var opt = AccentOptions.FirstOrDefault(a => a.Id == CurrentAccent);
+        if (opt.Id == null) opt = AccentOptions[0];
+        var accent = (Color)ColorConverter.ConvertFromString(opt.Color);
+        Color Soft(byte a) => Color.FromArgb(a, accent.R, accent.G, accent.B);
+        Color Mix(Color a, Color b, double t) => Color.FromRgb(
+            (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
+        var hover = Mix(accent, Colors.Black, 0.18);
+        bool light = IsLight;
+
+        void Set(object key, Color c) { var b = new SolidColorBrush(c); b.Freeze(); res[key] = b; }
+        Set("Accent", accent);
+        Set("AccentSoft", Soft(light ? (byte)0x1A : (byte)0x33));
+        Set("AccentButton", accent);
+        Set("AccentButtonHover", hover);
+        Set("SidebarCategory", light ? accent : accent);
+        Set("SidebarActiveBg", light ? Soft(0x1A) : Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
+        Set("SidebarActiveFg", light ? hover : accent);
+        Set("ThumbDrag", accent);
     }
 
     private static Brush CreateDarkBg()

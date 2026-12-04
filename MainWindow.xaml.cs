@@ -152,7 +152,7 @@ public partial class MainWindow : Window
         var asmVer = Assembly.GetExecutingAssembly().GetName().Version;
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
         LicenseStatusText.Text = licenseNote ?? "";
-        ThemeManager.Apply(_settings.ThemePreference);
+        ThemeManager.Apply(_settings.ThemePreference, _settings.AccentPreference);
         UpdateThemeToggleIcon();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
@@ -512,13 +512,32 @@ public partial class MainWindow : Window
     {
         bool toLight = !ThemeManager.IsLight;
         string theme = toLight ? ThemeManager.Light : ThemeManager.Dark;
-        ThemeManager.Apply(theme);
+        ThemeManager.Apply(theme, _settings?.AccentPreference);
         if (_settings != null)
         {
             _settings.ThemePreference = theme;
             _settings.Save();
         }
         UpdateThemeToggleIcon();
+    }
+
+    private void BtnAccentPick_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn) return;
+        var menu = new ContextMenu();
+        foreach (var opt in ThemeManager.AccentOptions)
+        {
+            var item = new MenuItem { Header = opt.Name, Tag = opt.Id, FontWeight = opt.Id == ThemeManager.CurrentAccent ? FontWeights.SemiBold : FontWeights.Normal };
+            item.Click += (_, _) =>
+            {
+                ThemeManager.Apply(_settings?.ThemePreference, opt.Id);
+                if (_settings != null) { _settings.AccentPreference = opt.Id; _settings.Save(); }
+            };
+            menu.Items.Add(item);
+        }
+        menu.PlacementTarget = btn;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.IsOpen = true;
     }
 
     private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
