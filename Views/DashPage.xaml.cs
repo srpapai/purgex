@@ -718,6 +718,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateBeginnerRecommendation(mem);
             UpdateRecommendations(mem);
             UpdateTopProcesses(force: full);
+            if (full) UpdatePcSummary();
 
             if (_dashLoadFailed) HideDashLoadError();
         }
@@ -1071,6 +1072,22 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         {
             // leitura de processos pode falhar pontualmente; mant?m ?ltimo valor
         }
+    }
+
+    private void UpdatePcSummary()
+    {
+        if (PcSummaryText == null) return;
+        string win = Environment.OSVersion.VersionString;
+        try { win = System.Runtime.InteropServices.RuntimeInformation.OSDescription; } catch { }
+        string cpu = string.IsNullOrWhiteSpace(Runtime?.CpuName) ? "não detectado" : Runtime.CpuName;
+        string gpu = (Runtime?.Gpus != null && Runtime.Gpus.Count > 0) ? string.Join(", ", Runtime.Gpus.Select(g => GameCatalog.ShortGpuName(g.Name)).Where(n => !string.IsNullOrWhiteSpace(n))) : "não detectada";
+        var mem = Optimizer.MemoryStatus();
+        string ram = mem.Total > 0 ? $"{mem.Total / 1073741824.0:0.0} GB" : "não detectada";
+        string disks = (Runtime?.Drives != null && Runtime.Drives.Count > 0)
+            ? string.Join(" • ", Runtime.Drives.Take(4).Select(d => $"{d.Letter.Trim()} {d.Free / 1073741824.0:0.0} GB livres de {d.Total / 1073741824.0:0.0} GB"))
+            : "não detectado";
+        string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
+        PcSummaryText.Text = $"Windows: {win}\nCPU: {cpu}\nGPU: {gpu}\nRAM: {ram}\nDiscos: {disks}\nPurgeX: v{ver}";
     }
 
     private void UpdateHealthQuickStatus()
