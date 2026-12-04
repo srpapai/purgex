@@ -123,7 +123,7 @@
                                 </TextBlock>
 
                                 <WrapPanel>
-                                    <Button x:Name="BtnOcApply" Style="{StaticResource PrimaryButton}" Content="APLICAR"
+                                    <Button x:Name="BtnOcApply" Style="{StaticResource OutlineButton}" Content="APLICAR"
                                             Padding="20,9" Margin="0,0,10,8" Click="BtnOcApply_Click"
                                             auto:AutomationProperties.Name="Aplicar ajustes de GPU"/>
                                     <Button x:Name="BtnOcReset" Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO"

@@ -90,7 +90,7 @@
                     </DockPanel>
                 </Border>
             </StackPanel>
-            <Button x:Name="BtnReport" Style="{StaticResource OutlineButton}" Content="SALVAR RELATÓRIO" Padding="16,9"
+            <Button x:Name="BtnReport" Style="{StaticResource PrimaryButton}" Content="SALVAR RELATÓRIO" Padding="16,9"
                     HorizontalAlignment="Right" VerticalAlignment="Top"
                     ToolTip="Salva um arquivo com informações do PC, discos, sensores e histórico. Números de série não são incluídos."
                     auto:AutomationProperties.Name="Salvar relatório do sistema"/>
