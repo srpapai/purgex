@@ -503,15 +503,31 @@ public partial class MainWindow : Window
     private void UpdateThemeToggleIcon()
     {
         if (BtnThemeToggle == null) return;
-        bool light = ThemeManager.IsLight;
-        BtnThemeToggle.Content = light ? "" : "";
-        BtnThemeToggle.ToolTip = light ? "Mudar para modo escuro" : "Mudar para modo claro";
+        if (ThemeManager.IsGlass)
+        {
+            BtnThemeToggle.Content = "\uE708";
+            BtnThemeToggle.ToolTip = "Tema: Glass (clique para Escuro)";
+        }
+        else if (ThemeManager.IsLight)
+        {
+            BtnThemeToggle.Content = "\uE771";
+            BtnThemeToggle.ToolTip = "Tema: Claro (clique para Glass)";
+        }
+        else
+        {
+            BtnThemeToggle.Content = "\uE706";
+            BtnThemeToggle.ToolTip = "Tema: Escuro (clique para Claro)";
+        }
     }
 
     private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
     {
-        bool toLight = !ThemeManager.IsLight;
-        string theme = toLight ? ThemeManager.Light : ThemeManager.Dark;
+        string theme = ThemeManager.Current switch
+        {
+            ThemeManager.Dark => ThemeManager.Light,
+            ThemeManager.Light => ThemeManager.Glass,
+            _ => ThemeManager.Dark
+        };
         ThemeManager.Apply(theme, _settings?.AccentPreference);
         if (_settings != null)
         {
