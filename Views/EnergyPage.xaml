@@ -12,6 +12,14 @@
                     <TextBlock Text="Veja a bateria, a alimentação, os planos de energia e o consumo do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Grid>
+
+            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="ℹ Dica para iniciantes: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                    <Run Text="o plano de energia controla o equilíbrio entre desempenho e economia. Em notebook, use na bateria para gastar menos energia e na tomada quando quiser mais desempenho."/>
+                </TextBlock>
+            </Border>
+
             <local:EnergyOverview x:Name="EnergyOverview"/>
         </StackPanel>
     </ScrollViewer>

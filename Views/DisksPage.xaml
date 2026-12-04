@@ -12,6 +12,13 @@
                 </StackPanel>
             </Grid>
 
+            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <Run Text="ℹ Guia rápido: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                    <Run Text="verde significa que está tudo bem; amarelo pede atenção; vermelho indica que vale fazer backup e verificar o disco. Se a temperatura estiver alta, é bom ficar de olho."/>
+                </TextBlock>
+            </Border>
+
             <local:DiskOverview x:Name="DiskOverview"/>
         </StackPanel>
     </ScrollViewer>
