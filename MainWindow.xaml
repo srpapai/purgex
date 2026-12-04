@@ -85,6 +85,9 @@
                         WindowChrome.IsHitTestVisibleInChrome="True">
                 <Button x:Name="BtnFrame" auto:AutomationProperties.Name="Alternar enquadramento" Style="{StaticResource CaptionButton}" FontFamily="Segoe UI" FontSize="13"
                         Content="▣" Click="BtnFrame_Click" ToolTip="Enquadrar conteúdo" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <Button x:Name="BtnThemeToggle" Style="{StaticResource CaptionButton}" Content="&#xE706;" Click="BtnThemeToggle_Click"
+                        ToolTip="Alternar modo claro/escuro"
+                        auto:AutomationProperties.Name="Alternar modo claro ou escuro"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
                         ToolTip="Copiar relatório de suporte sanitizado (nada é enviado)"
                         auto:AutomationProperties.Name="Copiar relatório de suporte sanitizado"/>

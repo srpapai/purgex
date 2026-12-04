@@ -12,6 +12,7 @@ public static class ThemeManager
 {
     public const string Dark = "dark";
     public const string Warm = "warm";
+    public const string Light = "light";
 
     public static string Current { get; private set; } = Dark;
 
@@ -71,18 +72,49 @@ public static class ThemeManager
         (SystemColors.InactiveSelectionHighlightBrushKey, "#E5D5CD"),
     };
 
+    private static readonly (object Key, string Color)[] LightPalette =
+    {
+        ("Bg", "#F3F4F6"), ("Panel", "#E6FFFFFF"), ("Card", "#F2FFFFFF"),
+        ("Hover", "#14000000"), ("Line", "#26000000"), ("LineStrong", "#33000000"),
+        ("Fg", "#111827"), ("Muted", "#4B5563"), ("Faint", "#6B7280"), ("FaintReadable", "#6B7280"),
+        ("Accent", "#DC2626"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#1ADC2626"),
+        ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
+        ("Info", "#2563EB"), ("InfoSoft", "#1A2563EB"),
+        ("Warn", "#B45309"), ("WarnSoft", "#1FB45309"),
+        ("Success", "#15803D"), ("SuccessSoft", "#1A15803D"),
+        ("CatConnect", "#2563EB"), ("CatConnectSoft", "#1A2563EB"),
+        ("CatDevices", "#7C3AED"), ("CatDevicesSoft", "#1A7C3AED"),
+        ("CatWindows", "#0F766E"), ("CatWindowsSoft", "#1A0F766E"),
+        ("CatReversible", "#BE185D"), ("CatReversibleSoft", "#1ABE185D"),
+        ("Ink", "#FFFFFF"), ("ThumbBrush", "#9CA3AF"), ("ThumbHover", "#6B7280"), ("ThumbDrag", "#DC2626"),
+        ("SidebarBg", "#EAF3F4F6"), ("SidebarCard", "#CCFFFFFF"), ("SidebarFg", "#111827"),
+        ("SidebarMuted", "#4B5563"), ("SidebarFaint", "#6B7280"), ("SidebarFaintReadable", "#6B7280"), ("SidebarLine", "#1A000000"),
+        ("SidebarHover", "#14000000"), ("SidebarCategory", "#DC2626"),
+        ("SidebarActiveBg", "#1ADC2626"), ("SidebarActiveFg", "#B91C1C"), ("SidebarRailBg", "#14000000"),
+        ("GlassFill", "#CCFFFFFF"), ("GlassFillStrong", "#E6FFFFFF"),
+        ("GlassStroke", "#26000000"), ("GlassHighlight", "#14000000"),
+        ("RenderBackdrop", "#E5E7EB"),
+        ("OverlayScrim", "#88000000"), ("OverlayPanelBg", "#C8000000"), ("OverlayPanelBorder", "#55FFFFFF"),
+        ("TooltipBg", "#111827"), ("TooltipFg", "#FFFFFF"), ("TooltipBorderBrush", "#26000000"),
+        (SystemColors.ControlBrushKey, "#F3F4F6"), (SystemColors.ControlTextBrushKey, "#111827"), (SystemColors.HighlightBrushKey, "#E5E7EB"),
+        (SystemColors.InactiveSelectionHighlightBrushKey, "#E5E7EB"),
+    };
+
+    public static bool IsLight => Current == Light || Current == Warm;
+
     public static void Apply(string? theme = null)
     {
-        Current = (theme == Warm) ? Warm : Dark;
+        var t = (theme ?? Dark).Trim().ToLowerInvariant();
+        Current = t == Warm ? Warm : t == Light || t == "claro" ? Light : Dark;
         var res = Application.Current.Resources;
-        var palette = (Current == Warm) ? WarmPalette : DarkPalette;
+        var palette = Current == Warm ? WarmPalette : Current == Light ? LightPalette : DarkPalette;
         foreach (var (key, hex) in palette)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
             brush.Freeze();
             res[key] = brush;
         }
-        res["BgGradient"] = Current == Warm ? CreateWarmBg() : CreateDarkBg();
+        res["BgGradient"] = Current == Warm ? CreateWarmBg() : Current == Light ? CreateLightBg() : CreateDarkBg();
     }
 
     private static Brush CreateDarkBg()
@@ -122,6 +154,22 @@ public static class ThemeManager
         {
             Center = new Point(0.9, 0.92), GradientOrigin = new Point(0.9, 0.92), RadiusX = 0.5, RadiusY = 0.5,
             GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#22C83E28"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#00C83E28"), 1) }
+        }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
+        b.Freeze(); return b;
+    }
+
+    private static Brush CreateLightBg()
+    {
+        var g = new DrawingGroup();
+        g.Children.Add(new GeometryDrawing(new LinearGradientBrush(
+            (Color)ColorConverter.ConvertFromString("#F8FAFC"),
+            (Color)ColorConverter.ConvertFromString("#E5E7EB"), new Point(0, 0), new Point(0, 1)),
+            null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
+        g.Children.Add(new GeometryDrawing(new RadialGradientBrush
+        {
+            Center = new Point(0.12, 0.08), GradientOrigin = new Point(0.12, 0.08), RadiusX = 0.55, RadiusY = 0.55,
+            GradientStops = { new GradientStop((Color)ColorConverter.ConvertFromString("#1ADC2626"), 0), new GradientStop((Color)ColorConverter.ConvertFromString("#00DC2626"), 1) }
         }, null, new RectangleGeometry(new Rect(0, 0, 1, 1))));
         var b = new DrawingBrush(g) { Stretch = Stretch.Fill, TileMode = TileMode.None };
         b.Freeze(); return b;

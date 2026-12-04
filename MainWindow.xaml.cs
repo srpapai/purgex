@@ -153,6 +153,7 @@ public partial class MainWindow : Window
         SideVersion.Text = "v" + (asmVer is null ? "0.0.0" : $"{asmVer.Major}.{asmVer.Minor}.{asmVer.Build}");
         LicenseStatusText.Text = licenseNote ?? "";
         ThemeManager.Apply(_settings.ThemePreference);
+        UpdateThemeToggleIcon();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
@@ -497,6 +498,27 @@ public partial class MainWindow : Window
         // Botão oculto (sem efeito visual); handler mantido apenas por compatibilidade.
         _settings.FramedContent = false;
         _settings.Save();
+    }
+
+    private void UpdateThemeToggleIcon()
+    {
+        if (BtnThemeToggle == null) return;
+        bool light = ThemeManager.IsLight;
+        BtnThemeToggle.Content = light ? "" : "";
+        BtnThemeToggle.ToolTip = light ? "Mudar para modo escuro" : "Mudar para modo claro";
+    }
+
+    private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        bool toLight = !ThemeManager.IsLight;
+        string theme = toLight ? ThemeManager.Light : ThemeManager.Dark;
+        ThemeManager.Apply(theme);
+        if (_settings != null)
+        {
+            _settings.ThemePreference = theme;
+            _settings.Save();
+        }
+        UpdateThemeToggleIcon();
     }
 
     private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
