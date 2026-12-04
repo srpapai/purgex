@@ -131,10 +131,12 @@ public sealed class AppSettings
     public Dictionary<string, GameProfile> GameProfiles { get; set; } = new();
     public List<CustomGame> CustomGames { get; set; } = new();
 
-    // Otimizador: limpeza automática de memória (só quando o uso de RAM passa do limite)
+    // Otimização automática em segundo plano (opt-in): apenas limpeza segura de memória.
     public bool AutoCleanMemory { get; set; }
     public int AutoCleanMemoryMinutes { get; set; } = 5;
     public int AutoCleanRamThresholdPercent { get; set; } = 70;
+    public DateTime? LastAutoOptimizeUtc { get; set; }
+    public string? LastAutoOptimizeSummary { get; set; }
 
     /// <summary>URL da release usada pela página Atualizações. Vazio desativa a consulta.</summary>
     public string UpdateFeedUrl { get; set; } = CoreLogic.DefaultUpdateFeedUrl;

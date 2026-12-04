@@ -35,27 +35,31 @@
                 <StackPanel>
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="LIMPEZA AUTOMÁTICA DE MEMÓRIA" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
-                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                Limpa a memória em espera em intervalos regulares, sem fechar programas. Só atua quando o uso de RAM
-                                passa do limite escolhido e nunca durante jogos, benchmarks ou testes de estresse.
-                            </TextBlock>
+                            <TextBlock Text="OTIMIZAÇÃO AUTOMÁTICA EM SEGUNDO PLANO (SEGURA)" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
+                            <Border Style="{StaticResource InfoSoft}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Foreground="{DynamicResource Fg}" FontSize="12" TextWrapping="Wrap" FontWeight="SemiBold" Text="Desligada por padrão. Só funciona se você ativar."/>
+                                    <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Text="O que faz: limpa a memória em espera do Windows em intervalos regulares, somente quando o uso de RAM passar do limite escolhido. O que NÃO faz: não fecha programas, não faz limpeza profunda, não apaga arquivos pessoais e não roda durante jogos, benchmarks ou testes de estresse."/>
+                                </StackPanel>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox x:Name="ChkAutoClean" Content="Ativar limpeza automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
+                                <CheckBox x:Name="ChkAutoClean" Content="Ativar otimização automática" VerticalAlignment="Center" Checked="AutoClean_Changed" Unchecked="AutoClean_Changed"/>
                                 <TextBlock Text="a cada" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                                <ComboBox x:Name="CmbAutoCleanInterval" auto:AutomationProperties.Name="Intervalo da limpeza automática" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                <ComboBox x:Name="CmbAutoCleanInterval" auto:AutomationProperties.Name="Intervalo da otimização automática" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
                                     <ComboBoxItem Content="1 min"/>
                                     <ComboBoxItem Content="3 min"/>
                                     <ComboBoxItem Content="5 min"/>
                                     <ComboBoxItem Content="10 min"/>
                                 </ComboBox>
                                 <TextBlock Text="se RAM acima de" VerticalAlignment="Center" Margin="16,0,6,0"/>
-                                <ComboBox x:Name="CmbAutoCleanThreshold" auto:AutomationProperties.Name="Limite de RAM para limpeza automática" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
+                                <ComboBox x:Name="CmbAutoCleanThreshold" auto:AutomationProperties.Name="Limite de RAM para otimização automática" Width="70" SelectedIndex="1" SelectionChanged="AutoClean_Changed">
                                     <ComboBoxItem Content="60%"/>
                                     <ComboBoxItem Content="70%"/>
                                     <ComboBoxItem Content="80%"/>
                                     <ComboBoxItem Content="90%"/>
                                 </ComboBox>
+                                <Button Style="{StaticResource OutlineButton}" Content="DESLIGAR" Padding="10,4" FontSize="11" Margin="16,0,0,0" Click="BtnDisableAutoClean_Click" auto:AutomationProperties.Name="Desligar otimização automática"/>
                             </StackPanel>
                             <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>

@@ -184,6 +184,13 @@ public partial class CleanPage : UserControl
 
     private void AutoClean_Changed(object sender, RoutedEventArgs e) => ApplyAutoCleanSettings(save: true);
 
+    private void BtnDisableAutoClean_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChkAutoClean == null) return;
+        ChkAutoClean.IsChecked = false;
+        ApplyAutoCleanSettings(save: true);
+    }
+
     private void ApplyAutoCleanSettings(bool save)
     {
         // O SelectedIndex do XAML dispara isto durante InitializeComponent, antes da injeção.
@@ -208,13 +215,20 @@ public partial class CleanPage : UserControl
             _autoCleanTimer.Tick -= AutoClean_Tick;
             _autoCleanTimer.Tick += AutoClean_Tick;
             _autoCleanTimer.Start();
-            if (AutoCleanStatus != null) AutoCleanStatus.Text =
-                $"Limpeza automática ativa: a cada {Settings.AutoCleanMemoryMinutes} min, se RAM acima de {Settings.AutoCleanRamThresholdPercent}%.";
+            if (AutoCleanStatus != null)
+            {
+                string last = string.IsNullOrWhiteSpace(Settings.LastAutoOptimizeSummary) ? "" : " Última execução: " + Settings.LastAutoOptimizeSummary;
+                AutoCleanStatus.Text = $"Otimização automática ativa: a cada {Settings.AutoCleanMemoryMinutes} min, limpa memória em espera se RAM acima de {Settings.AutoCleanRamThresholdPercent}%. Não fecha programas e não faz limpeza profunda.{last}";
+            }
         }
         else
         {
             _autoCleanTimer?.Stop();
-            if (AutoCleanStatus != null) AutoCleanStatus.Text = "Limpeza automática desativada.";
+            if (AutoCleanStatus != null)
+            {
+                string last = string.IsNullOrWhiteSpace(Settings.LastAutoOptimizeSummary) ? "" : " Última execução: " + Settings.LastAutoOptimizeSummary;
+                AutoCleanStatus.Text = "Otimização automática em segundo plano desligada (padrão)." + last;
+            }
         }
     }
 
@@ -245,9 +259,12 @@ public partial class CleanPage : UserControl
             var mem = await Task.Run(Optimizer.CleanMemory);
             var (totalA, availA) = Optimizer.MemoryStatus();
             string hint = string.IsNullOrWhiteSpace(mem.StandbyError) ? "" : $" Aviso: {mem.StandbyError}";
-            string beforeAfter = (totalA > 0) ? $" RAM: {(total - available) / 1073741824.0:0.0}→{(totalA - availA) / 1073741824.0:0.0}/{totalA / 1073741824.0:0.0} GB." : "";
-            AutoCleanStatus.Text = $"Última limpeza automática: {DateTime.Now:HH:mm:ss} - " +
-                                   $"{mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{beforeAfter}{hint}";
+            string beforeAfter = (totalA > 0) ? $" RAM: {(total - available) / 1073741824.0:0.0}->{(totalA - availA) / 1073741824.0:0.0}/{totalA / 1073741824.0:0.0} GB." : "";
+            string summary = $"{DateTime.Now:HH:mm:ss} - {mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{beforeAfter}{hint}";
+            AutoCleanStatus.Text = "Última execução automática: " + summary;
+            Settings.LastAutoOptimizeUtc = DateTime.UtcNow;
+            Settings.LastAutoOptimizeSummary = summary;
+            Settings.Save();
         }
         catch (Exception ex)
         {
