@@ -173,9 +173,9 @@
                             <Button x:Name="BtnRepairRun" Style="{StaticResource PrimaryButton}" Content="CONFIRMAR (ENTER)" auto:AutomationProperties.Name="Confirmar reparo"
                                     Padding="14,7" Margin="0,0,6,0" Click="BtnRepairRun_Click"
                                     ToolTip="Executa somente a ferramenta selecionada."/>
-                            <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="REVERTER (R)" auto:AutomationProperties.Name="Reverter reparo"
+                            <Button x:Name="BtnRepairRevert" Style="{StaticResource OutlineButton}" Content="DESFAZER ÚLTIMA CORREÇÃO" auto:AutomationProperties.Name="Desfazer última correção"
                                     Padding="12,7" Margin="0,0,6,0" Click="BtnRepairRevert_Click"
-                                    ToolTip="Volta serviços e adaptadores ao estado da última correção."/>
+                                    ToolTip="Volta serviços e adaptadores ao estado de antes da última correção. Use se algo não ficar como esperado."/>
                             <Button x:Name="BtnRepairCancel" Style="{StaticResource OutlineButton}" Content="CANCELAR" auto:AutomationProperties.Name="Cancelar reparo"
                                     Padding="12,7" Click="BtnRepairCancel_Click" IsEnabled="False"/>
                         </WrapPanel>

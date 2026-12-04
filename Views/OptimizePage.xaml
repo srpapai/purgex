@@ -224,8 +224,8 @@
                                             <TextBlock x:Name="OptGamesCount" Text="—" Foreground="{DynamicResource Muted}" FontSize="11"/>
                                         </Border>
                                     </StackPanel>
-                                    <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR ORIGINAIS" Padding="10,4" FontSize="11"
-                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar originais dos ajustes de jogos"/>
+                                    <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO DOS AJUSTES" Padding="12,6" FontSize="12" FontWeight="SemiBold"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnRestoreTweaks_Click" auto:AutomationProperties.Name="Restaurar padrão dos ajustes"/>
                                 </Grid>
                                 <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                     O interruptor mostra o estado atual e aplica na hora. O valor original é guardado na primeira
