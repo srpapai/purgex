@@ -48,7 +48,7 @@
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Margin="0,0,32,0">
-                    <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}" ToolTip="Upscaling (DLSS/FSR): recurso que aumenta o desempenho renderizando em resolução menor e melhorando a imagem."/>
                     <StackPanel x:Name="GameUpscalePanel" Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Nativo" Tag="Native" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Qualidade" Tag="Quality" Margin="0,0,6,0" Checked="GameOption_Changed"/>

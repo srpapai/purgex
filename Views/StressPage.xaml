@@ -90,9 +90,9 @@
                                     <StackPanel Margin="0,0,24,0">
                                         <TextBlock Text="ANTI-ALIASING" Style="{StaticResource SectionLabel}"/>
                                         <StackPanel x:Name="GpuMsaaPanel" Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="Desligado" Tag="1" Margin="0,0,6,0"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="4x MSAA" Tag="4" Margin="0,0,6,0" IsChecked="True"/>
-                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="8x MSAA" Tag="8" Margin="0"/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="Desligado" Tag="1" Margin="0,0,6,0" ToolTip="Sem anti-aliasing (bordas podem ficar mais serrilhadas)."/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="4x MSAA" Tag="4" Margin="0,0,6,0" IsChecked="True" ToolTip="MSAA: suaviza bordas serrilhadas. 4x é um bom equilíbrio entre qualidade e desempenho."/>
+                                            <RadioButton Style="{StaticResource Chip}" GroupName="GpuMsaa" Content="8x MSAA" Tag="8" Margin="0" ToolTip="MSAA 8x: suavização mais forte, mas exige mais da placa de vídeo."/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,0">

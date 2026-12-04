@@ -25,7 +25,7 @@
                     <WrapPanel x:Name="BenchTestPanel" Grid.Row="1" Margin="0,0,0,16">
                         <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Render (CPU)" Tag="render" IsChecked="True" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Render CPU"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Cena de jogo (GPU)" Tag="gpu" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Cena de jogo GPU"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Ray tracing (GPU)" Tag="rt" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Ray tracing GPU"/>
+                        <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Ray tracing (GPU)" Tag="rt" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Ray tracing GPU" ToolTip="Ray tracing: técnica de luz e sombra mais realista; exige placa de vídeo compatível."/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Simulação de jogo (CPU)" Tag="sim" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Simulação de jogo CPU"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Memória e carregamento" Tag="mem" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste Memória e carregamento"/>
                         <RadioButton Style="{StaticResource Chip}" GroupName="BenchTest" Content="Disco" Tag="disk" Checked="BenchTest_Checked" auto:AutomationProperties.Name="Teste de disco"/>
@@ -152,7 +152,7 @@
                                 </TextBlock>
                                 <Grid Margin="0,22,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}"/>
+                                        <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}" ToolTip="FPS: quadros por segundo — quanto maior, mais fluido."/>
                                         <TextBlock x:Name="GbFpsNow" Text="—" FontFamily="{StaticResource Mono}" FontSize="44"/>
                                     </StackPanel>
                                     <StackPanel HorizontalAlignment="Right">
@@ -223,7 +223,7 @@
                                         </TextBlock>
                                         <Grid Margin="0,22,0,0">
                                             <StackPanel>
-                                                <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}"/>
+                                                <TextBlock Text="FPS AGORA" Style="{StaticResource SectionLabel}" ToolTip="FPS: quadros por segundo — quanto maior, mais fluido."/>
                                                 <TextBlock x:Name="RtFpsNow" Text="—" FontFamily="{StaticResource Mono}" FontSize="44"/>
                                             </StackPanel>
                                             <StackPanel HorizontalAlignment="Right">

@@ -142,7 +142,7 @@
                             </WrapPanel>
                             <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvQuickPanel" Margin="0,0,0,2">
-                                <CheckBox x:Name="OvQuickFps" Content="FPS" Tag="fps" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar FPS"/>
+                                <CheckBox x:Name="OvQuickFps" Content="FPS" Tag="fps" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar FPS" ToolTip="FPS: quadros por segundo — quanto maior, mais fluido o jogo parece."/>
                                 <CheckBox x:Name="OvQuickFt" Content="Frametime" Tag="frametime" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar frametime"/>
                                 <CheckBox x:Name="OvQuickGpuTemp" Content="Temp. GPU" Tag="gpu_temp" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar temperatura da GPU"/>
                                 <CheckBox x:Name="OvQuickCpuTemp" Content="Temp. CPU" Tag="cpu_temp" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar temperatura da CPU"/>
@@ -152,7 +152,7 @@
                                 <CheckBox x:Name="OvQuickGpuLoad" Content="Uso GPU" Tag="gpu_load" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar uso da GPU"/>
                                 <CheckBox x:Name="OvQuickGpuPower" Content="Consumo GPU" Tag="gpu_power" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar consumo da GPU"/>
                                 <CheckBox x:Name="OvQuickCpuLoad" Content="Uso CPU" Tag="cpu_load" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar uso da CPU"/>
-                                <CheckBox x:Name="OvQuickVram" Content="VRAM" Tag="vram_used" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar VRAM usada"/>
+                                <CheckBox x:Name="OvQuickVram" Content="VRAM" Tag="vram_used" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar VRAM usada" ToolTip="VRAM: memória da placa de vídeo, usada por texturas e gráficos."/>
                                 <CheckBox x:Name="OvQuickClock" Content="Hora" Tag="clock" Margin="0,0,14,6" Click="OvQuick_Click" auto:AutomationProperties.Name="Mostrar hora"/>
                             </WrapPanel>
                             <Expander Header="Mostrar todas as métricas (avançado)" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">

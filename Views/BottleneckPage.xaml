@@ -8,7 +8,7 @@
                         <StackPanel Margin="0,0,0,20">
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                             <TextBlock Text="Detector de gargalo" Style="{StaticResource H1}"/>
-                            <TextBlock Text="Descobre o que está limitando o seu FPS: GPU, CPU, memória ou temperatura" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Descobre o que está limitando o seu FPS: GPU, CPU, memória ou temperatura" Style="{StaticResource Sub}" TextWrapping="Wrap" ToolTip="FPS: quadros por segundo. Gargalo: quando uma peça limita o desempenho das outras."/>
                             <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
                                 <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
                                     <Run Text="ℹ O que é gargalo? " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
