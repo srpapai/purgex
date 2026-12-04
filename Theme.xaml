@@ -142,16 +142,16 @@
 
     <!-- ===== Tipografia ===== -->
     <Style x:Key="H1" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="28"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="30"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>
     <!-- Selo PURGEX acima do titulo: mantem a marca sem gritar em caixa alta -->
     <Style x:Key="BrandTag" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
-        <Setter Property="Margin" Value="0,0,0,2"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
     <Style x:Key="Sub" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14"/>
@@ -177,6 +177,7 @@
     <!-- Rotulo de secao: estilo unico compartilhado por todas as paginas. -->
     <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Label}">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
     <Style x:Key="Big" TargetType="TextBlock">
@@ -192,6 +193,7 @@
         <GradientStop Color="#14FFFFFF" Offset="0"/>
         <GradientStop Color="#05FFFFFF" Offset="1"/>
     </LinearGradientBrush>
+    <Duration x:Key="HoverDur">0:0:0.12</Duration>
 
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Card}"/>
@@ -211,6 +213,24 @@
                 <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.18" Color="#000000"/>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-1" Duration="{DynamicResource HoverDur}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="{DynamicResource HoverDur}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     
@@ -791,7 +811,7 @@
 
     <!-- Número grande de cartão KPI: preto/grafite forte (slate-900, font-bold); vermelho no ícone/título -->
     <Style x:Key="Hero" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="34"/>
+        <Setter Property="FontSize" Value="36"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
     </Style>

@@ -508,7 +508,13 @@ public partial class MainWindow : Window
         _settings.Save();
     }
 
-    public void ApplyPerformanceMode() { /* flag lida em anima??es/transi??es */ }
+    public void ApplyPerformanceMode()
+    {
+        bool perf = _settings?.PerformanceMode == true;
+        var dur = perf ? new Duration(TimeSpan.Zero) : new Duration(TimeSpan.FromMilliseconds(120));
+        if (Application.Current?.Resources != null)
+            Application.Current.Resources["HoverDur"] = dur;
+    }
 
     private void UpdateThemeToggleIcon()
     {
