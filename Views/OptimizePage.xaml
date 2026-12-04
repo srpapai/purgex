@@ -175,8 +175,13 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA"
-                                    FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click" auto:AutomationProperties.Name="Executar PurgeX Otimiza"/>
+                            <Button x:Name="BtnOptimize" Grid.Column="1" Style="{StaticResource PrimaryButton}"
+                                    FontSize="16" Padding="34,16" VerticalAlignment="Center" Click="BtnOptimize_Click" auto:AutomationProperties.Name="Executar PurgeX Otimiza">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="PURGEX OTIMIZA" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </Grid>
                     </Grid>
                 </Border>
@@ -347,8 +352,13 @@
                                 </DockPanel>
                             </Border>
                             </StackPanel>
-                            <Button x:Name="BtnGameOpt" Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="OTIMIZAR PARA JOGOS"
-                                    FontSize="14" Padding="24,14" VerticalAlignment="Center" Click="BtnGameOpt_Click" auto:AutomationProperties.Name="Otimizar para jogos"/>
+                            <Button x:Name="BtnGameOpt" Grid.Column="1" Style="{StaticResource PrimaryButton}"
+                                    FontSize="14" Padding="24,14" VerticalAlignment="Center" Click="BtnGameOpt_Click" auto:AutomationProperties.Name="Otimizar para jogos">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource Icons}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="OTIMIZAR PARA JOGOS" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </Grid>
                     </Border>
 

@@ -11,8 +11,13 @@
                     <TextBlock Text="Driver" Style="{StaticResource H1}"/>
                     <TextBlock Text="Verifique e atualize drivers da placa de vídeo, placa-mãe e dispositivos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" Content="VERIFICAR TUDO" auto:AutomationProperties.Name="Verificar todos os drivers" Padding="20,9"
-                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click"/>
+                <Button x:Name="BtnDrvScan" Style="{StaticResource PrimaryButton}" auto:AutomationProperties.Name="Verificar todos os drivers" Padding="20,9"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDrvScan_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource Icons}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="VERIFICAR TUDO" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
             </Grid>
 
             <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
@@ -78,7 +83,12 @@
                     </ItemsControl>
                     <CheckBox x:Name="DrvStudio" Content="Driver Studio (criação) em vez de Game Ready" Margin="0,14,0,0" FocusVisualStyle="{StaticResource PurgeXFocusVisual}"/>
                     <WrapPanel Margin="0,14,0,0">
-                        <Button x:Name="BtnDrvInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvInstall_Click" IsEnabled="False" auto:AutomationProperties.Name="Baixar e instalar driver da placa de vídeo"/>
+                        <Button x:Name="BtnDrvInstall" Style="{StaticResource PrimaryButton}" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvInstall_Click" IsEnabled="False" auto:AutomationProperties.Name="Baixar e instalar driver da placa de vídeo">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="BAIXAR E INSTALAR" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button x:Name="BtnDrvGpuPage" Style="{StaticResource OutlineButton}" Content="ABRIR PÁGINA OFICIAL" Padding="18,8" Margin="0,0,10,8" Click="BtnDrvGpuPage_Click" auto:AutomationProperties.Name="Abrir página oficial da placa de vídeo"/>
                     </WrapPanel>
                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">

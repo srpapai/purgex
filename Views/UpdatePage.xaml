@@ -15,8 +15,13 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <Button x:Name="BtnUpdateCheck" Style="{StaticResource OutlineButton}" Content="VERIFICAR AGORA"
                                         Padding="20,9" Click="BtnUpdateCheck_Click" auto:AutomationProperties.Name="Verificar atualizações agora"/>
-                                <Button x:Name="BtnUpdateInstall" Style="{StaticResource PrimaryButton}" Content="BAIXAR E INSTALAR"
-                                        Padding="16,9" Margin="8,0,0,0" Visibility="Collapsed" Click="BtnUpdateInstall_Click" auto:AutomationProperties.Name="Baixar e instalar atualização"/>
+                                <Button x:Name="BtnUpdateInstall" Style="{StaticResource PrimaryButton}"
+                                        Padding="16,9" Margin="8,0,0,0" Visibility="Collapsed" Click="BtnUpdateInstall_Click" auto:AutomationProperties.Name="Baixar e instalar atualização">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="BAIXAR E INSTALAR" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                                 <Button x:Name="BtnUpdateSite" Style="{StaticResource OutlineButton}" Content="PÁGINA DE VERSÕES"
                                         Padding="16,9" Margin="8,0,0,0" Click="BtnUpdateSite_Click" auto:AutomationProperties.Name="Abrir página de versões"/>
                             </StackPanel>

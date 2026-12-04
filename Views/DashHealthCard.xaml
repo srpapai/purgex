@@ -5,7 +5,12 @@
     <Border Style="{StaticResource CardBorder}" Padding="22,20">
         <DockPanel>
             <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
-                <Button Style="{StaticResource PrimaryButton}" Content="PURGEX OTIMIZA" Padding="20,13" Click="Optimize_Click" auto:AutomationProperties.Name="Abrir PurgeX Otimiza"/>
+                <Button Style="{StaticResource PrimaryButton}" Padding="20,13" Click="Optimize_Click" auto:AutomationProperties.Name="Abrir PurgeX Otimiza">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE945;" FontFamily="{StaticResource Icons}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="PURGEX OTIMIZA" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR RELATÓRIO" Padding="20,9" Margin="0,8,0,0" Click="ExportReport_Click" auto:AutomationProperties.Name="Exportar relatório do PC"/>
             </StackPanel>
             <StackPanel>
