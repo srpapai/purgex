@@ -1090,44 +1090,71 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    private string BuildPcReportText()
+    {
+        var mem = Optimizer.MemoryStatus();
+        double ramPct = mem.Total > 0 ? (double)(mem.Total - mem.Available) / mem.Total * 100.0 : 0;
+        double ramUsedGb = mem.Total > 0 ? (mem.Total - mem.Available) / 1073741824.0 : 0;
+        double ramTotalGb = mem.Total > 0 ? mem.Total / 1073741824.0 : 0;
+        var cdrv = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+        double? cFreeGb = cdrv != null ? cdrv.Free / 1073741824.0 : null;
+        float? cpuT = Runtime.Monitor.CpuTemperature;
+        float? gpuT = MainGpuTemp();
+        string gpuName = (Runtime?.Gpus != null && Runtime.Gpus.Count > 0) ? string.Join(", ", Runtime.Gpus.Select(g => GameCatalog.ShortGpuName(g.Name)).Where(n => !string.IsNullOrWhiteSpace(n))) : "não detectada";
+        string win = Environment.OSVersion.VersionString;
+        try { win = System.Runtime.InteropServices.RuntimeInformation.OSDescription; } catch { }
+        string cpu = string.IsNullOrWhiteSpace(Runtime?.CpuName) ? "não detectado" : Runtime.CpuName;
+        string ram = mem.Total > 0 ? $"{ramUsedGb:0.0}/{ramTotalGb:0.0} GB ({ramPct:0}%)" : "não detectada";
+        string disk = cFreeGb is double cf ? $"{cf:0.0} GB livres" : "não encontrado";
+        string gpu = gpuT is float gt ? $"{gpuName} ({gt:0} °C)" : gpuName;
+        string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
+        string health = HealthStatusBadgeText?.Text ?? "";
+        string alerts = HealthQuickReasons?.Text ?? "";
+        return
+            "Resumo do PC (PurgeX)" + "\n" +
+            $"Gerado em: {DateTime.Now:dd/MM/yyyy HH:mm:ss}" + "\n" +
+            $"Windows: {win}" + "\n" +
+            $"CPU: {cpu} ({(cpuT is float ct ? $"{ct:0} °C" : "sem leitura")})" + "\n" +
+            $"GPU: {gpu}" + "\n" +
+            $"RAM: {ram}" + "\n" +
+            $"Disco C: {disk}" + "\n" +
+            $"Versão do PurgeX: v{ver}" + "\n" +
+            $"Saúde: {health}" + "\n" +
+            $"{alerts}";
+    }
+
     private void BtnCopyPcSummary_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try
         {
-            var mem = Optimizer.MemoryStatus();
-            double ramPct = mem.Total > 0 ? (double)(mem.Total - mem.Available) / mem.Total * 100.0 : 0;
-            double ramUsedGb = mem.Total > 0 ? (mem.Total - mem.Available) / 1073741824.0 : 0;
-            double ramTotalGb = mem.Total > 0 ? mem.Total / 1073741824.0 : 0;
-            var c = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
-            double? cFreeGb = c != null ? c.Free / 1073741824.0 : null;
-            float? cpuT = Runtime.Monitor.CpuTemperature;
-            float? gpuT = MainGpuTemp();
-            string gpuName = (Runtime?.Gpus != null && Runtime.Gpus.Count > 0) ? string.Join(", ", Runtime.Gpus.Select(g => GameCatalog.ShortGpuName(g.Name)).Where(n => !string.IsNullOrWhiteSpace(n))) : "não detectada";
-            string win = Environment.OSVersion.VersionString;
-            try { win = System.Runtime.InteropServices.RuntimeInformation.OSDescription; } catch { }
-            string cpu = string.IsNullOrWhiteSpace(Runtime?.CpuName) ? "não detectado" : Runtime.CpuName;
-            string ram = mem.Total > 0 ? $"{ramUsedGb:0.0}/{ramTotalGb:0.0} GB ({ramPct:0}%)" : "não detectada";
-            string disk = cFreeGb is double cf ? $"{cf:0.0} GB livres" : "não encontrado";
-            string gpu = gpuT is float gt ? $"{gpuName} ({gt:0} °C)" : gpuName;
-            string ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "-";
-            string health = HealthStatusBadgeText?.Text ?? "";
-            string alerts = HealthQuickReasons?.Text ?? "";
-            string text =
-                "Resumo do PC (PurgeX)\n" +
-                $"Windows: {win}\n" +
-                $"CPU: {cpu} ({(cpuT is float ct ? $"{ct:0} °C" : "sem leitura")})\n" +
-                $"GPU: {gpu}\n" +
-                $"RAM: {ram}\n" +
-                $"Disco C: {disk}\n" +
-                $"Versão do PurgeX: v{ver}\n" +
-                $"Saúde: {health}\n" +
-                $"{alerts}";
-            System.Windows.Clipboard.SetText(text);
+            System.Windows.Clipboard.SetText(BuildPcReportText());
             if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Resumo copiado.";
         }
         catch (Exception ex)
         {
             if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Não foi possível copiar. (" + ex.Message + ")";
+        }
+    }
+
+    private void BtnExportPcReport_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Exportar relatório do PC",
+                Filter = "Arquivo de texto (*.txt)|*.txt",
+                FileName = $"PurgeX-Relatorio-PC-{DateTime.Now:yyyyMMdd-HHmm}.txt",
+                DefaultExt = ".txt",
+                AddExtension = true
+            };
+            if (dlg.ShowDialog() != true) return;
+            System.IO.File.WriteAllText(dlg.FileName, BuildPcReportText(), System.Text.Encoding.UTF8);
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Relatório exportado.";
+        }
+        catch (Exception ex)
+        {
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Não foi possível exportar. (" + ex.Message + ")";
         }
     }
 
