@@ -118,7 +118,8 @@ public partial class MainWindow
                 FontFamily = (FontFamily)FindResource("Icons"),
                 FontSize = 16,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 3, 0)
             });
             if (dot != null) content.Children.Add(dot);
 
