@@ -346,22 +346,18 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
                 ? $"Última ação: {fallback}" + (when.HasValue ? $" ({when.Value.ToLocalTime():dd/MM HH:mm})" : "")
                 : string.Empty;
             SupportReportContext.LastProfileAction = "";
+            DashBeforeAfterCard?.SetResult((string?)null, null, 0, 0, 0, 0, 0, 0);
             return;
         }
         string delta = "";
-        string beforeAfter = "";
         if (last.RamTotalGb > 0 && (last.RamUsedGbBefore > 0 || last.RamUsedGbAfter > 0))
         {
             double d = last.RamUsedGbBefore - last.RamUsedGbAfter;
-            string ram = $"RAM: {last.RamUsedGbBefore:0.0} GB → {last.RamUsedGbAfter:0.0} GB (de {last.RamTotalGb:0.0} GB)";
-            string proc = (last.ProcessCountBefore > 0 && last.ProcessCountAfter > 0) ? $"\nProcessos: {last.ProcessCountBefore} → {last.ProcessCountAfter}" : "";
-            string diff = Math.Abs(d) >= 0.1 ? $"\nVariação RAM: {(d > 0 ? "-" : "+")}{Math.Abs(d):0.0} GB em uso" : "\nVariação RAM: estável";
-            beforeAfter = ram + proc + diff;
             string stable = Math.Abs(d) < 0.1 ? " · estável" : "";
             delta = $" | RAM {last.RamUsedGbBefore:0.0}→{last.RamUsedGbAfter:0.0}/{last.RamTotalGb:0.0} GB{stable}";
         }
         LastProfileStatus.Text = $"Última ação: {last.Name} ({last.When:dd/MM HH:mm}) · {last.States.Count} ajustes.";
-        DashBeforeAfterCard?.SetResult(beforeAfter);
+        DashBeforeAfterCard?.SetResult(last.Name, last.When, last.States.Count, last.RamUsedGbBefore, last.RamUsedGbAfter, last.RamTotalGb, last.ProcessCountBefore, last.ProcessCountAfter);
         SupportReportContext.LastProfileAction = $"{last.Name} ({last.When:dd/MM HH:mm}, {last.States.Count} ajustes){delta}";
     }
 
