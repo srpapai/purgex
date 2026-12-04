@@ -61,7 +61,7 @@
           <h2>Escolha o prazo</h2>
           <p class="hint">Os valores vêm da loja. Nenhum dado é enviado antes da cobrança.</p>
           <div id="planList" class="plans">
-            <div class="plan-skeleton" role="status" aria-label="Carregando planos…">
+            <div class="plan-skeleton" role="status" aria-label="Carregando planos...
               <span class="skel-line" style="--skel-largura: 78%"></span>
               <span class="skel-line" style="--skel-largura: 64%"></span>
               <span class="skel-line" style="--skel-largura: 72%"></span>
@@ -72,8 +72,16 @@
         <section id="formCard" class="card form-card">
           <span class="section-kicker">Passo 2 de 2</span>
           <h2>Seus dados</h2>
-          <p class="hint">O ID da máquina aparece na tela de ativação do PURGEX.</p>
-          <p class="checkout-note">A chave é emitida para o e-mail informado e fica vinculada ao ID da máquina. Confira os dois antes de continuar.</p>
+          <p class="hint">Use o PC onde o PURGEX será ativado. Assim a chave fica vinculada ao computador certo.</p>
+          <div class="id-help" aria-label="Como encontrar o ID da máquina">
+            <p class="id-help-title">Como achar seu ID da máquina</p>
+            <ol class="id-help-steps">
+              <li>Abra o PURGEX no seu computador.</li>
+              <li>Na tela de ativação, localize o código que começa com <strong>PX-</strong>.</li>
+              <li>Clique para copiar e cole aqui embaixo.</li>
+            </ol>
+          </div>
+          <p class="checkout-note"><strong>Importante:</strong> confira o e-mail e o ID da máquina antes de gerar o Pix.</p>
 
           <form id="checkoutForm">
             <div class="grid">

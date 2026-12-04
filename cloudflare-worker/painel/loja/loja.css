@@ -312,3 +312,40 @@
 }
 .token-reveal .field { margin-bottom: 8px; }
 .token-reveal textarea { min-height: 96px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+
+
+/* Área do vendedor discreta */
+.seller-link {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.seller-link:hover { color: var(--fg); border-color: rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); }
+.seller-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Ajuda para achar ID da máquina */
+.id-help {
+  margin: 10px 0 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 90, 69, 0.06);
+  border: 1px solid rgba(255, 90, 69, 0.18);
+}
+.id-help-title { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #FFD7D1; }
+.id-help-steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.id-help-steps strong { color: #FFF1EE; }
+
+/* Botão principal mais chamativo */
+.button--primary {
+  box-shadow: 0 10px 24px rgba(255, 90, 69, 0.22);
+}
+
+@media (max-width: 700px) {
+  .card { padding: 22px; }
+  .topbar-inner { gap: 12px; }
+  .seller-link { padding: 6px 0; }
+}
