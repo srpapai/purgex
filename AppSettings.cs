@@ -176,6 +176,9 @@ public sealed class AppSettings
     /// <summary>Listas de ajustes mostram só o título e o interruptor, sem descrição/efeito/status.</summary>
     public bool CompactTweaks { get; set; }
     /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
+    /// <summary>Reduz anima??es/efeitos visuais para deixar o app mais leve.</summary>
+    public bool PerformanceMode { get; set; }
+    /// <summary>Menu lateral permanecer em ?cones depois de escolher uma p?gina.</summary>
     public bool SidebarCollapsed { get; set; }
     /// <summary>Estado aberto/fechado das categorias do menu lateral (chave = nome do ToggleButton do grupo).</summary>
     public Dictionary<string, bool> SidebarGroupExpanded { get; set; } = new(StringComparer.OrdinalIgnoreCase);

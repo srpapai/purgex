@@ -156,6 +156,7 @@ public partial class MainWindow : Window
         LicenseStatusText.Text = licenseNote ?? "";
         ThemeManager.Apply(_settings.ThemePreference, _settings.AccentPreference);
         UpdateThemeToggleIcon();
+        ApplyPerformanceMode();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
@@ -507,6 +508,8 @@ public partial class MainWindow : Window
         _settings.Save();
     }
 
+    public void ApplyPerformanceMode() { /* flag lida em anima??es/transi??es */ }
+
     private void UpdateThemeToggleIcon()
     {
         if (BtnThemeToggle == null) return;
@@ -739,11 +742,18 @@ public partial class MainWindow : Window
                 if (isTarget)
                 {
                     p.BeginAnimation(UIElement.OpacityProperty, null);
-                    p.Opacity = 0;
-                    p.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+                    if (_settings?.PerformanceMode == true)
                     {
-                        EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-                    });
+                        p.Opacity = 1;
+                    }
+                    else
+                    {
+                        p.Opacity = 0;
+                        p.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140))
+                        {
+                            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+                        });
+                    }
                 }
             }
             else if (isTarget && p.Opacity < 1)

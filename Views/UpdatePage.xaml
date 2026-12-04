@@ -202,6 +202,17 @@
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
+                                        <TextBlock Text="DESEMPENHO DO APP" Style="{StaticResource SectionLabel}"/>
+                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos anima??es e efeitos visuais)"
+                                                  Checked="PerformanceMode_Changed" Unchecked="PerformanceMode_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo Desempenho"/>
+                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
+                                            Deixa o PurgeX mais leve ao reduzir anima??es e transi??es. Voc? pode desligar quando quiser.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                                    <StackPanel>
                                         <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource SectionLabel}"/>
                                         <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e temperatura alta da CPU"
                                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e temperatura alta da CPU"/>

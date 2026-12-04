@@ -173,6 +173,7 @@ public partial class UpdatePage : UserControl
             ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
             ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
+            ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             TxtTempAlert.Text = Settings.TempAlertC.ToString();
             for (int i = 0; i < CmbUpdateInterval.Items.Count; i++)
                 if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == Settings.UpdateCheckIntervalHours.ToString())
@@ -384,6 +385,14 @@ public partial class UpdatePage : UserControl
         ChangeStatus.Text = Settings.HardwareAlerts
             ? "Alertas de hardware ativados (somente neste PC)."
             : "Alertas de hardware desativados.";
+    }
+
+    private void PerformanceMode_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        Settings.PerformanceMode = ChkPerformanceMode.IsChecked == true;
+        Settings.Save();
+        (Window.GetWindow(this) as MainWindow)?.ApplyPerformanceMode();
     }
 
     private void TempAlert_LostFocus(object sender, RoutedEventArgs e)

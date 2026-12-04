@@ -185,6 +185,7 @@ public partial class MainWindow
 
     private void ApplySidebarCollapsed(bool collapsed, bool save = true, bool animate = true)
     {
+        if (_settings?.PerformanceMode == true) animate = false;
         BuildNavRail();
         double target = collapsed ? CollapsedSidebarWidth : ExpandedSidebarWidth;
         double current = SideCol.ActualWidth > 0 ? SideCol.ActualWidth : (SidebarWidth > 0 ? SidebarWidth : target);
