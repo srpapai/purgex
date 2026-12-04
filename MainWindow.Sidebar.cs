@@ -111,7 +111,7 @@ public partial class MainWindow
                 else _railDiagDot = dot;
             }
 
-            var content = new Grid { Width = 56, Height = 38 };
+            var content = new Grid { Height = 38, HorizontalAlignment = HorizontalAlignment.Stretch };
             content.Children.Add(new TextBlock
             {
                 Text = icon,

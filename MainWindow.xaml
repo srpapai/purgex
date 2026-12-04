@@ -343,7 +343,7 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
-                    <ScrollViewer x:Name="NavRail" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,6,0,10">
+                    <ScrollViewer x:Name="NavRail" Visibility="Collapsed" VerticalScrollBarVisibility="Hidden" Margin="0,6,0,10">
                         <Grid>
                             <StackPanel x:Name="NavRailItems" Panel.ZIndex="1"/>
                         </Grid>
