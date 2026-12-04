@@ -77,6 +77,12 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                 <TextBlock Text="Sistema" Style="{StaticResource H1}"/>
                 <TextBlock Text="Veja as peças e as informações do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                    <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                        <Run Text="ℹ Sobre esta tela: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="aqui você encontra informações do seu PC, como hardware e Windows, tudo em modo de leitura. Pode explorar à vontade — nada é alterado por aqui."/>
+                    </TextBlock>
+                </Border>
                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,8,0,0">
                     <DockPanel>
                         <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
