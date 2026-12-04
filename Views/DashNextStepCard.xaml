@@ -7,7 +7,7 @@
         <StackPanel Orientation="Horizontal">
             <TextBlock Text="O QUE FAZER AGORA" Style="{StaticResource SectionLabel}" Margin="0"
                        VerticalAlignment="Center"/>
-            <TextBlock x:Name="NextText" Text="coletando informações do PC…" Margin="12,0,0,0"
+            <TextBlock x:Name="NextText" Text="Coletando informações do PC..." Margin="12,0,0,0"
                        FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
             <Button Style="{StaticResource OutlineButton}" Content="TESTAR DESEMPENHO"
                     Padding="10,5" FontSize="{StaticResource FontSizeCaption}" Margin="12,0,0,0" VerticalAlignment="Center"

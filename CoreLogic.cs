@@ -668,7 +668,7 @@ public static class CoreLogic
             "widgets_off","copilot_off","recall_off","wer_off","start_recommendations_off","show_extensions","power_throttling_off","win32_priority"
         }),
         new("normal", "Uso básico", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança do Windows.", BeginnerPresetIds),
-        new("aggressive", "Agressivo (seguro)", "Mais otimizações reversíveis para desempenho máximo, sem mexer na segurança do Windows, BIOS, drivers, hibernação ou no CompactOS (compressão do sistema).", new[]
+        new("aggressive", "Máximo desempenho (seguro)", "Mais ajustes reversíveis para desempenho, sem mexer na segurança do Windows, BIOS, drivers, hibernação ou CompactOS.", new[]
         {
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","transparency_off","aeropeek_off","animations_off",
             "keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off","widgets_off","copilot_off","recall_off",

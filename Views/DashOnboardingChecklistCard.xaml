@@ -12,7 +12,7 @@
                         auto:AutomationProperties.Name="Dispensar checklist de primeiros passos"/>
             </Grid>
             <TextBlock Text="1. Verifique o sistema — confira memória, disco e saúde do PC." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,4"/>
-            <TextBlock Text="2. Aplique otimizações recomendadas — escolha um perfil e clique em &quot;Otimizar com este perfil&quot;." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <TextBlock Text="2. Aplique otimizações recomendadas — escolha um objetivo e clique em &quot;Otimizar em 1 clique&quot;." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap" Margin="0,0,0,4"/>
             <TextBlock Text="3. Revise o diagnóstico — abra Diagnóstico para ver detalhes e alertas." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeBody}" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
