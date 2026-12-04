@@ -9,6 +9,12 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Overlay" Style="{StaticResource H1}"/>
                 <TextBlock Text="Mostra informações na tela durante o jogo. Escolha o que aparecer e veja a prévia; as mudanças valem na hora." Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                    <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                        <Run Text="ℹ O que é overlay? " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="é uma camada de informações que aparece por cima do jogo enquanto você joga (como FPS e temperatura). Use quando quiser acompanhar o desempenho; é totalmente opcional e você pode ligar ou desligar quando quiser."/>
+                    </TextBlock>
+                </Border>
             </StackPanel>
 
             <Grid>
