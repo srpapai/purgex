@@ -17,6 +17,12 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                         <TextBlock Text="Teste de estresse" Style="{StaticResource H1}"/>
                         <TextBlock Text="Teste CPU, RAM e GPU com limite automático de temperatura para validar a estabilidade do seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                        <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                <Run Text="ℹ Antes de testar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                                <Run Text="este teste força o PC para checar a estabilidade. É normal ele ficar mais quente e ocupado. Fique de olho na temperatura e, se algo parecer estranho, você pode parar o teste a qualquer momento."/>
+                            </TextBlock>
+                        </Border>
                         <Border Style="{StaticResource StatusCard}" Margin="0,6,0,0">
                                 <DockPanel>
                                     <TextBlock x:Name="StressPageStatusIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>

@@ -9,6 +9,12 @@
                             <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                             <TextBlock Text="Detector de gargalo" Style="{StaticResource H1}"/>
                             <TextBlock Text="Descobre o que está limitando o seu FPS: GPU, CPU, memória ou temperatura" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                                <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                    <Run Text="ℹ O que é gargalo? " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                                    <Run Text="é quando uma peça do PC limita o desempenho de outra (por exemplo, o processador segurando a placa de vídeo). O resultado aqui é uma estimativa para orientar você, não uma medida exata."/>
+                                </TextBlock>
+                            </Border>
                         </StackPanel>
 
                         <Grid Margin="0,0,0,14">

@@ -13,6 +13,12 @@
                         <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
                         <TextBlock Text="Testes de desempenho" Style="{StaticResource H1}"/>
                         <TextBlock x:Name="BenchSub" Text="Compare o desempenho do seu PC com testes de CPU, GPU, memória e disco" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                        <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                <Run Text="ℹ O que é um benchmark? " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                                <Run Text="é um teste de desempenho que mede a força do seu PC. Alguns testes levam alguns minutos, e é normal o computador ficar mais ocupado durante a execução."/>
+                            </TextBlock>
+                        </Border>
                     </StackPanel>
 
                     <!-- Seletor de teste -->
