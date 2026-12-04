@@ -617,7 +617,7 @@ public static class CoreLogic
     };
 
     /// <summary>
-    /// Preset do modo iniciante: só ajustes HKCU, reversíveis, sem reinício, sem BIOS/driver/energia
+    /// Preset do modo iniciante: só ajustes do usuário (HKCU), reversíveis, sem reinício, sem BIOS, driver ou energia
     /// (HAGS, powercfg, NIC, BCD, IRQ e MPO ficam de fora).
     /// </summary>
     public static readonly string[] BeginnerPresetIds =
@@ -663,8 +663,8 @@ public static class CoreLogic
             "backgroundapps","transparency_off","keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off",
             "widgets_off","copilot_off","recall_off","wer_off","start_recommendations_off","show_extensions","power_throttling_off","win32_priority"
         }),
-        new("normal", "Uso normal", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança.", BeginnerPresetIds),
-        new("aggressive", "Agressivo (seguro)", "Mais otimizações reversíveis para desempenho máximo, sem segurança, BIOS, drivers, hibernação ou CompactOS.", new[]
+        new("normal", "Uso normal", "Ajustes seguros e reversíveis para o dia a dia, sem mexer em energia, BIOS ou segurança do Windows.", BeginnerPresetIds),
+        new("aggressive", "Agressivo (seguro)", "Mais otimizações reversíveis para desempenho máximo, sem mexer na segurança do Windows, BIOS, drivers, hibernação ou no CompactOS (compressão do sistema).", new[]
         {
             "gamemode","gamedvr","fso","windowed","backgroundapps","visualfx","transparency_off","aeropeek_off","animations_off",
             "keyboard_fast","fast_shutdown","websearch_off","tips","advertising","chat_off","widgets_off","copilot_off","recall_off",
@@ -733,8 +733,8 @@ public static class CoreLogic
             "custom" => "Personalizado · Reversível · Revise os ajustes antes de aplicar",
             _ => "Reversível"
         };
-        string noTouch = "Não mexe em BIOS, drivers, Defender, UAC, Windows Update" +
-            (p.Id == "aggressive" ? ", hibernação ou CompactOS." : ".");
+        string noTouch = "Não mexe em BIOS, drivers, Windows Defender, controle de conta (UAC) nem no Windows Update" +
+            (p.Id == "aggressive" ? ", nem na hibernação ou no CompactOS (compressão do sistema)." : ".");
         return (p.TweakIds.Length, highlights, impact, noTouch);
     }
 
@@ -775,7 +775,7 @@ public static class CoreLogic
         foreach (var item in items.Take(12)) sb.AppendLine("  • " + item);
         if (items.Count > 12) sb.AppendLine($"  • ... e mais {items.Count - 12} ajuste(s)");
         sb.AppendLine();
-        sb.AppendLine("Segurança: não mexe em Defender, UAC, Windows Update, BIOS ou drivers.");
+        sb.AppendLine("Segurança: não mexe em Windows Defender, controle de conta (UAC), Windows Update, BIOS nem em drivers.");
         sb.AppendLine("Reversível: os valores originais ficam salvos e você pode usar \"Desfazer última ação\" ou \"Restaurar originais\".");
         if (!string.IsNullOrWhiteSpace(note))
         {
