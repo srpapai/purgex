@@ -8,6 +8,9 @@
 
 /* Mantém o <img> no lugar original quando embrulhado em <picture>. */
 .logo-picture { display: contents; }
+.brand-logo, .hero-logo { display: block; object-fit: contain; flex: 0 0 auto; transform: none; }
+.brand-logo { width: 30px; height: 30px; }
+.hero-logo { width: 66px; height: 66px; }
 
 /* Skeleton da lista de planos (a animação .skel-line vem de styles.css). */
 .plan-skeleton { display: grid; gap: 14px; padding: 4px 0; }
@@ -70,12 +73,13 @@
 .plan {
   position: relative;
   overflow: hidden;
-  background: var(--field);
+  background: linear-gradient(180deg, rgba(24,26,29,0.96), rgba(18,19,21,0.96));
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 18px 16px 16px;
+  padding: 20px 16px 18px;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  min-height: 136px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .plan:hover { border-color: #48505C; transform: translateY(-2px); }
@@ -141,25 +145,41 @@
   font-weight: 800;
 }
 
-.plan strong {
+.plan strong,
+.plan .plan-days {
   display: block;
-  color: var(--muted);
+  color: #F0F1F3;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
+  transition: color 0.15s ease;
+}
+
+.plan .plan-price,
+.plan span.plan-price {
+  position: relative;
+  display: block;
+  color: #FF7A6A;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  min-width: 74px;
+  text-shadow: 0 0 24px rgba(255, 90, 69, 0.18);
+}
+
+.plan .plan-per {
+  display: block;
+  margin-top: 8px;
+  color: #A3AAB2;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  margin: 6px 0 8px;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
 }
 
-.plan span {
-  display: block;
-  color: var(--fg);
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.plan span::after {
+.plan span:not(.plan-price)::after {
   content: " por vez";
   color: var(--dim);
   font-size: 10px;
@@ -349,3 +369,26 @@
   .topbar-inner { gap: 12px; }
   .seller-link { padding: 6px 0; }
 }
+
+
+/* Sales highlights */
+.sales-points { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+.sales-point {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #D7DBE0; font-size: 12px; font-weight: 500;
+}
+.sales-point strong { color: #FFF1EE; font-weight: 700; }
+.sales-point:first-child { border-color: rgba(255,90,69,0.28); background: rgba(255,90,69,0.10); }
+
+#payBtn { min-width: 220px; font-size: 14px; letter-spacing: 0.06em; box-shadow: 0 10px 28px rgba(255,90,69,0.20); }
+#payBtn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(255,90,69,0.28); }
+.pay-hint { color: #B7BDC5; }
+
+.plan:has(input:checked) .plan-days { color: #FFFFFF; }
+.plan:has(input:checked) .plan-price { color: #FF8A7A; }
+.plan:hover .plan-price { color: #FF8A7A; }
+
+.store-main .card > h2 { font-size: clamp(24px, 2.8vw, 30px); }

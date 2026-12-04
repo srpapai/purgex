@@ -79,6 +79,8 @@ a { color: inherit; }
   width: 30px;
   height: 30px;
   object-fit: contain;
+  display: block;
+  transform: none;
   flex: 0 0 auto;
 }
 
@@ -252,6 +254,8 @@ p { margin: 0; }
   width: 66px;
   height: 66px;
   object-fit: contain;
+  display: block;
+  transform: none;
   filter: drop-shadow(0 0 24px rgba(255, 85, 68, 0.45));
 }
 

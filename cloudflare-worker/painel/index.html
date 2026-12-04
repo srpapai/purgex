@@ -388,6 +388,34 @@
     <footer class="footer">PURGEX · painel interno de licenças</footer>
   </div>
 
+  <script>
+  (function () {
+    function msg(text, kind) {
+      var el = document.getElementById('loginStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'status status--' + (kind || 'error');
+      el.hidden = false;
+    }
+    window.__purgexPanelReady = false;
+    document.addEventListener('DOMContentLoaded', function () {
+      var form = document.getElementById('loginForm');
+      if (!form) return;
+      form.addEventListener('submit', function (event) {
+        if (window.__purgexPanelReady) return;
+        event.preventDefault();
+        if (location.protocol === 'file:') {
+          msg('Abra o painel pelo site publicado (https) ou por um servidor local. Abrir o arquivo direto bloqueia o carregamento do painel.', 'error');
+        } else {
+          msg('O painel ainda não carregou. Recarregue a página e verifique sua conexão.', 'error');
+        }
+      });
+    });
+    window.addEventListener('error', function () {
+      if (!window.__purgexPanelReady) msg('Não foi possível carregar o painel. Recarregue a página ou abra pelo site publicado.', 'error');
+    }, { once: true });
+  })();
+  </script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./ui.js"></script>
 </body>

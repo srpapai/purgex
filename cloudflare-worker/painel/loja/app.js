@@ -211,24 +211,25 @@ async function loadPlans() {
     const data = await call({ action: 'planos' });
     planList.replaceChildren();
     data.plans.forEach((plan, index) => {
-      const label = document.createElement('label');
-      label.className = 'plan';
-
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'plan';
-      radio.value = plan.code;
-      radio.checked = index === 0;
-
-      const days = document.createElement('strong');
-      days.textContent = `${plan.days} dias`;
-
-      const price = document.createElement('span');
-      price.textContent = money.format(plan.priceCents / 100);
-
-      label.append(radio, days, price);
-      planList.appendChild(label);
-    });
+    const label = document.createElement('label');
+    label.className = 'plan';
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'plan';
+    radio.value = plan.code;
+    if (index === 1) radio.checked = true;
+    const days = document.createElement('strong');
+    days.className = 'plan-days';
+    days.textContent = `${plan.days} dias`;
+    const price = document.createElement('span');
+    price.className = 'plan-price';
+    price.textContent = money.format(plan.priceCents / 100);
+    const per = document.createElement('small');
+    per.className = 'plan-per';
+    per.textContent = 'por licen?a';
+    label.append(radio, days, price, per);
+    planList.appendChild(label);
+  });
     plansReady = true;
     updatePayButton();
   } catch (error) {

@@ -1279,6 +1279,7 @@ async function init() {
       node.disabled = true;
     });
     const aviso = 'Configure SUPABASE_URL e SUPABASE_ANON_KEY no topo de app.js.';
+    window.__purgexPanelReady = true;
     setStatus(el.loginStatus, aviso, 'error');
     setStatus(el.issueStatus, aviso, 'error');
     setStatus(el.listStatus, aviso, 'error');
@@ -1289,7 +1290,8 @@ async function init() {
     const sdk = await import('https://esm.sh/@supabase/supabase-js@2');
     createClient = sdk.createClient;
   } catch (erro) {
-    const aviso = 'Não foi possível carregar a biblioteca de acesso. Recarregue a página.';
+    const aviso = 'N?o foi poss?vel carregar a biblioteca de acesso. Recarregue a p?gina ou abra pelo site publicado (n?o pelo arquivo local).';
+    window.__purgexPanelReady = true;
     setStatus(el.loginStatus, aviso, 'error');
     setStatus(el.issueStatus, aviso, 'error');
     setStatus(el.listStatus, aviso, 'error');
@@ -1306,6 +1308,7 @@ async function init() {
     },
   });
 
+  window.__purgexPanelReady = true;
   el.loginForm.addEventListener('submit', login);
   el.issueForm.addEventListener('submit', issueKey);
   el.mfaForm.addEventListener('submit', submitMfa);
