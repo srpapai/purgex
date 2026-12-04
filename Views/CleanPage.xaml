@@ -36,7 +36,7 @@
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
                             <TextBlock Text="OTIMIZAÇÃO AUTOMÁTICA EM SEGUNDO PLANO (SEGURA)" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
-                            <Border Style="{StaticResource InfoSoft}" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Foreground="{DynamicResource Fg}" FontSize="12" TextWrapping="Wrap" FontWeight="SemiBold" Text="Desligada por padrão. Só funciona se você ativar."/>
                                     <TextBlock Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"

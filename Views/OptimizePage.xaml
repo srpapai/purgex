@@ -216,7 +216,7 @@
 
             <Expander Header="AJUSTES AVANÇADOS (OPCIONAL)" Style="{StaticResource SectionExpander}" IsExpanded="False">
                 <StackPanel>
-                    <Border Style="{StaticResource InfoSoft}" Margin="0,0,0,14">
+                    <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
                         <StackPanel>
                             <TextBlock Text="Área avançada — use com cuidado" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" Margin="0,0,0,4"/>
                             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"
