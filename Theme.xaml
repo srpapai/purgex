@@ -761,7 +761,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Grid Height="38">
+                    <Grid MinHeight="38">
                         <Border x:Name="bg" Background="Transparent" CornerRadius="12"/>
                         <Border x:Name="activeBg" Background="{DynamicResource SidebarActiveBg}" CornerRadius="12" Opacity="0"/>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
