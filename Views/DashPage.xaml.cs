@@ -1075,6 +1075,21 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    private void BtnRefreshDashboard_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        try
+        {
+            if (DashRefreshStatus != null) DashRefreshStatus.Text = "Atualizando...";
+            Update(full: true);
+            UpdateTopProcesses(force: true);
+            if (DashRefreshStatus != null) DashRefreshStatus.Text = "Atualizado " + DateTime.Now.ToString("HH:mm:ss");
+        }
+        catch
+        {
+            if (DashRefreshStatus != null) DashRefreshStatus.Text = "Não foi possível atualizar agora.";
+        }
+    }
+
     private void BtnCopyPcSummary_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try

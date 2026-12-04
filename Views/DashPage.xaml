@@ -93,7 +93,11 @@
                                     <StackPanel>
                                         <Grid Margin="0,0,0,8">
                                             <TextBlock Text="RESUMO DO PC" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
-                                            <Button x:Name="BtnCopyPcSummary" Style="{StaticResource OutlineButton}" Content="Copiar resumo" Padding="10,4" FontSize="11" HorizontalAlignment="Right" Click="BtnCopyPcSummary_Click" auto:AutomationProperties.Name="Copiar resumo do PC"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock x:Name="DashRefreshStatus" Text="" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <Button x:Name="BtnRefreshDashboard" Style="{StaticResource OutlineButton}" Content="Atualizar" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnRefreshDashboard_Click" auto:AutomationProperties.Name="Atualizar painel"/>
+                                                <Button x:Name="BtnCopyPcSummary" Style="{StaticResource OutlineButton}" Content="Copiar resumo" Padding="10,4" FontSize="11" Click="BtnCopyPcSummary_Click" auto:AutomationProperties.Name="Copiar resumo do PC"/>
+                                            </StackPanel>
                                         </Grid>
                                         <TextBlock x:Name="PcSummaryText" Text="Coletando informações do PC..." Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="PcSummaryCopyStatus" Text="" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" Margin="0,6,0,0" TextWrapping="Wrap"/>
