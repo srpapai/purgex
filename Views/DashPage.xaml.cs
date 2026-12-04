@@ -717,6 +717,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
             UpdateBeginnerRecommendation(mem);
             UpdateRecommendations(mem);
+            UpdateTopProcesses(force: full);
 
             if (_dashLoadFailed) HideDashLoadError();
         }
@@ -1036,6 +1037,40 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashHealthSummaryCard?.SetSummary(summary, healthBrush);
         SupportReportContext.HealthSummary = available == 0 ? (unknown > 0 ? $"{unknown} indisponível(is)" : "") : $"{ok}/{available} OK" + (unknown > 0 ? $", {unknown} indisponível(is)" : "");
         UpdateHealthQuickStatus();
+    }
+
+    private sealed record TopProcRow(string Name, string RamText);
+    private DateTime _topProcAt = DateTime.MinValue;
+
+    private void UpdateTopProcesses(bool force = false)
+    {
+        if (TopProcList == null) return;
+        if (!force && (DateTime.Now - _topProcAt).TotalSeconds < 30) return;
+        _topProcAt = DateTime.Now;
+        try
+        {
+            var rows = System.Diagnostics.Process.GetProcesses()
+                .Select(p => {
+                    long ws = 0;
+                    string name = "";
+                    try { ws = p.WorkingSet64; name = p.ProcessName; } catch { }
+                    finally { try { p.Dispose(); } catch { } }
+                    return (name, ws);
+                })
+                .Where(x => !string.IsNullOrWhiteSpace(x.name) && x.ws > 0)
+                .GroupBy(x => x.name, StringComparer.OrdinalIgnoreCase)
+                .Select(g => (name: g.Key, ws: g.Sum(x => x.ws)))
+                .OrderByDescending(x => x.ws)
+                .Take(5)
+                .Select(x => new TopProcRow(x.name, $"{x.ws / 1073741824.0:0.00} GB"))
+                .ToList();
+            TopProcList.ItemsSource = rows;
+            if (TopProcUpdated != null) TopProcUpdated.Text = "atualizado " + DateTime.Now.ToString("HH:mm:ss");
+        }
+        catch
+        {
+            // leitura de processos pode falhar pontualmente; mant?m ?ltimo valor
+        }
     }
 
     private void UpdateHealthQuickStatus()
