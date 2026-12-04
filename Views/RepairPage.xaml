@@ -19,6 +19,12 @@
                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
                 <TextBlock Text="Corrigir erros" Style="{StaticResource H1}"/>
                 <TextBlock Text="Ferramentas para corrigir problemas comuns do Windows, rede e dispositivos. Selecione uma ferramenta, confira os detalhes e confirme antes de executar. Quando possível, você pode desfazer." Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
+                    <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                        <Run Text="ℹ Antes de começar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="algumas ferramentas pedem confirmação antes de agir. Quando possível, você pode desfazer depois. Leia os detalhes com calma antes de executar — é uma forma segura de cuidar do seu PC."/>
+                    </TextBlock>
+                </Border>
             </StackPanel>
             <TextBlock x:Name="UndoSummary" Text="Nada para desfazer." Foreground="{DynamicResource Muted}"
                        FontSize="11" FontFamily="{StaticResource Mono}" TextWrapping="Wrap" TextAlignment="Right"

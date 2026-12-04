@@ -15,6 +15,13 @@
                                     HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnLightConnect_Click"/>
                         </Grid>
 
+                        <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                            <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                                <Run Text="ℹ O que é isso? " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                                <Run Text="aqui você controla as luzes RGB do seu PC (como teclado, mouse e outros dispositivos compatíveis). Para funcionar, os apps ou SDKs de cada marca precisam estar instalados e abertos. É totalmente opcional — use só se quiser personalizar as luzes."/>
+                            </TextBlock>
+                        </Border>
+
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
                                 <TextBlock Text="INTEGRAÇÕES" Style="{StaticResource SectionLabel}"/>
