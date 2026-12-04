@@ -186,6 +186,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         Runtime.NavigateTo(page);
     }
 
+    private void DashRecommendation_Navigate(object? sender, string page)
+    {
+        if (!string.IsNullOrWhiteSpace(page))
+            Runtime.NavigateTo(page);
+    }
+
     // ---------------- modo iniciante ----------------
 
     /// <summary>
@@ -578,6 +584,80 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     }
 
 
+
+    private void UpdateRecommendations((long Total, long Available)? mem = null)
+    {
+        if (Runtime?.Settings == null) { DashRecommendationsCard?.SetItems(Array.Empty<DashRecommendation>()); return; }
+        var recs = new List<DashRecommendation>();
+        var settings = Runtime.Settings;
+
+        // Atualização disponível (dado real do último check)
+        try
+        {
+            var currentVer = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0";
+            if (!string.IsNullOrWhiteSpace(settings.LastUpdateTag) &&
+                CoreLogic.IsNewerVersion(currentVer, settings.LastUpdateTag))
+            {
+                recs.Add(new DashRecommendation
+                {
+                    Title = "Tem atualização disponível",
+                    Detail = $"A versão {settings.LastUpdateTag} já está pronta. Atualizar pode trazer melhorias e correções.",
+                    ActionLabel = "Ver atualização",
+                    Page = "PageUpdate"
+                });
+            }
+        }
+        catch { }
+
+        // Faz tempo desde a última limpeza (dado real de LastAction)
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(settings.LastActionText) &&
+                settings.LastActionText.Contains("Limpeza", StringComparison.OrdinalIgnoreCase) &&
+                settings.LastActionUtc.HasValue)
+            {
+                var days = (DateTime.UtcNow - settings.LastActionUtc.Value).TotalDays;
+                if (days >= 7)
+                {
+                    int d = (int)Math.Floor(days);
+                    recs.Add(new DashRecommendation
+                    {
+                        Title = "Que tal uma limpeza?",
+                        Detail = d == 1 ? "Faz 1 dia desde a última limpeza registrada. Uma limpeza rápida pode deixar o PC mais leve." : $"Faz {d} dias desde a última limpeza registrada. Uma limpeza rápida pode deixar o PC mais leve.",
+                        ActionLabel = "Limpar agora",
+                        Page = "PageClean"
+                    });
+                }
+            }
+        }
+        catch { }
+
+        // Disco C: com pouco espaço (dado real já coletado)
+        try
+        {
+            var c = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+            if (c != null && c.Total > 0)
+            {
+                double freeGb = c.Free / 1073741824.0;
+                double freePct = (double)c.Free / c.Total * 100.0;
+                if (freeGb < 20 || freePct < 15)
+                {
+                    recs.Add(new DashRecommendation
+                    {
+                        Title = "Pouco espaço no disco C:",
+                        Detail = $"Restam {freeGb:0.#} GB livres ({freePct:0}% livre). Liberar espaço ajuda o PC a funcionar melhor.",
+                        ActionLabel = "Ver discos",
+                        Page = "PageDisks"
+                    });
+                }
+            }
+        }
+        catch { }
+
+        // Limitar a 3 sugestões
+        if (recs.Count > 3) recs = recs.Take(3).ToList();
+        DashRecommendationsCard?.SetItems(recs);
+    }
     /// <summary>
     /// Escolhe o próximo passo com os valores já coletados no ciclo de update (memória passa pelo
     /// chamador para não repetir a leitura). Não escreve registry, settings.json nem TweakBackup.
@@ -640,6 +720,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             UpdateBeginnerDetailsSummary(); // reaproveita CPU/GPU/saúde já lidas neste ciclo
             // Uma única recomendação por ciclo, sempre depois da saúde mais recente.
             UpdateBeginnerRecommendation(mem);
+            UpdateRecommendations(mem);
 
             if (_dashLoadFailed) HideDashLoadError();
         }
