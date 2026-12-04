@@ -42,11 +42,11 @@ public partial class StartupPage : UserControl
         StartupList.ItemsSource = list;
         int on = list.Count(e => e.Enabled);
         StartupSummary.Text = list.Count == 0 ? "NENHUM PROGRAMA NA INICIALIZAÇÃO"
-                            : $"{list.Count} PROGRAMAS \u00B7 {on} ATIVADOS \u00B7 {list.Count - on} DESATIVADOS";
+                            : $"{list.Count} PROGRAMAS \u00B7 {on} ativados ao iniciar \u00B7 {list.Count - on} desativados";
         if (StartupStatusText != null)
             StartupStatusText.Text = list.Count == 0
                 ? "Nenhum programa encontrado na inicialização."
-                : $"{list.Count} programa(s) · {on} ativado(s) · {list.Count - on} desativado(s)";
+                : $"{list.Count} programa(s) · {on} ativado(s) ao iniciar · {list.Count - on} desativado(s)";
         if (NoStartupText != null)
             NoStartupText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         BtnStartupRestore.IsEnabled = Settings.StartupRemoved.Count > 0;

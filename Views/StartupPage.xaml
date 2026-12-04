@@ -65,11 +65,11 @@
                                                             <Setter Property="Background" Value="{DynamicResource Hover}"/>
                                                             <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding State}" Value="ATIVADO">
+                                                                <DataTrigger Binding="{Binding State}" Value="Ativado ao iniciar">
                                                                     <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
                                                                     <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
                                                                 </DataTrigger>
-                                                                <DataTrigger Binding="{Binding State}" Value="ARQUIVO NÃO EXISTE">
+                                                                <DataTrigger Binding="{Binding State}" Value="Arquivo não encontrado">
                                                                     <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
                                                                     <Setter Property="BorderBrush" Value="{DynamicResource Warn}"/>
                                                                 </DataTrigger>
@@ -81,10 +81,10 @@
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding State}" Value="ATIVADO">
+                                                                    <DataTrigger Binding="{Binding State}" Value="Ativado ao iniciar">
                                                                         <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                                     </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding State}" Value="ARQUIVO NÃO EXISTE">
+                                                                    <DataTrigger Binding="{Binding State}" Value="Arquivo não encontrado">
                                                                         <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>

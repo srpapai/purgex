@@ -59,16 +59,17 @@
                                             <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                         <Border Grid.Column="2" BorderThickness="1" CornerRadius="8" Padding="10,4"
-                                                VerticalAlignment="Top" Margin="14,1,0,0"
-                                                ToolTip="Este programa já está no seu PC">
+                                                VerticalAlignment="Top" Margin="14,1,0,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="Transparent"/>
-                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter Property="Background" Value="{DynamicResource Hover}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+                                                    <Setter Property="ToolTip" Value="Este programa ainda não está no seu PC"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Installed}" Value="True">
                                                             <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
                                                             <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
+                                                            <Setter Property="ToolTip" Value="Este programa já está no seu PC"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -76,11 +77,12 @@
                                             <TextBlock FontSize="11" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value=""/>
-                                                        <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                        <Setter Property="Text" Value="DISPONÍVEL"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Installed}" Value="True">
                                                                 <Setter Property="Text" Value="INSTALADO"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>

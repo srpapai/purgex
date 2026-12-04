@@ -36,6 +36,8 @@ public sealed class GpuDriverStatus
     public bool CanAutoInstall => Vendor is "NVIDIA" or "AMD" && DownloadUrl.Length > 0;
     public bool UpdateAvailable =>
         Vendor == "NVIDIA" && Latest.Length > 0 && Installed.Length > 0 && CompareVersions(Latest, Installed) > 0;
+    public bool IsUpToDate =>
+        Vendor == "NVIDIA" && Latest.Length > 0 && Installed.Length > 0 && !UpdateAvailable;
 
     public static int CompareVersions(string a, string b)
     {
@@ -244,7 +246,7 @@ public static class DriverManager
             g.Latest = ver!.Trim();
             g.DownloadUrl = dl!.Replace("http://", "https://");
             g.SizeText = size ?? "";
-            g.Message = g.UpdateAvailable ? $"Há um driver mais novo: {g.Latest} (instalado: {g.Installed})." : $"Você já está com o mais recente ({g.Installed}).";
+            g.Message = g.UpdateAvailable ? $"Atualização disponível: há uma versão mais nova ({g.Latest}). Versão instalada: {g.Installed}." : $"Atualizado: você já está com a versão mais recente ({g.Installed}).";
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex) { g.Message = "Não foi possível consultar a NVIDIA: " + ex.Message; }
@@ -277,7 +279,7 @@ public static class DriverManager
             g.DownloadUrl = hit.Value;
             var v = Regex.Match(hit.Value, @"edition-([\d.]+)", RegexOptions.IgnoreCase);
             g.Latest = v.Success ? v.Groups[1].Value : Path.GetFileNameWithoutExtension(hit.Value);
-            g.Message = $"AMD Software Adrenalin {g.Latest} disponível para o seu modelo. Compare com a versão mostrada no AMD Software (o Windows mostra {g.Installed}).";
+            g.Message = $"Atualização disponível: AMD Software Adrenalin {g.Latest} para o seu modelo. Compare com a versão no AMD Software (o Windows mostra {g.Installed}).";
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex) { g.Message = "Não foi possível consultar a AMD: " + ex.Message; }

@@ -55,7 +55,23 @@
                                         <Run Text="Instalado: "/><Run Text="{Binding Installed, Mode=OneWay}"/>
                                         <Run Text="  &#183;  Mais recente: "/><Run Text="{Binding Latest, Mode=OneWay}"/>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding UpdateAvailable}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsUpToDate}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -18,7 +18,7 @@ public sealed class StartupEntry
     internal string Kind { get; init; } = "";          // Run | Run32 | Folder
     internal string? FilePath { get; init; }           // só para Folder
 
-    public string State => FileMissing ? "ARQUIVO NÃO EXISTE" : Enabled ? "ATIVADO" : "DESATIVADO";
+    public string State => FileMissing ? "Arquivo não encontrado" : Enabled ? "Ativado ao iniciar" : "Desativado ao iniciar";
 }
 
 /// <summary>Item removido, guardado para "Restaurar removidos".</summary>
