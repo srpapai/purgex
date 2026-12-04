@@ -78,6 +78,18 @@
                                         </Style>
                                     </ItemsControl.ItemContainerStyle>
                                 </ItemsControl>
+                                <TextBlock Text="Aguardando leituras ao vivo..." Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,10" TextWrapping="Wrap" auto:AutomationProperties.Name="Aguardando leituras ao vivo">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Items.Count, ElementName=BnMeters}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </Border>
 
