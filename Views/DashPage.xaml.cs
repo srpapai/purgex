@@ -1035,5 +1035,55 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashHealthCard?.SetHealth(_health, summary, healthBrush);
         DashHealthSummaryCard?.SetSummary(summary, healthBrush);
         SupportReportContext.HealthSummary = available == 0 ? (unknown > 0 ? $"{unknown} indisponível(is)" : "") : $"{ok}/{available} OK" + (unknown > 0 ? $", {unknown} indisponível(is)" : "");
+        UpdateHealthQuickStatus();
+    }
+
+    private void UpdateHealthQuickStatus()
+    {
+        if (HealthQuickSummary == null) return;
+        var mem = Optimizer.MemoryStatus();
+        double ramPct = mem.Total > 0 ? (double)(mem.Total - mem.Available) / mem.Total * 100.0 : 0;
+        double ramUsedGb = mem.Total > 0 ? (mem.Total - mem.Available) / 1073741824.0 : 0;
+        double ramTotalGb = mem.Total > 0 ? mem.Total / 1073741824.0 : 0;
+        var c = Runtime.Drives.FirstOrDefault(d => d.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+        double? cFreeGb = c != null ? c.Free / 1073741824.0 : null;
+        float? cpuT = Runtime.Monitor.CpuTemperature;
+        float? gpuT = MainGpuTemp();
+        string gpuName = Runtime.Gpus.Count > 0 ? GameCatalog.ShortGpuName(Runtime.Gpus[0].Name) : "não detectada";
+
+        var reasons = new List<string>();
+        string status = "OK";
+        string statusText = "Tudo certo por aqui";
+        string statusBrush = "SuccessSoft";
+        string statusFg = "Success";
+
+        var errs = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
+        if (errs.Whea > 0 || errs.GpuResets > 0) { status = "Crítico"; reasons.Add($"Erros de hardware recentes (WHEA {errs.Whea}, GPU {errs.GpuResets})."); }
+        if (cFreeGb is double cf && cf < 5) { status = "Crítico"; reasons.Add($"Pouco espaço no disco C: ({cf:0.0} GB livres)."); }
+        if (cpuT is float ct && ct >= 95) { status = "Crítico"; reasons.Add($"CPU muito quente ({ct:0} °C)."); }
+        if (ramPct >= 95) { status = "Crítico"; reasons.Add($"RAM quase cheia ({ramPct:0}% usada)."); }
+
+        if (status != "Crítico")
+        {
+            if (cFreeGb is double cf2 && cf2 < 15) { status = "Atenção"; reasons.Add($"Disco C: com pouco espaço ({cf2:0.0} GB livres)."); }
+            if (cpuT is float ct2 && ct2 >= 85) { status = "Atenção"; reasons.Add($"CPU quente ({ct2:0} °C)."); }
+            if (ramPct >= 85) { status = "Atenção"; reasons.Add($"RAM alta ({ramPct:0}% usada)."); }
+            var pending = _health.Where(h => h.Available && !h.Ok).Select(h => h.Title).Take(2).ToList();
+            if (pending.Count > 0) { status = "Atenção"; reasons.Add("Pendências: " + string.Join(", ", pending) + "."); }
+        }
+
+        if (status == "Crítico") { statusText = "Precisa de atenção agora"; statusBrush = "DangerSoft"; statusFg = "Danger"; }
+        else if (status == "Atenção") { statusText = "Alguns pontos para revisar"; statusBrush = "WarnSoft"; statusFg = "Warn"; }
+
+        HealthStatusBadge.Background = (Brush)FindResource(statusBrush);
+        HealthStatusBadgeText.Text = statusText;
+        HealthStatusBadgeText.Foreground = (Brush)FindResource(statusFg);
+
+        string cpu = cpuT is float ct3 ? $"{ct3:0} °C" : "sem leitura";
+        string ram = mem.Total > 0 ? $"{ramUsedGb:0.0}/{ramTotalGb:0.0} GB ({ramPct:0}%)" : "sem leitura";
+        string disk = cFreeGb is double cf3 ? $"{cf3:0.0} GB livres" : "não encontrado";
+        string gpu = gpuT is float gt ? $"{gpuName} ({gt:0} °C)" : gpuName;
+        HealthQuickSummary.Text = $"CPU: {cpu} • RAM: {ram} • Disco C: {disk} • GPU: {gpu}";
+        HealthQuickReasons.Text = reasons.Count > 0 ? string.Join(" ", reasons) : "Nenhum problema importante detectado pelos dados disponíveis.";
     }
 }
