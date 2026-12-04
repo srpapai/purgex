@@ -1,8 +1,8 @@
-; PURGEX - Instalador Inno Setup
+﻿; PURGEX - Instalador Inno Setup
 ; Compile com Inno Setup 6. Requer: Assets\app.ico, LICENSE, EULA.txt e os arquivos do pacote.
 
 #ifndef AppVersion
-  #define AppVersion "0.73.146"
+  #define AppVersion "0.73.235"
 #endif
 #ifndef SourcePkg
   #define SourcePkg "..\PurgeX-para-mim\PurgeX-v" + AppVersion
@@ -22,7 +22,7 @@ DefaultGroupName=PURGEX
 DisableProgramGroupPage=yes
 LicenseFile=EULA.txt
 InfoBeforeFile=LEIA-ME.txt
-; O contrato de licença também é mostrado pelo app no primeiro uso.
+; O contrato de licenÃ§a tambÃ©m Ã© mostrado pelo app no primeiro uso.
 OutputDir=..\PurgeX-para-mim
 OutputBaseFilename=PURGEX-Setup-{#AppVersion}
 SetupIconFile=Assets\app.ico
@@ -50,7 +50,7 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "Atalhos:"; Flags: unchecked
-Name: "launchafter"; Description: "Abrir o PURGEX ao finalizar a instalação"; GroupDescription: "Finalização:";
+Name: "launchafter"; Description: "Abrir o PURGEX ao finalizar a instalaÃ§Ã£o"; GroupDescription: "FinalizaÃ§Ã£o:";
 
 [Files]
 Source: "{#SourcePkg}\PurgeX.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -70,7 +70,7 @@ Name: "{autodesktop}\PURGEX"; Filename: "{app}\PurgeX.exe"; WorkingDir: "{app}";
 
 [Run]
 Filename: "{app}\PurgeX.exe"; Description: "Abrir o PurgeX agora"; Flags: nowait postinstall skipifsilent; Tasks: launchafter
-Filename: "https://github.com/srpapai/purgex/releases/latest"; Description: "Abrir página de versões e suporte"; Flags: nowait postinstall shellexec runasoriginaluser unchecked skipifsilent
+Filename: "https://github.com/srpapai/purgex/releases/latest"; Description: "Abrir pÃ¡gina de versÃµes e suporte"; Flags: nowait postinstall shellexec runasoriginaluser unchecked skipifsilent
 
 [Code]
 function InitializeSetup(): Boolean;
