@@ -89,7 +89,7 @@
                         ToolTip="Escolher cor de destaque"
                         auto:AutomationProperties.Name="Escolher cor de destaque"/>
                 <Button x:Name="BtnThemeToggle" Style="{StaticResource CaptionButton}" Content="&#xE706;" Click="BtnThemeToggle_Click"
-                        ToolTip="Tema: Escuro (clique para Claro)" FontSize="13"
+                        ToolTip="Alternar tema (Escuro, Claro ou Glass)" FontSize="13"
                         auto:AutomationProperties.Name="Alternar tema (Escuro, Claro, Glass)"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE8C8;" Click="BtnCopySupportReport_Click"
                         ToolTip="Copiar relatório de suporte sanitizado (nada é enviado)"

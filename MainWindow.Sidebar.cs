@@ -194,8 +194,10 @@ public partial class MainWindow
         SidebarFooter.BeginAnimation(UIElement.OpacityProperty, null);
 
         if (SidebarLogoArea != null) SidebarLogoArea.Padding = collapsed ? new Thickness(8, 12, 8, 6) : new Thickness(16, 14, 16, 8);
-        BtnSidebarToggle.Content = "\uE700";
-        BtnSidebarToggle.ToolTip = collapsed ? "Expandir menu" : "Recolher menu";
+        BtnSidebarToggle.Content = "";
+        var tip = collapsed ? "Expandir menu" : "Recolher menu";
+        BtnSidebarToggle.ToolTip = tip;
+        if (BtnSidebarToggleRail != null) BtnSidebarToggleRail.ToolTip = tip;
 
         if (save && _settings.SidebarCollapsed != collapsed)
         {
