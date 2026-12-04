@@ -26,6 +26,21 @@
                 </TextBlock>
             </Border>
 
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="STATUS DA CONEXÃO" Style="{StaticResource SectionLabel}" DockPanel.Dock="Left"/>
+                        <Button x:Name="BtnNetQuick" Style="{StaticResource OutlineButton}" Content="VERIFICAR CONEXÃO" Padding="10,5" FontSize="11" HorizontalAlignment="Right" Click="BtnNetQuick_Click" auto:AutomationProperties.Name="Verificar conexão e latência"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource StatusCard}" Margin="0">
+                        <DockPanel>
+                            <TextBlock x:Name="NetQuickIcon" Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                            <TextBlock x:Name="NetQuickStatus" Text="Ainda não verificado. Clique em VERIFICAR CONEXÃO." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <Grid Height="3" Margin="0,0,0,8" Background="{DynamicResource Line}">
                 <Border Background="{DynamicResource Info}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform x:Name="NetProgress" ScaleX="0"/></Border.RenderTransform>
@@ -34,7 +49,7 @@
             <Border Style="{StaticResource StatusCard}" Margin="0,0,0,16">
                 <DockPanel>
                     <TextBlock Text="&#xE946;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Info}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                    <TextBlock x:Name="NetStatus" Text="Pronto. O teste leva cerca de 30 segundos. Evite downloads ou streaming durante o teste." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"/>
+                    <TextBlock x:Name="NetStatus" Text="Pronto. O teste completo leva cerca de 30 segundos. Evite downloads ou streaming durante o teste." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0"/>
                 </DockPanel>
             </Border>
             <StackPanel x:Name="NoNetPanel" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,16,0,12">

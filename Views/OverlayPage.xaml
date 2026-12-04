@@ -130,7 +130,7 @@
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
                                 Escolha o que aparece na tela durante o jogo. "Só FPS" é o mais simples; "Padrão" é o recomendado.
                             </TextBlock>
-                            <WrapPanel Margin="0,0,0,10">
+                                                        <WrapPanel Margin="0,0,0,10">
                                 <Button Style="{StaticResource OutlineButton}" Content="SÓ FPS" Tag="min" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay só FPS"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="PADRÃO" Tag="default" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay padrão"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="COMPETITIVO" Tag="competitive" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay competitivo"/>
@@ -139,6 +139,7 @@
                                 <Button Style="{StaticResource OutlineButton}" Content="STREAMING" Tag="streaming" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay streaming"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="DIAGNÓSTICO" Tag="diagnostic" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay diagnóstico"/>
                                 <Button x:Name="OvPresetAll" Style="{StaticResource OutlineButton}" Content="TUDO" Tag="all" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="OvPreset_Click" auto:AutomationProperties.Name="Preset de overlay mostrar tudo"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO" Padding="10,4" FontSize="11" Margin="0,0,6,6" Click="BtnOverlayReset_Click" auto:AutomationProperties.Name="Restaurar configurações padrão do overlay"/>
                             </WrapPanel>
                             <TextBlock Text="MÉTRICAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <WrapPanel x:Name="OvQuickPanel" Margin="0,0,0,2">

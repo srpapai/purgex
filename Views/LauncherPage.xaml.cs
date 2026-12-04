@@ -282,6 +282,24 @@ public partial class LauncherPage : UserControl
         SetLStatus("Perfil para mais FPS ligado: prioridade alta, Alto desempenho, GPU dedicada e sem otimizações de tela cheia.", "Success");
     }
 
+    private void BtnResetProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lp == null || _lg == null) return;
+        _lLoading = true;
+        SetChip(LPriorityPanel, "normal");
+        LChkPlan.IsChecked = false;
+        LChkGpu.IsChecked = false;
+        LChkFso.IsChecked = false;
+        SetChip(LModePanel, "default");
+        SetChip(LResPanel, "default");
+        SetChip(LHzPanel, "0");
+        SetChip(LStylePanel, "source");
+        LExtra.Text = "";
+        _lLoading = false;
+        SaveProfileFromControls();
+        SetLStatus("Configurações do perfil restauradas para o padrão. (O .exe e os programas auxiliares foram mantidos.)", "Success");
+    }
+
     private async void BtnPickExe_Click(object sender, RoutedEventArgs e)
     {
         if (_lg == null || _lp == null) return;

@@ -84,6 +84,7 @@
                                 <TextBlock Text="STATUS" Style="{StaticResource SectionLabel}"/>
                                 <TextBlock x:Name="UpdResult" Text="Ainda não verificado. Clique em VERIFICAR AGORA."
                                            Foreground="{DynamicResource Fg}" FontSize="13" TextWrapping="Wrap" MinHeight="36"/>
+                                <Button x:Name="BtnUpdateRetry" Style="{StaticResource OutlineButton}" Content="TENTAR NOVAMENTE" Padding="14,7" Margin="0,10,0,0" HorizontalAlignment="Left" Visibility="Collapsed" Click="BtnUpdateRetry_Click" auto:AutomationProperties.Name="Tentar verificar atualização novamente"/>
                                 <TextBlock x:Name="UpdFeed" Text="" Foreground="{DynamicResource Faint}" FontSize="11"
                                            TextWrapping="Wrap" Margin="0,8,0,0"/>
                             </StackPanel>

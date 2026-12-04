@@ -215,6 +215,34 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         UpdateOverlay();
     }
 
+    private void BtnOverlayReset_Click(object sender, RoutedEventArgs e)
+    {
+        Runtime.Settings.OverlayCorner = "TL";
+        Runtime.Settings.OverlayLayout = "default";
+        Runtime.Settings.OverlayScale = 1.0;
+        Runtime.Settings.OverlayOpacity = 0.78;
+        Runtime.Settings.OverlayRefreshMs = 500;
+        _ovShow = OverlayMetrics.Defaults();
+        Runtime.Settings.OverlayItems = OverlayMetrics.All.Select(m => m.Key).Where(_ovShow.Contains).ToList();
+        Runtime.Settings.Save();
+
+        foreach (var rb in OvCornerPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = (rb.Tag as string) == Runtime.Settings.OverlayCorner;
+        foreach (var rb in OvLayoutPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = (rb.Tag as string) == Runtime.Settings.OverlayLayout;
+        foreach (var rb in OvScalePanel.Children.OfType<RadioButton>())
+            rb.IsChecked = Math.Abs(double.TryParse(rb.Tag as string, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var sv) ? sv : -1 - Runtime.Settings.OverlayScale) < 0.01;
+        foreach (var rb in OvOpacityPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = Math.Abs(double.TryParse(rb.Tag as string, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var ov) ? ov : -1 - Runtime.Settings.OverlayOpacity) < 0.01;
+        foreach (var rb in OvRefreshPanel.Children.OfType<RadioButton>())
+            rb.IsChecked = (int.TryParse(rb.Tag as string, out var rv) ? rv : -1) == Runtime.Settings.OverlayRefreshMs;
+
+        SyncQuickToggles();
+        UpdatePreview();
+        UpdateOverlay();
+        SetOvStatus("Configurações do overlay restauradas para o padrão.", "Success");
+    }
+
     private void OvPreset_Click(object sender, RoutedEventArgs e)
     {
         var keys = (string)((FrameworkElement)sender).Tag switch

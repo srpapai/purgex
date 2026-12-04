@@ -67,6 +67,7 @@ public partial class UpdatePage : UserControl
             return;
         }
         BtnUpdateCheck.IsEnabled = false;
+        if (BtnUpdateRetry != null) BtnUpdateRetry.Visibility = Visibility.Collapsed;
         UpdateStatusPlaceholder("Verificando atualizações... aguarde um pouquinho.", "Info");
         try
         {
@@ -76,6 +77,7 @@ public partial class UpdatePage : UserControl
                 MarkUpdateCheckFailed("Não deu para verificar a versão publicada. Tente novamente em instantes.");
                 return;
             }
+            if (BtnUpdateRetry != null) BtnUpdateRetry.Visibility = Visibility.Collapsed;
             Settings.LastUpdateCheckUtc = DateTime.UtcNow;
             Settings.LastUpdateTag = info.Tag;
             Settings.LastUpdateNotes = info.Body;
@@ -123,6 +125,7 @@ public partial class UpdatePage : UserControl
     /// <summary>Marca a falha sem apagar os dados da última checagem bem-sucedida e avisa a interface.</summary>
     private void MarkUpdateCheckFailed(string msg, Exception? ex = null)
     {
+        if (BtnUpdateRetry != null) BtnUpdateRetry.Visibility = Visibility.Visible;
         Settings.LastUpdateCheckFailed = true;
         Settings.Save();
         if (ex != null) ErrorLog.Append("atualizações", ex);
@@ -146,6 +149,8 @@ public partial class UpdatePage : UserControl
     }
 
     private async void BtnUpdateCheck_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
+
+    private async void BtnUpdateRetry_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
 
     private void BtnUpdateSite_Click(object sender, RoutedEventArgs e)
     {

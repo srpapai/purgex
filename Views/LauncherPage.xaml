@@ -103,9 +103,10 @@
                                     <CheckBox x:Name="LChkGpu" Content="Forçar a placa de vídeo dedicada (configuração gráfica do Windows)" Margin="0,0,0,10" Click="LProfile_Changed"/>
                                     <CheckBox x:Name="LChkFso" Content="Desativar otimizações de tela cheia do Windows" Margin="0,0,0,12" Click="LProfile_Changed"/>
                                     <TextBlock x:Name="LExeText" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                    <WrapPanel>
-                                        <Button Style="{StaticResource OutlineButton}" Content="ESCOLHER O .EXE" Padding="14,8" Margin="0,0,8,0" Click="BtnPickExe_Click" auto:AutomationProperties.Name="Escolher executável do jogo"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="PERFIL PARA MAIS FPS" Padding="14,8" Click="BtnRecommended_Click" auto:AutomationProperties.Name="Aplicar perfil recomendado para mais FPS"/>
+                                                                        <WrapPanel>
+                                        <Button Style="{StaticResource OutlineButton}" Content="ESCOLHER O .EXE" Padding="14,8" Margin="0,0,8,8" Click="BtnPickExe_Click" auto:AutomationProperties.Name="Escolher executável do jogo"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="PERFIL PARA MAIS FPS" Padding="14,8" Margin="0,0,8,8" Click="BtnRecommended_Click" auto:AutomationProperties.Name="Aplicar perfil recomendado para mais FPS"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR PADRÃO" Padding="14,8" Margin="0,0,8,8" Click="BtnResetProfile_Click" auto:AutomationProperties.Name="Restaurar configurações padrão do perfil do jogo"/>
                                     </WrapPanel>
                                     <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
                                         Prioridade e plano de energia valem só durante o jogo. As opções de GPU e tela cheia são gravadas para o .exe do jogo no Windows
