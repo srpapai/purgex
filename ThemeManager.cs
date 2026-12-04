@@ -22,7 +22,7 @@ public static class ThemeManager
     {
         ("Bg", "#09090B"), ("Panel", "#990A0A0A"), ("Card", "#990A0A0A"),
         ("Hover", "#1AFFFFFF"), ("Line", "#26FFFFFF"), ("LineStrong", "#33FFFFFF"),
-        ("Fg", "#FFFFFF"), ("Muted", "#A1A1AA"), ("Faint", "#8C8C94"), ("FaintReadable", "#8C8C94"),
+        ("Fg", "#FFFFFF"), ("Muted", "#A8A8B2"), ("Faint", "#9696A0"), ("FaintReadable", "#A6A6B0"),
         ("Accent", "#EF4444"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#33DC2626"),
         ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
         ("Info", "#59C7E8"), ("InfoSoft", "#122A33"),
@@ -49,8 +49,8 @@ public static class ThemeManager
     private static readonly (object Key, string Color)[] WarmPalette =
     {
         ("Bg", "#EDE2DC"), ("Panel", "#8CFFFFFF"), ("Card", "#8CFFFFFF"),
-        ("Hover", "#14000000"), ("Line", "#80FFFFFF"), ("LineStrong", "#99FFFFFF"),
-        ("Fg", "#1F1A18"), ("Muted", "#5C524D"), ("Faint", "#5C524D"), ("FaintReadable", "#5C524D"),
+        ("Hover", "#14000000"), ("Line", "#2E1F1A18"), ("LineStrong", "#451F1A18"),
+        ("Fg", "#1F1A18"), ("Muted", "#5A504B"), ("Faint", "#6E6460"), ("FaintReadable", "#5F5550"),
         ("Accent", "#E0533C"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#1FE0533C"),
         ("AccentButton", "#E0533C"), ("AccentButtonHover", "#C83E28"),
         ("Info", "#2A7FA8"), ("InfoSoft", "#1A2A7FA8"),
@@ -78,7 +78,7 @@ public static class ThemeManager
     {
         ("Bg", "#F3F4F6"), ("Panel", "#E6FFFFFF"), ("Card", "#F2FFFFFF"),
         ("Hover", "#14000000"), ("Line", "#26000000"), ("LineStrong", "#33000000"),
-        ("Fg", "#111827"), ("Muted", "#4B5563"), ("Faint", "#6B7280"), ("FaintReadable", "#6B7280"),
+        ("Fg", "#111827"), ("Muted", "#4B5563"), ("Faint", "#667085"), ("FaintReadable", "#5C6675"),
         ("Accent", "#DC2626"), ("OnAccent", "#FFFFFF"), ("AccentSoft", "#1ADC2626"),
         ("AccentButton", "#DC2626"), ("AccentButtonHover", "#B91C1C"),
         ("Info", "#2563EB"), ("InfoSoft", "#1A2563EB"),
