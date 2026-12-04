@@ -193,7 +193,6 @@ public partial class MainWindow
         NavRail.BeginAnimation(UIElement.OpacityProperty, null);
         SidebarFooter.BeginAnimation(UIElement.OpacityProperty, null);
 
-        if (SidebarLogoImg != null) SidebarLogoImg.Height = collapsed ? 32 : 40;
         if (SidebarLogoArea != null) SidebarLogoArea.Padding = collapsed ? new Thickness(8, 12, 8, 6) : new Thickness(16, 14, 16, 8);
         BtnSidebarToggle.Content = "\uE700";
         BtnSidebarToggle.ToolTip = collapsed ? "Expandir menu" : "Recolher menu";
@@ -205,8 +204,16 @@ public partial class MainWindow
         }
         if (collapsed && !string.IsNullOrWhiteSpace(_currentPage)) SyncRailSelection(_currentPage);
 
-        var duration = TimeSpan.FromMilliseconds(220);
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = TimeSpan.FromMilliseconds(280);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        if (SidebarLogoImg != null)
+        {
+            SidebarLogoImg.BeginAnimation(FrameworkElement.HeightProperty, null);
+            if (animate && Math.Abs(SidebarLogoImg.Height - (collapsed ? 32 : 40)) > 0.5)
+                SidebarLogoImg.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(SidebarLogoImg.Height, collapsed ? 32 : 40, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
+            else
+                SidebarLogoImg.Height = collapsed ? 32 : 40;
+        }
 
         void SetNavState(bool showRail)
         {
