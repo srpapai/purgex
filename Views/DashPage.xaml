@@ -121,6 +121,7 @@
                                                 <TextBlock x:Name="DashRefreshStatus" Text="" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                                 <Button x:Name="BtnRefreshDashboard" Style="{StaticResource OutlineButton}" Content="Atualizar" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnRefreshDashboard_Click" auto:AutomationProperties.Name="Atualizar painel"/>
                                                 <Button x:Name="BtnExportPcReport" Style="{StaticResource OutlineButton}" Content="Exportar relatório" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnExportPcReport_Click" auto:AutomationProperties.Name="Exportar relatório do PC"/>
+                                                <Button x:Name="BtnOpenReportFolder" Style="{StaticResource OutlineButton}" Content="Abrir pasta" Padding="10,4" FontSize="11" Margin="0,0,8,0" Click="BtnOpenReportFolder_Click" auto:AutomationProperties.Name="Abrir pasta do relatório"/>
                                                 <Button x:Name="BtnCopyPcSummary" Style="{StaticResource OutlineButton}" Content="Copiar resumo" Padding="10,4" FontSize="11" Click="BtnCopyPcSummary_Click" auto:AutomationProperties.Name="Copiar resumo do PC"/>
                                             </StackPanel>
                                         </Grid>

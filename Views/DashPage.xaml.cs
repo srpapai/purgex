@@ -1178,6 +1178,43 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    private void BtnOpenReportFolder_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        try
+        {
+            string? path = _lastExportedReportPath;
+            if (!string.IsNullOrWhiteSpace(path) && System.IO.File.Exists(path))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = "/select,\"" + path + "\"",
+                    UseShellExecute = true
+                });
+                if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Pasta do relatório aberta.";
+                return;
+            }
+
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (!string.IsNullOrWhiteSpace(docs) && System.IO.Directory.Exists(docs))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = docs,
+                    UseShellExecute = true
+                });
+                if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Nenhum relatório exportado nesta sessão. Abri Documentos.";
+                return;
+            }
+
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Pasta não encontrada.";
+        }
+        catch (Exception ex)
+        {
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Não foi possível abrir a pasta. (" + ex.Message + ")";
+        }
+    }
+
     private void BtnExportPcReport_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try
@@ -1192,6 +1229,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             };
             if (dlg.ShowDialog() != true) return;
             System.IO.File.WriteAllText(dlg.FileName, BuildPcReportText(), System.Text.Encoding.UTF8);
+            _lastExportedReportPath = dlg.FileName;
             if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "Relatório exportado.";
         }
         catch (Exception ex)
@@ -1218,6 +1256,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     private sealed class AlertHistoryEntry { public string When { get; set; } = ""; public string Text { get; set; } = ""; }
     private readonly List<string> _alertHistory = new();
+    private string? _lastExportedReportPath;
     private bool _alertHistoryLoaded;
     private string _lastAlertSignature = "";
 
