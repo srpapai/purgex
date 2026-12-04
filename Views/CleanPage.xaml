@@ -124,7 +124,11 @@
                                     </StackPanel>
                                 </Button>
                                 <Button x:Name="BtnCleanCleanup" Style="{StaticResource OutlineButton}" Content="LIMPAR SELECIONADOS" Padding="20,9" Margin="0,0,8,8" Click="BtnCleanCleanup_Click" ToolTip="Remove somente os itens marcados na lista. Arquivos em uso podem ser ignorados." auto:AutomationProperties.Name="Limpar itens selecionados"/>
+                                <Button x:Name="BtnDeepClean" Style="{StaticResource OutlineButton}" Content="LIMPEZA MAIS PROFUNDA..." Padding="20,9" Margin="0,0,8,8" Click="BtnDeepClean_Click" ToolTip="Opcional e desativada por padrão. Mostra itens mais pesados e pede confirmação antes de limpar." auto:AutomationProperties.Name="Limpeza mais profunda opcional"/>
                             </WrapPanel>
+                            <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,0">
+                                Limpeza mais profunda é opcional: inclui apenas itens reais já suportados (como Prefetch, dumps de memória e Windows.old, quando existirem) e sempre pede confirmação.
+                            </TextBlock>
                             <Border Style="{StaticResource StatusCard}" Margin="0,10,0,0">
                                 <StackPanel>
                                     <DockPanel>

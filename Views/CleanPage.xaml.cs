@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Linq;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -398,6 +399,39 @@ public partial class CleanPage : UserControl
     private void BtnCleanRecommended_Click(object sender, RoutedEventArgs e)
     {
         CleanupRecommended_Click(sender, e);
+        BtnCleanCleanup_Click(sender, e);
+    }
+
+    private void BtnDeepClean_Click(object sender, RoutedEventArgs e)
+    {
+        string[] deepIds = { "prefetch", "minidump", "windows_old" };
+        var deepItems = _cleanupItems.Where(i => deepIds.Contains(i.Id, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (deepItems.Count == 0)
+        {
+            ThemedDialog.Show(Window.GetWindow(this), "Não encontrei itens de limpeza mais profunda suportados nesta versão.", "PURGEX LIMPEZA", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var lines = deepItems.Select(i =>
+        {
+            string size = i.SizeBytes > 0 ? $" ({i.SizeText})" : "";
+            string danger = i.Dangerous ? " [irreversível]" : " [opcional]";
+            return $"• {i.Title}{danger}{size}\n  {i.Description}";
+        });
+        string msg =
+            "Limpeza mais profunda (opcional, desativada por padrão)\n\n" +
+            "O que pode ser apagado (somente itens reais já suportados):\n\n" +
+            string.Join("\n\n", lines) +
+            "\n\nImportante:\n" +
+            "• Nada é apagado automaticamente.\n" +
+            "• Não apaga documentos, fotos ou arquivos pessoais.\n" +
+            "• Alguns itens são irreversíveis ou podem deixar a primeira abertura de programas mais lenta.\n\n" +
+            "Deseja selecionar esses itens e continuar com a confirmação de limpeza?";
+        var r = ThemedDialog.Show(Window.GetWindow(this), msg, "PURGEX LIMPEZA - Limpeza mais profunda", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (r != MessageBoxResult.Yes) return;
+
+        foreach (var it in _cleanupItems) it.Selected = deepIds.Contains(it.Id, StringComparer.OrdinalIgnoreCase);
+        UpdateCleanupSelectionCount();
         BtnCleanCleanup_Click(sender, e);
     }
 
