@@ -179,7 +179,10 @@ public partial class UpdatePage : UserControl
             ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
-            TxtTempAlert.Text = Settings.TempAlertC.ToString();
+            if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
+            if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
+            if (TxtCpuHotC != null) TxtCpuHotC.Text = Settings.CpuHotC.ToString();
+            if (TxtGpuHotC != null) TxtGpuHotC.Text = Settings.GpuHotC.ToString();
             for (int i = 0; i < CmbUpdateInterval.Items.Count; i++)
                 if (CmbUpdateInterval.Items[i] is ComboBoxItem it && it.Tag?.ToString() == Settings.UpdateCheckIntervalHours.ToString())
                 { CmbUpdateInterval.SelectedIndex = i; break; }
@@ -400,11 +403,35 @@ public partial class UpdatePage : UserControl
         (Window.GetWindow(this) as MainWindow)?.ApplyPerformanceMode();
     }
 
-    private void TempAlert_LostFocus(object sender, RoutedEventArgs e)
+    private void TempAlert_LostFocus(object sender, RoutedEventArgs e) => AlertLimit_LostFocus(sender, e);
+
+    private void AlertLimit_LostFocus(object sender, RoutedEventArgs e)
     {
-        if (!int.TryParse(TxtTempAlert.Text.Trim(), out int c)) c = Settings.TempAlertC;
-        Settings.TempAlertC = Math.Clamp(c, 50, 110);
-        TxtTempAlert.Text = Settings.TempAlertC.ToString();
+        if (TxtDiskMinGb != null)
+        {
+            if (!int.TryParse(TxtDiskMinGb.Text.Trim(), out int v)) v = Settings.DiskMinFreeGb;
+            Settings.DiskMinFreeGb = Math.Clamp(v, 1, 500);
+            TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
+        }
+        if (TxtRamHighPct != null)
+        {
+            if (!int.TryParse(TxtRamHighPct.Text.Trim(), out int v)) v = Settings.RamHighPercent;
+            Settings.RamHighPercent = Math.Clamp(v, 50, 99);
+            TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
+        }
+        if (TxtCpuHotC != null)
+        {
+            if (!int.TryParse(TxtCpuHotC.Text.Trim(), out int v)) v = Settings.CpuHotC;
+            Settings.CpuHotC = Math.Clamp(v, 50, 110);
+            TxtCpuHotC.Text = Settings.CpuHotC.ToString();
+            Settings.TempAlertC = Settings.CpuHotC; // compat
+        }
+        if (TxtGpuHotC != null)
+        {
+            if (!int.TryParse(TxtGpuHotC.Text.Trim(), out int v)) v = Settings.GpuHotC;
+            Settings.GpuHotC = Math.Clamp(v, 50, 110);
+            TxtGpuHotC.Text = Settings.GpuHotC.ToString();
+        }
         Settings.Save();
     }
 
@@ -434,8 +461,8 @@ public partial class UpdatePage : UserControl
                 lines.Add(("WHEA", $"{errors.Whea} erro(s) WHEA e {errors.GpuResets} reinício(s) do driver de vídeo desde a última verificação.",
                            errors.LastDetail ?? ""));
 
-            if (temp is float t && t >= Settings.TempAlertC && (Settings.LastTempAlertUtc == null || (now - Settings.LastTempAlertUtc.Value).TotalMinutes > 10))
-                lines.Add(("Temperatura", $"CPU em {t:0} °C (limite {Settings.TempAlertC} °C).", $"{t:0} °C"));
+            if (temp is float t && t >= Settings.CpuHotC && (Settings.LastTempAlertUtc == null || (now - Settings.LastTempAlertUtc.Value).TotalMinutes > 10))
+                lines.Add(("Temperatura", $"CPU em {t:0} °C (limite {Settings.CpuHotC} °C).", $"{t:0} °C"));
 
             if (lines.Count == 0)
             {

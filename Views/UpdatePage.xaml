@@ -214,18 +214,33 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="ALERTAS DE HARDWARE" Style="{StaticResource SectionLabel}"/>
-                                        <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e temperatura alta da CPU"
-                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e temperatura alta da CPU"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Avisar se a CPU passar de" Foreground="{DynamicResource Muted}" FontSize="13"
-                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <TextBox x:Name="TxtTempAlert" auto:AutomationProperties.Name="Temperatura da CPU para alerta em graus Celsius" Width="58" TextAlignment="Center" LostFocus="TempAlert_LostFocus"/>
-                                            <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13"
-                                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                        </StackPanel>
-                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0">
-                                            Os avisos aparecem só neste PC e não enviam nada para a internet.
+                                        <TextBlock Text="ALERTAS E LIMITES" Style="{StaticResource SectionLabel}"/>
+                                        <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e limites abaixo"
+                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e limites configurados"/>
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+                                                <TextBlock Text="Disco livre mínimo" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBox x:Name="TxtDiskMinGb" auto:AutomationProperties.Name="Disco livre mínimo em GB" Width="52" TextAlignment="Center" LostFocus="AlertLimit_LostFocus"/>
+                                                <TextBlock Text="GB" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+                                                <TextBlock Text="RAM alta a partir de" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBox x:Name="TxtRamHighPct" auto:AutomationProperties.Name="RAM alta em porcentagem" Width="52" TextAlignment="Center" LostFocus="AlertLimit_LostFocus"/>
+                                                <TextBlock Text="%" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+                                                <TextBlock Text="CPU quente a partir de" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBox x:Name="TxtCpuHotC" auto:AutomationProperties.Name="CPU quente em graus Celsius" Width="52" TextAlignment="Center" LostFocus="AlertLimit_LostFocus"/>
+                                                <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <TextBlock Text="GPU quente a partir de" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBox x:Name="TxtGpuHotC" auto:AutomationProperties.Name="GPU quente em graus Celsius" Width="52" TextAlignment="Center" LostFocus="AlertLimit_LostFocus"/>
+                                                <TextBlock Text="°C" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            </StackPanel>
+                                        </WrapPanel>
+                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0">
+                                            Esses limites são usados nos alertas/Saúde do PC. Os avisos aparecem só neste PC e não enviam nada para a internet.
                                         </TextBlock>
                                     </StackPanel>
                                 </Border>

@@ -119,12 +119,17 @@ public sealed class AppSettings
     public List<ChangeRecord> Changes { get; set; } = new();
 
     // Alertas de hardware: tudo local, sem envio para a internet.
+        // Alertas de hardware: tudo local, sem envio para a internet.
     public bool HardwareAlerts { get; set; } = true;
     public int TempAlertC { get; set; } = 90;
+    public int DiskMinFreeGb { get; set; } = 15;
+    public int RamHighPercent { get; set; } = 85;
+    public int CpuHotC { get; set; } = 85;
+    public int GpuHotC { get; set; } = 82;
     public DateTime? LastWheaCheckUtc { get; set; }
     public DateTime? LastWheaAlertUtc { get; set; }
     public DateTime? LastTempAlertUtc { get; set; }
-    /// <summary>Últimos avisos exibidos, para o relatório não depender da memória da sessão.</summary>
+    // Dados locais de tend�ncias (RAM / hardware) �?" para gr�ficos de 7 dias.
     public List<AlertRecord> AlertHistory { get; set; } = new();
 
     // PURGEX JOGOS

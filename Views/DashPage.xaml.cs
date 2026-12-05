@@ -1373,19 +1373,29 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         string statusBrush = "SuccessSoft";
         string statusFg = "Success";
 
+        var st = Runtime?.Settings;
+        int diskMinGb = Math.Clamp(st?.DiskMinFreeGb ?? 15, 1, 500);
+        int ramHigh = Math.Clamp(st?.RamHighPercent ?? 85, 50, 99);
+        int cpuHot = Math.Clamp(st?.CpuHotC ?? 85, 50, 110);
+        int gpuHot = Math.Clamp(st?.GpuHotC ?? 82, 50, 110);
+        int diskCritGb = Math.Max(2, Math.Min(5, diskMinGb / 3));
+        int ramCrit = Math.Min(99, ramHigh + 10);
+        int cpuCrit = Math.Min(110, cpuHot + 10);
+        int gpuCrit = Math.Min(110, gpuHot + 8);
+
         var errs = OcCheck.ErrorsSince(DateTime.Now.AddDays(-7));
         if (errs.Whea > 0 || errs.GpuResets > 0) { status = "Crítico"; reasons.Add($"Erros de hardware recentes (WHEA {errs.Whea}, GPU {errs.GpuResets})."); }
-        if (cFreeGb is double cf && cf < 5) { status = "Crítico"; reasons.Add($"Disco C: quase cheio ({cf:0.0} GB livres)."); }
-        if (cpuT is float ct && ct >= 95) { status = "Crítico"; reasons.Add($"CPU muito quente ({ct:0} °C)."); }
-        if (gpuT is float gtC && gtC >= 90) { status = "Crítico"; reasons.Add($"GPU muito quente ({gtC:0} °C)."); }
-        if (ramPct >= 95) { status = "Crítico"; reasons.Add($"RAM quase cheia ({ramPct:0}% usada)."); }
+        if (cFreeGb is double cf && cf < diskCritGb) { status = "Crítico"; reasons.Add($"Disco C: quase cheio ({cf:0.0} GB livres)."); }
+        if (cpuT is float ct && ct >= cpuCrit) { status = "Crítico"; reasons.Add($"CPU muito quente ({ct:0} °C)."); }
+        if (gpuT is float gtC && gtC >= gpuCrit) { status = "Crítico"; reasons.Add($"GPU muito quente ({gtC:0} °C)."); }
+        if (ramPct >= ramCrit) { status = "Crítico"; reasons.Add($"RAM quase cheia ({ramPct:0}% usada)."); }
 
         if (status != "Crítico")
         {
-            if (cFreeGb is double cf2 && cf2 < 15) { status = "Atenção"; reasons.Add($"Disco C: pouco espaço ({cf2:0.0} GB livres{(cFreePct is double p ? $", {p:0}%" : "")})."); }
-            if (cpuT is float ct2 && ct2 >= 85) { status = "Atenção"; reasons.Add($"CPU quente ({ct2:0} °C)."); }
-            if (gpuT is float gt2 && gt2 >= 82) { status = "Atenção"; reasons.Add($"GPU quente ({gt2:0} °C)."); }
-            if (ramPct >= 85) { status = "Atenção"; reasons.Add($"RAM alta ({ramPct:0}% usada)."); }
+            if (cFreeGb is double cf2 && cf2 < diskMinGb) { status = "Atenção"; reasons.Add($"Disco C: pouco espaço ({cf2:0.0} GB livres{(cFreePct is double p ? $", {p:0}%" : "")})."); }
+            if (cpuT is float ct2 && ct2 >= cpuHot) { status = "Atenção"; reasons.Add($"CPU quente ({ct2:0} °C)."); }
+            if (gpuT is float gt2 && gt2 >= gpuHot) { status = "Atenção"; reasons.Add($"GPU quente ({gt2:0} °C)."); }
+            if (ramPct >= ramHigh) { status = "Atenção"; reasons.Add($"RAM alta ({ramPct:0}% usada)."); }
             var pending = _health.Where(h => h.Available && !h.Ok).Select(h => h.Title).Take(2).ToList();
             if (pending.Count > 0) { status = "Atenção"; reasons.Add("Pendências: " + string.Join(", ", pending) + "."); }
         }
