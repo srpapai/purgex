@@ -105,7 +105,7 @@
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="AVISOS AUTOMÁTICOS" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="ATUALIZAÇÕES AUTOMÁTICAS" Style="{StaticResource SectionLabel}"/>
                                 <CheckBox x:Name="ChkAutoUpdate" Content="Verificar atualização ao abrir o PURGEX"
                                           Checked="UpdatePref_Changed" Unchecked="UpdatePref_Changed" Margin="0,0,0,12" auto:AutomationProperties.Name="Verificar atualização ao abrir o PURGEX"/>
                                 <Grid Margin="0,0,0,12">
@@ -199,11 +199,11 @@
                             </StackPanel>
                         </Expander>
 
-                        <Expander Header="Alertas e histórico" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
+                        <Expander Header="Alertas, limites e aparência" IsExpanded="False" Margin="0,0,0,14" Foreground="{DynamicResource Muted}" Style="{StaticResource SectionExpander}">
                             <StackPanel Margin="0,10,0,0">
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="DESEMPENHO DO APP" Style="{StaticResource SectionLabel}"/>
+                                        <TextBlock Text="APARÊNCIA E COMPORTAMENTO" Style="{StaticResource SectionLabel}"/>
                                         <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos animações e efeitos visuais)"
                                                   Checked="PerformanceMode_Changed" Unchecked="PerformanceMode_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo Desempenho"/>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
