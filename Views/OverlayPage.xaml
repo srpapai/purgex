@@ -96,30 +96,38 @@
                                     BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12"
                                     ClipToBounds="True" Padding="8">
                                 <Grid>
-                                    <Border x:Name="OvPreviewCard" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                                <Border x:Name="OvPreviewCard" HorizontalAlignment="Left" VerticalAlignment="Top"
                                             Background="{DynamicResource OverlayPanelBg}" BorderBrush="{DynamicResource OverlayPanelBorder}" BorderThickness="1" CornerRadius="4"
                                             Padding="10,7">
                                         <Border.LayoutTransform>
                                             <ScaleTransform x:Name="OvPreviewScale" ScaleX="1" ScaleY="1"/>
                                         </Border.LayoutTransform>
-                                        <StackPanel TextElement.FontFamily="Cascadia Mono, Consolas">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock x:Name="OvPreviewFps" Text="60" FontSize="20" FontWeight="Bold"
-                                                           Foreground="{DynamicResource Info}"/>
-                                                <TextBlock x:Name="OvPreviewFpsSuffix" Text=" FPS" Foreground="{DynamicResource Faint}" FontSize="11"
-                                                           VerticalAlignment="Bottom" Margin="0,0,0,3"/>
-                                                <TextBlock x:Name="OvPreviewFrame" Text="16,7 ms" Foreground="{DynamicResource Faint}"
-                                                           FontSize="11" VerticalAlignment="Bottom" Margin="12,0,0,3"/>
+                                        <Grid TextElement.FontFamily="Cascadia Mono, Consolas">
+                                            <StackPanel x:Name="OvPreviewDefault">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock x:Name="OvPreviewFps" Text="60" FontSize="20" FontWeight="Bold"
+                                                               Foreground="{DynamicResource Info}"/>
+                                                    <TextBlock x:Name="OvPreviewFpsSuffix" Text=" FPS" Foreground="{DynamicResource Faint}" FontSize="11"
+                                                               VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                                                    <TextBlock x:Name="OvPreviewFrame" Text="16,7 ms" Foreground="{DynamicResource Faint}"
+                                                               FontSize="11" VerticalAlignment="Bottom" Margin="12,0,0,3"/>
+                                                </StackPanel>
+                                                <TextBlock x:Name="OvPreviewRows"
+                                                           Text="GPU  98%  62 C&#x0a;CPU  54%  68 C&#x0a;RAM  12,4 GB"
+                                                           FontFamily="{StaticResource Mono}" FontSize="10.5" Margin="0,4,0,0"/>
                                             </StackPanel>
-                                            <TextBlock x:Name="OvPreviewRows"
-                                                       Text="GPU  98%  62 °C&#x0a;CPU  54%  68 °C&#x0a;RAM  12,4 GB"
-                                                       FontFamily="{StaticResource Mono}" FontSize="10.5" Margin="0,4,0,0"/>
-                                        </StackPanel>
+                                            <StackPanel x:Name="OvPreviewBar" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+                                                <TextBlock x:Name="OvPreviewBarFps" Text="60" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource Info}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="OvPreviewBarFpsSuffix" Text=" FPS" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <TextBlock x:Name="OvPreviewBarFrame" Text="16,7 ms" Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <TextBlock x:Name="OvPreviewBarStats" Text="GPU 98% 62 C  CPU 54% 68 C  RAM 12,4 GB" Foreground="{DynamicResource Fg}" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
                                     </Border>
                                 </Grid>
                             </Border>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="10.5" TextWrapping="Wrap" Margin="0,8,0,0">
-                                A prévia mostra posição e tamanho. O layout (Padrão/Vertical/Barra) aparece no jogo.
+                                Pr&#233;via ao vivo: mostra posi&#231;&#227;o, tamanho, layout e m&#233;tricas escolhidas (usa valores de exemplo quando n&#227;o h&#225; leitura).
                             </TextBlock>
                         </StackPanel>
                     </Border>

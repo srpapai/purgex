@@ -17,6 +17,16 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private bool _overlayReady;
     private string? _lastOverlayProcess;
     private string? _activeProfileProcess;
+    private DispatcherTimer? _previewTimer;
+
+    private void EnsurePreviewTimer()
+    {
+        if (_previewTimer != null) return;
+        _previewTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => UpdatePreview(), Dispatcher);
+        Loaded += (_, _) => _previewTimer?.Start();
+        Unloaded += (_, _) => _previewTimer?.Stop();
+        if (IsLoaded) _previewTimer.Start();
+    }
 
     private void ChkOverlay_Changed(object sender, RoutedEventArgs e)
     {
@@ -68,9 +78,12 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     }
 
     /// <summary>Prévia local: mostra posição, escala, opacidade e métricas escolhidas sem abrir o OSD.</summary>
+    /// <summary>Pr?via local ao vivo: mostra posi??o, escala, opacidade, layout e m?tricas escolhidas sem abrir o OSD.</summary>
     private void UpdatePreview()
     {
-        string corner = Runtime.Settings.OverlayCorner;
+        if (OvPreviewCard == null || Runtime == null) return;
+
+        string corner = Runtime.Settings.OverlayCorner ?? "TL";
         OvPreviewCard.HorizontalAlignment = corner.EndsWith("R") ? HorizontalAlignment.Right : HorizontalAlignment.Left;
         OvPreviewCard.VerticalAlignment = corner.StartsWith("B") ? VerticalAlignment.Bottom : VerticalAlignment.Top;
 
@@ -83,24 +96,101 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         OvPreviewCard.Background = new SolidColorBrush(Color.FromArgb(bg, 0, 0, 0));
         OvPreviewCard.BorderBrush = new SolidColorBrush(Color.FromArgb(edge, 255, 255, 255));
 
+        string layout = Runtime.Settings.OverlayLayout ?? "default";
+        bool bar = layout == "bar";
+        OvPreviewDefault.Visibility = bar ? Visibility.Collapsed : Visibility.Visible;
+        OvPreviewBar.Visibility = bar ? Visibility.Visible : Visibility.Collapsed;
+        OvPreviewCard.Padding = bar ? new Thickness(10, 4, 10, 4) : new Thickness(10, 7, 10, 7);
+        OvPreviewCard.CornerRadius = new CornerRadius(bar ? 3 : 4);
+
         bool fps = OvShow.Contains("fps");
         bool frame = OvShow.Contains("frametime");
+        FrameStats? f = null;
+        try { f = Runtime.Frames?.GetForegroundStats(); } catch { }
+
+        string fpsText = f != null ? $"{f.Fps:0}" : "60";
+        string frameText = f != null ? $"{f.FrameTimeMs:0.0} ms" : "16,7 ms";
+
+        // layout padr?o/vertical
         OvPreviewFps.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
         OvPreviewFpsSuffix.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
         OvPreviewFrame.Visibility = frame ? Visibility.Visible : Visibility.Collapsed;
-        OvPreviewFrame.Margin = new Thickness(fps || frame ? 12 : 0, 0, 0, 3);
+        OvPreviewFrame.Margin = new Thickness(fps ? 12 : 0, 0, 0, 3);
+        OvPreviewFps.Text = fpsText;
+        OvPreviewFrame.Text = frameText;
 
+        var rows = BuildPreviewRows(f);
+        OvPreviewRows.Text = rows.Count == 0 ? "Marque as m\u00e9tricas ao lado" : string.Join("\n", rows);
+        OvPreviewRows.Visibility = rows.Count == 0 && !fps && !frame ? Visibility.Visible : (rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
+
+        // layout barra
+        OvPreviewBarFps.Text = fpsText;
+        OvPreviewBarFrame.Text = frameText;
+        OvPreviewBarFps.Visibility = OvPreviewBarFpsSuffix.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
+        OvPreviewBarFrame.Visibility = frame ? Visibility.Visible : Visibility.Collapsed;
+        var barStats = rows.Count > 0 ? string.Join("  \u00b7  ", rows) : (fps || frame ? "" : "Marque as m\u00e9tricas ao lado");
+        OvPreviewBarStats.Text = barStats;
+        OvPreviewBarStats.Visibility = string.IsNullOrWhiteSpace(barStats) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private List<string> BuildPreviewRows(FrameStats? f)
+    {
+        var show = OvShow;
+        // tenta valores reais; se n?o houver leitura, usa exemplos
+        bool hasMonitor = Runtime.Monitor != null;
         var rows = new List<string>();
-        if (OvShow.Overlaps(new[] { "gpu_load", "gpu_temp", "gpu_hotspot", "gpu_clock", "gpu_memclock", "gpu_power", "gpu_volt", "gpu_fan", "gpu_perfcap" }))
-            rows.Add("GPU  98%  62 °C");
-        if (OvShow.Overlaps(new[] { "vram_used", "vram_pct", "vram_temp" }))
-            rows.Add("VRAM  7,8 GB");
-        if (OvShow.Overlaps(new[] { "cpu_load", "cpu_maxcore", "cpu_temp", "cpu_clock", "cpu_clockmax", "cpu_power" }))
-            rows.Add("CPU  54%  68 °C");
-        if (OvShow.Overlaps(new[] { "ram_used", "ram_pct" }))
-            rows.Add("RAM  12,4 GB");
-        if (rows.Count == 0) rows.Add("Marque as métricas ao lado");
-        OvPreviewRows.Text = string.Join("\n", rows);
+        string T(float? v, string fallback) => v is float x && x > 0 ? $"{x:0} \u00b0C" : fallback;
+        string P(double? v, string fallback) => v is double x ? $"{x:0}%" : fallback;
+
+        LoadSample? s = null;
+        try { if (Runtime.Monitor != null) s = BottleneckAnalyzer.Sample(Runtime.Monitor, Runtime.Gpus.FirstOrDefault(), f); } catch { }
+
+        if (show.Overlaps(new[] { "gpu_load", "gpu_temp", "gpu_hotspot", "gpu_clock", "gpu_memclock", "gpu_power", "gpu_volt", "gpu_fan", "gpu_perfcap" }))
+        {
+            var parts = new List<string>();
+            if (show.Contains("gpu_load")) parts.Add(P(s?.GpuLoad, "98%"));
+            if (show.Contains("gpu_temp")) parts.Add(T(s?.GpuTemp, "62 \u00b0C"));
+            if (show.Contains("gpu_hotspot")) parts.Add("HS " + T(GpuRow(SensorType.Temperature, "GPU Hot Spot")?.RawValue, "68 \u00b0C"));
+            if (show.Contains("gpu_clock")) parts.Add(MainGpuClock(Nvml.ClockGraphics, "GPU Core") is uint c ? $"{c} MHz" : "2100 MHz");
+            if (show.Contains("gpu_memclock")) parts.Add(MainGpuClock(Nvml.ClockMem, "GPU Memory") is uint mc ? $"mem {mc} MHz" : "mem 7000 MHz");
+            if (show.Contains("gpu_power")) parts.Add(Runtime.MainGpuPower() is float w && w > 0 ? $"{w:0} W" : "120 W");
+            if (show.Contains("gpu_volt")) parts.Add(GpuRow(SensorType.Voltage, "GPU Core")?.RawValue is float v ? $"{v:0.000} V" : "1,000 V");
+            if (show.Contains("gpu_fan"))
+                parts.Add(GpuRow(SensorType.Fan, "GPU Fan", true)?.RawValue is float rpm && rpm > 0 ? $"{rpm:0} RPM"
+                      : GpuRow(SensorType.Control, "GPU Fan", true)?.RawValue is float pct ? $"fan {pct:0}%" : "fan 45%");
+            if (show.Contains("gpu_perfcap") && Runtime.MainGpuPerfCap() is { Length: > 0 } cap) parts.Add(cap);
+            if (parts.Count > 0) rows.Add("GPU  " + string.Join("  ", parts));
+        }
+        if (show.Overlaps(new[] { "vram_used", "vram_pct", "vram_temp" }))
+        {
+            var vr = MainGpuVram();
+            var parts = new List<string>();
+            if (show.Contains("vram_used")) parts.Add(vr is { } a ? $"{a.Used:0.0} GB" : "7,8 GB");
+            if (show.Contains("vram_pct")) parts.Add(P(s?.VramPct, "65%"));
+            if (show.Contains("vram_temp")) parts.Add(T(GpuRow(SensorType.Temperature, "GPU Memory")?.RawValue, "70 \u00b0C"));
+            if (parts.Count > 0) rows.Add("VRAM " + string.Join("  ", parts));
+        }
+        if (show.Overlaps(new[] { "cpu_load", "cpu_maxcore", "cpu_temp", "cpu_clock", "cpu_clockmax", "cpu_power" }))
+        {
+            var (avg, max) = hasMonitor ? Runtime.CpuClockStats() : (null, null);
+            var parts = new List<string>();
+            if (show.Contains("cpu_load")) parts.Add(P(s?.CpuTotal, "54%"));
+            if (show.Contains("cpu_maxcore")) parts.Add(s?.CpuMaxCore is float mx ? $"n\u00facleo {mx:0}%" : "n\u00facleo 72%");
+            if (show.Contains("cpu_temp")) parts.Add(T(s?.CpuTemp, "68 \u00b0C"));
+            if (show.Contains("cpu_clock")) parts.Add(avg is float ca && ca > 0 ? $"{ca / 1000:0.00} GHz" : "4,20 GHz");
+            if (show.Contains("cpu_clockmax")) parts.Add(max is float cm && cm > 0 ? $"pico {cm / 1000:0.00} GHz" : "pico 4,80 GHz");
+            if (show.Contains("cpu_power")) parts.Add(Runtime.Monitor?.CpuPower is float cw && cw > 0 ? $"{cw:0} W" : "65 W");
+            if (parts.Count > 0) rows.Add("CPU  " + string.Join("  ", parts));
+        }
+        if (show.Overlaps(new[] { "ram_used", "ram_pct" }))
+        {
+            var (total, availB) = Optimizer.MemoryStatus();
+            var parts = new List<string>();
+            if (show.Contains("ram_used")) parts.Add(total > 0 ? $"{(total - availB) / 1073741824.0:0.0} GB" : "12,4 GB");
+            if (show.Contains("ram_pct")) parts.Add(P(s?.RamPct, "62%"));
+            if (parts.Count > 0) rows.Add("RAM  " + string.Join("  ", parts));
+        }
+        return rows;
     }
 
     private void UpdateOverlay()
@@ -352,6 +442,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         BuildOverlayPicker();
         _overlayReady = true;
         ApplyOverlayOptions();
+        EnsurePreviewTimer();
         UpdateOverlayStatus(null);
         UpdateProfileStatus();
     }
