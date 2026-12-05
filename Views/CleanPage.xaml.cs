@@ -260,8 +260,9 @@ public partial class CleanPage : UserControl
             var (totalA, availA) = Optimizer.MemoryStatus();
             string hint = string.IsNullOrWhiteSpace(mem.StandbyError) ? "" : $" Aviso: {mem.StandbyError}";
             string beforeAfter = (totalA > 0) ? $" RAM: {(total - available) / 1073741824.0:0.0}->{(totalA - availA) / 1073741824.0:0.0}/{totalA / 1073741824.0:0.0} GB." : "";
-            string summary = $"{DateTime.Now:HH:mm:ss} - {mem.FreedBytes / 1048576.0:N0} MB liberados (RAM estava em {used}%).{beforeAfter}{hint}";
-            AutoCleanStatus.Text = "Última execução automática: " + summary;
+            string freed = $"{mem.FreedBytes / 1048576.0:N0} MB";
+            string summary = $"{DateTime.Now:HH:mm:ss} - {freed} liberados (RAM estava em {used}%).{beforeAfter}{hint}";
+            AutoCleanStatus.Text = "Última execução automática: " + summary + $" | O que melhorou: {freed} de RAM liberados.";
             Settings.LastAutoOptimizeUtc = DateTime.UtcNow;
             Settings.LastAutoOptimizeSummary = summary;
             Settings.Save();
@@ -529,7 +530,7 @@ public partial class CleanPage : UserControl
             string ram = (ramTotalB > 0 && ramTotalA > 0)
                 ? $"RAM: {(ramTotalB - ramAvailB) / 1073741824.0:0.0} → {(ramTotalA - ramAvailA) / 1073741824.0:0.0} / {ramTotalA / 1073741824.0:0.0} GB"
                 : "RAM: —";
-            CleanupResultText.Text = $"{disk}\n{ram}\nItens: {sel.Count} selecionados · {result.Errors} erro(s) · {freedMb:N0} MB reportados";
+            CleanupResultText.Text = $"O que foi feito: limpeza de {sel.Count} item(ns) selecionado(s).\nO que melhorou: {freedMb:N0} MB liberados (reportado).\n{disk}\n{ram}\nErros: {result.Errors}";
             CleanupResultCard.Visibility = Visibility.Visible;
             CleanupResultIcon?.SetResourceReference(TextBlock.ForegroundProperty, cleanOk ? "Success" : "Accent");
             CleanupResultCard.SetResourceReference(Border.BackgroundProperty, cleanOk ? "SuccessSoft" : "AccentSoft");

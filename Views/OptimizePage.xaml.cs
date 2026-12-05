@@ -755,9 +755,10 @@ public partial class OptimizePage : UserControl
             beforeAfter = $" RAM: {usedB:0.0}→{usedA:0.0}/{totalG:0.0} GB.";
         }
         string restartMsg = restart > 0 ? $" {restart} podem precisar de reinício." : "";
+        int okCount = tweaks.Count - failed.Count;
         string status = failed.Count == 0
-            ? $"Pronto! Apliquei {tweaks.Count} ajustes seguros no perfil \"{profile.Name}\".{restartMsg}{beforeAfter} Se quiser, você pode desfazer em 'Desfazer última ação'."
-            : $"Pronto! Apliquei {tweaks.Count - failed.Count} ajustes do perfil \"{profile.Name}\", mas {failed.Count} não puderam ser aplicados.{restartMsg}{beforeAfter} Veja detalhes em Otimização.";
+            ? $"Resumo pós-otimização: {okCount} ajuste(s) aplicado(s) no perfil \"{profile.Name}\".{restartMsg}{beforeAfter} O que melhorou: configurações do perfil aplicadas com segurança. Você pode desfazer em 'Desfazer última ação'."
+            : $"Resumo pós-otimização: {okCount} ajuste(s) aplicado(s), {failed.Count} falharam no perfil \"{profile.Name}\".{restartMsg}{beforeAfter} O que foi feito: parte do perfil foi aplicada; veja detalhes em Otimização.";
         PresetStatus.Text = status;
         if (ProfileQuickStatus != null) ProfileQuickStatus.Text = status;
         if (ProfileQuickStatusIcon != null)
