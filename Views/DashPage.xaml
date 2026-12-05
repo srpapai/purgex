@@ -157,9 +157,9 @@
                                                     <TextBlock x:Name="DashChartValue" Text="—" Style="{StaticResource Hero}" FontFamily="{StaticResource Mono}" Margin="0,6,0,0" FontSize="28" auto:AutomationProperties.Name="Temperatura atual da CPU"/>
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,6">
-                                                    <TextBlock Text="GPU" Style="{StaticResource SectionLabel}" Foreground="{DynamicResource Info}" HorizontalAlignment="Right" Margin="0,0,0,2"/>
+                                                    <TextBlock x:Name="DashChartGpuLabel" Text="GPU" Style="{StaticResource SectionLabel}" Foreground="{DynamicResource Info}" HorizontalAlignment="Right" Margin="0,0,0,2"/>
                                                     <TextBlock x:Name="DashChartValue2" Text="—" FontFamily="{StaticResource Mono}" FontSize="22"
-                                                               Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Temperatura atual da GPU"/>
+                                                               Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Valor secundário do gráfico"/>
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top">
                                                         <TextBlock x:Name="DashChartLive" Text="Ao vivo" Foreground="{DynamicResource Faint}" FontSize="{StaticResource FontSizeCaption}" HorizontalAlignment="Right" auto:AutomationProperties.Name="Status ao vivo do gráfico"/>
@@ -174,16 +174,17 @@
                                                 </StackPanel>
                                                 <StackPanel x:Name="DashMetricPanel" Orientation="Horizontal" HorizontalAlignment="Right">
                                                     <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Temperatura" Tag="temp" IsChecked="True" Checked="DashOption_Checked" ToolTip="Temperatura em °C" auto:AutomationProperties.Name="Mostrar temperatura"/>
-                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Carga" Tag="load" Checked="DashOption_Checked" ToolTip="Carga em %" auto:AutomationProperties.Name="Mostrar carga"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="CPU" Tag="load" Checked="DashOption_Checked" ToolTip="Uso da CPU em %" auto:AutomationProperties.Name="Mostrar uso da CPU"/>
+                                                    <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="RAM" Tag="ram" Checked="DashOption_Checked" ToolTip="Uso de RAM em %" auto:AutomationProperties.Name="Mostrar uso de RAM"/>
                                                     <RadioButton Style="{StaticResource Chip}" GroupName="DashMetric" Content="Consumo" Tag="power" Checked="DashOption_Checked" ToolTip="Consumo em W" auto:AutomationProperties.Name="Mostrar consumo"/>
                                                 </StackPanel>
                                             </Grid>
                                             <Canvas x:Name="DashChart" Height="170" ClipToBounds="True" SizeChanged="DashChart_SizeChanged" auto:AutomationProperties.Name="Gráfico de desempenho"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                                 <Rectangle Width="14" Height="2" Fill="{DynamicResource Info}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="CPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,16,0"/>
-                                                <Line X1="0" X2="14" Stroke="{DynamicResource CatDevices}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="GPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}"/>
+                                                <TextBlock x:Name="DashChartLegend1" Text="CPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}" Margin="0,0,16,0"/>
+                                                <Line x:Name="DashChartLegend2Line" X1="0" X2="14" Stroke="{DynamicResource CatDevices}" StrokeDashArray="3 2" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock x:Name="DashChartLegend2" Text="GPU" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSizeCaption}"/>
                                             </StackPanel>
                                             <TextBlock x:Name="DashChartStats" Text="coletando…" Foreground="{DynamicResource Faint}"
                                                        FontSize="{StaticResource FontSizeCaption}" Margin="0,5,0,0" TextWrapping="Wrap" auto:AutomationProperties.Name="Mínimo, média e máximo da série"/>

@@ -26,7 +26,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
     public sealed record DashRingItem(Brush Swatch, string Label, string Value);
     public sealed record DashCheck(string Title, string Detail, bool Ok, bool Available = true);
 
-    private readonly record struct DashSample(float? CpuT, float? GpuT, float? CpuL, float? GpuL, float? CpuW, float? GpuW);
+    private readonly record struct DashSample(float? CpuT, float? GpuT, float? CpuL, float? GpuL, float? CpuW, float? GpuW, float? RamPct);
 
     private const int DashMax = 900; // 15 min a 1 amostra/s
     private readonly List<DashSample> _dash = new();
@@ -59,7 +59,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
     public void CollectSample()
     {
-        _dash.Add(new DashSample(Runtime.Monitor.CpuTemperature, MainGpuTemp(), Runtime.Monitor.CpuLoad, MainGpuLoad(), Runtime.Monitor.CpuPower, MainGpuPower()));
+        var memSnap = Optimizer.MemoryStatus();
+        float? ramPct = memSnap.Total > 0 ? (float)((double)(memSnap.Total - memSnap.Available) / memSnap.Total * 100.0) : null;
+        _dash.Add(new DashSample(Runtime.Monitor.CpuTemperature, MainGpuTemp(), Runtime.Monitor.CpuLoad, MainGpuLoad(), Runtime.Monitor.CpuPower, MainGpuPower(), ramPct));
         if (_dash.Count > DashMax) _dash.RemoveAt(0);
         if (IsVisible) Update(full: false);
     }
@@ -790,17 +792,21 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
         int range = int.Parse(CheckedTag(DashRangePanel) ?? "300");
         string metric = CheckedTag(DashMetricPanel) ?? "temp";
-        Func<DashSample, float?> cpu = metric switch { "load" => s => s.CpuL, "power" => s => s.CpuW, _ => s => s.CpuT };
-        Func<DashSample, float?> gpu = metric switch { "load" => s => s.GpuL, "power" => s => s.GpuW, _ => s => s.GpuT };
-        string unit = metric switch { "load" => " %", "power" => " W", _ => " °C" };
-        string name = metric switch { "load" => "CARGA", "power" => "CONSUMO", _ => "TEMPERATURA" };
+        Func<DashSample, float?> cpu = metric switch { "load" => s => s.CpuL, "power" => s => s.CpuW, "ram" => s => s.RamPct, _ => s => s.CpuT };
+        Func<DashSample, float?> gpu = metric switch { "load" => s => s.GpuL, "power" => s => s.GpuW, "ram" => _ => null, _ => s => s.GpuT };
+        string unit = metric switch { "load" => " %", "power" => " W", "ram" => " %", _ => " °C" };
+        string name = metric switch { "load" => "CARGA", "power" => "CONSUMO", "ram" => "RAM", _ => "TEMPERATURA" };
         var data = _dash.Skip(Math.Max(0, _dash.Count - range)).ToList();
 
                 // Cabeçalho: valor atual + período (ao vivo / últimos minutos).
         float? cNow = data.Count > 0 ? cpu(data[^1]) : null, gNow = data.Count > 0 ? gpu(data[^1]) : null;
-        DashChartLabel.Text = $"CPU \u00B7 {name}";
+        DashChartLabel.Text = metric == "ram" ? "RAM \u00B7 USO" : $"CPU \u00B7 {name}";
+        if (DashChartLegend1 != null) DashChartLegend1.Text = metric == "ram" ? "RAM" : "CPU";
+        if (DashChartLegend2 != null) DashChartLegend2.Text = metric == "ram" ? "" : "GPU";
+        if (DashChartLegend2Line != null) DashChartLegend2Line.Visibility = metric == "ram" ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+        if (DashChartGpuLabel != null) DashChartGpuLabel.Visibility = metric == "ram" ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         DashChartValue.Text = cNow is float cv ? $"{cv:0.#}{unit}" : "—";
-        DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : "—";
+        DashChartValue2.Text = gNow is float gv ? $"{gv:0.#}{unit}" : (metric == "ram" ? "" : "—");
         DashChartLive.Text = "Ao vivo · " + DateTime.Now.ToString("HH:mm");
         if (DashChartPeriod != null)
             DashChartPeriod.Text = range >= 900 ? "Últimos 15 min" : "Últimos 5 min";
@@ -814,7 +820,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         DashChartStats.Text = !hasData
             ? "Coletando dados do desempenho (ao vivo)."
             : CoreLogic.RangeStatsText(data.Select(s => cpu(s) is float f ? (double?)f : null), unit);
-        string chartSummary = $"Gráfico de {name.ToLower()} da CPU e GPU. CPU {DashChartValue.Text}, GPU {DashChartValue2.Text}. {DashChartDelta.Text}. {DashChartStats.Text}";
+        string chartSummary = metric == "ram"
+            ? $"Gráfico de uso de RAM. RAM {DashChartValue.Text}. {DashChartDelta.Text}. {DashChartStats.Text}"
+            : $"Gráfico de {name.ToLower()} da CPU e GPU. CPU {DashChartValue.Text}, GPU {DashChartValue2.Text}. {DashChartDelta.Text}. {DashChartStats.Text}";
         System.Windows.Automation.AutomationProperties.SetName(DashChart, chartSummary);
         System.Windows.Automation.AutomationProperties.SetHelpText(DashChart, "Gráfico visual; resumo textual disponível neste nome e nos textos ao lado.");
 
