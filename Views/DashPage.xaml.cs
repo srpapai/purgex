@@ -1190,6 +1190,61 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    public string GetWeeklyReportFolder()
+        => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PurgeX", "Reports");
+
+    public string? TryGenerateWeeklyReport(bool force = false)
+    {
+        try
+        {
+            if (Runtime?.Settings == null) return null;
+            if (!force)
+            {
+                if (!Runtime.Settings.WeeklyReportEnabled) return null;
+                var last = Runtime.Settings.LastWeeklyReportUtc;
+                if (last.HasValue && (DateTime.UtcNow - last.Value).TotalDays < 7) return null;
+            }
+
+            string folder = GetWeeklyReportFolder();
+            System.IO.Directory.CreateDirectory(folder);
+            string file = System.IO.Path.Combine(folder, $"PurgeX-Relatorio-Semanal-{DateTime.Now:yyyyMMdd-HHmm}.txt");
+
+            EnsureAlertHistoryLoaded();
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine(BuildPcReportText());
+            sb.AppendLine();
+            sb.AppendLine("Alertas recentes (?ltimos 10):");
+            if (_alertHistory.Count == 0)
+            {
+                sb.AppendLine("- Nenhum alerta registrado.");
+            }
+            else
+            {
+                foreach (var line in _alertHistory.Take(10))
+                    sb.AppendLine("- " + line);
+            }
+
+            System.IO.File.WriteAllText(file, sb.ToString(), System.Text.Encoding.UTF8);
+            Runtime.Settings.LastWeeklyReportUtc = DateTime.UtcNow;
+            Runtime.Settings.LastWeeklyReportPath = file;
+            Runtime.Settings.Save();
+            _lastExportedReportPath = file;
+
+            if (PcSummaryCopyStatus != null)
+                PcSummaryCopyStatus.Text = force ? "Relat?rio semanal gerado." : "Relat?rio semanal autom?tico gerado.";
+
+            if (force && Runtime.Settings.NotifyActionResults)
+                (Window.GetWindow(this) as MainWindow)?.ShowToastFromPage("Relat?rio semanal", "Relat?rio salvo na pasta local.", "\uE8C8");
+            return file;
+        }
+        catch (Exception ex)
+        {
+            if (force && PcSummaryCopyStatus != null)
+                PcSummaryCopyStatus.Text = "N?o foi poss?vel gerar o relat?rio. (" + ex.Message + ")";
+            return null;
+        }
+    }
+
     private void BtnOpenReportFolder_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         try

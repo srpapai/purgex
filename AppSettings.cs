@@ -123,6 +123,11 @@ public sealed class AppSettings
     public bool HardwareAlerts { get; set; } = true;
     public bool NotifyActionResults { get; set; } = true;
     public bool NotifyDevices { get; set; } = true;
+
+    // Relat?rio semanal autom?tico (local)
+    public bool WeeklyReportEnabled { get; set; } = false;
+    public DateTime? LastWeeklyReportUtc { get; set; }
+    public string? LastWeeklyReportPath { get; set; }
     public int TempAlertC { get; set; } = 90;
     public int DiskMinFreeGb { get; set; } = 15;
     public int RamHighPercent { get; set; } = 85;

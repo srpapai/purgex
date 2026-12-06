@@ -221,6 +221,15 @@
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Avisar ao concluir acoes"/>
                         <CheckBox x:Name="ChkNotifyDevices" Content="Avisar quando dispositivos USB/pendrive forem conectados ou removidos"
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre dispositivos conectados"/>
+
+                        <TextBlock Text="RELAT&#211;RIO SEMANAL (LOCAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <CheckBox x:Name="ChkWeeklyReport" Content="Gerar relat&#243;rio semanal autom&#225;tico (sa&#250;de e alertas)" 
+                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal autom&#225;tico"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <Button Style="{StaticResource OutlineButton}" Content="GERAR AGORA" Padding="12,6" Margin="0,0,8,8" Click="BtnWeeklyReportNow_Click" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal agora"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="ABRIR PASTA" Padding="12,6" Margin="0,0,8,8" Click="BtnWeeklyReportFolder_Click" auto:AutomationProperties.Name="Abrir pasta de relat&#243;rios semanais"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="WeeklyReportStatus" Text="Salvo localmente na pasta do PurgeX em Documentos." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                         <WrapPanel Margin="0,0,0,4">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                                                 <TextBlock Text="Disco livre mínimo" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>

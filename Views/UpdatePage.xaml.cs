@@ -35,6 +35,8 @@ public partial class UpdatePage : UserControl
 
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
     public Action<string, string, string> Toast { get; set; } = (_, _, _) => { };
+    public Func<bool, string?> GenerateWeeklyReport { get; set; } = _ => null;
+    public Func<string> GetWeeklyReportFolder { get; set; } = () => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PurgeX", "Reports");
 
     /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
     public Func<bool> IsRestoringAll { get; set; } = () => false;
@@ -180,6 +182,7 @@ public partial class UpdatePage : UserControl
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
             if (ChkNotifyActionResults != null) ChkNotifyActionResults.IsChecked = Settings.NotifyActionResults;
             if (ChkNotifyDevices != null) ChkNotifyDevices.IsChecked = Settings.NotifyDevices;
+            if (ChkWeeklyReport != null) ChkWeeklyReport.IsChecked = Settings.WeeklyReportEnabled;
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -384,6 +387,46 @@ public partial class UpdatePage : UserControl
     /// <summary>Usado por "Restaurar tudo" na janela para escrever o resultado na página.</summary>
     public void SetChangeStatus(string text) => ChangeStatus.Text = text;
 
+    private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string? path = GenerateWeeklyReport(true);
+            if (!string.IsNullOrWhiteSpace(path))
+            {
+                WeeklyReportStatus.Text = "Relat?rio gerado: " + System.IO.Path.GetFileName(path);
+                if (Settings != null)
+                {
+                    Settings.LastWeeklyReportPath = path;
+                    // Save already done by generator when possible.
+                }
+            }
+            else
+            {
+                WeeklyReportStatus.Text = "N?o foi poss?vel gerar o relat?rio agora.";
+            }
+        }
+        catch (Exception ex)
+        {
+            WeeklyReportStatus.Text = "N?o foi poss?vel gerar o relat?rio. (" + ex.Message + ")";
+        }
+    }
+
+    private void BtnWeeklyReportFolder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string folder = GetWeeklyReportFolder();
+            System.IO.Directory.CreateDirectory(folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", folder) { UseShellExecute = true });
+            WeeklyReportStatus.Text = "Pasta de relat?rios aberta.";
+        }
+        catch (Exception ex)
+        {
+            WeeklyReportStatus.Text = "N?o foi poss?vel abrir a pasta. (" + ex.Message + ")";
+        }
+    }
+
     // ---------------- preferências de alerta ----------------
 
     private void AlertPref_Changed(object sender, RoutedEventArgs e)
@@ -393,6 +436,7 @@ public partial class UpdatePage : UserControl
         Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
         if (ChkNotifyActionResults != null) Settings.NotifyActionResults = ChkNotifyActionResults.IsChecked == true;
         if (ChkNotifyDevices != null) Settings.NotifyDevices = ChkNotifyDevices.IsChecked == true;
+        if (ChkWeeklyReport != null) Settings.WeeklyReportEnabled = ChkWeeklyReport.IsChecked == true;
         Settings.Save();
         ChangeStatus.Text = "Prefer?ncias de notifica??es salvas.";
     }
