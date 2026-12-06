@@ -121,6 +121,8 @@ public sealed class AppSettings
     // Alertas de hardware: tudo local, sem envio para a internet.
         // Alertas de hardware: tudo local, sem envio para a internet.
     public bool HardwareAlerts { get; set; } = true;
+    public bool NotifyActionResults { get; set; } = true;
+    public bool NotifyDevices { get; set; } = true;
     public int TempAlertC { get; set; } = 90;
     public int DiskMinFreeGb { get; set; } = 15;
     public int RamHighPercent { get; set; } = 85;

@@ -215,8 +215,12 @@
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="ALERTAS E LIMITES" Style="{StaticResource SectionLabel}"/>
-                                        <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre erros graves de hardware e limites abaixo"
-                                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre erros graves de hardware e limites configurados"/>
+                                        <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre sa&#250;de do PC (hardware, temperatura, disco e RAM)"
+                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Avisar sobre saude do PC"/>
+                        <CheckBox x:Name="ChkNotifyActionResults" Content="Avisar ao concluir a&#231;&#245;es (limpeza, exporta&#231;&#227;o, etc.)"
+                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Avisar ao concluir acoes"/>
+                        <CheckBox x:Name="ChkNotifyDevices" Content="Avisar quando dispositivos USB/pendrive forem conectados ou removidos"
+                                  Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre dispositivos conectados"/>
                                         <WrapPanel Margin="0,0,0,4">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                                                 <TextBlock Text="Disco livre mínimo" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>

@@ -178,6 +178,8 @@ public partial class UpdatePage : UserControl
             ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
             ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
+            if (ChkNotifyActionResults != null) ChkNotifyActionResults.IsChecked = Settings.NotifyActionResults;
+            if (ChkNotifyDevices != null) ChkNotifyDevices.IsChecked = Settings.NotifyDevices;
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -386,13 +388,13 @@ public partial class UpdatePage : UserControl
 
     private void AlertPref_Changed(object sender, RoutedEventArgs e)
     {
-        // RefreshUpdatePage() também muda IsChecked: não pode regravar settings.json só por abrir a página.
+        // RefreshUpdatePage() tamb?m muda IsChecked: n?o pode regravar settings.json s? por abrir a p?gina.
         if (Settings is null || _refreshingUpdateUi) return;
         Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
+        if (ChkNotifyActionResults != null) Settings.NotifyActionResults = ChkNotifyActionResults.IsChecked == true;
+        if (ChkNotifyDevices != null) Settings.NotifyDevices = ChkNotifyDevices.IsChecked == true;
         Settings.Save();
-        ChangeStatus.Text = Settings.HardwareAlerts
-            ? "Alertas de hardware ativados (somente neste PC)."
-            : "Alertas de hardware desativados.";
+        ChangeStatus.Text = "Prefer?ncias de notifica??es salvas.";
     }
 
     private void PerformanceMode_Changed(object sender, RoutedEventArgs e)

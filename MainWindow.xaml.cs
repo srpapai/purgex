@@ -252,7 +252,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) =>
         {
             await LoadHardwareAsync();
-            if (AppSettings.LoadIssue.Length > 0)
+            if (AppSettings.LoadIssue.Length > 0 && _settings.NotifyActionResults)
                 Toast("Configuração recuperada",
                       "settings.json estava corrompido e foi separado em settings.json.invalid.*. " +
                       "O app começou com valores padrão; nada foi enviado para fora.", "");
@@ -272,7 +272,8 @@ public partial class MainWindow : Window
                 if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&
                     !string.Equals(_settings.LastSeenAppVersion, curVer, StringComparison.OrdinalIgnoreCase))
                 {
-                    Toast("PurgeX atualizado", $"Você está na v{curVer}. Veja o que mudou em Atualizações.", "\uE946");
+                    if (_settings.UpdateNotify)
+                Toast("PurgeX atualizado", $"Você está na v{curVer}. Veja o que mudou em Atualizações.", "\uE946");
                 }
                 _settings.LastSeenAppVersion = curVer;
                 _settings.Save();
@@ -958,11 +959,13 @@ public partial class MainWindow : Window
         foreach (var l in letters)
         {
             if (arrived && now.FirstOrDefault(d => d.Letter.Equals(l, StringComparison.OrdinalIgnoreCase)) is { } d)
+                if (_settings.NotifyDevices)
                 Toast(d.Removable ? "Pendrive conectado" : "Unidade conectada",
                       $"{d.Title} \u00B7 {DriveCard.Fmt(d.Free)} livres de {DriveCard.Fmt(d.Total)}" + (d.Disk.Length > 0 ? $"\n{d.Disk}" : ""), "");
             else if (!arrived)
             {
                 var old = before.FirstOrDefault(d => d.Letter.Equals(l, StringComparison.OrdinalIgnoreCase));
+                if (_settings.NotifyDevices)
                 Toast("Unidade removida", old != null ? $"{old.Title} pode ser desconectada." : $"{l} removida.", "");
             }
         }
@@ -997,10 +1000,13 @@ public partial class MainWindow : Window
 
         added = added.Where(d => !Storage(d)).ToList();
         removed = removed.Where(d => !Storage(d)).ToList();
-        if (!volumeJustNow && Best(added) is { } a)
-            Toast("Dispositivo USB conectado", a.Name + (a.Maker != null && !a.Name.Contains(a.Maker) ? $" \u00B7 {a.Maker}" : ""), "");
-        else if (!volumeJustNow && Best(removed) is { } r)
-            Toast("Dispositivo USB desconectado", r.Name, "");
+        if (_settings.NotifyDevices)
+        {
+            if (!volumeJustNow && Best(added) is { } a)
+                Toast("Dispositivo USB conectado", a.Name + (a.Maker != null && !a.Name.Contains(a.Maker) ? $" · {a.Maker}" : ""), "??");
+            else if (!volumeJustNow && Best(removed) is { } r)
+                Toast("Dispositivo USB desconectado", r.Name, "??");
+        }
     }
 
     // ---------------- Placa de vídeo ----------------
@@ -1336,17 +1342,19 @@ public partial class MainWindow : Window
                     if (dlg.ShowDialog() == true)
                     {
                         SupportReport.Export(dlg.FileName, _currentPage ?? "—");
-                        Toast("Relatório exportado", "Diagnóstico sanitizado salvo.", "\uE8C8");
+                        if (_settings.NotifyActionResults)
+                Toast("Relatório exportado", "Diagnóstico sanitizado salvo.", "\uE8C8");
                     }
                 }
-                catch (Exception ex) { Toast("Não foi possível exportar", ex.Message, "\uE7BA"); }
+                catch (Exception ex) { if (_settings.NotifyActionResults) Toast("Não foi possível exportar", ex.Message, "\uE7BA"); }
                 return;
             case "__cleanram__":
                 try
                 {
-                    Toast("Limpeza de RAM", await Optimizer.CleanMemoryFormattedAsync(), "\uE964");
+                    if (_settings.NotifyActionResults)
+                Toast("Limpeza de RAM", await Optimizer.CleanMemoryFormattedAsync(), "\uE964");
                 }
-                catch (Exception ex) { Toast("Não foi possível limpar a RAM", ex.Message, "\uE7BA"); }
+                catch (Exception ex) { if (_settings.NotifyActionResults) Toast("Não foi possível limpar a RAM", ex.Message, "\uE7BA"); }
                 return;
             case "__undo__":
                 PageOptimize.UndoLastAction();
