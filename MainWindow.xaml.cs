@@ -266,7 +266,7 @@ public partial class MainWindow : Window
                     _ = PageUpdate.CheckForUpdatesAsync(false);
                 else
                 {
-                    if (_settings.UpdateNotify && CoreLogic.IsNewerVersion(curVer, _settings.LastUpdateTag))
+                    // Aviso discreto: badge/texto j? s?o atualizados por RefreshUpdatePage(); sem toast repetido na abertura.
                         Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
                 }
                 if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&

@@ -101,8 +101,13 @@ public partial class UpdatePage : UserControl
                     ? msg + " Clique em BAIXAR E INSTALAR para atualizar pelo próprio app."
                     : msg + " Clique em BAIXAR ATUALIZAÇÃO para abrir a página de download.";
                 SetStatusBrush("Warn");
-                if (Settings.UpdateNotify && !manual)
-                    Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
+                bool alreadyNotified = string.Equals(Settings.LastUpdateNotifiedTag, info.Tag, StringComparison.OrdinalIgnoreCase);
+                if (Settings.UpdateNotify && !manual && !alreadyNotified)
+                {
+                    Toast("Atualiza??o dispon?vel", msg + " Abra Atualiza??es para saber mais.", "\uE895");
+                    Settings.LastUpdateNotifiedTag = info.Tag;
+                    Settings.Save();
+                }
             }
             else
             {
