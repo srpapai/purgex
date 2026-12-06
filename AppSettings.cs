@@ -133,6 +133,9 @@ public sealed class AppSettings
     public bool ScheduledCleanupEnabled { get; set; } = false;
     public string ScheduledCleanupFrequency { get; set; } = "Weekly"; // Daily | Weekly
     public DateTime? LastScheduledCleanupUtc { get; set; }
+
+    // Modo Jogo autom?tico
+    public bool AutoGameModeEnabled { get; set; } = false;
     public int TempAlertC { get; set; } = 90;
     public int DiskMinFreeGb { get; set; } = 15;
     public int RamHighPercent { get; set; } = 85;

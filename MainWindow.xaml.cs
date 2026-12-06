@@ -25,6 +25,10 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer;
     private string _lastGameSuggestProcess = "";
     private DateTime _lastGameSuggestAt = DateTime.MinValue;
+    private bool _autoGameModeActive;
+    private bool _autoGameModePrev;
+    private string _autoGameModeProcess = "";
+    private DateTime _lastAutoGameModeCheckAt = DateTime.MinValue;
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
@@ -308,6 +312,7 @@ public partial class MainWindow : Window
             if (_pageBench != null && _pageBench.IsVisible) _pageBench.UpdateLive();
             if (_pageOptimize != null && _pageOptimize.IsVisible) _pageOptimize.UpdateRamStatus();
             if ((DateTime.Now - _lastGameSuggestAt).TotalSeconds > 10) MaybeSuggestGameProfile();
+            MaybeAutoGameMode();
         };
         _timer.Start();
         App.Mark("ctor: timer + auto-clean");
@@ -1182,6 +1187,87 @@ public partial class MainWindow : Window
     private static extern uint RegisterWindowMessage(string lpString);
 
     private static readonly uint ShowMessage = RegisterWindowMessage("PurgeX.Show");
+
+    private void MaybeAutoGameMode()
+    {
+        if ((DateTime.Now - _lastAutoGameModeCheckAt).TotalSeconds < 10) return;
+        _lastAutoGameModeCheckAt = DateTime.Now;
+        try
+        {
+            if (_settings is null) return;
+            if (!_settings.AutoGameModeEnabled)
+            {
+                if (_autoGameModeActive) RestoreAutoGameMode();
+                return;
+            }
+
+            IntPtr hwnd = GetForegroundWindow();
+            if (hwnd == IntPtr.Zero) { if (_autoGameModeActive) RestoreAutoGameMode(); return; }
+            if (!GetWindowRect(hwnd, out var r)) { if (_autoGameModeActive) RestoreAutoGameMode(); return; }
+            double w = r.Right - r.Left;
+            double h = r.Bottom - r.Top;
+            double sw = SystemParameters.PrimaryScreenWidth;
+            double sh = SystemParameters.PrimaryScreenHeight;
+            bool fullscreenLike = w >= sw * 0.95 && h >= sh * 0.95;
+            _ = GetWindowThreadProcessId(hwnd, out uint pid);
+            string name = "";
+            if (pid != 0)
+            {
+                try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { name = ""; }
+            }
+            string lower = name.ToLowerInvariant();
+            bool isSystem = lower is "" or "explorer" or "applicationframehost" or "searchhost" or "shellexperiencehost" or "purgex";
+            bool gameActive = fullscreenLike && !isSystem;
+
+            if (gameActive)
+            {
+                if (_autoGameModeActive) return; // j? aplicado, n?o repetir
+                var gm = TweakDefinitions.FirstOrDefault(t => string.Equals(t.Id, "gamemode", StringComparison.OrdinalIgnoreCase));
+                if (gm == null) return;
+                gm.Refresh();
+                _autoGameModePrev = gm.IsOn;
+                if (!gm.IsOn)
+                {
+                    gm.Write(true, _settings);
+                    gm.Refresh();
+                }
+                _autoGameModeActive = true;
+                _autoGameModeProcess = name;
+                AddEvent("?", "MODO JOGO", "Ativado automaticamente", $"Detectado: {name} (tela cheia).");
+                if (_settings.NotifyActionResults)
+                    Toast("Modo Jogo autom?tico", $"Ativado para {name}. Ao sair, o estado anterior ser? restaurado.", "\uE7FC");
+            }
+            else
+            {
+                if (_autoGameModeActive) RestoreAutoGameMode();
+            }
+        }
+        catch { }
+    }
+
+    private void RestoreAutoGameMode()
+    {
+        try
+        {
+            var gm = TweakDefinitions.FirstOrDefault(t => string.Equals(t.Id, "gamemode", StringComparison.OrdinalIgnoreCase));
+            if (gm != null)
+            {
+                gm.Refresh();
+                if (gm.IsOn != _autoGameModePrev)
+                {
+                    gm.Write(_autoGameModePrev, _settings);
+                    gm.Refresh();
+                }
+            }
+            string proc = _autoGameModeProcess;
+            _autoGameModeActive = false;
+            _autoGameModeProcess = "";
+            AddEvent("?", "MODO JOGO", "Estado restaurado", string.IsNullOrWhiteSpace(proc) ? "Jogo/app saiu da tela cheia." : $"{proc} saiu da tela cheia.");
+            if (_settings.NotifyActionResults)
+                Toast("Modo Jogo autom?tico", "Jogo/app saiu da tela cheia. Estado anterior restaurado.", "\uE7FC");
+        }
+        catch { _autoGameModeActive = false; _autoGameModeProcess = ""; }
+    }
 
     private void MaybeSuggestGameProfile()
     {

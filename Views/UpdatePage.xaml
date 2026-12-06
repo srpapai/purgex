@@ -255,6 +255,11 @@
                         </WrapPanel>
                         <TextBlock x:Name="ScheduledCleanupStatus" Text="Desligado por padr&#227;o. Quando ativado, limpa apenas itens seguros (tempor&#225;rios do Windows/usu&#225;rio, cache de miniaturas, relat&#243;rios de erro e caches do Windows Update/Delivery Optimization). N&#227;o limpa navegadores, downloads ou senhas." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
+                        <TextBlock Text="MODO JOGO AUTOM&#193;TICO" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <CheckBox x:Name="ChkAutoGameMode" Content="Ativar Modo Jogo do Windows automaticamente ao detectar jogo/app em tela cheia"
+                                  Checked="AutoGameModeCfg_Changed" Unchecked="AutoGameModeCfg_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Ativar modo jogo autom&#225;tico"/>
+                        <TextBlock x:Name="AutoGameModeStatus" Text="Desligado por padr&#227;o. Quando ativado, liga o Modo Jogo do Windows ao detectar app em tela cheia e tenta restaurar o estado anterior ao sair." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
                         <TextBlock Text="RELAT&#211;RIO SEMANAL (LOCAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
                         <CheckBox x:Name="ChkWeeklyReport" Content="Gerar relat&#243;rio semanal autom&#225;tico (sa&#250;de e alertas)" 
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal autom&#225;tico"/>

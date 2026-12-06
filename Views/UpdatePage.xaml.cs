@@ -209,6 +209,8 @@ public partial class UpdatePage : UserControl
                 CmbScheduledCleanupFrequency.SelectedIndex = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
             }
             UpdateScheduledCleanupStatus();
+            if (ChkAutoGameMode != null) ChkAutoGameMode.IsChecked = Settings.AutoGameModeEnabled;
+            UpdateAutoGameModeStatus();
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -555,6 +557,24 @@ public partial class UpdatePage : UserControl
         Settings.Save();
         UpdateScheduledCleanupStatus();
         ChangeStatus.Text = Settings.ScheduledCleanupEnabled ? "Limpeza agendada segura ativada." : "Limpeza agendada segura desligada.";
+    }
+
+    private void UpdateAutoGameModeStatus()
+    {
+        if (AutoGameModeStatus == null || Settings == null) return;
+        AutoGameModeStatus.Text = Settings.AutoGameModeEnabled
+            ? "Ativo: ao detectar app/jogo em tela cheia, liga o Modo Jogo do Windows e tenta restaurar o estado anterior ao sair."
+            : "Desligado por padr?o. Quando ativado, liga o Modo Jogo do Windows ao detectar app em tela cheia e tenta restaurar o estado anterior ao sair.";
+    }
+
+    private void AutoGameModeCfg_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        if (ChkAutoGameMode == null) return;
+        Settings.AutoGameModeEnabled = ChkAutoGameMode.IsChecked == true;
+        Settings.Save();
+        UpdateAutoGameModeStatus();
+        ChangeStatus.Text = Settings.AutoGameModeEnabled ? "Modo Jogo autom?tico ativado." : "Modo Jogo autom?tico desligado.";
     }
 
     private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)
