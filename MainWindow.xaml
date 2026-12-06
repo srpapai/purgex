@@ -314,10 +314,10 @@
                                         <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="&#x2022;" Foreground="{DynamicResource Fg}" FontSize="10" Margin="6,0,0,0" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
-                                <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked" ToolTip="Instalar apps essenciais ap&#243;s formata&#231;&#227;o" auto:AutomationProperties.Name="Instalar apps (p&#243;s-formata&#231;&#227;o)">
+                                <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked" ToolTip="Instalar aplicativos essenciais" auto:AutomationProperties.Name="Instalar App">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Instalar apps (p&#243;s-formata&#231;&#227;o)" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Instalar App" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>

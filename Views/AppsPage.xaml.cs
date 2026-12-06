@@ -124,7 +124,7 @@ public partial class AppsPage : UserControl
         AppInstaller.ApplyInstalled(_installApps, await Task.Run(AppInstaller.InstalledNames));
         _appsBusy = false;
         BtnAppsInstall.Content = "INSTALAR SELECIONADOS";
-        System.Windows.Automation.AutomationProperties.SetName(BtnAppsInstall, "Instalar apps selecionados");
+        System.Windows.Automation.AutomationProperties.SetName(BtnAppsInstall, "Instalar aplicativos selecionados");
         BtnAppsInstall.IsEnabled = true;
         AppsStatus.Text = $"{ok} de {sel.Count} instalados." +
                           (failed.Count > 0 ? $" Não foi possível instalar: {string.Join(", ", failed)}." : "") +

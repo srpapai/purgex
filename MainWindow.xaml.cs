@@ -1321,7 +1321,7 @@ public partial class MainWindow : Window
         new("Stress test", "Estabilidade CPU/GPU", "PageStress"),
         new("Overclock", "Análise e recomendações", "PageOc"),
         new("Inicialização", "Apps na inicialização", "PageStartup"),
-        new("Instalar apps", "Winget pós-formatação", "PageApps"),
+        new("Instalar App", "Instalar programas pós-formatação", "PageApps"),
         new("Rede", "Testes e informações de rede", "PageNet"),
         new("Energia", "Planos e consumo", "PageEnergy"),
         new("Atualizações", "Versão e update", "PageUpdate"),
