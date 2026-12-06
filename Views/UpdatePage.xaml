@@ -260,6 +260,16 @@
                                   Checked="AutoGameModeCfg_Changed" Unchecked="AutoGameModeCfg_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Ativar modo jogo autom&#225;tico"/>
                         <TextBlock x:Name="AutoGameModeStatus" Text="Desligado por padr&#227;o. Quando ativado, liga o Modo Jogo do Windows ao detectar app em tela cheia e tenta restaurar o estado anterior ao sair." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
+                        <TextBlock Text="APPS/JOGOS CADASTRADOS (OPCIONAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Quando um destes processos estiver em 1&#186; plano e o Modo Jogo autom&#225;tico estiver ligado, o Modo Jogo do Windows ser&#225; ativado e restaurado ao sair." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBox x:Name="TxtGameModeProcess" Width="220" Margin="0,0,8,8" auto:AutomationProperties.Name="Nome do processo para modo jogo"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="ADICIONAR" Padding="10,6" Margin="0,0,8,8" Click="BtnAddGameModeProcess_Click" auto:AutomationProperties.Name="Adicionar processo"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="USAR APP EM 1&#186; PLANO" Padding="10,6" Margin="0,0,8,8" Click="BtnUseForegroundGameModeProcess_Click" auto:AutomationProperties.Name="Usar app em primeiro plano"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="REMOVER SELECIONADO" Padding="10,6" Margin="0,0,8,8" Click="BtnRemoveGameModeProcess_Click" auto:AutomationProperties.Name="Remover processo selecionado"/>
+                        </WrapPanel>
+                        <ListBox x:Name="ListGameModeProcesses" Height="90" Margin="0,0,0,10" />
+
                         <TextBlock Text="RELAT&#211;RIO SEMANAL (LOCAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
                         <CheckBox x:Name="ChkWeeklyReport" Content="Gerar relat&#243;rio semanal autom&#225;tico (sa&#250;de e alertas)" 
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal autom&#225;tico"/>

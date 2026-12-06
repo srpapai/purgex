@@ -739,7 +739,7 @@ public partial class MainWindow : Window
     private MakerDrvPage PageMakerDrv => GetOrCreatePage("PageMakerDrv", ref _pageMakerDrv, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
     private OcPage PageOc => GetOrCreatePage("PageOc", ref _pageOc, p => { p.Runtime = _perf; });
     private StressPage PageStress => GetOrCreatePage("PageStress", ref _pageStress, p => { p.Runtime = _perf; });
-    private UpdatePage PageUpdate => GetOrCreatePage("PageUpdate", ref _pageUpdate, p => { p.Settings = _settings; p.Monitor = _monitor; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.GenerateWeeklyReport = force => PageDash.TryGenerateWeeklyReport(force); p.GetWeeklyReportFolder = () => PageDash.GetWeeklyReportFolder(); p.ApplyAutoCleanSettings = () => PageClean.RestoreAutoCleanSettings(); p.IsRestoringAll = () => _restoringAll; p.SetSidebarStatus = msg => { UpdateStatus.Text = msg; SupportReportContext.LastResult = msg ?? ""; }; p.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; SetRailUpdateIndicator(v == Visibility.Visible); }; p.RestoreAllChanges = () => RestoreAllChangesAsync(); p.RefreshUpdatePage(); });
+    private UpdatePage PageUpdate => GetOrCreatePage("PageUpdate", ref _pageUpdate, p => { p.Settings = _settings; p.Monitor = _monitor; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.GenerateWeeklyReport = force => PageDash.TryGenerateWeeklyReport(force); p.GetWeeklyReportFolder = () => PageDash.GetWeeklyReportFolder(); p.ApplyAutoCleanSettings = () => PageClean.RestoreAutoCleanSettings(); p.GetForegroundProcessName = () => { try { IntPtr hwnd = GetForegroundWindow(); if (hwnd == IntPtr.Zero) return null; _ = GetWindowThreadProcessId(hwnd, out uint pid); return pid == 0 ? null : System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { return null; } }; p.IsRestoringAll = () => _restoringAll; p.SetSidebarStatus = msg => { UpdateStatus.Text = msg; SupportReportContext.LastResult = msg ?? ""; }; p.SetUpdateDots = v => { UpdateDot.Visibility = v; UpdateNavDot.Visibility = v; SetRailUpdateIndicator(v == Visibility.Visible); }; p.RestoreAllChanges = () => RestoreAllChangesAsync(); p.RefreshUpdatePage(); });
 
     private void ShowPage(string name)
     {
@@ -1217,7 +1217,9 @@ public partial class MainWindow : Window
             }
             string lower = name.ToLowerInvariant();
             bool isSystem = lower is "" or "explorer" or "applicationframehost" or "searchhost" or "shellexperiencehost" or "purgex";
-            bool gameActive = fullscreenLike && !isSystem;
+            bool matchesList = !string.IsNullOrWhiteSpace(lower)
+                && (_settings.AutoGameModeProcesses?.Any(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase) || string.Equals(p, lower, StringComparison.OrdinalIgnoreCase)) == true);
+            bool gameActive = (!isSystem && fullscreenLike) || matchesList;
 
             if (gameActive)
             {

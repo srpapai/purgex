@@ -38,6 +38,7 @@ public partial class UpdatePage : UserControl
     public Func<bool, string?> GenerateWeeklyReport { get; set; } = _ => null;
     public Func<string> GetWeeklyReportFolder { get; set; } = () => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PurgeX", "Reports");
     public Action ApplyAutoCleanSettings { get; set; } = () => { };
+    public Func<string?> GetForegroundProcessName { get; set; } = () => null;
 
     /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
     public Func<bool> IsRestoringAll { get; set; } = () => false;
@@ -211,6 +212,8 @@ public partial class UpdatePage : UserControl
             UpdateScheduledCleanupStatus();
             if (ChkAutoGameMode != null) ChkAutoGameMode.IsChecked = Settings.AutoGameModeEnabled;
             UpdateAutoGameModeStatus();
+            if (ListGameModeProcesses != null)
+                ListGameModeProcesses.ItemsSource = (Settings.AutoGameModeProcesses ?? new System.Collections.Generic.List<string>()).ToList();
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -575,6 +578,46 @@ public partial class UpdatePage : UserControl
         Settings.Save();
         UpdateAutoGameModeStatus();
         ChangeStatus.Text = Settings.AutoGameModeEnabled ? "Modo Jogo autom?tico ativado." : "Modo Jogo autom?tico desligado.";
+    }
+
+    private void RefreshGameModeProcessList()
+    {
+        if (ListGameModeProcesses == null || Settings == null) return;
+        Settings.AutoGameModeProcesses ??= new System.Collections.Generic.List<string>();
+        ListGameModeProcesses.ItemsSource = Settings.AutoGameModeProcesses.ToList();
+    }
+
+    private void BtnAddGameModeProcess_Click(object sender, RoutedEventArgs e)
+    {
+        if (Settings == null) return;
+        string name = (TxtGameModeProcess?.Text ?? "").Trim();
+        if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        if (string.IsNullOrWhiteSpace(name)) { ChangeStatus.Text = "Digite o nome do processo (ex.: valorant)."; return; }
+        Settings.AutoGameModeProcesses ??= new System.Collections.Generic.List<string>();
+        if (!Settings.AutoGameModeProcesses.Any(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase)))
+            Settings.AutoGameModeProcesses.Add(name);
+        TxtGameModeProcess!.Text = "";
+        Settings.Save();
+        RefreshGameModeProcessList();
+        ChangeStatus.Text = $"Processo '{name}' adicionado ao Modo Jogo autom?tico.";
+    }
+
+    private void BtnUseForegroundGameModeProcess_Click(object sender, RoutedEventArgs e)
+    {
+        string? name = GetForegroundProcessName();
+        if (string.IsNullOrWhiteSpace(name)) { ChangeStatus.Text = "N?o consegui identificar o app em 1? plano."; return; }
+        if (TxtGameModeProcess != null) TxtGameModeProcess.Text = name;
+        ChangeStatus.Text = $"App em 1? plano: {name}. Clique em ADICIONAR para cadastrar.";
+    }
+
+    private void BtnRemoveGameModeProcess_Click(object sender, RoutedEventArgs e)
+    {
+        if (Settings == null || ListGameModeProcesses?.SelectedItem is not string name) { ChangeStatus.Text = "Selecione um processo para remover."; return; }
+        Settings.AutoGameModeProcesses ??= new System.Collections.Generic.List<string>();
+        Settings.AutoGameModeProcesses.RemoveAll(p => string.Equals(p, name, StringComparison.OrdinalIgnoreCase));
+        Settings.Save();
+        RefreshGameModeProcessList();
+        ChangeStatus.Text = $"Processo '{name}' removido.";
     }
 
     private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)

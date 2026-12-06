@@ -136,6 +136,7 @@ public sealed class AppSettings
 
     // Modo Jogo autom?tico
     public bool AutoGameModeEnabled { get; set; } = false;
+    public List<string> AutoGameModeProcesses { get; set; } = new();
     public int TempAlertC { get; set; } = 90;
     public int DiskMinFreeGb { get; set; } = 15;
     public int RamHighPercent { get; set; } = 85;
