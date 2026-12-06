@@ -41,6 +41,17 @@
                         Perfil p&#243;s-formata&#231;&#227;o: clique em <Run FontWeight="SemiBold" Text="ESSENCIAIS"/> para marcar os recomendados. O PurgeX baixa a vers&#227;o oficial de cada programa e instala um por vez. Quando aparece <Run FontWeight="SemiBold" Text="INSTALADO"/>, o programa j&#225; est&#225; no seu PC.
                     </TextBlock>
                     <ItemsControl x:Name="AppsList" auto:AutomationProperties.Name="Lista de aplicativos para instalar">
+                        <ItemsControl.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,10,0,4" Padding="0,0,0,6" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Accent}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ItemsControl.GroupStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">

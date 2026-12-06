@@ -31,7 +31,9 @@ public partial class AppsPage : UserControl
             if (_installApps == null)
             {
                 _installApps = AppInstaller.Catalog();
-                AppsList.ItemsSource = _installApps;
+                var view = new System.Windows.Data.ListCollectionView(_installApps);
+                view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(InstallableApp.Category)));
+                AppsList.ItemsSource = view;
                 AppInstaller.ApplyInstalled(_installApps, names);
                 foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;
             }
@@ -43,7 +45,7 @@ public partial class AppsPage : UserControl
             BtnAppsInstall.IsEnabled = winget;
             int installed = _installApps?.Count(a => a.Installed) ?? 0;
             AppsStatus.Text = winget
-                ? $"{installed} de {_installApps?.Count ?? 0} já instalados. Use ESSENCIAIS para o pacote p?s-formata??o ou marque o que quiser."
+                ? $"{installed} de {_installApps?.Count ?? 0} j? instalados. Use ESSENCIAIS para marcar os recomendados ou marque o que quiser."
                 : "O instalador de aplicativos da Microsoft não foi encontrado. Abra a Microsoft Store pelo botão abaixo, atualize o “Instalador de Aplicativo” e depois volte a esta página.";
         }
         catch (Exception ex)
@@ -58,7 +60,7 @@ public partial class AppsPage : UserControl
     {
         if (_installApps == null || _appsBusy) return;
         foreach (var a in _installApps) a.Selected = a.PreSelect && !a.Installed;
-        AppsStatus.Text = "Essenciais de p?s-formata??o selecionados. Revise a lista e clique em INSTALAR SELECIONADOS.";
+        AppsStatus.Text = "Essenciais selecionados. Revise a lista e clique em INSTALAR SELECIONADOS.";
     }
 
     private void BtnAppsAll_Click(object sender, RoutedEventArgs e)

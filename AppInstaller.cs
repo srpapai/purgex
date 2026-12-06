@@ -16,6 +16,7 @@ public sealed class InstallableApp : INotifyPropertyChanged
     /// <summary>Começo do nome em "Aplicativos instalados" (Painel de Controle), para saber se já está instalado.</summary>
     public string DisplayPrefix { get; init; } = "";
     public bool PreSelect { get; init; } = true;
+    public string Category { get; init; } = "Outros";
 
     private bool _selected, _installed;
     private string _status = "";
@@ -47,26 +48,54 @@ public static class AppInstaller
 {
     public static List<InstallableApp> Catalog() => new()
     {
-        new() { Name = "Steam", Description = "Loja e biblioteca de jogos da Valve.", WingetId = "Valve.Steam", DisplayPrefix = "Steam" },
-        new() { Name = "Google Chrome", Description = "Navegador do Google.", WingetId = "Google.Chrome", DisplayPrefix = "Google Chrome" },
-        new() { Name = "Discord", Description = "Chat de voz e texto para jogar com os amigos.", WingetId = "Discord.Discord", DisplayPrefix = "Discord" },
-        new() { Name = "Lightshot", Description = "Captura de tela rápida com a tecla Print Screen.", WingetId = "Skillbrains.Lightshot", DisplayPrefix = "Lightshot" },
-        new() { Name = "7-Zip", Description = "Compactador gratuito (zip, rar, 7z). Abre e cria arquivos compactados.", WingetId = "7zip.7zip", DisplayPrefix = "7-Zip" },
-        new() { Name = "WinRAR", Description = "Compactador clássico (pago após o teste). Escolha ele ou o 7-Zip.", WingetId = "RARLab.WinRAR", DisplayPrefix = "WinRAR", PreSelect = false },
-        new() { Name = "VLC", Description = "Player de vídeo e música que abre qualquer formato.", WingetId = "VideoLAN.VLC", DisplayPrefix = "VLC media player" },
+        // Navegadores
+        new() { Category = "Navegadores", Name = "Google Chrome", Description = "Navegador do Google.", WingetId = "Google.Chrome", DisplayPrefix = "Google Chrome" },
+        new() { Category = "Navegadores", Name = "Mozilla Firefox", Description = "Navegador gratuito e privado da Mozilla.", WingetId = "Mozilla.Firefox", DisplayPrefix = "Mozilla Firefox" },
+        new() { Category = "Navegadores", Name = "Brave", Description = "Navegador focado em privacidade, com bloqueio de an?ncios.", WingetId = "Brave.Brave", DisplayPrefix = "Brave" },
 
-        // Gratuitos e verificados no winget em 26/11/2026. Os mais pesados (LibreOffice, GIMP, Audacity
-        // e VS Code) começam sem seleção para não transformar a instalação padrão em uma carga grande.
-        new() { Name = "Mozilla Firefox", Description = "Navegador gratuito e privado da Mozilla.", WingetId = "Mozilla.Firefox", DisplayPrefix = "Mozilla Firefox" },
-        new() { Name = "Mozilla Thunderbird", Description = "Cliente de e-mail gratuito da Mozilla.", WingetId = "Mozilla.Thunderbird", DisplayPrefix = "Mozilla Thunderbird", PreSelect = false },
-        new() { Name = "LibreOffice", Description = "Pacote de escritório gratuito: texto, planilhas e slides.", WingetId = "TheDocumentFoundation.LibreOffice", DisplayPrefix = "LibreOffice", PreSelect = false },
-        new() { Name = "SumatraPDF", Description = "Leitor de PDF leve e rápido.", WingetId = "SumatraPDF.SumatraPDF", DisplayPrefix = "SumatraPDF" },
-        new() { Name = "GIMP", Description = "Editor de imagens gratuito para retoques e desenho.", WingetId = "GIMP.GIMP", DisplayPrefix = "GIMP", PreSelect = false },
-        new() { Name = "Audacity", Description = "Editor de áudio gratuito para gravar e cortar som.", WingetId = "Audacity.Audacity", DisplayPrefix = "Audacity", PreSelect = false },
-        new() { Name = "KeePassXC", Description = "Gerenciador de senhas local, gratuito e sem nuvem.", WingetId = "KeePassXCTeam.KeePassXC", DisplayPrefix = "KeePassXC" },
-        new() { Name = "Bitwarden", Description = "Gerenciador de senhas com sincronização gratuita.", WingetId = "Bitwarden.Bitwarden", DisplayPrefix = "Bitwarden" },
-        new() { Name = "Visual Studio Code", Description = "Editor de código gratuito da Microsoft.", WingetId = "Microsoft.VisualStudioCode", DisplayPrefix = "Microsoft Visual Studio Code", PreSelect = false },
-        new() { Name = "Notepad++", Description = "Editor de texto leve com realce de sintaxe.", WingetId = "Notepad++.Notepad++", DisplayPrefix = "Notepad++" },
+        // Comunica??o
+        new() { Category = "Comunica??o", Name = "Discord", Description = "Chat de voz e texto para jogar com os amigos.", WingetId = "Discord.Discord", DisplayPrefix = "Discord" },
+        new() { Category = "Comunica??o", Name = "WhatsApp Desktop", Description = "WhatsApp no PC.", WingetId = "WhatsApp.WhatsApp", DisplayPrefix = "WhatsApp" },
+        new() { Category = "Comunica??o", Name = "Telegram", Description = "Mensageiro r?pido para conversas e arquivos.", WingetId = "Telegram.TelegramDesktop", DisplayPrefix = "Telegram Desktop" },
+        new() { Category = "Comunica??o", Name = "Zoom", Description = "Reuni?es e videochamadas.", WingetId = "Zoom.Zoom", DisplayPrefix = "Zoom" },
+        new() { Category = "Comunica??o", Name = "Microsoft Teams", Description = "Comunica??o e reuni?es da Microsoft.", WingetId = "Microsoft.Teams", DisplayPrefix = "Microsoft Teams", PreSelect = false },
+        new() { Category = "Comunica??o", Name = "Mozilla Thunderbird", Description = "Cliente de e-mail gratuito da Mozilla.", WingetId = "Mozilla.Thunderbird", DisplayPrefix = "Mozilla Thunderbird", PreSelect = false },
+
+        // Jogos
+        new() { Category = "Jogos", Name = "Steam", Description = "Loja e biblioteca de jogos da Valve.", WingetId = "Valve.Steam", DisplayPrefix = "Steam" },
+        new() { Category = "Jogos", Name = "Epic Games Launcher", Description = "Loja e biblioteca de jogos da Epic Games.", WingetId = "EpicGames.EpicGamesLauncher", DisplayPrefix = "Epic Games Launcher" },
+        new() { Category = "Jogos", Name = "GOG Galaxy", Description = "Biblioteca para organizar jogos GOG e outras lojas.", WingetId = "GOG.Galaxy", DisplayPrefix = "GOG Galaxy", PreSelect = false },
+
+        // M?dia
+        new() { Category = "M?dia", Name = "VLC", Description = "Player de v?deo e m?sica que abre qualquer formato.", WingetId = "VideoLAN.VLC", DisplayPrefix = "VLC media player" },
+        new() { Category = "M?dia", Name = "Spotify", Description = "Streaming de m?sica e podcasts.", WingetId = "Spotify.Spotify", DisplayPrefix = "Spotify" },
+        new() { Category = "M?dia", Name = "GIMP", Description = "Editor de imagens gratuito para retoques e desenho.", WingetId = "GIMP.GIMP", DisplayPrefix = "GIMP", PreSelect = false },
+        new() { Category = "M?dia", Name = "Audacity", Description = "Editor de ?udio gratuito para gravar e cortar som.", WingetId = "Audacity.Audacity", DisplayPrefix = "Audacity", PreSelect = false },
+
+        // Utilit?rios
+        new() { Category = "Utilit?rios", Name = "7-Zip", Description = "Compactador gratuito (zip, rar, 7z). Abre e cria arquivos compactados.", WingetId = "7zip.7zip", DisplayPrefix = "7-Zip" },
+        new() { Category = "Utilit?rios", Name = "WinRAR", Description = "Compactador cl?ssico (pago ap?s o teste). Escolha ele ou o 7-Zip.", WingetId = "RARLab.WinRAR", DisplayPrefix = "WinRAR", PreSelect = false },
+        new() { Category = "Utilit?rios", Name = "Lightshot", Description = "Captura de tela r?pida com a tecla Print Screen.", WingetId = "Skillbrains.Lightshot", DisplayPrefix = "Lightshot" },
+        new() { Category = "Utilit?rios", Name = "Everything", Description = "Busca arquivos no PC de forma instant?nea.", WingetId = "voidtools.Everything", DisplayPrefix = "Everything" },
+        new() { Category = "Utilit?rios", Name = "Microsoft PowerToys", Description = "Ferramentas ?teis da Microsoft para Windows.", WingetId = "Microsoft.PowerToys", DisplayPrefix = "PowerToys" },
+        new() { Category = "Utilit?rios", Name = "Rufus", Description = "Cria pendrives boot?veis (instala??o de Windows/Linux).", WingetId = "Rufus.Rufus", DisplayPrefix = "Rufus", PreSelect = false },
+        new() { Category = "Utilit?rios", Name = "AnyDesk", Description = "Acesso remoto a outro computador.", WingetId = "AnyDesk.AnyDesk", DisplayPrefix = "AnyDesk", PreSelect = false },
+        new() { Category = "Utilit?rios", Name = "qBittorrent", Description = "Cliente BitTorrent leve e gratuito.", WingetId = "qBittorrent.qBittorrent", DisplayPrefix = "qBittorrent", PreSelect = false },
+        new() { Category = "Utilit?rios", Name = "HWiNFO", Description = "Monitoramento detalhado de hardware e sensores.", WingetId = "REALiX.HWiNFO", DisplayPrefix = "HWiNFO", PreSelect = false },
+        new() { Category = "Utilit?rios", Name = "Revo Uninstaller", Description = "Desinstala programas e remove sobras.", WingetId = "RevoUninstaller.RevoUninstaller", DisplayPrefix = "Revo Uninstaller", PreSelect = false },
+
+        // Seguran?a e senhas
+        new() { Category = "Seguran?a e senhas", Name = "KeePassXC", Description = "Gerenciador de senhas local, gratuito e sem nuvem.", WingetId = "KeePassXCTeam.KeePassXC", DisplayPrefix = "KeePassXC" },
+        new() { Category = "Seguran?a e senhas", Name = "Bitwarden", Description = "Gerenciador de senhas com sincroniza??o gratuita.", WingetId = "Bitwarden.Bitwarden", DisplayPrefix = "Bitwarden" },
+
+        // Escrit?rio e produtividade
+        new() { Category = "Escrit?rio e produtividade", Name = "LibreOffice", Description = "Pacote de escrit?rio gratuito: texto, planilhas e slides.", WingetId = "TheDocumentFoundation.LibreOffice", DisplayPrefix = "LibreOffice", PreSelect = false },
+        new() { Category = "Escrit?rio e produtividade", Name = "SumatraPDF", Description = "Leitor de PDF leve e r?pido.", WingetId = "SumatraPDF.SumatraPDF", DisplayPrefix = "SumatraPDF" },
+        new() { Category = "Escrit?rio e produtividade", Name = "Adobe Acrobat Reader", Description = "Leitor de PDF da Adobe.", WingetId = "Adobe.Acrobat.Reader.64-bit", DisplayPrefix = "Adobe Acrobat" },
+        new() { Category = "Escrit?rio e produtividade", Name = "Google Drive", Description = "Sincroniza??o de arquivos com o Google Drive.", WingetId = "Google.GoogleDrive", DisplayPrefix = "Google Drive", PreSelect = false },
+        new() { Category = "Escrit?rio e produtividade", Name = "Obsidian", Description = "Notas em Markdown com links entre ideias.", WingetId = "Obsidian.Obsidian", DisplayPrefix = "Obsidian", PreSelect = false },
+        new() { Category = "Escrit?rio e produtividade", Name = "Notepad++", Description = "Editor de texto leve com realce de sintaxe.", WingetId = "Notepad++.Notepad++", DisplayPrefix = "Notepad++" },
+        new() { Category = "Escrit?rio e produtividade", Name = "Visual Studio Code", Description = "Editor de c?digo gratuito da Microsoft.", WingetId = "Microsoft.VisualStudioCode", DisplayPrefix = "Microsoft Visual Studio Code", PreSelect = false },
     };
 
     public static string WingetPath =>
