@@ -222,6 +222,27 @@
                         <CheckBox x:Name="ChkNotifyDevices" Content="Avisar quando dispositivos USB/pendrive forem conectados ou removidos"
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Avisar sobre dispositivos conectados"/>
 
+                        <TextBlock Text="AUTO-LIMPEZA DE RAM (SEGURA)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <CheckBox x:Name="ChkAutoCleanRamCfg" Content="Limpar RAM automaticamente quando passar do limite"
+                                  Checked="AutoCleanCfg_Changed" Unchecked="AutoCleanCfg_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Ativar auto-limpeza de RAM"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="Limite de RAM (%)" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                            <ComboBox x:Name="CmbAutoCleanRamThresholdCfg" Width="72" Margin="0,0,14,6" SelectionChanged="AutoCleanCfg_Changed" auto:AutomationProperties.Name="Limite de RAM para auto-limpeza">
+                                <ComboBoxItem Content="60%" Tag="60"/>
+                                <ComboBoxItem Content="70%" Tag="70"/>
+                                <ComboBoxItem Content="80%" Tag="80"/>
+                                <ComboBoxItem Content="90%" Tag="90"/>
+                            </ComboBox>
+                            <TextBlock Text="Intervalo m&#237;nimo" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                            <ComboBox x:Name="CmbAutoCleanRamIntervalCfg" Width="84" Margin="0,0,0,6" SelectionChanged="AutoCleanCfg_Changed" auto:AutomationProperties.Name="Intervalo m&#237;nimo entre limpezas de RAM">
+                                <ComboBoxItem Content="1 min" Tag="1"/>
+                                <ComboBoxItem Content="3 min" Tag="3"/>
+                                <ComboBoxItem Content="5 min" Tag="5"/>
+                                <ComboBoxItem Content="10 min" Tag="10"/>
+                            </ComboBox>
+                        </WrapPanel>
+                        <TextBlock x:Name="AutoCleanRamCfgStatus" Text="Desligado por padr&#227;o. Quando ativado, usa a limpeza de RAM segura do app (n&#227;o fecha programas)." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
                         <TextBlock Text="RELAT&#211;RIO SEMANAL (LOCAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
                         <CheckBox x:Name="ChkWeeklyReport" Content="Gerar relat&#243;rio semanal autom&#225;tico (sa&#250;de e alertas)" 
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal autom&#225;tico"/>

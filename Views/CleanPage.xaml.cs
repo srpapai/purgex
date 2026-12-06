@@ -79,7 +79,8 @@ public partial class CleanPage : UserControl
             if (tidx < 0) tidx = 1;
             if (CmbAutoCleanThreshold != null) CmbAutoCleanThreshold.SelectedIndex = tidx;
             // Restaurar o que já está no settings.json não deve regravar o arquivo no arranque.
-            if (Settings.AutoCleanMemory) ApplyAutoCleanSettings(save: false);
+            // Restaurar/aplicar o estado atual (inclusive desligado) sem regravar settings.json.
+            ApplyAutoCleanSettings(save: false);
         }
         finally { _restoringAutoClean = false; }
     }

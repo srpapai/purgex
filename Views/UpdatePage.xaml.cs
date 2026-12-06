@@ -37,6 +37,7 @@ public partial class UpdatePage : UserControl
     public Action<string, string, string> Toast { get; set; } = (_, _, _) => { };
     public Func<bool, string?> GenerateWeeklyReport { get; set; } = _ => null;
     public Func<string> GetWeeklyReportFolder { get; set; } = () => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PurgeX", "Reports");
+    public Action ApplyAutoCleanSettings { get; set; } = () => { };
 
     /// <summary>"Restaurar tudo" está em andamento na janela; os botões do histórico são desativados.</summary>
     public Func<bool> IsRestoringAll { get; set; } = () => false;
@@ -183,6 +184,20 @@ public partial class UpdatePage : UserControl
             if (ChkNotifyActionResults != null) ChkNotifyActionResults.IsChecked = Settings.NotifyActionResults;
             if (ChkNotifyDevices != null) ChkNotifyDevices.IsChecked = Settings.NotifyDevices;
             if (ChkWeeklyReport != null) ChkWeeklyReport.IsChecked = Settings.WeeklyReportEnabled;
+            if (ChkAutoCleanRamCfg != null) ChkAutoCleanRamCfg.IsChecked = Settings.AutoCleanMemory;
+            if (CmbAutoCleanRamThresholdCfg != null)
+            {
+                int[] th = { 60, 70, 80, 90 };
+                int tidx = Array.IndexOf(th, Settings.AutoCleanRamThresholdPercent);
+                CmbAutoCleanRamThresholdCfg.SelectedIndex = tidx >= 0 ? tidx : 1;
+            }
+            if (CmbAutoCleanRamIntervalCfg != null)
+            {
+                int[] mins = { 1, 3, 5, 10 };
+                int midx = Array.IndexOf(mins, Settings.AutoCleanMemoryMinutes);
+                CmbAutoCleanRamIntervalCfg.SelectedIndex = midx >= 0 ? midx : 2;
+            }
+            UpdateAutoCleanRamCfgStatus();
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -386,6 +401,36 @@ public partial class UpdatePage : UserControl
 
     /// <summary>Usado por "Restaurar tudo" na janela para escrever o resultado na página.</summary>
     public void SetChangeStatus(string text) => ChangeStatus.Text = text;
+
+    private void UpdateAutoCleanRamCfgStatus()
+    {
+        if (AutoCleanRamCfgStatus == null || Settings == null) return;
+        if (!Settings.AutoCleanMemory)
+        {
+            AutoCleanRamCfgStatus.Text = "Desligado por padr?o. Quando ativado, usa a limpeza de RAM segura do app (n?o fecha programas).";
+            return;
+        }
+        AutoCleanRamCfgStatus.Text = $"Ativo: verifica a cada {Settings.AutoCleanMemoryMinutes} min e limpa RAM em espera quando o uso passar de {Settings.AutoCleanRamThresholdPercent}%.";
+    }
+
+    private void AutoCleanCfg_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        if (ChkAutoCleanRamCfg == null) return;
+        Settings.AutoCleanMemory = ChkAutoCleanRamCfg.IsChecked == true;
+        int[] th = { 60, 70, 80, 90 };
+        int tidx = CmbAutoCleanRamThresholdCfg?.SelectedIndex ?? 1;
+        if (tidx < 0 || tidx >= th.Length) tidx = 1;
+        Settings.AutoCleanRamThresholdPercent = th[tidx];
+        int[] mins = { 1, 3, 5, 10 };
+        int midx = CmbAutoCleanRamIntervalCfg?.SelectedIndex ?? 2;
+        if (midx < 0 || midx >= mins.Length) midx = 2;
+        Settings.AutoCleanMemoryMinutes = mins[midx];
+        Settings.Save();
+        UpdateAutoCleanRamCfgStatus();
+        ApplyAutoCleanSettings();
+        ChangeStatus.Text = Settings.AutoCleanMemory ? "Auto-limpeza de RAM ativada." : "Auto-limpeza de RAM desligada.";
+    }
 
     private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)
     {
