@@ -1148,6 +1148,74 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
     }
 
+    private async void BtnMakePcReady_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (BtnMakePcReady != null) BtnMakePcReady.IsEnabled = false;
+        try
+        {
+            var (totalB, availB) = Optimizer.MemoryStatus();
+            double ramUsedB = totalB > 0 ? (totalB - availB) / 1073741824.0 : 0;
+            double ramTotalB = totalB > 0 ? totalB / 1073741824.0 : 0;
+            string healthBefore = HealthStatusBadgeText?.Text ?? "";
+
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "1/3 Atualizando leitura do PC...";
+            try { Runtime?.Monitor?.Refresh(); } catch { }
+            try { UpdateHealthQuickStatus(); Update(false); } catch { }
+
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "2/3 Fazendo limpeza segura leve (tempor?rios)...";
+            long freedBytes = 0;
+            int cleanupErrors = 0;
+            try
+            {
+                var safeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    { "temp_user", "temp_windows", "thumbcache", "wer", "wu_cache", "do_cache" };
+                var items = WindowsCleanup.ListItems().Where(i => safeIds.Contains(i.Id)).ToList();
+                var cleanResult = await WindowsCleanup.CleanAsync(items, null);
+                freedBytes = cleanResult.FreedBytes;
+                cleanupErrors = cleanResult.Errors;
+            }
+            catch (Exception ex) { cleanupErrors++; if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "Aviso na limpeza: " + ex.Message; }
+
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "3/3 Limpando RAM...";
+            long ramFreedBytes = 0;
+            try
+            {
+                var mem = await Task.Run(Optimizer.CleanMemory);
+                ramFreedBytes = mem.FreedBytes;
+            }
+            catch { }
+
+            var (totalA, availA) = Optimizer.MemoryStatus();
+            double ramUsedA = totalA > 0 ? (totalA - availA) / 1073741824.0 : 0;
+            double ramTotalA = totalA > 0 ? totalA / 1073741824.0 : 0;
+            string healthAfter = HealthStatusBadgeText?.Text ?? "";
+
+            var parts = new List<string>();
+            parts.Add("Leitura do PC atualizada" + (!string.IsNullOrWhiteSpace(healthAfter) ? $" (sa?de: {healthAfter})" : "") + ".");
+            long freedMb = freedBytes / 1048576;
+            parts.Add(freedMb > 0 ? $"Limpeza segura: {freedMb:N0} MB liberados." : "Limpeza segura: pouco espa?o para liberar agora.");
+            if (cleanupErrors > 0) parts.Add($"{cleanupErrors} item(ns) da limpeza com erro.");
+            long ramFreedMb = ramFreedBytes / 1048576;
+            if (totalB > 0 && totalA > 0)
+                parts.Add($"RAM: {ramUsedB:0.0} -> {ramUsedA:0.0}/{ramTotalA:0.0} GB" + (ramFreedMb > 0 ? $" (limpeza liberou ~{ramFreedMb:N0} MB)." : "."));
+            else
+                parts.Add(ramFreedMb > 0 ? $"RAM: limpeza liberou ~{ramFreedMb:N0} MB." : "RAM: verificada.");
+
+            string summary = "Resumo: " + string.Join(" ", parts);
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = summary;
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "PC pronto: sequ?ncia segura conclu?da.";
+            AddEvent("?", "PURGEX", "PC pronto", summary);
+        }
+        catch (Exception ex)
+        {
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "N?o foi poss?vel concluir. (" + ex.Message + ")";
+        }
+        finally
+        {
+            if (BtnMakePcReady != null) BtnMakePcReady.IsEnabled = true;
+        }
+    }
+
     private async void BtnNetworkTest_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (BtnNetworkTest != null) BtnNetworkTest.IsEnabled = false;
