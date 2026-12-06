@@ -335,20 +335,40 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
 
     private void OvPreset_Click(object sender, RoutedEventArgs e)
     {
-        var keys = (string)((FrameworkElement)sender).Tag switch
+        string tag = (string)((FrameworkElement)sender).Tag;
+        if (tag == "barpreset")
         {
-            "all" => OverlayMetrics.All.Select(m => m.Key).ToHashSet(),
-            "min" => new HashSet<string> { "fps", "frametime", "low1" },
-            "competitive" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_temp", "cpu_temp", "ram_used" },
-            "streaming" => new HashSet<string> { "fps", "frametime", "gpu_load", "gpu_temp", "cpu_load", "cpu_temp", "ram_used", "clock" },
-            "diagnostic" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
-            "performance" => new HashSet<string> { "fps", "frametime", "low1", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "vram_pct", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
-            "frametime" => new HashSet<string> { "fps", "frametime", "low1", "graph" },
-            _ => OverlayMetrics.Defaults(),
-        };
-        _ovShow = keys;
+            Runtime.Settings.OverlayLayout = "bar";
+            foreach (var rb in OvLayoutPanel.Children.OfType<RadioButton>())
+                rb.IsChecked = (rb.Tag as string) == "bar";
+            _ovShow = new HashSet<string> { "fps", "frametime", "gpu_temp", "cpu_temp", "ram_used" };
+        }
+        else if (tag == "minimal")
+        {
+            Runtime.Settings.OverlayLayout = "default";
+            foreach (var rb in OvLayoutPanel.Children.OfType<RadioButton>())
+                rb.IsChecked = (rb.Tag as string) == "default";
+            _ovShow = new HashSet<string> { "fps", "gpu_temp", "cpu_temp" };
+        }
+        else
+        {
+            var keys = tag switch
+            {
+                "all" => OverlayMetrics.All.Select(m => m.Key).ToHashSet(),
+                "min" => new HashSet<string> { "fps", "frametime", "low1" },
+                "competitive" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_temp", "cpu_temp", "ram_used" },
+                "streaming" => new HashSet<string> { "fps", "frametime", "gpu_load", "gpu_temp", "cpu_load", "cpu_temp", "ram_used", "clock" },
+                "diagnostic" => new HashSet<string> { "fps", "frametime", "low1", "graph", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
+                "performance" => new HashSet<string> { "fps", "frametime", "low1", "gpu_load", "gpu_temp", "gpu_clock", "gpu_power", "vram_used", "vram_pct", "cpu_load", "cpu_temp", "cpu_clock", "cpu_power", "ram_used", "ram_pct", "game" },
+                "frametime" => new HashSet<string> { "fps", "frametime", "low1", "graph" },
+                _ => OverlayMetrics.Defaults(),
+            };
+            _ovShow = keys;
+        }
+        Runtime.Settings.Save();
         SaveOverlayItems();
         BuildOverlayPicker();
+        ApplyOverlayOptions();
     }
 
     // ------------------------------------------------------------------ leitura dos sensores
