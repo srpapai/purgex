@@ -314,6 +314,12 @@
                                         <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="&#x2022;" Foreground="{DynamicResource Fg}" FontSize="10" Margin="6,0,0,0" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
+                                <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked" ToolTip="Instalar apps essenciais ap&#243;s formata&#231;&#227;o" auto:AutomationProperties.Name="Instalar apps (p&#243;s-formata&#231;&#227;o)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Instalar apps (p&#243;s-formata&#231;&#227;o)" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </RadioButton>
                             </StackPanel>
 
                             <ToggleButton x:Name="GrpMaker" Style="{StaticResource NavGroup}" Content="HARDWARE E DISPOSITIVOS" ToolTip="Hardware e dispositivos (Mostrar/Ocultar)" auto:AutomationProperties.Name="Categoria Hardware e dispositivos"/>
