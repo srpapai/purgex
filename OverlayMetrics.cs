@@ -1,10 +1,12 @@
+using System.Windows.Media;
+
 namespace PurgeX;
 
 /// <summary>Item que pode aparecer no overlay. Group: "FPS", "GPU", "VRAM", "CPU", "RAM" ou "Outros".</summary>
 public sealed record OverlayMetric(string Key, string Group, string Label, bool Default);
 
 /// <summary>Linha do overlay já pronta para mostrar (ex.: "GPU" \u00B7 "98%  65 °C  2790 MHz").</summary>
-public sealed record OverlayLine(string Label, string Value);
+public sealed record OverlayLine(string Label, string Value, System.Windows.Media.Brush? ValueBrush = null);
 
 /// <summary>Catálogo do que o overlay pode mostrar, na ordem em que aparece.</summary>
 public static class OverlayMetrics

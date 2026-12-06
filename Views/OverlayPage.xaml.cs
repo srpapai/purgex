@@ -120,7 +120,9 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         OvPreviewFrame.Text = frameText;
 
         var rows = BuildPreviewRows(f);
+        var previewBrush = GetPreviewStateBrush(f);
         OvPreviewRows.Text = rows.Count == 0 ? "Marque as m\u00e9tricas ao lado" : string.Join("\n", rows);
+        OvPreviewRows.Foreground = previewBrush;
         OvPreviewRows.Visibility = rows.Count == 0 && !fps && !frame ? Visibility.Visible : (rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
 
         // layout barra
@@ -130,6 +132,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         OvPreviewBarFrame.Visibility = frame ? Visibility.Visible : Visibility.Collapsed;
         var barStats = rows.Count > 0 ? string.Join("  \u00b7  ", rows) : (fps || frame ? "" : "Marque as m\u00e9tricas ao lado");
         OvPreviewBarStats.Text = barStats;
+        OvPreviewBarStats.Foreground = previewBrush;
         OvPreviewBarStats.Visibility = string.IsNullOrWhiteSpace(barStats) ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -394,52 +397,117 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         return null;
     }
 
-    /// <summary>Monta as linhas GPU / VRAM / CPU / RAM só com o que foi escolhido; linha vazia não aparece.</summary>
+    private static readonly SolidColorBrush OvBrushOk = new(Color.FromRgb(0x6E, 0xD3, 0x9A));
+    private static readonly SolidColorBrush OvBrushWarn = new(Color.FromRgb(0xF2, 0xC9, 0x4C));
+    private static readonly SolidColorBrush OvBrushBad = new(Color.FromRgb(0xFF, 0x6B, 0x6B));
+    private static readonly SolidColorBrush OvBrushNeutral = new(Color.FromRgb(0xE6, 0xE6, 0xE6));
+
+    private Brush TempBrush(float? value, int hotC)
+    {
+        if (value is not float t || t <= 0) return OvBrushNeutral;
+        if (t >= hotC) return OvBrushBad;
+        if (t >= hotC - 8) return OvBrushWarn;
+        return OvBrushOk;
+    }
+
+    private Brush PctBrush(double? value, int highPct)
+    {
+        if (value is not double v) return OvBrushNeutral;
+        if (v >= highPct) return OvBrushBad;
+        if (v >= Math.Max(0, highPct - 10)) return OvBrushWarn;
+        return OvBrushOk;
+    }
+
+    private Brush UsageBrush(float? value)
+    {
+        if (value is not float v) return OvBrushNeutral;
+        if (v >= 95) return OvBrushBad;
+        if (v >= 85) return OvBrushWarn;
+        return OvBrushOk;
+    }
+
+    private Brush GetPreviewStateBrush(FrameStats? f)
+    {
+        try
+        {
+            var s = (Runtime?.Monitor != null) ? BottleneckAnalyzer.Sample(Runtime.Monitor, Runtime.Gpus.FirstOrDefault(), f) : null;
+            Brush worst = OvBrushNeutral;
+            void Consider(Brush b)
+            {
+                if (ReferenceEquals(b, OvBrushBad)) worst = OvBrushBad;
+                else if (ReferenceEquals(b, OvBrushWarn) && !ReferenceEquals(worst, OvBrushBad)) worst = OvBrushWarn;
+                else if (ReferenceEquals(b, OvBrushOk) && ReferenceEquals(worst, OvBrushNeutral)) worst = OvBrushOk;
+            }
+            if (OvShow.Contains("cpu_temp")) Consider(TempBrush(s?.CpuTemp, Runtime.Settings.CpuHotC));
+            if (OvShow.Contains("gpu_temp")) Consider(TempBrush(s?.GpuTemp, Runtime.Settings.GpuHotC));
+            if (OvShow.Contains("ram_pct")) Consider(PctBrush(s?.RamPct, Runtime.Settings.RamHighPercent));
+            if (OvShow.Contains("cpu_load") || OvShow.Contains("cpu_maxcore")) Consider(UsageBrush(s?.CpuMaxCore ?? s?.CpuTotal));
+            if (OvShow.Contains("gpu_load")) Consider(UsageBrush(s?.GpuLoad));
+            return worst;
+        }
+        catch { return OvBrushNeutral; }
+    }
+
+    /// <summary>Monta as linhas GPU / VRAM / CPU / RAM s? com o que foi escolhido; linha vazia n?o aparece.</summary>
     private List<OverlayLine> BuildOverlayLines(FrameStats? f)
     {
         var show = OvShow;
         var s = BottleneckAnalyzer.Sample(Runtime.Monitor, Runtime.Gpus.FirstOrDefault(), f);
         var lines = new List<OverlayLine>();
-        string T(float? v) => v is float x ? $"{x:0} °C" : "—";
-        string P(double? v) => v is double x ? $"{x:0}%" : "—";
-        void Line(string label, List<string> parts) { if (parts.Count > 0) lines.Add(new OverlayLine(label, string.Join("  ", parts))); }
+        string T(float? v) => v is float x ? $"{x:0} ?C" : "?";
+        string P(double? v) => v is double x ? $"{x:0}%" : "?";
+        Brush worst(params Brush[] brushes)
+        {
+            if (brushes.Any(b => ReferenceEquals(b, OvBrushBad))) return OvBrushBad;
+            if (brushes.Any(b => ReferenceEquals(b, OvBrushWarn))) return OvBrushWarn;
+            if (brushes.Any(b => ReferenceEquals(b, OvBrushOk))) return OvBrushOk;
+            return OvBrushNeutral;
+        }
+        void Line(string label, List<string> parts, Brush brush) { if (parts.Count > 0) lines.Add(new OverlayLine(label, string.Join("  ", parts), brush)); }
 
         var gpu = new List<string>();
-        if (show.Contains("gpu_load")) gpu.Add(P(s.GpuLoad));
-        if (show.Contains("gpu_temp")) gpu.Add(T(s.GpuTemp));
-        if (show.Contains("gpu_hotspot")) gpu.Add("HS " + T(GpuRow(SensorType.Temperature, "GPU Hot Spot")?.RawValue));
-        if (show.Contains("gpu_clock")) gpu.Add(MainGpuClock(Nvml.ClockGraphics, "GPU Core") is uint c ? $"{c} MHz" : "— MHz");
-        if (show.Contains("gpu_memclock")) gpu.Add(MainGpuClock(Nvml.ClockMem, "GPU Memory") is uint mc ? $"mem {mc} MHz" : "mem —");
-        if (show.Contains("gpu_power")) gpu.Add(Runtime.MainGpuPower() is float w ? $"{w:0} W" : "— W");
-        if (show.Contains("gpu_volt")) gpu.Add(GpuRow(SensorType.Voltage, "GPU Core")?.RawValue is float v ? $"{v:0.000} V" : "— V");
+        var gpuBrushes = new List<Brush>();
+        if (show.Contains("gpu_load")) { gpu.Add(P(s.GpuLoad)); gpuBrushes.Add(UsageBrush(s.GpuLoad)); }
+        if (show.Contains("gpu_temp")) { gpu.Add(T(s.GpuTemp)); gpuBrushes.Add(TempBrush(s.GpuTemp, Runtime.Settings.GpuHotC)); }
+        if (show.Contains("gpu_hotspot")) { var hs = GpuRow(SensorType.Temperature, "GPU Hot Spot")?.RawValue; gpu.Add("HS " + T(hs)); gpuBrushes.Add(TempBrush(hs, Runtime.Settings.GpuHotC)); }
+        if (show.Contains("gpu_clock")) { gpu.Add(MainGpuClock(Nvml.ClockGraphics, "GPU Core") is uint c ? $"{c} MHz" : "? MHz"); gpuBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("gpu_memclock")) { gpu.Add(MainGpuClock(Nvml.ClockMem, "GPU Memory") is uint mc ? $"mem {mc} MHz" : "mem ?"); gpuBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("gpu_power")) { gpu.Add(Runtime.MainGpuPower() is float w ? $"{w:0} W" : "? W"); gpuBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("gpu_volt")) { gpu.Add(GpuRow(SensorType.Voltage, "GPU Core")?.RawValue is float v ? $"{v:0.000} V" : "? V"); gpuBrushes.Add(OvBrushNeutral); }
         if (show.Contains("gpu_fan"))
+        {
             gpu.Add(GpuRow(SensorType.Fan, "GPU Fan", true)?.RawValue is float rpm && rpm > 0 ? $"{rpm:0} RPM"
-                  : GpuRow(SensorType.Control, "GPU Fan", true)?.RawValue is float pct ? $"fan {pct:0}%" : "fan —");
-        if (show.Contains("gpu_perfcap") && Runtime.MainGpuPerfCap() is { Length: > 0 } cap) gpu.Add(cap);
-        Line("GPU", gpu);
+                  : GpuRow(SensorType.Control, "GPU Fan", true)?.RawValue is float pct ? $"fan {pct:0}%" : "fan ?");
+            gpuBrushes.Add(OvBrushNeutral);
+        }
+        if (show.Contains("gpu_perfcap") && Runtime.MainGpuPerfCap() is { Length: > 0 } cap) { gpu.Add(cap); gpuBrushes.Add(OvBrushWarn); }
+        Line("GPU", gpu, worst(gpuBrushes.ToArray()));
 
         var vram = new List<string>();
+        var vramBrushes = new List<Brush>();
         var vr = MainGpuVram();
-        if (show.Contains("vram_used")) vram.Add(vr is { } a ? $"{a.Used:0.0} GB" : "—");
-        if (show.Contains("vram_pct")) vram.Add(P(s.VramPct));
-        if (show.Contains("vram_temp")) vram.Add(T(GpuRow(SensorType.Temperature, "GPU Memory")?.RawValue));
-        Line("VRAM", vram);
+        if (show.Contains("vram_used")) { vram.Add(vr is { } a ? $"{a.Used:0.0} GB" : "?"); vramBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("vram_pct")) { vram.Add(P(s.VramPct)); vramBrushes.Add(PctBrush(s.VramPct, 90)); }
+        if (show.Contains("vram_temp")) { var vt = GpuRow(SensorType.Temperature, "GPU Memory")?.RawValue; vram.Add(T(vt)); vramBrushes.Add(TempBrush(vt, Runtime.Settings.GpuHotC)); }
+        Line("VRAM", vram, worst(vramBrushes.ToArray()));
 
         var cpu = new List<string>();
+        var cpuBrushes = new List<Brush>();
         var (avg, max) = Runtime.CpuClockStats();
-        if (show.Contains("cpu_load")) cpu.Add(P(s.CpuTotal));
-        if (show.Contains("cpu_maxcore")) cpu.Add(s.CpuMaxCore is float mx ? $"núcleo {mx:0}%" : "núcleo —");
-        if (show.Contains("cpu_temp")) cpu.Add(T(s.CpuTemp));
-        if (show.Contains("cpu_clock")) cpu.Add(avg is float ca ? $"{ca / 1000:0.00} GHz" : "— GHz");
-        if (show.Contains("cpu_clockmax")) cpu.Add(max is float cm ? $"pico {cm / 1000:0.00} GHz" : "pico —");
-        if (show.Contains("cpu_power")) cpu.Add(Runtime.Monitor.CpuPower is float cw && cw > 0 ? $"{cw:0} W" : "— W"); // 0 = sem leitura (precisa de administrador)
-        Line("CPU", cpu);
+        if (show.Contains("cpu_load")) { cpu.Add(P(s.CpuTotal)); cpuBrushes.Add(UsageBrush(s.CpuTotal)); }
+        if (show.Contains("cpu_maxcore")) { cpu.Add(s.CpuMaxCore is float mx ? $"n?cleo {mx:0}%" : "n?cleo ?"); cpuBrushes.Add(UsageBrush(s.CpuMaxCore)); }
+        if (show.Contains("cpu_temp")) { cpu.Add(T(s.CpuTemp)); cpuBrushes.Add(TempBrush(s.CpuTemp, Runtime.Settings.CpuHotC)); }
+        if (show.Contains("cpu_clock")) { cpu.Add(avg is float ca ? $"{ca / 1000:0.00} GHz" : "? GHz"); cpuBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("cpu_clockmax")) { cpu.Add(max is float cm ? $"pico {cm / 1000:0.00} GHz" : "pico ?"); cpuBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("cpu_power")) { cpu.Add(Runtime.Monitor.CpuPower is float cw && cw > 0 ? $"{cw:0} W" : "? W"); cpuBrushes.Add(OvBrushNeutral); }
+        Line("CPU", cpu, worst(cpuBrushes.ToArray()));
 
         var ram = new List<string>();
+        var ramBrushes = new List<Brush>();
         var (total, availB) = Optimizer.MemoryStatus();
-        if (show.Contains("ram_used")) ram.Add(total > 0 ? $"{(total - availB) / 1073741824.0:0.0} GB" : "—");
-        if (show.Contains("ram_pct")) ram.Add(P(s.RamPct));
-        Line("RAM", ram);
+        if (show.Contains("ram_used")) { ram.Add(total > 0 ? $"{(total - availB) / 1073741824.0:0.0} GB" : "?"); ramBrushes.Add(OvBrushNeutral); }
+        if (show.Contains("ram_pct")) { ram.Add(P(s.RamPct)); ramBrushes.Add(PctBrush(s.RamPct, Runtime.Settings.RamHighPercent)); }
+        Line("RAM", ram, worst(ramBrushes.ToArray()));
         return lines;
     }
 

@@ -29,7 +29,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Value}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{Binding ValueBrush}"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
