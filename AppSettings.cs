@@ -128,6 +128,11 @@ public sealed class AppSettings
     public bool WeeklyReportEnabled { get; set; } = false;
     public DateTime? LastWeeklyReportUtc { get; set; }
     public string? LastWeeklyReportPath { get; set; }
+
+    // Limpeza agendada segura (local)
+    public bool ScheduledCleanupEnabled { get; set; } = false;
+    public string ScheduledCleanupFrequency { get; set; } = "Weekly"; // Daily | Weekly
+    public DateTime? LastScheduledCleanupUtc { get; set; }
     public int TempAlertC { get; set; } = 90;
     public int DiskMinFreeGb { get; set; } = 15;
     public int RamHighPercent { get; set; } = 85;

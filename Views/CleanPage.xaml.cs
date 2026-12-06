@@ -37,6 +37,7 @@ public partial class CleanPage : UserControl
     public IReadOnlyList<Tweak> CleanupTweaks { get; set; } = Array.Empty<Tweak>();
 
     public Action<string, string, string, string> AddEvent { get; set; } = (_, _, _, _) => { };
+    public Action<string, string, string> Toast { get; set; } = (_, _, _) => { };
 
     /// <summary> Retorna o motivo quando jogo/benchmark/teste está rodando; null quando pode limpar. </summary>
     public Func<string?> WorkloadReason { get; set; } = () => null;
@@ -93,6 +94,45 @@ public partial class CleanPage : UserControl
     {
         _autoCleanTimer?.Stop();
         if (_maintCts is { IsCancellationRequested: false }) _maintCts.Cancel();
+    }
+
+    private bool _scheduledCleanupBusy;
+
+    public async Task<bool> TryRunScheduledCleanupAsync(bool force = false)
+    {
+        if (Settings == null || _scheduledCleanupBusy) return false;
+        if (!force)
+        {
+            if (!Settings.ScheduledCleanupEnabled) return false;
+            var last = Settings.LastScheduledCleanupUtc;
+            double days = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? 1 : 7;
+            if (last.HasValue && (DateTime.UtcNow - last.Value).TotalDays < days) return false;
+        }
+
+        _scheduledCleanupBusy = true;
+        try
+        {
+            var safeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { "temp_user", "temp_windows", "thumbcache", "wer", "wu_cache", "do_cache" };
+            var items = WindowsCleanup.ListItems().Where(i => safeIds.Contains(i.Id)).ToList();
+            if (items.Count == 0) return false;
+            var result = await WindowsCleanup.CleanAsync(items, null);
+            Settings.LastScheduledCleanupUtc = DateTime.UtcNow;
+            Settings.Save();
+            long freedMb = result.FreedBytes / 1048576;
+            string freedMsg = freedMb > 0 ? $"{freedMb:N0} MB liberados" : "pouco espa?o para liberar";
+            string msg = $"Limpeza agendada segura conclu?da: {freedMsg}, {result.Errors} erro(s).";
+            AddEvent(result.Errors == 0 ? "?" : "!", "PURGEX", "Limpeza agendada", msg);
+            if (Settings.NotifyActionResults)
+                Toast("Limpeza agendada", "Limpeza segura conclu?da (arquivos tempor?rios/caches do sistema).", "\uE74D");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AddEvent("!", "PURGEX", "Limpeza agendada", "Falha: " + ex.Message);
+            return false;
+        }
+        finally { _scheduledCleanupBusy = false; }
     }
 
     // ---------------- Manutenção (sfc / DISM) ----------------

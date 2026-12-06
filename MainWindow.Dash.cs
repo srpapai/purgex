@@ -20,6 +20,7 @@ public partial class MainWindow
         PageDash.CollectSample();
         PageUpdate.HardwareAlertsTick();
         PageDash.TryGenerateWeeklyReport(false);
+        _ = PageClean.TryRunScheduledCleanupAsync(false);
     }
 
     private void AddEvent(string icon, string title, string detail, string value)

@@ -727,7 +727,7 @@ public partial class MainWindow : Window
     private GpuPage PageGpu => GetOrCreatePage("PageGpu", ref _pageGpu, p => { p.Monitor = _monitor; if (_gpuPageReady && _gpus.Count > 0) p.SetGpus(_gpus); });
     private GamesPage PageGames => GetOrCreatePage("PageGames", ref _pageGames, p => { });
     private OptimizePage PageOptimize => GetOrCreatePage("PageOptimize", ref _pageOptimize, p => { p.Settings = _settings; p.GameTweaks = _tweaks; p.SystemTweaks = _systemTweaks; p.PrivacyTweaks = _cleanTweaks; p.AddEvent = AddEvent; p.RefreshChangeHistory = () => PageUpdate.RefreshChangeHistory(); p.RestoreTweaks = all => { RestoreAllTweaksCore(all, "Restaurar originais", showMessages: true); }; });
-    private CleanPage PageClean => GetOrCreatePage("PageClean", ref _pageClean, p => { p.Settings = _settings; p.AddEvent = AddEvent; p.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null; });
+    private CleanPage PageClean => GetOrCreatePage("PageClean", ref _pageClean, p => { p.Settings = _settings; p.AddEvent = AddEvent; p.Toast = (title, msg, icon) => Toast(title, msg, icon); p.WorkloadReason = () => IsPerformanceWorkloadRunning(out string reason) ? reason : null; });
     private StartupPage PageStartup => GetOrCreatePage("PageStartup", ref _pageStartup, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });
     private AppsPage PageApps => GetOrCreatePage("PageApps", ref _pageApps, p => { p.Settings = _settings; });
     private MakerPortsPage PageMakerPorts => GetOrCreatePage("PageMakerPorts", ref _pageMakerPorts, p => { p.Settings = _settings; p.RequireAdmin = RequireAdmin; });

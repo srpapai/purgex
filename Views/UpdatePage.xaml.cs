@@ -203,6 +203,12 @@ public partial class UpdatePage : UserControl
                 CmbAutoCleanRamIntervalCfg.SelectedIndex = midx >= 0 ? midx : 2;
             }
             UpdateAutoCleanRamCfgStatus();
+            if (ChkScheduledCleanup != null) ChkScheduledCleanup.IsChecked = Settings.ScheduledCleanupEnabled;
+            if (CmbScheduledCleanupFrequency != null)
+            {
+                CmbScheduledCleanupFrequency.SelectedIndex = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
+            }
+            UpdateScheduledCleanupStatus();
             ChkPerformanceMode.IsChecked = Settings.PerformanceMode;
             if (TxtDiskMinGb != null) TxtDiskMinGb.Text = Settings.DiskMinFreeGb.ToString();
             if (TxtRamHighPct != null) TxtRamHighPct.Text = Settings.RamHighPercent.ToString();
@@ -525,6 +531,30 @@ public partial class UpdatePage : UserControl
             if (prop.Name == nameof(AppSettings.LoadIssue)) continue;
             prop.SetValue(target, prop.GetValue(source));
         }
+    }
+
+    private void UpdateScheduledCleanupStatus()
+    {
+        if (ScheduledCleanupStatus == null || Settings == null) return;
+        string freq = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? "di?ria" : "semanal";
+        string last = Settings.LastScheduledCleanupUtc.HasValue ? $" ?ltima execu??o: {Settings.LastScheduledCleanupUtc.Value.ToLocalTime():dd/MM/yyyy HH:mm}." : "";
+        if (!Settings.ScheduledCleanupEnabled)
+        {
+            ScheduledCleanupStatus.Text = "Desligado por padr?o. Quando ativado, limpa apenas itens seguros (tempor?rios do Windows/usu?rio, cache de miniaturas, relat?rios de erro e caches do Windows Update/Delivery Optimization). N?o limpa navegadores, downloads ou senhas." + last;
+            return;
+        }
+        ScheduledCleanupStatus.Text = $"Ativo ({freq}). Limpa apenas itens seguros (tempor?rios/caches do sistema). N?o limpa navegadores, downloads ou senhas.{last}";
+    }
+
+    private void ScheduledCleanupCfg_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        if (ChkScheduledCleanup == null) return;
+        Settings.ScheduledCleanupEnabled = ChkScheduledCleanup.IsChecked == true;
+        Settings.ScheduledCleanupFrequency = (CmbScheduledCleanupFrequency?.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "Daily" ? "Daily" : "Weekly";
+        Settings.Save();
+        UpdateScheduledCleanupStatus();
+        ChangeStatus.Text = Settings.ScheduledCleanupEnabled ? "Limpeza agendada segura ativada." : "Limpeza agendada segura desligada.";
     }
 
     private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)

@@ -243,6 +243,18 @@
                         </WrapPanel>
                         <TextBlock x:Name="AutoCleanRamCfgStatus" Text="Desligado por padr&#227;o. Quando ativado, usa a limpeza de RAM segura do app (n&#227;o fecha programas)." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
+                        <TextBlock Text="LIMPEZA AGENDADA SEGURA" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <CheckBox x:Name="ChkScheduledCleanup" Content="Fazer limpeza segura agendada automaticamente"
+                                  Checked="ScheduledCleanupCfg_Changed" Unchecked="ScheduledCleanupCfg_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Ativar limpeza agendada segura"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="Frequ&#234;ncia" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                            <ComboBox x:Name="CmbScheduledCleanupFrequency" Width="110" Margin="0,0,0,6" SelectionChanged="ScheduledCleanupCfg_Changed" auto:AutomationProperties.Name="Frequ&#234;ncia da limpeza agendada">
+                                <ComboBoxItem Content="Di&#225;ria" Tag="Daily"/>
+                                <ComboBoxItem Content="Semanal" Tag="Weekly"/>
+                            </ComboBox>
+                        </WrapPanel>
+                        <TextBlock x:Name="ScheduledCleanupStatus" Text="Desligado por padr&#227;o. Quando ativado, limpa apenas itens seguros (tempor&#225;rios do Windows/usu&#225;rio, cache de miniaturas, relat&#243;rios de erro e caches do Windows Update/Delivery Optimization). N&#227;o limpa navegadores, downloads ou senhas." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
                         <TextBlock Text="RELAT&#211;RIO SEMANAL (LOCAL)" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
                         <CheckBox x:Name="ChkWeeklyReport" Content="Gerar relat&#243;rio semanal autom&#225;tico (sa&#250;de e alertas)" 
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Gerar relat&#243;rio semanal autom&#225;tico"/>
