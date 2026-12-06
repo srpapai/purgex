@@ -251,6 +251,14 @@
                             <Button Style="{StaticResource OutlineButton}" Content="ABRIR PASTA" Padding="12,6" Margin="0,0,8,8" Click="BtnWeeklyReportFolder_Click" auto:AutomationProperties.Name="Abrir pasta de relat&#243;rios semanais"/>
                         </WrapPanel>
                         <TextBlock x:Name="WeeklyReportStatus" Text="Salvo localmente na pasta do PurgeX em Documentos." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="BACKUP DAS CONFIGURA&#199;&#213;ES" Style="{StaticResource SectionLabel}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Exporte um arquivo local com suas configura&#231;&#245;es ou restaure um backup. Restaurar substitui as configura&#231;&#245;es atuais." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <Button Style="{StaticResource OutlineButton}" Content="EXPORTAR BACKUP" Padding="12,6" Margin="0,0,8,8" Click="BtnExportConfigBackup_Click" auto:AutomationProperties.Name="Exportar backup das configura&#231;&#245;es"/>
+                            <Button Style="{StaticResource OutlineButton}" Content="RESTAURAR BACKUP" Padding="12,6" Margin="0,0,8,8" Click="BtnImportConfigBackup_Click" auto:AutomationProperties.Name="Restaurar backup das configura&#231;&#245;es"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="ConfigBackupStatus" Text="Nenhum backup exportado nesta sess&#227;o." Foreground="{DynamicResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                         <WrapPanel Margin="0,0,0,4">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                                                 <TextBlock Text="Disco livre mínimo" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>

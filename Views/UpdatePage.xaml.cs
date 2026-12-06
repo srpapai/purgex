@@ -437,6 +437,96 @@ public partial class UpdatePage : UserControl
         ChangeStatus.Text = Settings.AutoCleanMemory ? "Auto-limpeza de RAM ativada." : "Auto-limpeza de RAM desligada.";
     }
 
+    private void BtnExportConfigBackup_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (Settings == null) { ConfigBackupStatus.Text = "Configura??es ainda n?o carregadas."; return; }
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Exportar backup das configura??es",
+                Filter = "JSON (*.json)|*.json",
+                FileName = "PurgeX-config-backup.json"
+            };
+            if (dlg.ShowDialog() != true) return;
+            var json = System.Text.Json.JsonSerializer.Serialize(Settings, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            System.IO.File.WriteAllText(dlg.FileName, json, System.Text.Encoding.UTF8);
+            ConfigBackupStatus.Text = "Backup exportado: " + System.IO.Path.GetFileName(dlg.FileName);
+            if (Settings.NotifyActionResults)
+                Toast("Backup exportado", "Configura??es salvas em arquivo local.", "\uE8C8");
+        }
+        catch (Exception ex)
+        {
+            ConfigBackupStatus.Text = "N?o foi poss?vel exportar o backup. (" + ex.Message + ")";
+        }
+    }
+
+    private void BtnImportConfigBackup_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (Settings == null) { ConfigBackupStatus.Text = "Configura??es ainda n?o carregadas."; return; }
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Restaurar backup das configura??es",
+                Filter = "JSON (*.json)|*.json"
+            };
+            if (dlg.ShowDialog() != true) return;
+
+            string json = System.IO.File.ReadAllText(dlg.FileName);
+            AppSettings? imported;
+            try
+            {
+                imported = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(json);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                ConfigBackupStatus.Text = "Arquivo inv?lido. Escolha um backup JSON exportado pelo PurgeX.";
+                return;
+            }
+            if (imported == null)
+            {
+                ConfigBackupStatus.Text = "Arquivo inv?lido. O backup est? vazio.";
+                return;
+            }
+
+            var confirm = ThemedDialog.Show(
+                "Restaurar este backup vai substituir as configura??es atuais do PurgeX neste PC.\n\nDeseja continuar?",
+                "Restaurar backup", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                ConfigBackupStatus.Text = "Restaura??o cancelada.";
+                return;
+            }
+
+            CopySettings(imported, Settings);
+            Settings.Save();
+            _refreshingUpdateUi = true;
+            try { RefreshUpdatePage(); }
+            finally { _refreshingUpdateUi = false; }
+            ApplyAutoCleanSettings();
+            ConfigBackupStatus.Text = "Backup restaurado: " + System.IO.Path.GetFileName(dlg.FileName);
+            if (Settings.NotifyActionResults)
+                Toast("Backup restaurado", "Configura??es restauradas do arquivo local.", "\uE73E");
+        }
+        catch (Exception ex)
+        {
+            ConfigBackupStatus.Text = "N?o foi poss?vel restaurar o backup. (" + ex.Message + ")";
+        }
+    }
+
+    private static void CopySettings(AppSettings source, AppSettings target)
+    {
+        foreach (var prop in typeof(AppSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (!prop.CanRead || !prop.CanWrite) continue;
+            if (prop.GetIndexParameters().Length > 0) continue;
+            // n?o copiar campos somente de runtime
+            if (prop.Name == nameof(AppSettings.LoadIssue)) continue;
+            prop.SetValue(target, prop.GetValue(source));
+        }
+    }
+
     private void BtnWeeklyReportNow_Click(object sender, RoutedEventArgs e)
     {
         try
