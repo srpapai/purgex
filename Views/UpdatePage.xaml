@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:PurgeX"
               xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore">
 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="36,30,36,30">
+                    <StackPanel x:Name="SettingsRootStack" Margin="36,30,36,30">
                         <Grid Margin="0,0,0,20">
                             <StackPanel Margin="0,0,250,0">
                                 <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}"/>
@@ -27,7 +27,24 @@
                             </WrapPanel>
                         </Grid>
 
-                        <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
+                        <Border x:Name="SettingsSearchBox" Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TxtSettingsSearch" Grid.Column="1" VerticalAlignment="Center"
+                                         auto:AutomationProperties.Name="Buscar nas configura??es"
+                                         ToolTip="Digite para filtrar as configura??es"
+                                         TextChanged="TxtSettingsSearch_TextChanged"/>
+                                <Button x:Name="BtnClearSettingsSearch" Grid.Column="2" Style="{StaticResource OutlineButton}" Content="Limpar" Padding="10,5" Margin="8,0,0,0"
+                                        Click="BtnClearSettingsSearch_Click" Visibility="Collapsed" auto:AutomationProperties.Name="Limpar busca das configura??es"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="SettingsHowItWorksCard" Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,14">
                             <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
                                 <Run Text="&#x2139; Como funciona: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
                                 <Run Text="aqui você pode verificar se existe uma versão nova do PurgeX. Para buscar atualizações, é preciso estar conectado à internet. Se você escolher instalar, o app pode pedir para reiniciar — e, em alguns casos, o PC também pode precisar reiniciar. Tudo acontece só quando você confirmar."/>

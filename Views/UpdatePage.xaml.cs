@@ -928,4 +928,79 @@ public partial class UpdatePage : UserControl
             break;
         }
     }
+
+    private void TxtSettingsSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplySettingsSearchFilter();
+    private void BtnClearSettingsSearch_Click(object sender, RoutedEventArgs e)
+    {
+        TxtSettingsSearch.Text = "";
+        TxtSettingsSearch.Focus();
+    }
+
+    private void ApplySettingsSearchFilter()
+    {
+        if (SettingsRootStack == null || TxtSettingsSearch == null) return;
+        string q = (TxtSettingsSearch.Text ?? "").Trim();
+        BtnClearSettingsSearch.Visibility = q.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        string ql = q.ToLowerInvariant();
+
+        foreach (var child in SettingsRootStack.Children)
+        {
+            if (child is not FrameworkElement fe) continue;
+            if (ReferenceEquals(fe, SettingsSearchBox)) { fe.Visibility = Visibility.Visible; continue; }
+            if (fe is Grid) { fe.Visibility = Visibility.Visible; continue; } // cabe?alho
+            if (ReferenceEquals(fe, UpdateAvailableBanner) || ReferenceEquals(fe, UpdateDownloadPanel)) continue; // visibilidade controlada pela l?gica de atualiza??o
+
+            if (q.Length == 0)
+            {
+                fe.Visibility = Visibility.Visible;
+                continue;
+            }
+
+            bool match = ElementContainsText(fe, ql);
+            fe.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            if (fe is Expander ex2 && match) ex2.IsExpanded = true;
+        }
+    }
+
+    private static bool ElementContainsText(DependencyObject root, string queryLower)
+    {
+        if (root is TextBlock tb)
+        {
+            string t = tb.Text;
+            if (!string.IsNullOrEmpty(t) && t.ToLowerInvariant().Contains(queryLower)) return true;
+            foreach (var inline in tb.Inlines)
+            {
+                if (inline is Run r && !string.IsNullOrEmpty(r.Text) && r.Text.ToLowerInvariant().Contains(queryLower)) return true;
+            }
+        }
+        if (root is System.Windows.Controls.Primitives.ButtonBase btn)
+        {
+            if (btn.Content is string s && s.ToLowerInvariant().Contains(queryLower)) return true;
+        }
+        if (root is ComboBox cb)
+        {
+            foreach (var item in cb.Items)
+            {
+                if (item is ComboBoxItem cbi && cbi.Content?.ToString()?.ToLowerInvariant().Contains(queryLower) == true) return true;
+                if (item?.ToString()?.ToLowerInvariant().Contains(queryLower) == true) return true;
+            }
+        }
+        if (root is FrameworkElement fe)
+        {
+            if (fe.ToolTip is string tt && tt.ToLowerInvariant().Contains(queryLower)) return true;
+            if (System.Windows.Automation.AutomationProperties.GetName(fe) is string an && an.ToLowerInvariant().Contains(queryLower)) return true;
+        }
+        if (root is Expander ex)
+        {
+            if (ex.Header?.ToString()?.ToLowerInvariant().Contains(queryLower) == true) return true;
+        }
+
+        int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (ElementContainsText(child, queryLower)) return true;
+        }
+        return false;
+    }
 }
