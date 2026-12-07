@@ -66,43 +66,48 @@
                 <Grid Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="CONFIGURA??ES SUGERIDAS (DENTRO DO JOGO)" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock x:Name="SugProfileText" Text="Perfil: Alto" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="SugHint" Text="Clique em um jogo para ver as configura??es sugeridas." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SugGameTitle" Visibility="Collapsed" FontWeight="SemiBold" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SugProfileText" Visibility="Collapsed" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Grid>
-                <WrapPanel>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Sombras" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugSombras" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Texturas" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugTexturas" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="P?s-processamento" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugPos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Reflexos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugReflexos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Efeitos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugEfeitos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Vegeta??o/folhagem" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugVegetacao" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Dist?ncia de vis?o" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugDistancia" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Oclus?o de ambiente" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAO" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Anti-serrilhado" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAA" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                    </Border>
-                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                        <StackPanel><TextBlock Text="Upscaling (DLSS/FSR/XeSS)" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugUpscaling" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
-                    </Border>
-                </WrapPanel>
-                <TextBlock Text="Guia geral (cada jogo tem nomes diferentes). Ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                <TextBlock x:Name="SugBottleneckTip" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <StackPanel x:Name="SugDetailsPanel" Visibility="Collapsed">
+                    <TextBlock Text="Escolha o perfil em &quot;Gr?ficos&quot; e o Upscaling acima para ajustar as sugest?es." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                    <WrapPanel>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Sombras" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugSombras" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Texturas" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugTexturas" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="P?s-processamento" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugPos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Reflexos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugReflexos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Efeitos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugEfeitos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Vegeta??o/folhagem" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugVegetacao" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Dist?ncia de vis?o" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugDistancia" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Oclus?o de ambiente" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAO" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Anti-serrilhado" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAA" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                            <StackPanel><TextBlock Text="Upscaling (DLSS/FSR/XeSS)" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugUpscaling" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
+                        </Border>
+                    </WrapPanel>
+                    <TextBlock Text="Guia geral (cada jogo tem nomes diferentes). Ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="SugBottleneckTip" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -142,7 +147,17 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,10,10" Padding="16,14">
+                        <Border Margin="0,0,10,10" Padding="16,14" MouseLeftButtonUp="GameCard_Click" Cursor="Hand" Tag="{Binding}">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource CardBorder}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                            <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <StackPanel>
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Genre}" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10"/>

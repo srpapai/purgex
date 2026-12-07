@@ -18,6 +18,7 @@ public partial class GamesPage : UserControl
     private AppSettings? _settings;
     private string _cpuName = "", _gpuName = "";
     private double _cpuIdx = 80, _gpuIdx = 50;
+    private GameRow? _selectedGame;
 
     public GamesPage() => InitializeComponent();
 
@@ -59,6 +60,16 @@ public partial class GamesPage : UserControl
     private void GameOption_Changed(object sender, RoutedEventArgs e)
     {
         if (_gameView != null) RefreshGames(); // também dispara durante InitializeComponent
+    }
+
+    private void GameCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.Tag is not GameRow row) return;
+        if (_selectedGame == row) { UpdateSuggestions(); return; }
+        if (_selectedGame != null) _selectedGame.IsSelected = false;
+        _selectedGame = row;
+        _selectedGame.IsSelected = true;
+        UpdateSuggestions();
     }
 
     private void GameSearch_Changed(object sender, TextChangedEventArgs e)
@@ -191,8 +202,19 @@ public partial class GamesPage : UserControl
     private void UpdateSuggestions()
     {
         if (SugSombras == null) return; // ainda n?o inicializado
+
+        if (_selectedGame == null)
+        {
+            SugHint.Visibility = Visibility.Visible;
+            SugGameTitle.Visibility = Visibility.Collapsed;
+            SugProfileText.Visibility = Visibility.Collapsed;
+            SugDetailsPanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+
         string preset = CheckedTag(GamePresetPanel) ?? "Alto";
         string up = CheckedTag(GameUpscalePanel) ?? "Native";
+        string res = CheckedTag(GameResPanel) ?? "1920x1080";
 
         string upLabel = up switch
         {
@@ -253,27 +275,24 @@ public partial class GamesPage : UserControl
                 break;
         }
 
-        SugProfileText.Text = $"Perfil: {preset} ? Upscaling: {upLabel}";
+        SugHint.Visibility = Visibility.Collapsed;
+        SugGameTitle.Visibility = Visibility.Visible;
+        SugProfileText.Visibility = Visibility.Visible;
+        SugDetailsPanel.Visibility = Visibility.Visible;
+        SugGameTitle.Text = $"Jogo selecionado: {_selectedGame.Name}";
+        string perfilNome = preset == "Baixo" ? "Baixo (mais desempenho)" : preset == "Ultra" ? "Ultra (melhor gr?fico)" : preset;
+        SugProfileText.Text = $"Perfil: {perfilNome} ? Upscaling: {upLabel} ? Resolu??o: {res}";
 
-        // Dica opcional baseada no gargalo mais comum (estimativa local)
-        if (_gameRows.Count > 0)
+        // Dica por jogo (gargalo da estimativa local do jogo selecionado)
+        var est = GameCatalog.Estimate(_selectedGame.Game, _gpuIdx, _cpuIdx, res, preset, up);
+        string tip = est.Limiter switch
         {
-            string res = CheckedTag(GameResPanel) ?? "1920x1080";
-            var limiters = _gameRows.Select(r => GameCatalog.Estimate(r.Game, _gpuIdx, _cpuIdx, res, preset, up).Limiter).ToList();
-            int cpu = limiters.Count(l => l == Bottleneck.Cpu);
-            int gpu = limiters.Count(l => l == Bottleneck.Gpu);
-            int eng = limiters.Count(l => l == Bottleneck.Engine);
-            string tip;
-            if (eng > cpu && eng > gpu)
-                tip = "Dica: muitos jogos est?o travados pelo motor/limite interno (engine). Baixar gr?ficos pode n?o aumentar muito o FPS nesses casos.";
-            else if (cpu > gpu)
-                tip = "Dica: seu limite parece ser a CPU na maioria dos jogos. Para ganhar FPS, baixe sombras, dist?ncia de vis?o e efeitos; upscaling ajuda menos quando o gargalo ? CPU.";
-            else if (gpu > 0)
-                tip = "Dica: seu limite parece ser a GPU na maioria dos jogos. Baixar sombras, reflexos, p?s-processamento e usar upscaling (DLSS/FSR/XeSS) costuma dar mais FPS.";
-            else
-                tip = "Dica: ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS com pouco impacto visual.";
-            SugBottleneckTip.Text = tip;
-        }
+            Bottleneck.Engine => $"Dica para {_selectedGame.Name}: este jogo parece travado pelo motor/limite interno (engine). Baixar gr?ficos pode n?o aumentar muito o FPS.",
+            Bottleneck.Cpu => $"Dica para {_selectedGame.Name}: o limite parece ser a CPU. Para ganhar FPS, baixe sombras, dist?ncia de vis?o e efeitos; upscaling ajuda menos quando o gargalo ? CPU.",
+            Bottleneck.Gpu => $"Dica para {_selectedGame.Name}: o limite parece ser a GPU. Baixar sombras, reflexos, p?s-processamento e usar upscaling (DLSS/FSR/XeSS) costuma dar mais FPS.",
+            _ => $"Dica para {_selectedGame.Name}: ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS com pouco impacto visual."
+        };
+        SugBottleneckTip.Text = tip;
     }
 
     private static string? CheckedTag(Panel panel)

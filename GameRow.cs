@@ -13,6 +13,13 @@ public sealed class GameRow : INotifyPropertyChanged
 
     private double _fps, _low;
     private string _source = "", _detail = "";
+    private bool _isSelected;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set { if (_isSelected == value) return; _isSelected = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected))); }
+    }
 
     public double Fps => _fps;
     public string FpsText => _fps > 0 ? $"{_fps:0}" : "—";
