@@ -130,6 +130,8 @@ public partial class GamesPage : UserControl
             row.Set(est.Avg, 0, "ESTIMATIVA", limiter);
         }
 
+        UpdateSuggestions();
+
         _gameFetch?.Cancel();
         if (_fpsApi.Configured)
         {
@@ -184,6 +186,94 @@ public partial class GamesPage : UserControl
             UpdateGamesSummary();
         }
         finally { _fpsApi.Flush(); }
+    }
+
+    private void UpdateSuggestions()
+    {
+        if (SugSombras == null) return; // ainda n?o inicializado
+        string preset = CheckedTag(GamePresetPanel) ?? "Alto";
+        string up = CheckedTag(GameUpscalePanel) ?? "Native";
+
+        string upLabel = up switch
+        {
+            "Quality" => "Qualidade (DLSS/FSR/XeSS)",
+            "Performance" => "Desempenho (DLSS/FSR/XeSS)",
+            _ => "Nativo (desligado)"
+        };
+
+        switch (preset)
+        {
+            case "Baixo":
+                SugSombras.Text = "Baixo / Desligado";
+                SugTexturas.Text = "M?dio ou Alto (conforme VRAM)";
+                SugPos.Text = "Baixo";
+                SugReflexos.Text = "Baixo / Desligado";
+                SugEfeitos.Text = "M?dio / Baixo";
+                SugVegetacao.Text = "Baixo";
+                SugDistancia.Text = "M?dia / Baixa";
+                SugAO.Text = "Baixo / Desligado";
+                SugAA.Text = "Baixo / TAA";
+                SugUpscaling.Text = up == "Native" ? "Qualidade (recomendado p/ mais FPS)" : upLabel;
+                break;
+            case "M?dio":
+                SugSombras.Text = "M?dio";
+                SugTexturas.Text = "Alto (conforme VRAM)";
+                SugPos.Text = "M?dio";
+                SugReflexos.Text = "M?dio";
+                SugEfeitos.Text = "M?dio";
+                SugVegetacao.Text = "M?dio";
+                SugDistancia.Text = "M?dia";
+                SugAO.Text = "M?dio / SSAO";
+                SugAA.Text = "TAA / M?dio";
+                SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
+                break;
+            case "Ultra":
+                SugSombras.Text = "Ultra / Alto";
+                SugTexturas.Text = "Ultra (exige mais VRAM)";
+                SugPos.Text = "Alto / Ultra";
+                SugReflexos.Text = "Alto / Ultra";
+                SugEfeitos.Text = "Alto / Ultra";
+                SugVegetacao.Text = "Alto / Ultra";
+                SugDistancia.Text = "Alta / Ultra";
+                SugAO.Text = "Alto";
+                SugAA.Text = "Alto / TAA";
+                SugUpscaling.Text = up == "Native" ? "Nativo (pode cair FPS)" : upLabel + " (ajuda a segurar FPS)";
+                break;
+            default: // Alto
+                SugSombras.Text = "Alto";
+                SugTexturas.Text = "Alto (conforme VRAM)";
+                SugPos.Text = "Alto";
+                SugReflexos.Text = "Alto";
+                SugEfeitos.Text = "Alto";
+                SugVegetacao.Text = "Alto";
+                SugDistancia.Text = "Alta";
+                SugAO.Text = "M?dio / Alto";
+                SugAA.Text = "TAA / Alto";
+                SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
+                break;
+        }
+
+        SugProfileText.Text = $"Perfil: {preset} ? Upscaling: {upLabel}";
+
+        // Dica opcional baseada no gargalo mais comum (estimativa local)
+        if (_gameRows.Count > 0)
+        {
+            string res = CheckedTag(GameResPanel) ?? "1920x1080";
+            var limiters = _gameRows.Select(r => GameCatalog.Estimate(r.Game, _gpuIdx, _cpuIdx, res, preset, up).Limiter).ToList();
+            int cpu = limiters.Count(l => l == Bottleneck.Cpu);
+            int gpu = limiters.Count(l => l == Bottleneck.Gpu);
+            int eng = limiters.Count(l => l == Bottleneck.Engine);
+            string tip;
+            if (eng > cpu && eng > gpu)
+                tip = "Dica: muitos jogos est?o travados pelo motor/limite interno (engine). Baixar gr?ficos pode n?o aumentar muito o FPS nesses casos.";
+            else if (cpu > gpu)
+                tip = "Dica: seu limite parece ser a CPU na maioria dos jogos. Para ganhar FPS, baixe sombras, dist?ncia de vis?o e efeitos; upscaling ajuda menos quando o gargalo ? CPU.";
+            else if (gpu > 0)
+                tip = "Dica: seu limite parece ser a GPU na maioria dos jogos. Baixar sombras, reflexos, p?s-processamento e usar upscaling (DLSS/FSR/XeSS) costuma dar mais FPS.";
+            else
+                tip = "Dica: ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS com pouco impacto visual.";
+            SugBottleneckTip.Text = tip;
+        }
     }
 
     private static string? CheckedTag(Panel panel)
