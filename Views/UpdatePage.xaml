@@ -36,11 +36,11 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource Muted}" FontSize="14" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBox x:Name="TxtSettingsSearch" Grid.Column="1" VerticalAlignment="Center"
-                                         auto:AutomationProperties.Name="Buscar nas configura??es"
-                                         ToolTip="Digite para filtrar as configura??es"
+                                         auto:AutomationProperties.Name="Buscar nas configurações"
+                                         ToolTip="Digite para filtrar as configurações"
                                          TextChanged="TxtSettingsSearch_TextChanged"/>
                                 <Button x:Name="BtnClearSettingsSearch" Grid.Column="2" Style="{StaticResource OutlineButton}" Content="Limpar" Padding="10,5" Margin="8,0,0,0"
-                                        Click="BtnClearSettingsSearch_Click" Visibility="Collapsed" auto:AutomationProperties.Name="Limpar busca das configura??es"/>
+                                        Click="BtnClearSettingsSearch_Click" Visibility="Collapsed" auto:AutomationProperties.Name="Limpar busca das configurações"/>
                             </Grid>
                         </Border>
 

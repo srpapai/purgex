@@ -720,8 +720,8 @@ public partial class OptimizePage : UserControl
         }
         string extraMsg = string.IsNullOrWhiteSpace(extra) ? "" : " " + extra.Trim();
         if (failedCount == 0)
-            return $"Resumo p?s-a??o: {okCount} ajuste(s) aplicado(s) no preset \"{presetName}\".{beforeAfter} O que foi feito: ajustes do preset aplicados.{extraMsg}";
-        return $"Resumo p?s-a??o: {okCount} ajuste(s) aplicado(s), {failedCount} falharam no preset \"{presetName}\".{beforeAfter} O que foi feito: parte do preset foi aplicada; veja os detalhes abaixo.{extraMsg}";
+            return $"Resumo pós-ação: {okCount} ajuste(s) aplicado(s) no preset \"{presetName}\".{beforeAfter} O que foi feito: ajustes do preset aplicados.{extraMsg}";
+        return $"Resumo pós-ação: {okCount} ajuste(s) aplicado(s), {failedCount} falharam no preset \"{presetName}\".{beforeAfter} O que foi feito: parte do preset foi aplicada; veja os detalhes abaixo.{extraMsg}";
     }
 
     /// <summary>
@@ -792,21 +792,21 @@ public partial class OptimizePage : UserControl
 
     private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)
     {
-        // "M?ximo desempenho" ? o ?nico preset que mexe em hiberna??o e CompactOS.
+        // "Máximo desempenho" ? o único preset que mexe em hibernação e CompactOS.
         var tweaks = GameTweaks.ToList();
-        if (!ConfirmImpact("M?ximo desempenho", tweaks,
-                           "Inclui desativar a hiberna??o (libera hiberfil.sys) e compactar o sistema (CompactOS).")) return;
+        if (!ConfirmImpact("Máximo desempenho", tweaks,
+                           "Inclui desativar a hibernação (libera hiberfil.sys) e compactar o sistema (CompactOS).")) return;
         try
         {
             var (totalB, availB) = Optimizer.MemoryStatus();
-            var failed = ApplyPreset(tweaks, "M?ximo desempenho");
+            var failed = ApplyPreset(tweaks, "Máximo desempenho");
             var (totalA, availA) = Optimizer.MemoryStatus();
-            string status = BuildPresetSummary("M?ximo desempenho", tweaks.Count, failed.Count, totalB, availB, totalA, availA);
+            string status = BuildPresetSummary("Máximo desempenho", tweaks.Count, failed.Count, totalB, availB, totalA, availA);
             PresetStatus.Text = status;
-            ReportFailures(failed, PresetStatus, "\"M?ximo desempenho\"");
+            ReportFailures(failed, PresetStatus, "\"Máximo desempenho\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", status);
         }
-        catch (Exception ex) { PresetStatus.Text = "N?o foi poss?vel aplicar o preset. (" + ex.Message + ")"; }
+        catch (Exception ex) { PresetStatus.Text = "Não foi possível aplicar o preset. (" + ex.Message + ")"; }
     }
 
     private void BtnBattery_Click(object sender, RoutedEventArgs e)
@@ -815,7 +815,7 @@ public partial class OptimizePage : UserControl
         var tweaks = GameTweaks.Concat(SystemTweaks).Concat(PrivacyTweaks)
                                 .Where(t => CoreLogic.IsBatterySaverTweak(t.Id)).ToList();
         if (!ConfirmImpact("Economia de bateria", tweaks,
-                           "N?o desativa hiberna??o, CompactOS nem recursos de seguran?a.")) return;
+                           "Não desativa hibernação, CompactOS nem recursos de segurança.")) return;
         try
         {
             var (totalB, availB) = Optimizer.MemoryStatus();
@@ -826,27 +826,27 @@ public partial class OptimizePage : UserControl
             ReportFailures(failed, PresetStatus, "\"Economia de bateria\"");
             AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Preset", status);
         }
-        catch (Exception ex) { PresetStatus.Text = "N?o foi poss?vel aplicar o preset. (" + ex.Message + ")"; }
+        catch (Exception ex) { PresetStatus.Text = "Não foi possível aplicar o preset. (" + ex.Message + ")"; }
     }
 
     private async void BtnGameOpt_Click(object sender, RoutedEventArgs e)
     {
-        // Mant?m s? os ajustes voltados a jogos: hiberna??o e CompactOS ficam no "M?ximo desempenho".
+        // Mantém só os ajustes voltados a jogos: hibernação e CompactOS ficam no "Máximo desempenho".
         var tweaks = GameTweaks.Where(t => CoreLogic.IsGameSafeTweak(t.Id)).ToList();
         var toClose = _apps.Where(a => a.Selected).ToList();
 
-        // A confirma??o mostra exatamente quais programas ser?o fechados ? inclusive os
-        // marcados que est?o escondidos pelo filtro, pois eles tamb?m entram em toClose.
+        // A confirmação mostra exatamente quais programas serão fechados ? inclusive os
+        // marcados que estão escondidos pelo filtro, pois eles também entram em toClose.
         string query = TweakSearch?.Text ?? "";
         bool appsAllowed = _tweakCategory == "Todas" || _tweakCategory == "Programas";
         bool hiddenSelected = toClose.Any(a => !appsAllowed
             || !CoreLogic.TweakMatchesSearch(query, a.Title, a.Detail, a.ProcessName));
         string names = string.Join(", ", toClose.Take(10).Select(a => a.Title))
             + (toClose.Count > 10 ? "..." : "");
-        string note = "Tamb?m limpa a mem?ria e fecha os programas marcados. N?o mexe em hiberna??o nem CompactOS.\n"
+        string note = "Também limpa a memória e fecha os programas marcados. Não mexe em hibernação nem CompactOS.\n"
             + (toClose.Count == 0 ? "Nenhum programa marcado para fechar."
                                   : $"Programas marcados para fechar ({toClose.Count}): {names}")
-            + (hiddenSelected ? "\nAlguns itens marcados est?o ocultos pelo filtro e tamb?m ser?o fechados." : "");
+            + (hiddenSelected ? "\nAlguns itens marcados estão ocultos pelo filtro e também serão fechados." : "");
         if (!ConfirmImpact("Otimizar para jogos", tweaks, note)) return;
 
         BtnGameOpt.IsEnabled = false;
@@ -861,22 +861,22 @@ public partial class OptimizePage : UserControl
             string extra = "";
             if (toClose.Count == 0)
             {
-                extra = "Nenhum programa marcado para fechar. Mem?ria n?o foi limpa (nenhum app selecionado).";
+                extra = "Nenhum programa marcado para fechar. Memória não foi limpa (nenhum app selecionado).";
                 string statusNoClose = BuildPresetSummary("Otimizar para jogos", tweaks.Count, failed.Count, totalB, availB, totalAfterTweaks, availAfterTweaks, extra);
                 GameOptStatus.Text = statusNoClose;
                 ReportFailures(failed, GameOptStatus, "\"Otimizar para jogos\"");
                 AddEvent(failed.Count == 0 ? "?" : "!", "PURGEX", "Otimizar para jogos", statusNoClose);
-                return; // o finally reabilita o bot?o
+                return; // o finally reabilita o botão
             }
 
             var closed = await Task.Run(() => Optimizer.CloseApps(toClose));
             var mem = await Task.Run(Optimizer.CleanMemory);
             var (totalA, availA) = Optimizer.MemoryStatus();
             long freedMb = mem.FreedBytes / 1048576;
-            string freedMsg = freedMb > 0 ? $"liberei {freedMb:N0} MB de mem?ria" : "a mem?ria j? estava bem leve";
-            extra = $"Mem?ria: {freedMsg}.";
+            string freedMsg = freedMb > 0 ? $"liberei {freedMb:N0} MB de memória" : "a memória já estava bem leve";
+            extra = $"Memória: {freedMsg}.";
             if (closed.Closed.Count > 0) extra += $" Fechei: {string.Join(", ", closed.Closed)}.";
-            if (closed.NotClosed.Count > 0) extra += $" N?o consegui fechar: {string.Join(", ", closed.NotClosed)}.";
+            if (closed.NotClosed.Count > 0) extra += $" Não consegui fechar: {string.Join(", ", closed.NotClosed)}.";
             if (!string.IsNullOrWhiteSpace(mem.StandbyError)) extra += $" Aviso: {mem.StandbyError}.";
 
             string status = BuildPresetSummary("Otimizar para jogos", tweaks.Count, failed.Count, totalB, availB, totalA, availA, extra);
@@ -887,7 +887,7 @@ public partial class OptimizePage : UserControl
             bool allOk = failed.Count == 0 && closed.NotClosed.Count == 0 && string.IsNullOrWhiteSpace(mem.StandbyError);
             AddEvent(allOk ? "?" : "!", "PURGEX", "Otimizar para jogos", status);
         }
-        catch (Exception ex) { GameOptStatus.Text = "N?o foi poss?vel otimizar para jogos. (" + ex.Message + ")"; }
+        catch (Exception ex) { GameOptStatus.Text = "Não foi possível otimizar para jogos. (" + ex.Message + ")"; }
         finally
         {
             BtnGameOpt.IsEnabled = true;

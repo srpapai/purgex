@@ -45,7 +45,7 @@ public partial class AppsPage : UserControl
             BtnAppsInstall.IsEnabled = winget;
             int installed = _installApps?.Count(a => a.Installed) ?? 0;
             AppsStatus.Text = winget
-                ? $"{installed} de {_installApps?.Count ?? 0} j? instalados. Use ESSENCIAIS para marcar os recomendados ou marque o que quiser."
+                ? $"{installed} de {_installApps?.Count ?? 0} já instalados. Use ESSENCIAIS para marcar os recomendados ou marque o que quiser."
                 : "O instalador de aplicativos da Microsoft não foi encontrado. Abra a Microsoft Store pelo botão abaixo, atualize o “Instalador de Aplicativo” e depois volte a esta página.";
         }
         catch (Exception ex)

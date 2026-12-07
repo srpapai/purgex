@@ -78,7 +78,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     }
 
     /// <summary>Prévia local: mostra posição, escala, opacidade e métricas escolhidas sem abrir o OSD.</summary>
-    /// <summary>Pr?via local ao vivo: mostra posi??o, escala, opacidade, layout e m?tricas escolhidas sem abrir o OSD.</summary>
+    /// <summary>Prévia local ao vivo: mostra posição, escala, opacidade, layout e métricas escolhidas sem abrir o OSD.</summary>
     private void UpdatePreview()
     {
         if (OvPreviewCard == null || Runtime == null) return;
@@ -111,7 +111,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         string fpsText = f != null ? $"{f.Fps:0}" : "60";
         string frameText = f != null ? $"{f.FrameTimeMs:0.0} ms" : "16,7 ms";
 
-        // layout padr?o/vertical
+        // layout padrão/vertical
         OvPreviewFps.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
         OvPreviewFpsSuffix.Visibility = fps ? Visibility.Visible : Visibility.Collapsed;
         OvPreviewFrame.Visibility = frame ? Visibility.Visible : Visibility.Collapsed;
@@ -139,7 +139,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
     private List<string> BuildPreviewRows(FrameStats? f)
     {
         var show = OvShow;
-        // tenta valores reais; se n?o houver leitura, usa exemplos
+        // tenta valores reais; se não houver leitura, usa exemplos
         bool hasMonitor = Runtime.Monitor != null;
         var rows = new List<string>();
         string T(float? v, string fallback) => v is float x && x > 0 ? $"{x:0} \u00b0C" : fallback;
@@ -448,7 +448,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         catch { return OvBrushNeutral; }
     }
 
-    /// <summary>Monta as linhas GPU / VRAM / CPU / RAM s? com o que foi escolhido; linha vazia n?o aparece.</summary>
+    /// <summary>Monta as linhas GPU / VRAM / CPU / RAM só com o que foi escolhido; linha vazia não aparece.</summary>
     private List<OverlayLine> BuildOverlayLines(FrameStats? f)
     {
         var show = OvShow;
@@ -495,7 +495,7 @@ public partial class OverlayPage : System.Windows.Controls.UserControl
         var cpuBrushes = new List<Brush>();
         var (avg, max) = Runtime.CpuClockStats();
         if (show.Contains("cpu_load")) { cpu.Add(P(s.CpuTotal)); cpuBrushes.Add(UsageBrush(s.CpuTotal)); }
-        if (show.Contains("cpu_maxcore")) { cpu.Add(s.CpuMaxCore is float mx ? $"n?cleo {mx:0}%" : "n?cleo ?"); cpuBrushes.Add(UsageBrush(s.CpuMaxCore)); }
+        if (show.Contains("cpu_maxcore")) { cpu.Add(s.CpuMaxCore is float mx ? $"núcleo {mx:0}%" : "núcleo ?"); cpuBrushes.Add(UsageBrush(s.CpuMaxCore)); }
         if (show.Contains("cpu_temp")) { cpu.Add(T(s.CpuTemp)); cpuBrushes.Add(TempBrush(s.CpuTemp, Runtime.Settings.CpuHotC)); }
         if (show.Contains("cpu_clock")) { cpu.Add(avg is float ca ? $"{ca / 1000:0.00} GHz" : "? GHz"); cpuBrushes.Add(OvBrushNeutral); }
         if (show.Contains("cpu_clockmax")) { cpu.Add(max is float cm ? $"pico {cm / 1000:0.00} GHz" : "pico ?"); cpuBrushes.Add(OvBrushNeutral); }

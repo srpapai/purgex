@@ -1083,7 +1083,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
         }
         catch
         {
-            // leitura de processos pode falhar pontualmente; mant?m ?ltimo valor
+            // leitura de processos pode falhar pontualmente; mantém último valor
         }
     }
 
@@ -1162,7 +1162,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             try { Runtime?.Monitor?.Refresh(); } catch { }
             try { UpdateHealthQuickStatus(); Update(false); } catch { }
 
-            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "2/3 Fazendo limpeza segura leve (tempor?rios)...";
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "2/3 Fazendo limpeza segura leve (temporários)...";
             long freedBytes = 0;
             int cleanupErrors = 0;
             try
@@ -1191,9 +1191,9 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             string healthAfter = HealthStatusBadgeText?.Text ?? "";
 
             var parts = new List<string>();
-            parts.Add("Leitura do PC atualizada" + (!string.IsNullOrWhiteSpace(healthAfter) ? $" (sa?de: {healthAfter})" : "") + ".");
+            parts.Add("Leitura do PC atualizada" + (!string.IsNullOrWhiteSpace(healthAfter) ? $" (saúde: {healthAfter})" : "") + ".");
             long freedMb = freedBytes / 1048576;
-            parts.Add(freedMb > 0 ? $"Limpeza segura: {freedMb:N0} MB liberados." : "Limpeza segura: pouco espa?o para liberar agora.");
+            parts.Add(freedMb > 0 ? $"Limpeza segura: {freedMb:N0} MB liberados." : "Limpeza segura: pouco espaço para liberar agora.");
             if (cleanupErrors > 0) parts.Add($"{cleanupErrors} item(ns) da limpeza com erro.");
             long ramFreedMb = ramFreedBytes / 1048576;
             if (totalB > 0 && totalA > 0)
@@ -1203,12 +1203,12 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
 
             string summary = "Resumo: " + string.Join(" ", parts);
             if (MakePcReadyStatus != null) MakePcReadyStatus.Text = summary;
-            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "PC pronto: sequ?ncia segura conclu?da.";
+            if (PcSummaryCopyStatus != null) PcSummaryCopyStatus.Text = "PC pronto: sequência segura concluída.";
             AddEvent("?", "PURGEX", "PC pronto", summary);
         }
         catch (Exception ex)
         {
-            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "N?o foi poss?vel concluir. (" + ex.Message + ")";
+            if (MakePcReadyStatus != null) MakePcReadyStatus.Text = "Não foi possível concluir. (" + ex.Message + ")";
         }
         finally
         {
@@ -1281,7 +1281,7 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             var sb = new System.Text.StringBuilder();
             sb.AppendLine(BuildPcReportText());
             sb.AppendLine();
-            sb.AppendLine("Alertas recentes (?ltimos 10):");
+            sb.AppendLine("Alertas recentes (últimos 10):");
             if (_alertHistory.Count == 0)
             {
                 sb.AppendLine("- Nenhum alerta registrado.");
@@ -1299,16 +1299,16 @@ public sealed record DashComponent(string Icon, string Name, string Model, strin
             _lastExportedReportPath = file;
 
             if (PcSummaryCopyStatus != null)
-                PcSummaryCopyStatus.Text = force ? "Relat?rio semanal gerado." : "Relat?rio semanal autom?tico gerado.";
+                PcSummaryCopyStatus.Text = force ? "Relatório semanal gerado." : "Relatório semanal automático gerado.";
 
             if (force && Runtime.Settings.NotifyActionResults)
-                (Window.GetWindow(this) as MainWindow)?.ShowToastFromPage("Relat?rio semanal", "Relat?rio salvo na pasta local.", "\uE8C8");
+                (Window.GetWindow(this) as MainWindow)?.ShowToastFromPage("Relatório semanal", "Relatório salvo na pasta local.", "\uE8C8");
             return file;
         }
         catch (Exception ex)
         {
             if (force && PcSummaryCopyStatus != null)
-                PcSummaryCopyStatus.Text = "N?o foi poss?vel gerar o relat?rio. (" + ex.Message + ")";
+                PcSummaryCopyStatus.Text = "Não foi possível gerar o relatório. (" + ex.Message + ")";
             return null;
         }
     }

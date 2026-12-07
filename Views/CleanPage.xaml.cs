@@ -120,11 +120,11 @@ public partial class CleanPage : UserControl
             Settings.LastScheduledCleanupUtc = DateTime.UtcNow;
             Settings.Save();
             long freedMb = result.FreedBytes / 1048576;
-            string freedMsg = freedMb > 0 ? $"{freedMb:N0} MB liberados" : "pouco espa?o para liberar";
-            string msg = $"Limpeza agendada segura conclu?da: {freedMsg}, {result.Errors} erro(s).";
+            string freedMsg = freedMb > 0 ? $"{freedMb:N0} MB liberados" : "pouco espaço para liberar";
+            string msg = $"Limpeza agendada segura concluída: {freedMsg}, {result.Errors} erro(s).";
             AddEvent(result.Errors == 0 ? "?" : "!", "PURGEX", "Limpeza agendada", msg);
             if (Settings.NotifyActionResults)
-                Toast("Limpeza agendada", "Limpeza segura conclu?da (arquivos tempor?rios/caches do sistema).", "\uE74D");
+                Toast("Limpeza agendada", "Limpeza segura concluída (arquivos temporários/caches do sistema).", "\uE74D");
             return true;
         }
         catch (Exception ex)

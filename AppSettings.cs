@@ -124,7 +124,7 @@ public sealed class AppSettings
     public bool NotifyActionResults { get; set; } = true;
     public bool NotifyDevices { get; set; } = true;
 
-    // Relat?rio semanal autom?tico (local)
+    // Relatório semanal automático (local)
     public bool WeeklyReportEnabled { get; set; } = false;
     public DateTime? LastWeeklyReportUtc { get; set; }
     public string? LastWeeklyReportPath { get; set; }
@@ -134,7 +134,7 @@ public sealed class AppSettings
     public string ScheduledCleanupFrequency { get; set; } = "Weekly"; // Daily | Weekly
     public DateTime? LastScheduledCleanupUtc { get; set; }
 
-    // Modo Jogo autom?tico
+    // Modo Jogo automático
     public bool AutoGameModeEnabled { get; set; } = false;
     public List<string> AutoGameModeProcesses { get; set; } = new();
     public int TempAlertC { get; set; } = 90;
@@ -198,9 +198,9 @@ public sealed class AppSettings
     /// <summary>Listas de ajustes mostram só o título e o interruptor, sem descrição/efeito/status.</summary>
     public bool CompactTweaks { get; set; }
     /// <summary>Menu lateral permanecer em ícones depois de escolher uma página.</summary>
-    /// <summary>Reduz anima??es/efeitos visuais para deixar o app mais leve.</summary>
+    /// <summary>Reduz animações/efeitos visuais para deixar o app mais leve.</summary>
     public bool PerformanceMode { get; set; }
-    /// <summary>Menu lateral permanecer em ?cones depois de escolher uma p?gina.</summary>
+    /// <summary>Menu lateral permanecer em ?cones depois de escolher uma página.</summary>
     public bool SidebarCollapsed { get; set; }
     /// <summary>Estado aberto/fechado das categorias do menu lateral (chave = nome do ToggleButton do grupo).</summary>
     public Dictionary<string, bool> SidebarGroupExpanded { get; set; } = new(StringComparer.OrdinalIgnoreCase);

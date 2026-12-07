@@ -405,7 +405,7 @@
                             <WrapPanel>
                                 <Button Style="{StaticResource OutlineButton}" Content="MÁXIMO DESEMPENHO" Padding="12,7" Margin="0,0,8,8" Click="BtnMaxPerf_Click" auto:AutomationProperties.Name="Aplicar preset Máximo desempenho"/>
                                 <Button Style="{StaticResource OutlineButton}" Content="ECONOMIA DE BATERIA" Padding="12,7" Margin="0,0,8,8" Click="BtnBattery_Click" auto:AutomationProperties.Name="Aplicar preset Economia de bateria"/>
-                                <Button Style="{StaticResource OutlineButton}" Content="AGRESSIVO (AVAN?ADO)" Padding="12,7" Margin="0,0,8,8" Click="BtnAggressive_Click" auto:AutomationProperties.Name="Aplicar preset Agressivo avan?ado" ToolTip="Aplica ajustes mais fortes, por?m seguros e revers?veis (com confirma??o)"/>
+                                <Button Style="{StaticResource OutlineButton}" Content="AGRESSIVO (AVANÇADO)" Padding="12,7" Margin="0,0,8,8" Click="BtnAggressive_Click" auto:AutomationProperties.Name="Aplicar preset Agressivo avançado" ToolTip="Aplica ajustes mais fortes, porém seguros e reversíveis (com confirmação)"/>
                             </WrapPanel>
                             <Border Style="{StaticResource StatusCard}" Margin="0,8,0,0">
                                 <DockPanel>

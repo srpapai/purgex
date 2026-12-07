@@ -270,7 +270,7 @@ public partial class MainWindow : Window
                     _ = PageUpdate.CheckForUpdatesAsync(false);
                 else
                 {
-                    // Aviso discreto: badge/texto j? s?o atualizados por RefreshUpdatePage(); sem toast repetido na abertura.
+                    // Aviso discreto: badge/texto j? são atualizados por RefreshUpdatePage(); sem toast repetido na abertura.
                         Toast("Atualização disponível", $"Nova versão {_settings.LastUpdateTag} disponível (você tem v{curVer}). Abra Atualizações para saber mais.", "\uE895");
                 }
                 if (!string.IsNullOrWhiteSpace(_settings.LastSeenAppVersion) &&
@@ -286,7 +286,7 @@ public partial class MainWindow : Window
             }));
         };
 
-        // A limpeza autom?tica de mem?ria pertence ? p?gina Limpeza, mas o timer deve iniciar no arranque.
+        // A limpeza automática de memória pertence ? página Limpeza, mas o timer deve iniciar no arranque.
         if (_settings.AutoCleanMemory)
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => { if (_settings.AutoCleanMemory) PageClean.RestoreAutoCleanSettings(); });
 
@@ -378,13 +378,13 @@ public partial class MainWindow : Window
                     PageSystem.Status = $"{Environment.MachineName} \u00B7 {info.Count} categorias";
                 }
             }
-            catch (Exception ex) { if (_pageSystem != null) PageSystem.Status = $"N?o foi poss?vel ler as informa??es do sistema: {ex.Message}"; }
+            catch (Exception ex) { if (_pageSystem != null) PageSystem.Status = $"Não foi possível ler as informações do sistema: {ex.Message}"; }
         }
 
         async Task LoadSensors()
         {
             try { await _monitor.OpenAsync(); }
-            catch (Exception ex) { if (_pageSensors != null) PageSensors.Status = $"Sensores indispon?veis: {ex.Message}"; return; }
+            catch (Exception ex) { if (_pageSensors != null) PageSensors.Status = $"Sensores indisponíveis: {ex.Message}"; return; }
             App.Mark($"hw: sensores (LHM {_monitor.OpenMs} ms)");
             _monitor.Refresh();
             UpdateCpuSensorWarning();
@@ -401,7 +401,7 @@ public partial class MainWindow : Window
             if (_pageGpu != null) PageGpu.SetGpus(_gpus);
             if (_pageSystem != null) _pageSystem.Gpus = _gpus;
             UpdateDashboard();
-            // Inicializa Jogos em idle (n?o bloqueia abertura) para manter nomes/?ndices prontos.
+            // Inicializa Jogos em idle (não bloqueia abertura) para manter nomes/?ndices prontos.
             _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => { if (_gpus.Count > 0) InitGames(); }));
         }
 
@@ -1223,7 +1223,7 @@ public partial class MainWindow : Window
 
             if (gameActive)
             {
-                if (_autoGameModeActive) return; // j? aplicado, n?o repetir
+                if (_autoGameModeActive) return; // j? aplicado, não repetir
                 var gm = TweakDefinitions.FirstOrDefault(t => string.Equals(t.Id, "gamemode", StringComparison.OrdinalIgnoreCase));
                 if (gm == null) return;
                 gm.Refresh();
@@ -1237,7 +1237,7 @@ public partial class MainWindow : Window
                 _autoGameModeProcess = name;
                 AddEvent("?", "MODO JOGO", "Ativado automaticamente", $"Detectado: {name} (tela cheia).");
                 if (_settings.NotifyActionResults)
-                    Toast("Modo Jogo autom?tico", $"Ativado para {name}. Ao sair, o estado anterior ser? restaurado.", "\uE7FC");
+                    Toast("Modo Jogo automático", $"Ativado para {name}. Ao sair, o estado anterior ser? restaurado.", "\uE7FC");
             }
             else
             {
@@ -1266,7 +1266,7 @@ public partial class MainWindow : Window
             _autoGameModeProcess = "";
             AddEvent("?", "MODO JOGO", "Estado restaurado", string.IsNullOrWhiteSpace(proc) ? "Jogo/app saiu da tela cheia." : $"{proc} saiu da tela cheia.");
             if (_settings.NotifyActionResults)
-                Toast("Modo Jogo autom?tico", "Jogo/app saiu da tela cheia. Estado anterior restaurado.", "\uE7FC");
+                Toast("Modo Jogo automático", "Jogo/app saiu da tela cheia. Estado anterior restaurado.", "\uE7FC");
         }
         catch { _autoGameModeActive = false; _autoGameModeProcess = ""; }
     }

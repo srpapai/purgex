@@ -105,7 +105,7 @@ public partial class UpdatePage : UserControl
                 bool alreadyNotified = string.Equals(Settings.LastUpdateNotifiedTag, info.Tag, StringComparison.OrdinalIgnoreCase);
                 if (Settings.UpdateNotify && !manual && !alreadyNotified)
                 {
-                    Toast("Atualiza??o dispon?vel", msg + " Abra Atualiza??es para saber mais.", "\uE895");
+                    Toast("Atualização disponível", msg + " Abra Atualizações para saber mais.", "\uE895");
                     Settings.LastUpdateNotifiedTag = info.Tag;
                     Settings.Save();
                 }
@@ -423,7 +423,7 @@ public partial class UpdatePage : UserControl
         if (AutoCleanRamCfgStatus == null || Settings == null) return;
         if (!Settings.AutoCleanMemory)
         {
-            AutoCleanRamCfgStatus.Text = "Desligado por padr?o. Quando ativado, usa a limpeza de RAM segura do app (n?o fecha programas).";
+            AutoCleanRamCfgStatus.Text = "Desligado por padrão. Quando ativado, usa a limpeza de RAM segura do app (não fecha programas).";
             return;
         }
         AutoCleanRamCfgStatus.Text = $"Ativo: verifica a cada {Settings.AutoCleanMemoryMinutes} min e limpa RAM em espera quando o uso passar de {Settings.AutoCleanRamThresholdPercent}%.";
@@ -452,10 +452,10 @@ public partial class UpdatePage : UserControl
     {
         try
         {
-            if (Settings == null) { ConfigBackupStatus.Text = "Configura??es ainda n?o carregadas."; return; }
+            if (Settings == null) { ConfigBackupStatus.Text = "Configurações ainda não carregadas."; return; }
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "Exportar backup das configura??es",
+                Title = "Exportar backup das configurações",
                 Filter = "JSON (*.json)|*.json",
                 FileName = "PurgeX-config-backup.json"
             };
@@ -464,11 +464,11 @@ public partial class UpdatePage : UserControl
             System.IO.File.WriteAllText(dlg.FileName, json, System.Text.Encoding.UTF8);
             ConfigBackupStatus.Text = "Backup exportado: " + System.IO.Path.GetFileName(dlg.FileName);
             if (Settings.NotifyActionResults)
-                Toast("Backup exportado", "Configura??es salvas em arquivo local.", "\uE8C8");
+                Toast("Backup exportado", "Configurações salvas em arquivo local.", "\uE8C8");
         }
         catch (Exception ex)
         {
-            ConfigBackupStatus.Text = "N?o foi poss?vel exportar o backup. (" + ex.Message + ")";
+            ConfigBackupStatus.Text = "Não foi possível exportar o backup. (" + ex.Message + ")";
         }
     }
 
@@ -476,10 +476,10 @@ public partial class UpdatePage : UserControl
     {
         try
         {
-            if (Settings == null) { ConfigBackupStatus.Text = "Configura??es ainda n?o carregadas."; return; }
+            if (Settings == null) { ConfigBackupStatus.Text = "Configurações ainda não carregadas."; return; }
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Restaurar backup das configura??es",
+                Title = "Restaurar backup das configurações",
                 Filter = "JSON (*.json)|*.json"
             };
             if (dlg.ShowDialog() != true) return;
@@ -492,21 +492,21 @@ public partial class UpdatePage : UserControl
             }
             catch (System.Text.Json.JsonException)
             {
-                ConfigBackupStatus.Text = "Arquivo inv?lido. Escolha um backup JSON exportado pelo PurgeX.";
+                ConfigBackupStatus.Text = "Arquivo inválido. Escolha um backup JSON exportado pelo PurgeX.";
                 return;
             }
             if (imported == null)
             {
-                ConfigBackupStatus.Text = "Arquivo inv?lido. O backup est? vazio.";
+                ConfigBackupStatus.Text = "Arquivo inválido. O backup está vazio.";
                 return;
             }
 
             var confirm = ThemedDialog.Show(
-                "Restaurar este backup vai substituir as configura??es atuais do PurgeX neste PC.\n\nDeseja continuar?",
+                "Restaurar este backup vai substituir as configurações atuais do PurgeX neste PC.\n\nDeseja continuar?",
                 "Restaurar backup", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes)
             {
-                ConfigBackupStatus.Text = "Restaura??o cancelada.";
+                ConfigBackupStatus.Text = "Restauração cancelada.";
                 return;
             }
 
@@ -518,11 +518,11 @@ public partial class UpdatePage : UserControl
             ApplyAutoCleanSettings();
             ConfigBackupStatus.Text = "Backup restaurado: " + System.IO.Path.GetFileName(dlg.FileName);
             if (Settings.NotifyActionResults)
-                Toast("Backup restaurado", "Configura??es restauradas do arquivo local.", "\uE73E");
+                Toast("Backup restaurado", "Configurações restauradas do arquivo local.", "\uE73E");
         }
         catch (Exception ex)
         {
-            ConfigBackupStatus.Text = "N?o foi poss?vel restaurar o backup. (" + ex.Message + ")";
+            ConfigBackupStatus.Text = "Não foi possível restaurar o backup. (" + ex.Message + ")";
         }
     }
 
@@ -532,7 +532,7 @@ public partial class UpdatePage : UserControl
         {
             if (!prop.CanRead || !prop.CanWrite) continue;
             if (prop.GetIndexParameters().Length > 0) continue;
-            // n?o copiar campos somente de runtime
+            // não copiar campos somente de runtime
             if (prop.Name == nameof(AppSettings.LoadIssue)) continue;
             prop.SetValue(target, prop.GetValue(source));
         }
@@ -541,14 +541,14 @@ public partial class UpdatePage : UserControl
     private void UpdateScheduledCleanupStatus()
     {
         if (ScheduledCleanupStatus == null || Settings == null) return;
-        string freq = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? "di?ria" : "semanal";
-        string last = Settings.LastScheduledCleanupUtc.HasValue ? $" ?ltima execu??o: {Settings.LastScheduledCleanupUtc.Value.ToLocalTime():dd/MM/yyyy HH:mm}." : "";
+        string freq = string.Equals(Settings.ScheduledCleanupFrequency, "Daily", StringComparison.OrdinalIgnoreCase) ? "diária" : "semanal";
+        string last = Settings.LastScheduledCleanupUtc.HasValue ? $" última execução: {Settings.LastScheduledCleanupUtc.Value.ToLocalTime():dd/MM/yyyy HH:mm}." : "";
         if (!Settings.ScheduledCleanupEnabled)
         {
-            ScheduledCleanupStatus.Text = "Desligado por padr?o. Quando ativado, limpa apenas itens seguros (tempor?rios do Windows/usu?rio, cache de miniaturas, relat?rios de erro e caches do Windows Update/Delivery Optimization). N?o limpa navegadores, downloads ou senhas." + last;
+            ScheduledCleanupStatus.Text = "Desligado por padrão. Quando ativado, limpa apenas itens seguros (temporários do Windows/usuário, cache de miniaturas, relatórios de erro e caches do Windows Update/Delivery Optimization). Não limpa navegadores, downloads ou senhas." + last;
             return;
         }
-        ScheduledCleanupStatus.Text = $"Ativo ({freq}). Limpa apenas itens seguros (tempor?rios/caches do sistema). N?o limpa navegadores, downloads ou senhas.{last}";
+        ScheduledCleanupStatus.Text = $"Ativo ({freq}). Limpa apenas itens seguros (temporários/caches do sistema). Não limpa navegadores, downloads ou senhas.{last}";
     }
 
     private void ScheduledCleanupCfg_Changed(object sender, RoutedEventArgs e)
@@ -567,7 +567,7 @@ public partial class UpdatePage : UserControl
         if (AutoGameModeStatus == null || Settings == null) return;
         AutoGameModeStatus.Text = Settings.AutoGameModeEnabled
             ? "Ativo: ao detectar app/jogo em tela cheia, liga o Modo Jogo do Windows e tenta restaurar o estado anterior ao sair."
-            : "Desligado por padr?o. Quando ativado, liga o Modo Jogo do Windows ao detectar app em tela cheia e tenta restaurar o estado anterior ao sair.";
+            : "Desligado por padrão. Quando ativado, liga o Modo Jogo do Windows ao detectar app em tela cheia e tenta restaurar o estado anterior ao sair.";
     }
 
     private void AutoGameModeCfg_Changed(object sender, RoutedEventArgs e)
@@ -577,7 +577,7 @@ public partial class UpdatePage : UserControl
         Settings.AutoGameModeEnabled = ChkAutoGameMode.IsChecked == true;
         Settings.Save();
         UpdateAutoGameModeStatus();
-        ChangeStatus.Text = Settings.AutoGameModeEnabled ? "Modo Jogo autom?tico ativado." : "Modo Jogo autom?tico desligado.";
+        ChangeStatus.Text = Settings.AutoGameModeEnabled ? "Modo Jogo automático ativado." : "Modo Jogo automático desligado.";
     }
 
     private void RefreshGameModeProcessList()
@@ -599,13 +599,13 @@ public partial class UpdatePage : UserControl
         TxtGameModeProcess!.Text = "";
         Settings.Save();
         RefreshGameModeProcessList();
-        ChangeStatus.Text = $"Processo '{name}' adicionado ao Modo Jogo autom?tico.";
+        ChangeStatus.Text = $"Processo '{name}' adicionado ao Modo Jogo automático.";
     }
 
     private void BtnUseForegroundGameModeProcess_Click(object sender, RoutedEventArgs e)
     {
         string? name = GetForegroundProcessName();
-        if (string.IsNullOrWhiteSpace(name)) { ChangeStatus.Text = "N?o consegui identificar o app em 1? plano."; return; }
+        if (string.IsNullOrWhiteSpace(name)) { ChangeStatus.Text = "Não consegui identificar o app em 1? plano."; return; }
         if (TxtGameModeProcess != null) TxtGameModeProcess.Text = name;
         ChangeStatus.Text = $"App em 1? plano: {name}. Clique em ADICIONAR para cadastrar.";
     }
@@ -627,7 +627,7 @@ public partial class UpdatePage : UserControl
             string? path = GenerateWeeklyReport(true);
             if (!string.IsNullOrWhiteSpace(path))
             {
-                WeeklyReportStatus.Text = "Relat?rio gerado: " + System.IO.Path.GetFileName(path);
+                WeeklyReportStatus.Text = "Relatório gerado: " + System.IO.Path.GetFileName(path);
                 if (Settings != null)
                 {
                     Settings.LastWeeklyReportPath = path;
@@ -636,12 +636,12 @@ public partial class UpdatePage : UserControl
             }
             else
             {
-                WeeklyReportStatus.Text = "N?o foi poss?vel gerar o relat?rio agora.";
+                WeeklyReportStatus.Text = "Não foi possível gerar o relatório agora.";
             }
         }
         catch (Exception ex)
         {
-            WeeklyReportStatus.Text = "N?o foi poss?vel gerar o relat?rio. (" + ex.Message + ")";
+            WeeklyReportStatus.Text = "Não foi possível gerar o relatório. (" + ex.Message + ")";
         }
     }
 
@@ -652,11 +652,11 @@ public partial class UpdatePage : UserControl
             string folder = GetWeeklyReportFolder();
             System.IO.Directory.CreateDirectory(folder);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", folder) { UseShellExecute = true });
-            WeeklyReportStatus.Text = "Pasta de relat?rios aberta.";
+            WeeklyReportStatus.Text = "Pasta de relatórios aberta.";
         }
         catch (Exception ex)
         {
-            WeeklyReportStatus.Text = "N?o foi poss?vel abrir a pasta. (" + ex.Message + ")";
+            WeeklyReportStatus.Text = "Não foi possível abrir a pasta. (" + ex.Message + ")";
         }
     }
 
@@ -664,14 +664,14 @@ public partial class UpdatePage : UserControl
 
     private void AlertPref_Changed(object sender, RoutedEventArgs e)
     {
-        // RefreshUpdatePage() tamb?m muda IsChecked: n?o pode regravar settings.json s? por abrir a p?gina.
+        // RefreshUpdatePage() também muda IsChecked: não pode regravar settings.json só por abrir a página.
         if (Settings is null || _refreshingUpdateUi) return;
         Settings.HardwareAlerts = ChkHardwareAlerts.IsChecked == true;
         if (ChkNotifyActionResults != null) Settings.NotifyActionResults = ChkNotifyActionResults.IsChecked == true;
         if (ChkNotifyDevices != null) Settings.NotifyDevices = ChkNotifyDevices.IsChecked == true;
         if (ChkWeeklyReport != null) Settings.WeeklyReportEnabled = ChkWeeklyReport.IsChecked == true;
         Settings.Save();
-        ChangeStatus.Text = "Prefer?ncias de notifica??es salvas.";
+        ChangeStatus.Text = "Preferências de notificações salvas.";
     }
 
     private void PerformanceMode_Changed(object sender, RoutedEventArgs e)
@@ -947,8 +947,8 @@ public partial class UpdatePage : UserControl
         {
             if (child is not FrameworkElement fe) continue;
             if (ReferenceEquals(fe, SettingsSearchBox)) { fe.Visibility = Visibility.Visible; continue; }
-            if (fe is Grid) { fe.Visibility = Visibility.Visible; continue; } // cabe?alho
-            if (ReferenceEquals(fe, UpdateAvailableBanner) || ReferenceEquals(fe, UpdateDownloadPanel)) continue; // visibilidade controlada pela l?gica de atualiza??o
+            if (fe is Grid) { fe.Visibility = Visibility.Visible; continue; } // cabeçalho
+            if (ReferenceEquals(fe, UpdateAvailableBanner) || ReferenceEquals(fe, UpdateDownloadPanel)) continue; // visibilidade controlada pela lógica de atualização
 
             if (q.Length == 0)
             {
