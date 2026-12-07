@@ -36,7 +36,7 @@ public partial class MainWindow : Window
 
     // Troca de página: dados caros não são refeitos ao alternar rapidamente entre abas.
     private static readonly Dictionary<string, DateTime> _pageLoadedAt = new();
-    private const double PageCacheSeconds = 15;
+    private const double PageCacheSeconds = 30;
     // Páginas abertas antes do hardware ficar pronto são inicializadas assim que a coleta termina.
     private readonly HashSet<string> _pendingPageInit = new(StringComparer.OrdinalIgnoreCase);
     private bool _hardwareReady;
@@ -659,29 +659,33 @@ public partial class MainWindow : Window
             && (DateTime.Now - loadedAt).TotalSeconds < PageCacheSeconds) return;
         _pageLoadedAt[page] = DateTime.Now;
 
-        switch (page)
+        // Mostra a página primeiro e adia o carregamento pesado para não travar a navegação.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
-            case "PageDash": UpdateDashboard(); break;
-            case "PageSensors": PageSensors.RefreshSources(); break;
-            case "PageDiag": PageDiag.Reload(); break;
-            case "PageRepair": PageRepair.Init(); break;
-            case "PageDisks": PageDisks.Reload(); break;
-            case "PageEnergy": PageEnergy.Reload(); break;
-            case "PageOc": EnsurePageReady(page); PageOc.Refresh(); break;
-            case "PageBench": EnsurePageReady(page); break;
-            case "PageBottleneck": EnsurePageReady(page); break;
-            case "PageInteg": PageInteg.Init(); break;
-            case "PageLauncher": PageLauncher.Init(); break;
-            case "PageDriver": PageDriver.Init(); break;
-            case "PageStartup": PageStartup.Scan(); break;
-            case "PageApps": PageApps.Init(); break;
-            case "PageMakerPorts": PageMakerPorts.Reload(); break;
-            case "PageMakerDrv": PageMakerDrv.Init(); break;
-            case "PageOptimize": PageOptimize.Init(); break;
-            case "PageClean": PageClean.Init(); break;
-            case "PageStress": PageStress.RefreshHardware(); break;
-            case "PageUpdate": PageUpdate.Init(); break;
-        }
+            switch (page)
+            {
+                case "PageDash": UpdateDashboard(); break;
+                case "PageSensors": PageSensors.RefreshSources(); break;
+                case "PageDiag": PageDiag.Reload(); break;
+                case "PageRepair": PageRepair.Init(); break;
+                case "PageDisks": PageDisks.Reload(); break;
+                case "PageEnergy": PageEnergy.Reload(); break;
+                case "PageOc": EnsurePageReady(page); PageOc.Refresh(); break;
+                case "PageBench": EnsurePageReady(page); break;
+                case "PageBottleneck": EnsurePageReady(page); break;
+                case "PageInteg": PageInteg.Init(); break;
+                case "PageLauncher": PageLauncher.Init(); break;
+                case "PageDriver": PageDriver.Init(); break;
+                case "PageStartup": PageStartup.Scan(); break;
+                case "PageApps": PageApps.Init(); break;
+                case "PageMakerPorts": PageMakerPorts.Reload(); break;
+                case "PageMakerDrv": PageMakerDrv.Init(); break;
+                case "PageOptimize": PageOptimize.Init(); break;
+                case "PageClean": PageClean.Init(); break;
+                case "PageStress": PageStress.RefreshHardware(); break;
+                case "PageUpdate": PageUpdate.Init(); break;
+            }
+        }));
     }
 
     private T GetOrCreatePage<T>(string name, ref T? field, Action<T> wire, Thickness? margin = null) where T : FrameworkElement, new()
