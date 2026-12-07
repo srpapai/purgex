@@ -153,4 +153,31 @@ public partial class App : Application
         }
         window.Show();
     }
+
+    /// <summary>Encaminha a rolagem do mouse para o ScrollViewer pai quando o interno n?o pode rolar.
+    /// Evita "travamento" em p?ginas com ScrollViewer aninhado.</summary>
+    private void ScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.ScrollViewer sv || e.Handled) return;
+        bool atTop = e.Delta > 0 && sv.VerticalOffset <= 0;
+        bool atBottom = e.Delta < 0 && sv.VerticalOffset >= sv.ScrollableHeight;
+        bool noScroll = sv.ScrollableHeight <= 0;
+        if (!(atTop || atBottom || noScroll)) return;
+
+        System.Windows.DependencyObject? parent = sv;
+        while (parent != null)
+        {
+            parent = System.Windows.Media.VisualTreeHelper.GetParent(parent);
+            if (parent is System.Windows.Controls.ScrollViewer) break;
+        }
+        if (parent is not System.Windows.Controls.ScrollViewer target) return;
+
+        e.Handled = true;
+        var ev = new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = System.Windows.UIElement.MouseWheelEvent,
+            Source = sender
+        };
+        target.RaiseEvent(ev);
+    }
 }

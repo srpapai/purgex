@@ -16,8 +16,8 @@
                 <TextBlock x:Name="GamesSub" Text="Veja seus jogos e o FPS estimado para o seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
                     <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
-                        <Run Text="ℹ Como usar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
-                        <Run Text="aqui você vê uma estimativa de FPS (quadros por segundo, que indicam se o jogo vai rodar liso) para os jogos no seu PC. Escolha resolução e qualidade gráfica acima; upscaling (DLSS/FSR) é um recurso que melhora o desempenho mantendo boa imagem."/>
+                        <Run Text="?? Como usar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="Aqui voc? v? uma estimativa de FPS (quadros por segundo) para os jogos no seu PC. Escolha resolu??o e qualidade gr?fica; upscaling (DLSS/FSR) melhora o desempenho mantendo boa imagem."/>
                     </TextBlock>
                 </Border>
             </StackPanel>
