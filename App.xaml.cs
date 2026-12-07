@@ -154,8 +154,8 @@ public partial class App : Application
         window.Show();
     }
 
-    /// <summary>Encaminha a rolagem do mouse para o ScrollViewer pai quando o interno n?o pode rolar.
-    /// Evita "travamento" em p?ginas com ScrollViewer aninhado.</summary>
+    /// <summary>Encaminha a rolagem do mouse para o ScrollViewer pai quando o interno não pode rolar.
+    /// Evita "travamento" em páginas com ScrollViewer aninhado.</summary>
     private void ScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
         if (sender is not System.Windows.Controls.ScrollViewer sv || e.Handled) return;

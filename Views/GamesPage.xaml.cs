@@ -223,7 +223,7 @@ public partial class GamesPage : UserControl
 
     private void UpdateSuggestions()
     {
-        if (SugSombras == null) return; // ainda n?o inicializado
+        if (SugSombras == null) return; // ainda não inicializado
 
         if (_selectedGame == null)
         {
@@ -249,26 +249,26 @@ public partial class GamesPage : UserControl
         {
             case "Baixo":
                 SugSombras.Text = "Baixo / Desligado";
-                SugTexturas.Text = "M?dio ou Alto (conforme VRAM)";
+                SugTexturas.Text = "Médio ou Alto (conforme VRAM)";
                 SugPos.Text = "Baixo";
                 SugReflexos.Text = "Baixo / Desligado";
-                SugEfeitos.Text = "M?dio / Baixo";
+                SugEfeitos.Text = "Médio / Baixo";
                 SugVegetacao.Text = "Baixo";
-                SugDistancia.Text = "M?dia / Baixa";
+                SugDistancia.Text = "Média / Baixa";
                 SugAO.Text = "Baixo / Desligado";
                 SugAA.Text = "Baixo / TAA";
                 SugUpscaling.Text = up == "Native" ? "Qualidade (recomendado p/ mais FPS)" : upLabel;
                 break;
-            case "M?dio":
-                SugSombras.Text = "M?dio";
+            case "Médio":
+                SugSombras.Text = "Médio";
                 SugTexturas.Text = "Alto (conforme VRAM)";
-                SugPos.Text = "M?dio";
-                SugReflexos.Text = "M?dio";
-                SugEfeitos.Text = "M?dio";
-                SugVegetacao.Text = "M?dio";
-                SugDistancia.Text = "M?dia";
-                SugAO.Text = "M?dio / SSAO";
-                SugAA.Text = "TAA / M?dio";
+                SugPos.Text = "Médio";
+                SugReflexos.Text = "Médio";
+                SugEfeitos.Text = "Médio";
+                SugVegetacao.Text = "Médio";
+                SugDistancia.Text = "Média";
+                SugAO.Text = "Médio / SSAO";
+                SugAA.Text = "TAA / Médio";
                 SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
                 break;
             case "Ultra":
@@ -291,7 +291,7 @@ public partial class GamesPage : UserControl
                 SugEfeitos.Text = "Alto";
                 SugVegetacao.Text = "Alto";
                 SugDistancia.Text = "Alta";
-                SugAO.Text = "M?dio / Alto";
+                SugAO.Text = "Médio / Alto";
                 SugAA.Text = "TAA / Alto";
                 SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
                 break;
@@ -302,17 +302,17 @@ public partial class GamesPage : UserControl
         SugProfileText.Visibility = Visibility.Visible;
         SugDetailsPanel.Visibility = Visibility.Visible;
         SugGameTitle.Text = $"Jogo selecionado: {_selectedGame.Name}";
-        string perfilNome = preset == "Baixo" ? "Baixo (mais desempenho)" : preset == "Ultra" ? "Ultra (melhor gr?fico)" : preset;
-        SugProfileText.Text = $"Perfil: {perfilNome} ? Upscaling: {upLabel} ? Resolu??o: {res}";
+        string perfilNome = preset == "Baixo" ? "Baixo (mais desempenho)" : preset == "Ultra" ? "Ultra (melhor gráfico)" : preset;
+        SugProfileText.Text = $"Perfil: {perfilNome} · Upscaling: {upLabel} · Resolução: {res}";
 
         // Dica por jogo (gargalo da estimativa local do jogo selecionado)
         var est = GameCatalog.Estimate(_selectedGame.Game, _gpuIdx, _cpuIdx, res, preset, up);
         string tip = est.Limiter switch
         {
-            Bottleneck.Engine => $"Dica para {_selectedGame.Name}: este jogo parece travado pelo motor/limite interno (engine). Baixar gr?ficos pode n?o aumentar muito o FPS.",
-            Bottleneck.Cpu => $"Dica para {_selectedGame.Name}: o limite parece ser a CPU. Para ganhar FPS, baixe sombras, dist?ncia de vis?o e efeitos; upscaling ajuda menos quando o gargalo ? CPU.",
-            Bottleneck.Gpu => $"Dica para {_selectedGame.Name}: o limite parece ser a GPU. Baixar sombras, reflexos, p?s-processamento e usar upscaling (DLSS/FSR/XeSS) costuma dar mais FPS.",
-            _ => $"Dica para {_selectedGame.Name}: ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS com pouco impacto visual."
+            Bottleneck.Engine => $"Dica para {_selectedGame.Name}: este jogo parece travado pelo motor/limite interno (engine). Baixar gráficos pode não aumentar muito o FPS.",
+            Bottleneck.Cpu => $"Dica para {_selectedGame.Name}: o limite parece ser a CPU. Para ganhar FPS, baixe sombras, distância de visão e efeitos; upscaling ajuda menos quando o gargalo é CPU.",
+            Bottleneck.Gpu => $"Dica para {_selectedGame.Name}: o limite parece ser a GPU. Baixar sombras, reflexos, pós-processamento e usar upscaling (DLSS/FSR/XeSS) costuma dar mais FPS.",
+            _ => $"Dica para {_selectedGame.Name}: ajuste primeiro sombras, reflexos e pós-processamento para ganhar FPS com pouco impacto visual."
         };
         SugBottleneckTip.Text = tip;
     }
@@ -326,7 +326,7 @@ public partial class GamesPage : UserControl
         DetailLow.Text = _selectedGame.LowText;
         DetailSource.Text = _selectedGame.Source;
         DetailGameFpsNote.Text = string.IsNullOrWhiteSpace(_selectedGame.Detail)
-            ? "Ajuste Resolu??o, Gr?ficos e Upscaling para ver o FPS estimado e as configura??es sugeridas para este jogo."
+            ? "Ajuste Resolução, Gráficos e Upscaling para ver o FPS estimado e as configurações sugeridas para este jogo."
             : _selectedGame.Detail;
     }
 

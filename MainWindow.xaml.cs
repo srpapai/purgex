@@ -1223,9 +1223,9 @@ public partial class MainWindow : Window
                         _lastHighSelfCpuAlert = now;
                         _highSelfCpuStreak = 0;
                         ShowToastFromPage("PurgeX usando CPU alto",
-                            "O PurgeX ficou com uso de CPU alto por um tempo. Quando minimizado, o modo leve j? reduz as atualiza??es.",
+                            "O PurgeX ficou com uso de CPU alto por um tempo. Quando minimizado, o modo leve já reduz as atualizações.",
                             "\uE7BA");
-                        AddEvent("!", "PURGEX", "CPU alta do app", "Uso de CPU do PurgeX ficou alto por per?odo sustentado.");
+                        AddEvent("!", "PURGEX", "CPU alta do app", "Uso de CPU do PurgeX ficou alto por período sustentado.");
                     }
                 }
             }
