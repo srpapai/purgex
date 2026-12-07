@@ -93,7 +93,7 @@ public partial class AppsPage : UserControl
         if (sel.Count == 0) { AppsStatus.Text = "Selecione pelo menos um app para instalar."; return; }
         if (sel.Any(a => a.WingetId == "RARLab.WinRAR") && sel.Any(a => a.WingetId == "7zip.7zip"))
         {
-            var r = ThemedDialog.Show("WinRAR e 7-Zip fazem a mesma coisa. Instalar os dois mesmo assim?", "Instalar apps",
+            var r = ThemedDialog.Show("WinRAR e 7-Zip fazem a mesma coisa. Instalar os dois mesmo assim?", "Instalar App",
                                     MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
         }

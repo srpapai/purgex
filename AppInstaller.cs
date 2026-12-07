@@ -52,6 +52,7 @@ public static class AppInstaller
         new() { Category = "Navegadores", Name = "Google Chrome", Description = "Navegador do Google.", WingetId = "Google.Chrome", DisplayPrefix = "Google Chrome" },
         new() { Category = "Navegadores", Name = "Mozilla Firefox", Description = "Navegador gratuito e privado da Mozilla.", WingetId = "Mozilla.Firefox", DisplayPrefix = "Mozilla Firefox" },
         new() { Category = "Navegadores", Name = "Brave", Description = "Navegador focado em privacidade, com bloqueio de an?ncios.", WingetId = "Brave.Brave", DisplayPrefix = "Brave" },
+        new() { Category = "Navegadores", Name = "Opera GX", Description = "Navegador gamer com controle de RAM/CPU e recursos para jogos.", WingetId = "Opera.OperaGX", DisplayPrefix = "Opera GX" },
 
         // Comunica??o
         new() { Category = "Comunica??o", Name = "Discord", Description = "Chat de voz e texto para jogar com os amigos.", WingetId = "Discord.Discord", DisplayPrefix = "Discord" },
