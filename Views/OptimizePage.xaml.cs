@@ -788,6 +788,7 @@ public partial class OptimizePage : UserControl
     private void ProfileBasic_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("normal");
     private void ProfileGames_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("games");
     private void ProfileWork_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("editing");
+    private void BtnAggressive_Click(object sender, RoutedEventArgs e) => ApplyOptimizationProfile("aggressive");
 
     private void BtnMaxPerf_Click(object sender, RoutedEventArgs e)
     {
