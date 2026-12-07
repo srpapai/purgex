@@ -23,6 +23,10 @@ public partial class MainWindow : Window
     private readonly PerfRuntime _perf;
     private readonly StressTester _stress;
     private readonly DispatcherTimer _timer;
+    private DateTime _lastSelfCpuCheck = DateTime.MinValue;
+    private TimeSpan _lastSelfCpuTime = TimeSpan.Zero;
+    private int _highSelfCpuStreak;
+    private DateTime _lastHighSelfCpuAlert = DateTime.MinValue;
     private string _lastGameSuggestProcess = "";
     private DateTime _lastGameSuggestAt = DateTime.MinValue;
     private bool _autoGameModeActive;
@@ -167,7 +171,7 @@ public partial class MainWindow : Window
         // Bandeja do sistema
         try
         {
-            void ShowFromTray() { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; Activate(); }
+            void ShowFromTray() { Show(); ShowInTaskbar = true; WindowState = WindowState.Normal; if (_timer != null) _timer.Interval = TimeSpan.FromSeconds(1); Activate(); }
             var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
             Drawing.Icon? icon = System.IO.File.Exists(iconPath)
                 ? new Drawing.Icon(iconPath)
@@ -313,6 +317,7 @@ public partial class MainWindow : Window
             if (_pageOptimize != null && _pageOptimize.IsVisible) _pageOptimize.UpdateRamStatus();
             if ((DateTime.Now - _lastGameSuggestAt).TotalSeconds > 10) MaybeSuggestGameProfile();
             MaybeAutoGameMode();
+            CheckSelfCpuUsage();
         };
         _timer.Start();
         App.Mark("ctor: timer + auto-clean");
@@ -327,8 +332,13 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyContentFrame);
             if (WindowState == WindowState.Minimized)
             {
+                if (_timer != null) _timer.Interval = TimeSpan.FromSeconds(10); // modo leve: menos wakeups
                 Hide();
                 ShowInTaskbar = false;
+            }
+            else if (IsVisible && _timer != null)
+            {
+                _timer.Interval = TimeSpan.FromSeconds(1);
             }
         };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, ApplyContentFrame);
@@ -1187,6 +1197,39 @@ public partial class MainWindow : Window
     private static extern uint RegisterWindowMessage(string lpString);
 
     private static readonly uint ShowMessage = RegisterWindowMessage("PurgeX.Show");
+
+    private void CheckSelfCpuUsage()
+    {
+        try
+        {
+            var now = DateTime.UtcNow;
+            if ((now - _lastSelfCpuCheck).TotalSeconds < 5) return;
+            using var proc = System.Diagnostics.Process.GetCurrentProcess();
+            var cpuTime = proc.TotalProcessorTime;
+            if (_lastSelfCpuCheck != DateTime.MinValue)
+            {
+                double elapsedMs = (now - _lastSelfCpuCheck).TotalMilliseconds;
+                double cpuMs = (cpuTime - _lastSelfCpuTime).TotalMilliseconds;
+                if (elapsedMs > 0)
+                {
+                    double cpuPct = (cpuMs / (elapsedMs * Environment.ProcessorCount)) * 100.0;
+                    if (cpuPct >= 25.0) _highSelfCpuStreak++; else _highSelfCpuStreak = 0;
+                    if (_highSelfCpuStreak >= 6 && (now - _lastHighSelfCpuAlert).TotalMinutes >= 10)
+                    {
+                        _lastHighSelfCpuAlert = now;
+                        _highSelfCpuStreak = 0;
+                        ShowToastFromPage("PurgeX usando CPU alto",
+                            "O PurgeX ficou com uso de CPU alto por um tempo. Quando minimizado, o modo leve j? reduz as atualiza??es.",
+                            "\uE7BA");
+                        AddEvent("!", "PURGEX", "CPU alta do app", "Uso de CPU do PurgeX ficou alto por per?odo sustentado.");
+                    }
+                }
+            }
+            _lastSelfCpuCheck = now;
+            _lastSelfCpuTime = cpuTime;
+        }
+        catch { }
+    }
 
     private void MaybeAutoGameMode()
     {
