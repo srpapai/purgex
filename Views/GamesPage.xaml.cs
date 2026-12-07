@@ -65,11 +65,31 @@ public partial class GamesPage : UserControl
     private void GameCard_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement fe || fe.Tag is not GameRow row) return;
-        if (_selectedGame == row) { UpdateSuggestions(); return; }
-        if (_selectedGame != null) _selectedGame.IsSelected = false;
+        if (_selectedGame != null && _selectedGame != row) _selectedGame.IsSelected = false;
         _selectedGame = row;
         _selectedGame.IsSelected = true;
+        ShowGameDetail();
+    }
+
+    private void BtnBackToGames_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedGame != null) _selectedGame.IsSelected = false;
+        _selectedGame = null;
+        GameListPanel.Visibility = Visibility.Visible;
+        GameDetailPanel.Visibility = Visibility.Collapsed;
+        GameSearch.Visibility = Visibility.Visible;
+    }
+
+    private void ShowGameDetail()
+    {
+        if (_selectedGame == null) return;
+        GameListPanel.Visibility = Visibility.Collapsed;
+        GameDetailPanel.Visibility = Visibility.Visible;
+        GameSearch.Visibility = Visibility.Collapsed;
+        DetailGameName.Text = _selectedGame.Name;
+        DetailGameGenre.Text = _selectedGame.Genre;
         UpdateSuggestions();
+        UpdateDetailStats();
     }
 
     private void GameSearch_Changed(object sender, TextChangedEventArgs e)
@@ -142,6 +162,7 @@ public partial class GamesPage : UserControl
         }
 
         UpdateSuggestions();
+        UpdateDetailStats();
 
         _gameFetch?.Cancel();
         if (_fpsApi.Configured)
@@ -195,6 +216,7 @@ public partial class GamesPage : UserControl
             if (!ct.IsCancellationRequested && !fatal)
                 GameSourceText.Text = $"{ok} de {_gameRows.Count} jogos com dados da HowManyFPS; os demais usam a estimativa local.";
             UpdateGamesSummary();
+            UpdateDetailStats();
         }
         finally { _fpsApi.Flush(); }
     }
@@ -293,6 +315,19 @@ public partial class GamesPage : UserControl
             _ => $"Dica para {_selectedGame.Name}: ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS com pouco impacto visual."
         };
         SugBottleneckTip.Text = tip;
+    }
+
+    private void UpdateDetailStats()
+    {
+        if (_selectedGame == null || DetailFps == null) return;
+        DetailGameName.Text = _selectedGame.Name;
+        DetailGameGenre.Text = _selectedGame.Genre;
+        DetailFps.Text = _selectedGame.Fps > 0 ? $"{_selectedGame.Fps:0}" : "?";
+        DetailLow.Text = _selectedGame.LowText;
+        DetailSource.Text = _selectedGame.Source;
+        DetailGameFpsNote.Text = string.IsNullOrWhiteSpace(_selectedGame.Detail)
+            ? "Ajuste Resolu??o, Gr?ficos e Upscaling para ver o FPS estimado e as configura??es sugeridas para este jogo."
+            : _selectedGame.Detail;
     }
 
     private static string? CheckedTag(Panel panel)

@@ -6,9 +6,6 @@
         <Grid Margin="36,30,36,30" MinHeight="620">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -29,115 +26,10 @@
                      Padding="8,7" auto:AutomationProperties.Name="Buscar jogo"/>
         </Grid>
 
-        <!-- Configuração -->
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-            <WrapPanel>
-                <StackPanel Margin="0,0,32,0">
-                    <TextBlock Text="RESOLUÇÃO" Style="{StaticResource SectionLabel}"/>
-                    <StackPanel x:Name="GameResPanel" Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1080p" Tag="1920x1080" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1440p" Tag="2560x1440" Margin="0,0,6,0" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="4K" Tag="3840x2160" Margin="0" Checked="GameOption_Changed"/>
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel x:Name="GamePresetBox" Margin="0,0,32,0">
-                    <TextBlock Text="GRÁFICOS" Style="{StaticResource SectionLabel}"/>
-                    <StackPanel x:Name="GamePresetPanel" Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Baixo" Tag="Baixo" Margin="0,0,6,0" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Médio" Tag="Médio" Margin="0,0,6,0" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Alto" Tag="Alto" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Ultra" Tag="Ultra" Margin="0" Checked="GameOption_Changed"/>
-                    </StackPanel>
-                </StackPanel>
-                <StackPanel Margin="0,0,32,0">
-                    <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}" ToolTip="Upscaling (DLSS/FSR): recurso que aumenta o desempenho renderizando em resolução menor e melhorando a imagem."/>
-                    <StackPanel x:Name="GameUpscalePanel" Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Nativo" Tag="Native" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Qualidade" Tag="Quality" Margin="0,0,6,0" Checked="GameOption_Changed"/>
-                        <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Desempenho" Tag="Performance" Margin="0" Checked="GameOption_Changed"/>
-                    </StackPanel>
-                </StackPanel>
-            </WrapPanel>
-        </Border>
-
-        <!-- Sugest?es dentro do jogo -->
-        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
-            <StackPanel>
-                <Grid Margin="0,0,0,10">
-                    <StackPanel>
-                        <TextBlock Text="CONFIGURA??ES SUGERIDAS (DENTRO DO JOGO)" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock x:Name="SugHint" Text="Clique em um jogo para ver as configura??es sugeridas." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="SugGameTitle" Visibility="Collapsed" FontWeight="SemiBold" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="SugProfileText" Visibility="Collapsed" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </Grid>
-                <StackPanel x:Name="SugDetailsPanel" Visibility="Collapsed">
-                    <TextBlock Text="Escolha o perfil em &quot;Gr?ficos&quot; e o Upscaling acima para ajustar as sugest?es." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                    <WrapPanel>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Sombras" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugSombras" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Texturas" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugTexturas" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="P?s-processamento" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugPos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Reflexos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugReflexos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Efeitos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugEfeitos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Vegeta??o/folhagem" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugVegetacao" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Dist?ncia de vis?o" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugDistancia" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Oclus?o de ambiente" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAO" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Anti-serrilhado" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAA" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
-                            <StackPanel><TextBlock Text="Upscaling (DLSS/FSR/XeSS)" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugUpscaling" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
-                        </Border>
-                    </WrapPanel>
-                    <TextBlock Text="Guia geral (cada jogo tem nomes diferentes). Ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                    <TextBlock x:Name="SugBottleneckTip" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-
-        <!-- Fonte dos dados -->
-        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="GameSourceTitle" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="GameSourceText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Grid Width="240" Margin="0,0,8,0">
-                        <PasswordBox x:Name="ApiKeyBox" ToolTip="Chave da API HowManyFPS" PasswordChanged="ApiKeyBox_Changed"
-                                     auto:AutomationProperties.Name="Chave da API HowManyFPS"/>
-                        <TextBlock x:Name="ApiKeyHint" Text="Chave da API HowManyFPS" Foreground="{DynamicResource Faint}"
-                                   Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    </Grid>
-                    <Button x:Name="BtnApiKey" Style="{StaticResource OutlineButton}" Content="SALVAR CHAVE" Padding="16,8"
-                            Click="BtnApiKey_Click" auto:AutomationProperties.Name="Salvar chave de API"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- Cartões dos jogos -->
-        <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
-            <StackPanel>
+        <!-- Conte?do: lista OU detalhe do jogo -->
+        <Grid Grid.Row="1" Grid.RowSpan="4">
+            <!-- LISTA -->
+            <StackPanel x:Name="GameListPanel">
                 <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados" MaxWidth="1400">
                 <ItemsControl.ItemsPanel>
@@ -171,16 +63,16 @@
                                                 <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
                                                     <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                <DataTrigger Binding="{Binding Rating}" Value="?TIMO">
                                                     <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                <DataTrigger Binding="{Binding Rating}" Value="JOG?VEL">
                                                     <Setter Property="Foreground" Value="{DynamicResource Info}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Rating}" Value="FRACO">
                                                     <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                <DataTrigger Binding="{Binding Rating}" Value="INJOG?VEL">
                                                     <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
@@ -197,16 +89,16 @@
                                                     <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
                                                         <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="?TIMO">
                                                         <Setter Property="Background" Value="{DynamicResource SuccessSoft}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="JOG?VEL">
                                                         <Setter Property="Background" Value="{DynamicResource InfoSoft}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Rating}" Value="FRACO">
                                                         <Setter Property="Background" Value="{DynamicResource WarnSoft}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOG?VEL">
                                                         <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -220,16 +112,16 @@
                                                         <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
                                                             <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                         </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                        <DataTrigger Binding="{Binding Rating}" Value="?TIMO">
                                                             <Setter Property="Foreground" Value="{DynamicResource Success}"/>
                                                         </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                        <DataTrigger Binding="{Binding Rating}" Value="JOG?VEL">
                                                             <Setter Property="Foreground" Value="{DynamicResource Info}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Rating}" Value="FRACO">
                                                             <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
                                                         </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                        <DataTrigger Binding="{Binding Rating}" Value="INJOG?VEL">
                                                             <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -238,7 +130,7 @@
                                         </TextBlock>
                                     </Border>
                                 </Grid>
-                                <!-- Barra: escala até 240 FPS -->
+                                <!-- Barra: escala at? 240 FPS -->
                                 <Grid Height="3" Margin="0,8,0,8" Background="{DynamicResource Line}">
                                     <Border HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
                                         <Border.Style>
@@ -248,16 +140,16 @@
                                                     <DataTrigger Binding="{Binding Rating}" Value="EXCELENTE">
                                                         <Setter Property="Background" Value="{DynamicResource Success}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="ÓTIMO">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="?TIMO">
                                                         <Setter Property="Background" Value="{DynamicResource Success}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="JOGÁVEL">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="JOG?VEL">
                                                         <Setter Property="Background" Value="{DynamicResource Info}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Rating}" Value="FRACO">
                                                         <Setter Property="Background" Value="{DynamicResource Warn}"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOGÁVEL">
+                                                    <DataTrigger Binding="{Binding Rating}" Value="INJOG?VEL">
                                                         <Setter Property="Background" Value="{DynamicResource Accent}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -287,7 +179,138 @@
                             HorizontalAlignment="Center" Click="BtnClearGameSearch_Click" auto:AutomationProperties.Name="Limpar busca de jogos"/>
                 </StackPanel>
             </StackPanel>
-        </ScrollViewer>
+
+            <!-- DETALHE DO JOGO -->
+            <StackPanel x:Name="GameDetailPanel" Visibility="Collapsed">
+                <Button Style="{StaticResource OutlineButton}" Content="? VOLTAR PARA A LISTA" Padding="14,8" Margin="0,0,0,14" HorizontalAlignment="Left" Click="BtnBackToGames_Click" auto:AutomationProperties.Name="Voltar para a lista de jogos"/>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="DetailGameName" FontWeight="SemiBold" FontSize="24"/>
+                            <TextBlock x:Name="DetailGameGenre" Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="DetailGameFpsNote" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock x:Name="DetailFps" FontFamily="{StaticResource Mono}" FontSize="40" Foreground="{DynamicResource Success}"/>
+                                <TextBlock Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                            </StackPanel>
+                            <TextBlock x:Name="DetailLow" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
+                            <TextBlock x:Name="DetailSource" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,32,0">
+                            <TextBlock Text="RESOLU??O" Style="{StaticResource SectionLabel}"/>
+                            <StackPanel x:Name="GameResPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1080p" Tag="1920x1080" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="1440p" Tag="2560x1440" Margin="0,0,6,0" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameRes" Content="4K" Tag="3840x2160" Margin="0" Checked="GameOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="GamePresetBox" Margin="0,0,32,0">
+                            <TextBlock Text="GR?FICOS (PERFIL)" Style="{StaticResource SectionLabel}"/>
+                            <StackPanel x:Name="GamePresetPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Baixo" Tag="Baixo" Margin="0,0,6,0" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="M?dio" Tag="M?dio" Margin="0,0,6,0" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Alto" Tag="Alto" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GamePreset" Content="Ultra" Tag="Ultra" Margin="0" Checked="GameOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,32,0">
+                            <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}" ToolTip="Upscaling (DLSS/FSR): recurso que aumenta o desempenho renderizando em resolu??o menor e melhorando a imagem."/>
+                            <StackPanel x:Name="GameUpscalePanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Nativo" Tag="Native" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Qualidade" Tag="Quality" Margin="0,0,6,0" Checked="GameOption_Changed"/>
+                                <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Desempenho" Tag="Performance" Margin="0" Checked="GameOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="CONFIGURA??ES SUGERIDAS (DENTRO DO JOGO)" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock x:Name="SugHint" Text="Clique em um jogo para ver as configura??es sugeridas." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="SugGameTitle" Visibility="Collapsed" FontWeight="SemiBold" FontSize="14" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="SugProfileText" Visibility="Collapsed" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel x:Name="SugDetailsPanel" Visibility="Collapsed">
+                            <TextBlock Text="Ajuste Resolu??o, Gr?ficos e Upscaling acima para ver o FPS e as sugest?es deste jogo." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                            <WrapPanel>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Sombras" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugSombras" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Texturas" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugTexturas" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="P?s-processamento" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugPos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Reflexos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugReflexos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Efeitos" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugEfeitos" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Vegeta??o/folhagem" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugVegetacao" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Dist?ncia de vis?o" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugDistancia" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Oclus?o de ambiente" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAO" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Anti-serrilhado" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugAA" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+                                </Border>
+                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,8,8" MinWidth="170">
+                                    <StackPanel><TextBlock Text="Upscaling (DLSS/FSR/XeSS)" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="SugUpscaling" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/></StackPanel>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock Text="Guia geral (cada jogo tem nomes diferentes). Ajuste primeiro sombras, reflexos e p?s-processamento para ganhar FPS." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="SugBottleneckTip" Foreground="{DynamicResource Faint}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="GameSourceTitle" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="GameSourceText" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Grid Width="240" Margin="0,0,8,0">
+                                <PasswordBox x:Name="ApiKeyBox" ToolTip="Chave da API HowManyFPS" PasswordChanged="ApiKeyBox_Changed"
+                                             auto:AutomationProperties.Name="Chave da API HowManyFPS"/>
+                                <TextBlock x:Name="ApiKeyHint" Text="Chave da API HowManyFPS" Foreground="{DynamicResource Faint}"
+                                           Margin="11,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                            <Button x:Name="BtnApiKey" Style="{StaticResource OutlineButton}" Content="SALVAR CHAVE" Padding="16,8"
+                                    Click="BtnApiKey_Click" auto:AutomationProperties.Name="Salvar chave de API"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
         </Grid>
     </ScrollViewer>
 </UserControl>
