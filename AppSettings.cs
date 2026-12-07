@@ -145,7 +145,7 @@ public sealed class AppSettings
     public DateTime? LastWheaCheckUtc { get; set; }
     public DateTime? LastWheaAlertUtc { get; set; }
     public DateTime? LastTempAlertUtc { get; set; }
-    // Dados locais de tend�ncias (RAM / hardware) �?" para gr�ficos de 7 dias.
+    // Dados locais de tendências (RAM / hardware) — para gráficos de 7 dias.
     public List<AlertRecord> AlertHistory { get; set; } = new();
 
     // PURGEX JOGOS
