@@ -16,7 +16,7 @@
                 <TextBlock x:Name="GamesSub" Text="Veja seus jogos e o FPS estimado para o seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
                     <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap" FontSize="12">
-                        <Run Text="?? Como usar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
+                        <Run Text="💡 Como usar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
                         <Run Text="Passos: 1) Escolha um jogo  2) Ajuste resolução, gráficos e upscaling  3) Veja o FPS estimado e as configurações sugeridas."/>
                     </TextBlock>
                 </Border>
@@ -36,8 +36,8 @@
                         <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                        <CheckBox x:Name="ChkFavOnly" Content="S? favoritos" VerticalAlignment="Center" Margin="0,0,12,0"
-                                  Checked="GameFilter_Changed" Unchecked="GameFilter_Changed" auto:AutomationProperties.Name="Mostrar s? favoritos"/>
+                        <CheckBox x:Name="ChkFavOnly" Content="S\u00f3 favoritos" VerticalAlignment="Center" Margin="0,0,12,0"
+                                  Checked="GameFilter_Changed" Unchecked="GameFilter_Changed" auto:AutomationProperties.Name="Mostrar s\u00f3 favoritos"/>
                         <TextBlock Text="Ordenar:" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="GameSortCombo" Width="170" SelectionChanged="GameSort_Changed" auto:AutomationProperties.Name="Ordenar lista de jogos">
                             <ComboBoxItem Content="FPS (maior)" Tag="fps" IsSelected="True"/>

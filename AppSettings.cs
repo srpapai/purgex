@@ -144,7 +144,7 @@ public sealed class AppSettings
     public DateTime? LastScheduledCleanupUtc { get; set; }
 
     // Modo Jogo automático
-    // Modo leve / alertas do pr?prio app
+    // Modo leve / alertas do pr\u00f3prio app
     public bool LightModeWhenMinimized { get; set; } = true;
     public bool AlertHighCpuUsage { get; set; } = true;
 

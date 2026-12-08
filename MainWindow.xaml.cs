@@ -190,13 +190,13 @@ public partial class MainWindow : Window
                 try
                 {
                     var res = Optimizer.CleanMemory();
-                    string msg = $"RAM liberada: {res.FreedBytes / 1048576.0:0.0} MB ? {res.Trimmed} processos.";
+                    string msg = $"RAM liberada: {res.FreedBytes / 1048576.0:0.0} MB em {res.Trimmed} processos.";
                     _tray?.ShowBalloonTip(2500, "PurgeX", msg, WinForms.ToolTipIcon.Info);
                     try { _settings?.AddActionLog("Limpar RAM (bandeja)", "ok"); } catch { }
                 }
                 catch (Exception ex)
                 {
-                    _tray?.ShowBalloonTip(2500, "PurgeX", "N?o foi poss?vel limpar a RAM. (" + ex.Message + ")", WinForms.ToolTipIcon.Warning);
+                    _tray?.ShowBalloonTip(2500, "PurgeX", "N\u00e3o foi poss\u00edvel limpar a RAM. (" + ex.Message + ")", WinForms.ToolTipIcon.Warning);
                     try { _settings?.AddActionLog("Limpar RAM (bandeja)", "falha"); } catch { }
                 }
             });
@@ -564,7 +564,7 @@ public partial class MainWindow : Window
             if (res == null) return;
             if (hc)
             {
-                // refor?o de contraste sem trocar o tema base
+                // refor\u00e7o de contraste sem trocar o tema base
                 void Set(string k, string hex) { var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); b.Freeze(); res[k]=b; }
                 bool light = ThemeManager.IsLight;
                 if (light)

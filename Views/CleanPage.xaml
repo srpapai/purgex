@@ -28,7 +28,7 @@
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Buscar:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox x:Name="CleanSearch" Width="280" TextChanged="CleanSearch_TextChanged" auto:AutomationProperties.Name="Buscar na limpeza"/>
-                    <TextBlock Text="Filtra as se??es desta tela." Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <TextBlock Text="Filtra as se\u00e7\u00f5es desta tela." Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
             </Border>
 

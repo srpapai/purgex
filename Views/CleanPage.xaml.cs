@@ -123,7 +123,7 @@ public partial class CleanPage : UserControl
             string freedMsg = freedMb > 0 ? $"{freedMb:N0} MB liberados" : "pouco espaço para liberar";
             string msg = $"Limpeza agendada segura concluída: {freedMsg}, {result.Errors} erro(s).";
             AddEvent(result.Errors == 0 ? "?" : "!", "PURGEX", "Limpeza agendada", msg);
-            try { Settings?.AddActionLog("Limpeza agendada (arquivos tempor?rios)", result.Errors == 0 ? "ok" : "com falhas"); } catch { }
+            try { Settings?.AddActionLog("Limpeza agendada (arquivos tempor\u00e1rios)", result.Errors == 0 ? "ok" : "com falhas"); } catch { }
             if (Settings.NotifyActionResults)
                 Toast("Limpeza agendada", "Limpeza segura concluída (arquivos temporários/caches do sistema).", "\uE74D");
             return true;

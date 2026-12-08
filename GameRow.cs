@@ -21,7 +21,7 @@ public sealed class GameRow : INotifyPropertyChanged
         get => _isFavorite;
         set { if (_isFavorite == value) return; _isFavorite = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFavorite))); PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FavoriteStar))); }
     }
-    public string FavoriteStar => _isFavorite ? "?" : "?";
+    public string FavoriteStar => _isFavorite ? "\u2605" : "\u2606";
 
     public bool IsSelected
     {

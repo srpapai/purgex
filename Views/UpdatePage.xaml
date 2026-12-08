@@ -221,12 +221,12 @@
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="APARÊNCIA E COMPORTAMENTO" Style="{StaticResource SectionLabel}"/>
-                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos anima??es e efeitos visuais)"
+                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos anima\u00e7\u00f5es e efeitos visuais)"
                                                   Checked="PerformanceMode_Changed" Unchecked="PerformanceMode_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo Desempenho"/>
                                         <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
-                                            Deixa o PurgeX mais leve ao reduzir anima??es e transi??es. Voc? pode desligar quando quiser.
+                                            Deixa o PurgeX mais leve ao reduzir anima\u00e7\u00f5es e transi\u00e7\u00f5es. Voc\u00ea pode desligar quando quiser.
                                         </TextBlock>
-                                        <CheckBox x:Name="ChkLightModeMinimized" Content="Modo leve quando minimizado (reduz atualiza??es em segundo plano)"
+                                        <CheckBox x:Name="ChkLightModeMinimized" Content="Modo leve quando minimizado (reduz atualiza\u00e7\u00f5es em segundo plano)"
                                                   Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo leve quando minimizado"/>
                                         <CheckBox x:Name="ChkAlertHighCpu" Content="Alertar quando o PurgeX estiver usando CPU alto"
                                                   Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Alertar CPU alta do PurgeX"/>
@@ -245,8 +245,8 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="?LTIMAS A??ES" Style="{StaticResource SectionLabel}"/>
-                                        <TextBlock Text="Hist?rico simples do que o PurgeX fez neste PC." Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <TextBlock Text="ÚLTIMAS AÇÕES" Style="{StaticResource SectionLabel}"/>
+                                        <TextBlock Text="Hist\u00f3rico simples do que o PurgeX fez neste PC." Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <ItemsControl x:Name="ActionLogList" Margin="0,0,0,8">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -263,8 +263,8 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <TextBlock x:Name="ActionLogEmpty" Text="Nenhuma a??o registrada ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8"/>
-                                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR HIST?RICO" Padding="10,6" HorizontalAlignment="Left" Click="BtnClearActionLog_Click" auto:AutomationProperties.Name="Limpar hist?rico de a??es"/>
+                                        <TextBlock x:Name="ActionLogEmpty" Text="Nenhuma ação registrada ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR HIST\u00d3RICO" Padding="10,6" HorizontalAlignment="Left" Click="BtnClearActionLog_Click" auto:AutomationProperties.Name="Limpar hist\u00f3rico de a\u00e7\u00f5es"/>
                                     </StackPanel>
                                 </Border>
 
