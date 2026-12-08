@@ -15,9 +15,9 @@
                 <TextBlock Text="Jogos" Style="{StaticResource H1}"/>
                 <TextBlock x:Name="GamesSub" Text="Veja seus jogos e o FPS estimado para o seu PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                 <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,12,0,0">
-                    <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap">
+                    <TextBlock Foreground="{DynamicResource Fg}" TextWrapping="Wrap" FontSize="12">
                         <Run Text="?? Como usar: " FontWeight="SemiBold" Foreground="{DynamicResource Info}"/>
-                        <Run Text="Aqui você vê uma estimativa de FPS (quadros por segundo) para os jogos no seu PC. Escolha resolução e qualidade gráfica; upscaling (DLSS/FSR) melhora o desempenho mantendo boa imagem."/>
+                        <Run Text="Clique em um jogo para abrir os detalhes. Depois ajuste resolução, gráficos e upscaling para ver o FPS estimado e as configurações sugeridas."/>
                     </TextBlock>
                 </Border>
             </StackPanel>
@@ -30,7 +30,8 @@
         <Grid Grid.Row="1" Grid.RowSpan="4">
             <!-- LISTA -->
             <StackPanel x:Name="GameListPanel">
-                <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                <TextBlock Text="SELECIONE UM JOGO" Style="{StaticResource SectionLabel}"/>
+                <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,12" TextWrapping="Wrap"/>
                 <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados" MaxWidth="1400">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -183,27 +184,31 @@
 
             <!-- DETALHE DO JOGO -->
             <StackPanel x:Name="GameDetailPanel" Visibility="Collapsed">
-                <Button Style="{StaticResource OutlineButton}" Content="? VOLTAR PARA A LISTA" Padding="14,8" Margin="0,0,0,14" HorizontalAlignment="Left" Click="BtnBackToGames_Click" auto:AutomationProperties.Name="Voltar para a lista de jogos"/>
+                <Button Style="{StaticResource OutlineButton}" Content="← VOLTAR PARA A LISTA" Padding="14,8" Margin="0,0,0,14" HorizontalAlignment="Left" Click="BtnBackToGames_Click" auto:AutomationProperties.Name="Voltar para a lista de jogos"/>
 
-                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="18,14">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="22,18">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock x:Name="DetailGameName" FontWeight="SemiBold" FontSize="24"/>
-                            <TextBlock x:Name="DetailGameGenre" Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,2,0,0"/>
-                            <TextBlock x:Name="DetailGameFpsNote" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="JOGO SELECIONADO" Style="{StaticResource SectionLabel}"/>
+                            <TextBlock x:Name="DetailGameName" FontWeight="SemiBold" FontSize="26" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="DetailGameGenre" Foreground="{DynamicResource Faint}" FontSize="12" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="DetailGameFpsNote" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock x:Name="DetailFps" FontFamily="{StaticResource Mono}" FontSize="40" Foreground="{DynamicResource Success}"/>
-                                <TextBlock Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="18,12" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <StackPanel HorizontalAlignment="Right">
+                                <TextBlock Text="FPS ESTIMADO" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="DetailFps" FontFamily="{StaticResource Mono}" FontSize="42" Foreground="{DynamicResource Success}"/>
+                                    <TextBlock Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                </StackPanel>
+                                <TextBlock x:Name="DetailLow" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="DetailSource" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <TextBlock x:Name="DetailLow" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
-                            <TextBlock x:Name="DetailSource" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                        </StackPanel>
+                        </Border>
                     </Grid>
                 </Border>
 
