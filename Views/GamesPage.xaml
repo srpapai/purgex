@@ -30,8 +30,19 @@
         <Grid Grid.Row="1" Grid.RowSpan="4">
             <!-- LISTA -->
             <StackPanel x:Name="GameListPanel">
-                <TextBlock Text="SELECIONE UM JOGO" Style="{StaticResource SectionLabel}"/>
-                <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,12" TextWrapping="Wrap"/>
+                <Grid Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="SELECIONE UM JOGO" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                        <TextBlock Text="Ordenar:" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="GameSortCombo" Width="170" SelectionChanged="GameSort_Changed" auto:AutomationProperties.Name="Ordenar lista de jogos">
+                            <ComboBoxItem Content="FPS (maior)" Tag="fps" IsSelected="True"/>
+                            <ComboBoxItem Content="Nome (A-Z)" Tag="name"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
                 <ItemsControl x:Name="GameList" auto:AutomationProperties.Name="Lista de jogos detectados" MaxWidth="1400">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -232,7 +243,7 @@
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Margin="0,0,32,0">
-                            <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}" ToolTip="Upscaling (DLSS/FSR): recurso que aumenta o desempenho renderizando em resolução menor e melhorando a imagem."/>
+                            <TextBlock Text="UPSCALING (DLSS / FSR)" Style="{StaticResource SectionLabel}" ToolTip="Upscaling: DLSS (Nvidia), FSR (AMD) e XeSS (Intel). Renderiza em resolução menor e melhora a imagem para dar mais FPS."/>
                             <StackPanel x:Name="GameUpscalePanel" Orientation="Horizontal">
                                 <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Nativo" Tag="Native" Margin="0,0,6,0" IsChecked="True" Checked="GameOption_Changed"/>
                                 <RadioButton Style="{StaticResource Chip}" GroupName="GameUp" Content="Qualidade" Tag="Quality" Margin="0,0,6,0" Checked="GameOption_Changed"/>

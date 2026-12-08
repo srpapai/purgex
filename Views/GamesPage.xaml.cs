@@ -50,6 +50,7 @@ public partial class GamesPage : UserControl
         _gameView = new ListCollectionView(_gameRows);
         GameList.ItemsSource = _gameView;
         RefreshGames();
+        ApplyGameSort();
         UpdateNoGamesText();
         UpdateGamesSummary();
     }
@@ -90,6 +91,7 @@ public partial class GamesPage : UserControl
         DetailGameGenre.Text = _selectedGame.Genre;
         UpdateSuggestions();
         UpdateDetailStats();
+        ApplyGameSort();
     }
 
     private void GameSearch_Changed(object sender, TextChangedEventArgs e)
@@ -99,6 +101,27 @@ public partial class GamesPage : UserControl
         _gameView.Filter = q.Length == 0 ? null : o => ((GameRow)o).Name.Contains(q, StringComparison.OrdinalIgnoreCase);
         UpdateNoGamesText();
         UpdateGamesSummary();
+    }
+
+    private void GameSort_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_gameView == null) return;
+        ApplyGameSort();
+    }
+
+    private void ApplyGameSort()
+    {
+        if (_gameView == null) return;
+        string tag = (GameSortCombo?.SelectedItem as ComboBoxItem)?.Tag as string ?? "fps";
+        _gameView.SortDescriptions.Clear();
+        if (tag == "name")
+            _gameView.SortDescriptions.Add(new SortDescription(nameof(GameRow.Name), ListSortDirection.Ascending));
+        else
+        {
+            _gameView.SortDescriptions.Add(new SortDescription(nameof(GameRow.Fps), ListSortDirection.Descending));
+            _gameView.SortDescriptions.Add(new SortDescription(nameof(GameRow.Name), ListSortDirection.Ascending));
+        }
+        _gameView.Refresh();
     }
 
     private void BtnClearGameSearch_Click(object sender, RoutedEventArgs e)
