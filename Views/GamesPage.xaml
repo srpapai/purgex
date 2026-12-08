@@ -45,6 +45,7 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                             <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                            <Setter Property="BorderThickness" Value="2"/>
                                             <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
                                         </DataTrigger>
                                     </Style.Triggers>

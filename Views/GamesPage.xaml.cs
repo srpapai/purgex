@@ -221,6 +221,26 @@ public partial class GamesPage : UserControl
         finally { _fpsApi.Flush(); }
     }
 
+    private System.Windows.Media.Brush SugBrush(string level)
+    {
+        // Verde = mais desempenho / menor carga; ?mbar = m?dio; Laranja/Vermelho = alto/ultra
+        string key = level switch
+        {
+            "low" => "Success",
+            "mid" => "Info",
+            "high" => "Warn",
+            "ultra" => "Accent",
+            _ => "Fg"
+        };
+        return (TryFindResource(key) as System.Windows.Media.Brush) ?? System.Windows.Media.Brushes.WhiteSmoke;
+    }
+
+    private void SetSug(System.Windows.Controls.TextBlock tb, string text, string level)
+    {
+        tb.Text = text;
+        tb.Foreground = SugBrush(level);
+    }
+
     private void UpdateSuggestions()
     {
         if (SugSombras == null) return; // ainda não inicializado
@@ -248,52 +268,52 @@ public partial class GamesPage : UserControl
         switch (preset)
         {
             case "Baixo":
-                SugSombras.Text = "Baixo / Desligado";
-                SugTexturas.Text = "Médio ou Alto (conforme VRAM)";
-                SugPos.Text = "Baixo";
-                SugReflexos.Text = "Baixo / Desligado";
-                SugEfeitos.Text = "Médio / Baixo";
-                SugVegetacao.Text = "Baixo";
-                SugDistancia.Text = "Média / Baixa";
-                SugAO.Text = "Baixo / Desligado";
-                SugAA.Text = "Baixo / TAA";
-                SugUpscaling.Text = up == "Native" ? "Qualidade (recomendado p/ mais FPS)" : upLabel;
+                SetSug(SugSombras, "Baixo / Desligado", "low");
+                SetSug(SugTexturas, "Médio ou Alto (conforme VRAM)", "mid");
+                SetSug(SugPos, "Baixo", "low");
+                SetSug(SugReflexos, "Baixo / Desligado", "low");
+                SetSug(SugEfeitos, "Médio / Baixo", "mid");
+                SetSug(SugVegetacao, "Baixo", "low");
+                SetSug(SugDistancia, "Média / Baixa", "mid");
+                SetSug(SugAO, "Baixo / Desligado", "low");
+                SetSug(SugAA, "Baixo / TAA", "mid");
+                SetSug(SugUpscaling, up == "Native" ? "Qualidade (recomendado p/ mais FPS)" : upLabel, up == "Performance" ? "low" : "mid");
                 break;
             case "Médio":
-                SugSombras.Text = "Médio";
-                SugTexturas.Text = "Alto (conforme VRAM)";
-                SugPos.Text = "Médio";
-                SugReflexos.Text = "Médio";
-                SugEfeitos.Text = "Médio";
-                SugVegetacao.Text = "Médio";
-                SugDistancia.Text = "Média";
-                SugAO.Text = "Médio / SSAO";
-                SugAA.Text = "TAA / Médio";
-                SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
+                SetSug(SugSombras, "Médio", "mid");
+                SetSug(SugTexturas, "Alto (conforme VRAM)", "high");
+                SetSug(SugPos, "Médio", "mid");
+                SetSug(SugReflexos, "Médio", "mid");
+                SetSug(SugEfeitos, "Médio", "mid");
+                SetSug(SugVegetacao, "Médio", "mid");
+                SetSug(SugDistancia, "Média", "mid");
+                SetSug(SugAO, "Médio / SSAO", "mid");
+                SetSug(SugAA, "TAA / Médio", "mid");
+                SetSug(SugUpscaling, up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel, up == "Native" ? "mid" : "low");
                 break;
             case "Ultra":
-                SugSombras.Text = "Ultra / Alto";
-                SugTexturas.Text = "Ultra (exige mais VRAM)";
-                SugPos.Text = "Alto / Ultra";
-                SugReflexos.Text = "Alto / Ultra";
-                SugEfeitos.Text = "Alto / Ultra";
-                SugVegetacao.Text = "Alto / Ultra";
-                SugDistancia.Text = "Alta / Ultra";
-                SugAO.Text = "Alto";
-                SugAA.Text = "Alto / TAA";
-                SugUpscaling.Text = up == "Native" ? "Nativo (pode cair FPS)" : upLabel + " (ajuda a segurar FPS)";
+                SetSug(SugSombras, "Ultra / Alto", "ultra");
+                SetSug(SugTexturas, "Ultra (exige mais VRAM)", "ultra");
+                SetSug(SugPos, "Alto / Ultra", "ultra");
+                SetSug(SugReflexos, "Alto / Ultra", "ultra");
+                SetSug(SugEfeitos, "Alto / Ultra", "ultra");
+                SetSug(SugVegetacao, "Alto / Ultra", "ultra");
+                SetSug(SugDistancia, "Alta / Ultra", "ultra");
+                SetSug(SugAO, "Alto", "high");
+                SetSug(SugAA, "Alto / TAA", "high");
+                SetSug(SugUpscaling, up == "Native" ? "Nativo (pode cair FPS)" : upLabel + " (ajuda a segurar FPS)", up == "Native" ? "high" : "mid");
                 break;
             default: // Alto
-                SugSombras.Text = "Alto";
-                SugTexturas.Text = "Alto (conforme VRAM)";
-                SugPos.Text = "Alto";
-                SugReflexos.Text = "Alto";
-                SugEfeitos.Text = "Alto";
-                SugVegetacao.Text = "Alto";
-                SugDistancia.Text = "Alta";
-                SugAO.Text = "Médio / Alto";
-                SugAA.Text = "TAA / Alto";
-                SugUpscaling.Text = up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel;
+                SetSug(SugSombras, "Alto", "high");
+                SetSug(SugTexturas, "Alto (conforme VRAM)", "high");
+                SetSug(SugPos, "Alto", "high");
+                SetSug(SugReflexos, "Alto", "high");
+                SetSug(SugEfeitos, "Alto", "high");
+                SetSug(SugVegetacao, "Alto", "high");
+                SetSug(SugDistancia, "Alta", "high");
+                SetSug(SugAO, "Médio / Alto", "mid");
+                SetSug(SugAA, "TAA / Alto", "mid");
+                SetSug(SugUpscaling, up == "Native" ? "Nativo (ou Qualidade se precisar)" : upLabel, up == "Native" ? "mid" : "low");
                 break;
         }
 
@@ -304,6 +324,7 @@ public partial class GamesPage : UserControl
         SugGameTitle.Text = $"Jogo selecionado: {_selectedGame.Name}";
         string perfilNome = preset == "Baixo" ? "Baixo (mais desempenho)" : preset == "Ultra" ? "Ultra (melhor gráfico)" : preset;
         SugProfileText.Text = $"Perfil: {perfilNome} · Upscaling: {upLabel} · Resolução: {res}";
+        SugProfileText.Foreground = SugBrush(preset == "Baixo" ? "low" : preset == "Médio" ? "mid" : preset == "Ultra" ? "ultra" : "high");
 
         // Dica por jogo (gargalo da estimativa local do jogo selecionado)
         var est = GameCatalog.Estimate(_selectedGame.Game, _gpuIdx, _cpuIdx, res, preset, up);
