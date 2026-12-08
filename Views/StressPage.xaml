@@ -187,7 +187,7 @@
                         </Border>
                         <Border>
                             <StackPanel>
-                                <TextBlock Text="RAM" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="RAM" Style="{StaticResource SectionLabel}" ToolTip="Mem?ria de trabalho do PC. Quando enche, o sistema pode ficar lento."/>
                                 <TextBlock x:Name="StRam" Text="—" Style="{StaticResource StatValue}"/>
                                 <TextBlock Text="passes / erros" Style="{StaticResource StatSub}"/>
                             </StackPanel>

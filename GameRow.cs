@@ -14,6 +14,14 @@ public sealed class GameRow : INotifyPropertyChanged
     private double _fps, _low;
     private string _source = "", _detail = "";
     private bool _isSelected;
+    private bool _isFavorite;
+
+    public bool IsFavorite
+    {
+        get => _isFavorite;
+        set { if (_isFavorite == value) return; _isFavorite = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFavorite))); PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FavoriteStar))); }
+    }
+    public string FavoriteStar => _isFavorite ? "?" : "?";
 
     public bool IsSelected
     {

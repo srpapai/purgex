@@ -189,6 +189,14 @@ public partial class UpdatePage : UserControl
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
             if (ChkLightModeMinimized != null) ChkLightModeMinimized.IsChecked = Settings.LightModeWhenMinimized;
             if (ChkAlertHighCpu != null) ChkAlertHighCpu.IsChecked = Settings.AlertHighCpuUsage;
+            if (ChkHighContrast != null) ChkHighContrast.IsChecked = Settings.HighContrastMode;
+            if (CmbFontScale != null)
+            {
+                string tag = (Settings.UiFontScale >= 1.25 ? "1.3" : Settings.UiFontScale >= 1.1 ? "1.15" : "1.0");
+                foreach (var it in CmbFontScale.Items.OfType<System.Windows.Controls.ComboBoxItem>())
+                    if (string.Equals(it.Tag?.ToString(), tag, StringComparison.Ordinal)) { CmbFontScale.SelectedItem = it; break; }
+                if (CmbFontScale.SelectedItem == null && CmbFontScale.Items.Count > 0) CmbFontScale.SelectedIndex = 0;
+            }
             if (ChkNotifyActionResults != null) ChkNotifyActionResults.IsChecked = Settings.NotifyActionResults;
             if (ChkNotifyDevices != null) ChkNotifyDevices.IsChecked = Settings.NotifyDevices;
             if (ChkWeeklyReport != null) ChkWeeklyReport.IsChecked = Settings.WeeklyReportEnabled;
@@ -709,6 +717,19 @@ public partial class UpdatePage : UserControl
         if (ChkAlertHighCpu != null) Settings.AlertHighCpuUsage = ChkAlertHighCpu.IsChecked == true;
         Settings.Save();
         (Window.GetWindow(this) as MainWindow)?.ApplyAppBehaviorSettings();
+    }
+
+    private void AccessibilityPref_Changed(object sender, RoutedEventArgs e) => SaveAccessibilityPrefs();
+    private void AccessibilityScale_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => SaveAccessibilityPrefs();
+    private void SaveAccessibilityPrefs()
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        if (ChkHighContrast != null) Settings.HighContrastMode = ChkHighContrast.IsChecked == true;
+        if (CmbFontScale?.SelectedItem is System.Windows.Controls.ComboBoxItem it &&
+            double.TryParse(it.Tag?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var sc))
+            Settings.UiFontScale = sc;
+        Settings.Save();
+        (Window.GetWindow(this) as MainWindow)?.ApplyAccessibility();
     }
 
     private void TempAlert_LostFocus(object sender, RoutedEventArgs e) => AlertLimit_LostFocus(sender, e);

@@ -24,6 +24,14 @@
                 </TextBlock>
             </Border>
 
+            <Border Style="{StaticResource CardBorder}" Padding="12,10" Margin="0,0,0,14">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Buscar:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="CleanSearch" Width="280" TextChanged="CleanSearch_TextChanged" auto:AutomationProperties.Name="Buscar na limpeza"/>
+                    <TextBlock Text="Filtra as se??es desta tela." Foreground="{DynamicResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+            </Border>
+
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -33,7 +41,7 @@
 
                 <!-- Coluna esquerda: memória automática e arquivos -->
                 <StackPanel>
-                    <Border Style="{StaticResource CardBorder}" Padding="22,18">
+                    <Border x:Name="CleanCardAuto" Style="{StaticResource CardBorder}" Padding="22,18">
                         <StackPanel>
                             <TextBlock Text="OTIMIZAÇÃO AUTOMÁTICA EM SEGUNDO PLANO (SEGURA)" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
                             <Border Background="{DynamicResource InfoSoft}" BorderBrush="{DynamicResource Info}" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}" Padding="14,10" Margin="0,0,0,10">
@@ -70,7 +78,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,14,0,0">
+                    <Border x:Name="CleanCardFiles" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="LIMPEZA DE ARQUIVOS DO WINDOWS" Style="{StaticResource SectionLabel}"/>
@@ -157,7 +165,7 @@
 
                 <!-- Coluna direita: limpezas rápidas e manutenção -->
                 <StackPanel Grid.Column="2">
-                    <Border Style="{StaticResource CardBorder}" Padding="22,18">
+                    <Border x:Name="CleanCardQuick" Style="{StaticResource CardBorder}" Padding="22,18">
                         <StackPanel>
                             <TextBlock Text="LIMPEZAS RÁPIDAS" Style="{StaticResource SectionLabel}" Margin="0,0,0,10"/>
                             <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
@@ -188,7 +196,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,14,0,0">
+                    <Border x:Name="CleanCardMaint" Style="{StaticResource CardBorder}" Padding="22,18" Margin="0,14,0,0">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
                                 <TextBlock Text="MANUTENÇÃO DO SISTEMA" Style="{StaticResource SectionLabel}"/>

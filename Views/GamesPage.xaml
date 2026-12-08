@@ -36,6 +36,8 @@
                         <TextBlock x:Name="GamesSummary" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                        <CheckBox x:Name="ChkFavOnly" Content="S? favoritos" VerticalAlignment="Center" Margin="0,0,12,0"
+                                  Checked="GameFilter_Changed" Unchecked="GameFilter_Changed" auto:AutomationProperties.Name="Mostrar s? favoritos"/>
                         <TextBlock Text="Ordenar:" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="GameSortCombo" Width="170" SelectionChanged="GameSort_Changed" auto:AutomationProperties.Name="Ordenar lista de jogos">
                             <ComboBoxItem Content="FPS (maior)" Tag="fps" IsSelected="True"/>
@@ -64,7 +66,14 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                <Grid>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,0,28,0"/>
+                                    <Button Content="{Binding FavoriteStar}" Tag="{Binding}" Click="BtnFavGame_Click"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                            FontSize="16" Padding="0" Margin="0,-2,0,0"
+                                            ToolTip="Favoritar (fixa no topo)" auto:AutomationProperties.Name="Favoritar jogo"/>
+                                </Grid>
                                 <TextBlock Text="{Binding Genre}" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10"/>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">

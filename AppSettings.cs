@@ -118,6 +118,7 @@ public sealed class AppSettings
     /// <summary>Últimas ações do Otimizador, para desfazer apenas a mais recente.</summary>
     public List<TweakActionRecord> ActionHistory { get; set; } = new();
     public List<AppActionLogEntry> AppActionLog { get; set; } = new();
+    public List<string> FavoriteGames { get; set; } = new();
     public List<TweakSnapshot> TweakSnapshots { get; set; } = new();
     /// <summary>ComDB original (reservas de números COM) antes da primeira "liberação".</summary>
     public byte[]? ComDbBackup { get; set; }
@@ -146,6 +147,10 @@ public sealed class AppSettings
     // Modo leve / alertas do pr?prio app
     public bool LightModeWhenMinimized { get; set; } = true;
     public bool AlertHighCpuUsage { get; set; } = true;
+
+    // Acessibilidade
+    public double UiFontScale { get; set; } = 1.0; // 1.0, 1.15, 1.3
+    public bool HighContrastMode { get; set; } = false;
 
     public bool AutoGameModeEnabled { get; set; } = false;
     public List<string> AutoGameModeProcesses { get; set; } = new();
@@ -310,6 +315,7 @@ public sealed class AppSettings
         s.TweakBackup ??= new();
         s.ActionHistory ??= new();
         s.AppActionLog ??= new();
+        s.FavoriteGames ??= new();
         s.TweakSnapshots ??= new();
         s.StartupRemoved ??= new();
         s.Changes ??= new();

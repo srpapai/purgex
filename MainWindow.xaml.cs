@@ -165,6 +165,7 @@ public partial class MainWindow : Window
         ThemeManager.Apply(_settings.ThemePreference, _settings.AccentPreference);
         UpdateThemeToggleIcon();
         ApplyPerformanceMode();
+        ApplyAccessibility();
         // Sensores primeiro: a navegação inicial pode disparar LoadPageData, que usa _monitor.Rows.
         App.Mark("ctor: licenca/eula/theme");
         _monitor = new SensorMonitor();
@@ -183,7 +184,22 @@ public partial class MainWindow : Window
                 Visible = true
             };
             var menu = new WinForms.ContextMenuStrip();
-            menu.Items.Add("Abrir", null, (_, _) => ShowFromTray());
+            menu.Items.Add("Abrir PurgeX", null, (_, _) => ShowFromTray());
+            menu.Items.Add("Limpar RAM agora", null, (_, _) =>
+            {
+                try
+                {
+                    var res = Optimizer.CleanMemory();
+                    string msg = $"RAM liberada: {res.FreedBytes / 1048576.0:0.0} MB ? {res.Trimmed} processos.";
+                    _tray?.ShowBalloonTip(2500, "PurgeX", msg, WinForms.ToolTipIcon.Info);
+                    try { _settings?.AddActionLog("Limpar RAM (bandeja)", "ok"); } catch { }
+                }
+                catch (Exception ex)
+                {
+                    _tray?.ShowBalloonTip(2500, "PurgeX", "N?o foi poss?vel limpar a RAM. (" + ex.Message + ")", WinForms.ToolTipIcon.Warning);
+                    try { _settings?.AddActionLog("Limpar RAM (bandeja)", "falha"); } catch { }
+                }
+            });
             menu.Items.Add(new WinForms.ToolStripSeparator());
             menu.Items.Add("Sair", null, (_, _) => ExitApplication());
             _tray.ContextMenuStrip = menu;
@@ -535,6 +551,42 @@ public partial class MainWindow : Window
             Application.Current.Resources["HoverDur"] = dur;
     }
 
+    public void ApplyAccessibility()
+    {
+        try
+        {
+            double scale = _settings?.UiFontScale ?? 1.0;
+            if (scale < 1.0) scale = 1.0; if (scale > 1.4) scale = 1.4;
+            if (Root != null) Root.LayoutTransform = Math.Abs(scale - 1.0) < 0.01 ? null : new ScaleTransform(scale, scale);
+
+            bool hc = _settings?.HighContrastMode == true;
+            var res = Application.Current?.Resources;
+            if (res == null) return;
+            if (hc)
+            {
+                // refor?o de contraste sem trocar o tema base
+                void Set(string k, string hex) { var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); b.Freeze(); res[k]=b; }
+                bool light = ThemeManager.IsLight;
+                if (light)
+                {
+                    Set("Fg", "#000000"); Set("Muted", "#1A1A1A"); Set("Faint", "#333333");
+                    Set("Card", "#FFFFFF"); Set("Card2", "#F2F2F2"); Set("Stroke", "#555555");
+                }
+                else
+                {
+                    Set("Fg", "#FFFFFF"); Set("Muted", "#F0F0F0"); Set("Faint", "#D0D0D0");
+                    Set("Card", "#0A0A0A"); Set("Card2", "#141414"); Set("Stroke", "#B0B0B0");
+                }
+            }
+            else
+            {
+                // reaplica o tema para desfazer overrides
+                ThemeManager.Apply(_settings?.ThemePreference, _settings?.AccentPreference);
+            }
+        }
+        catch { }
+    }
+
     private void UpdateThemeToggleIcon()
     {
         if (BtnThemeToggle == null) return;
@@ -576,6 +628,7 @@ public partial class MainWindow : Window
             _settings.Save();
         }
         UpdateThemeToggleIcon();
+        ApplyAccessibility();
     }
 
     private void BtnAccentPick_Click(object sender, RoutedEventArgs e)

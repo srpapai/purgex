@@ -613,4 +613,15 @@ public partial class CleanPage : UserControl
             runtime = dash.Runtime;
         runtime?.NavigateTo(page);
     }
+
+    private void CleanSearch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        string q = (CleanSearch?.Text ?? "").Trim().ToLowerInvariant();
+        bool Match(string hay) => q.Length == 0 || hay.ToLowerInvariant().Contains(q);
+        if (CleanCardAuto != null) CleanCardAuto.Visibility = Match("automatica memoria ram segundo plano") ? Visibility.Visible : Visibility.Collapsed;
+        if (CleanCardFiles != null) CleanCardFiles.Visibility = Match("arquivos temporarios limpeza windows caches") ? Visibility.Visible : Visibility.Collapsed;
+        if (CleanCardQuick != null) CleanCardQuick.Visibility = Match("limpezas rapidas lixeira dns navegador") ? Visibility.Visible : Visibility.Collapsed;
+        if (CleanCardMaint != null) CleanCardMaint.Visibility = Match("manutencao windows reparo integridade") ? Visibility.Visible : Visibility.Collapsed;
+    }
+
 }

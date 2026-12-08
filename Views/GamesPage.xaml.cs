@@ -47,6 +47,8 @@ public partial class GamesPage : UserControl
         if (_fpsApi.Configured) ApiKeyBox.Password = settings.HowManyFpsKey;
 
         _gameRows = GameCatalog.Games.Select(g => new GameRow(g)).ToList();
+        var favs = _settings?.FavoriteGames ?? new System.Collections.Generic.List<string>();
+        foreach (var r in _gameRows) r.IsFavorite = favs.Contains(r.Name, StringComparer.OrdinalIgnoreCase);
         _gameView = new ListCollectionView(_gameRows);
         GameList.ItemsSource = _gameView;
         RefreshGames();
@@ -94,11 +96,36 @@ public partial class GamesPage : UserControl
         ApplyGameSort();
     }
 
+
+    private void GameFilter_Changed(object sender, RoutedEventArgs e) => GameSearch_Changed(sender, null!);
+
+    private void BtnFavGame_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.Tag is not GameRow row) return;
+        row.IsFavorite = !row.IsFavorite;
+        if (_settings != null)
+        {
+            _settings.FavoriteGames ??= new System.Collections.Generic.List<string>();
+            if (row.IsFavorite) { if (!_settings.FavoriteGames.Contains(row.Name, StringComparer.OrdinalIgnoreCase)) _settings.FavoriteGames.Add(row.Name); }
+            else _settings.FavoriteGames.RemoveAll(n => string.Equals(n, row.Name, StringComparison.OrdinalIgnoreCase));
+            _settings.Save();
+        }
+        ApplyGameSort();
+        _gameView?.Refresh();
+        e.Handled = true;
+    }
     private void GameSearch_Changed(object sender, TextChangedEventArgs e)
     {
         if (_gameView == null) return;
         string q = GameSearch.Text.Trim();
-        _gameView.Filter = q.Length == 0 ? null : o => ((GameRow)o).Name.Contains(q, StringComparison.OrdinalIgnoreCase);
+        bool favOnly = ChkFavOnly?.IsChecked == true;
+        _gameView.Filter = (q.Length == 0 && !favOnly) ? null : o =>
+        {
+            var r = (GameRow)o;
+            if (favOnly && !r.IsFavorite) return false;
+            if (q.Length > 0 && !r.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) return false;
+            return true;
+        };
         UpdateNoGamesText();
         UpdateGamesSummary();
     }

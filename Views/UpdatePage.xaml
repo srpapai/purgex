@@ -229,7 +229,17 @@
                                         <CheckBox x:Name="ChkLightModeMinimized" Content="Modo leve quando minimizado (reduz atualiza??es em segundo plano)"
                                                   Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo leve quando minimizado"/>
                                         <CheckBox x:Name="ChkAlertHighCpu" Content="Alertar quando o PurgeX estiver usando CPU alto"
-                                                  Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,0" auto:AutomationProperties.Name="Alertar CPU alta do PurgeX"/>
+                                                  Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,10" auto:AutomationProperties.Name="Alertar CPU alta do PurgeX"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="Tamanho do texto:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <ComboBox x:Name="CmbFontScale" Width="140" SelectionChanged="AccessibilityScale_Changed" auto:AutomationProperties.Name="Tamanho do texto">
+                                                <ComboBoxItem Content="Normal (100%)" Tag="1.0"/>
+                                                <ComboBoxItem Content="Maior (115%)" Tag="1.15"/>
+                                                <ComboBoxItem Content="Grande (130%)" Tag="1.3"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChkHighContrast" Content="Alto contraste (texto e cores mais fortes)"
+                                                  Checked="AccessibilityPref_Changed" Unchecked="AccessibilityPref_Changed" Margin="0,0,0,0" auto:AutomationProperties.Name="Alto contraste"/>
                                     </StackPanel>
                                 </Border>
 
