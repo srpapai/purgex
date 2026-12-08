@@ -206,6 +206,7 @@ public partial class UpdatePage : UserControl
                 CmbAutoCleanRamIntervalCfg.SelectedIndex = midx >= 0 ? midx : 2;
             }
             UpdateAutoCleanRamCfgStatus();
+            RefreshActionLog();
             if (ChkScheduledCleanup != null) ChkScheduledCleanup.IsChecked = Settings.ScheduledCleanupEnabled;
             if (CmbScheduledCleanupFrequency != null)
             {
@@ -676,6 +677,23 @@ public partial class UpdatePage : UserControl
         ChangeStatus.Text = "Preferências de notificações salvas.";
     }
 
+
+    private void RefreshActionLog()
+    {
+        if (ActionLogList == null || Settings == null) return;
+        var items = (Settings.AppActionLog ?? new()).AsEnumerable().Reverse().Take(50)
+            .Select(x => new { WhenText = x.When.ToString("dd/MM/yyyy HH:mm"), x.Action, Result = x.Result }).ToList();
+        ActionLogList.ItemsSource = items;
+        if (ActionLogEmpty != null) ActionLogEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void BtnClearActionLog_Click(object sender, RoutedEventArgs e)
+    {
+        if (Settings == null) return;
+        Settings.AppActionLog?.Clear();
+        Settings.Save();
+        RefreshActionLog();
+    }
     private void PerformanceMode_Changed(object sender, RoutedEventArgs e)
     {
         if (Settings is null || _refreshingUpdateUi) return;

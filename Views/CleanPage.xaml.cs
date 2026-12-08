@@ -123,6 +123,7 @@ public partial class CleanPage : UserControl
             string freedMsg = freedMb > 0 ? $"{freedMb:N0} MB liberados" : "pouco espaço para liberar";
             string msg = $"Limpeza agendada segura concluída: {freedMsg}, {result.Errors} erro(s).";
             AddEvent(result.Errors == 0 ? "?" : "!", "PURGEX", "Limpeza agendada", msg);
+            try { Settings?.AddActionLog("Limpeza agendada (arquivos tempor?rios)", result.Errors == 0 ? "ok" : "com falhas"); } catch { }
             if (Settings.NotifyActionResults)
                 Toast("Limpeza agendada", "Limpeza segura concluída (arquivos temporários/caches do sistema).", "\uE74D");
             return true;
@@ -577,6 +578,7 @@ public partial class CleanPage : UserControl
             CleanupResultCard.SetResourceReference(Border.BackgroundProperty, cleanOk ? "SuccessSoft" : "AccentSoft");
         }
         AddEvent("\uE115", "PURGEX LIMPEZA", "Limpeza de arquivos", $"{freedMb:N0} MB");
+        try { Settings?.AddActionLog("Limpeza de arquivos", $"ok ({freedMb:N0} MB liberados)"); } catch { }
         if (Settings != null)
             ChangeJournal.Record(Settings, "Cleanup", "Limpeza de arquivos",
                 $"{sel.Count} item(ns) \u00B7 {freedMb:N0} MB liberados \u00B7 {result.Errors} erro(s)");

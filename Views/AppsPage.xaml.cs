@@ -133,5 +133,6 @@ public partial class AppsPage : UserControl
                           (_appsStop ? " Instalação interrompida." : ok == sel.Count ? " Tudo pronto." : "");
         ChangeJournal.Record(Settings, "App", "Instalar aplicativos",
             $"{string.Join(", ", sel.Select(a => a.Name))} \u00B7 {ok}/{sel.Count} instalados");
+        try { Settings?.AddActionLog($"Instalar apps ({ok}/{sel.Count})", failed.Count == 0 && !_appsStop ? "ok" : "com falhas"); } catch { }
     }
 }

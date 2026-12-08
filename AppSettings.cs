@@ -18,6 +18,13 @@ public sealed class TweakSnapshot
 }
 
 /// <summary>Uma ação do Otimizador que pode ser desfeita isoladamente (estado dos ajustes antes da mudança).</summary>
+public sealed class AppActionLogEntry
+{
+    public DateTime When { get; set; } = DateTime.Now;
+    public string Action { get; set; } = "";
+    public string Result { get; set; } = ""; // ok/falha/info
+}
+
 public sealed class TweakActionRecord
 {
     public DateTime When { get; set; }
@@ -110,6 +117,7 @@ public sealed class AppSettings
     public Dictionary<string, string?> TweakBackup { get; set; } = new();
     /// <summary>Últimas ações do Otimizador, para desfazer apenas a mais recente.</summary>
     public List<TweakActionRecord> ActionHistory { get; set; } = new();
+    public List<AppActionLogEntry> AppActionLog { get; set; } = new();
     public List<TweakSnapshot> TweakSnapshots { get; set; } = new();
     /// <summary>ComDB original (reservas de números COM) antes da primeira "liberação".</summary>
     public byte[]? ComDbBackup { get; set; }
@@ -301,6 +309,7 @@ public sealed class AppSettings
         s.BenchRecords ??= new();
         s.TweakBackup ??= new();
         s.ActionHistory ??= new();
+        s.AppActionLog ??= new();
         s.TweakSnapshots ??= new();
         s.StartupRemoved ??= new();
         s.Changes ??= new();
@@ -331,6 +340,14 @@ public sealed class AppSettings
         {
             try { File.Delete(FilePath); } catch { }
         }
+    }
+
+    public void AddActionLog(string action, string result)
+    {
+        AppActionLog ??= new();
+        AppActionLog.Add(new AppActionLogEntry { When = DateTime.Now, Action = action ?? "", Result = result ?? "" });
+        if (AppActionLog.Count > 50) AppActionLog.RemoveRange(0, AppActionLog.Count - 50);
+        Save();
     }
 
     public void Save()

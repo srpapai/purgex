@@ -235,6 +235,31 @@
 
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
+                                        <TextBlock Text="?LTIMAS A??ES" Style="{StaticResource SectionLabel}"/>
+                                        <TextBlock Text="Hist?rico simples do que o PurgeX fez neste PC." Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <ItemsControl x:Name="ActionLogList" Margin="0,0,0,8">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding WhenText}" Foreground="{DynamicResource Faint}" FontSize="11"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Action}" TextWrapping="Wrap" FontSize="12"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding Result}" Foreground="{DynamicResource Muted}" FontSize="11" Margin="10,0,0,0"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="ActionLogEmpty" Text="Nenhuma a??o registrada ainda." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,0,0,8"/>
+                                        <Button Style="{StaticResource OutlineButton}" Content="LIMPAR HIST?RICO" Padding="10,6" HorizontalAlignment="Left" Click="BtnClearActionLog_Click" auto:AutomationProperties.Name="Limpar hist?rico de a??es"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                                    <StackPanel>
                                         <TextBlock Text="ALERTAS E LIMITES" Style="{StaticResource SectionLabel}"/>
                                         <CheckBox x:Name="ChkHardwareAlerts" Content="Avisar sobre sa&#250;de do PC (hardware, temperatura, disco e RAM)"
                                   Checked="AlertPref_Changed" Unchecked="AlertPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Avisar sobre saude do PC"/>

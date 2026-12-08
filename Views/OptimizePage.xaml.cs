@@ -539,6 +539,7 @@ public partial class OptimizePage : UserControl
             Settings.TweakSnapshots.Add(new TweakSnapshot { Name = name, When = DateTime.Now, States = states });
             if (Settings.TweakSnapshots.Count > 20) Settings.TweakSnapshots.RemoveAt(0);
             Settings.Save();
+            try { Settings.AddActionLog("Otimiza??o: " + name, "ok"); } catch { }
             RefreshSnapshots();
         }
         catch { }
