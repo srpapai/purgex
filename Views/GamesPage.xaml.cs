@@ -251,6 +251,7 @@ public partial class GamesPage : UserControl
             SugGameTitle.Visibility = Visibility.Collapsed;
             SugProfileText.Visibility = Visibility.Collapsed;
             SugDetailsPanel.Visibility = Visibility.Collapsed;
+            if (BtnCopySug != null) BtnCopySug.Visibility = Visibility.Collapsed;
             return;
         }
 
@@ -321,6 +322,7 @@ public partial class GamesPage : UserControl
         SugGameTitle.Visibility = Visibility.Visible;
         SugProfileText.Visibility = Visibility.Visible;
         SugDetailsPanel.Visibility = Visibility.Visible;
+        if (BtnCopySug != null) BtnCopySug.Visibility = Visibility.Visible;
         SugGameTitle.Text = $"Jogo selecionado: {_selectedGame.Name}";
         string perfilNome = preset == "Baixo" ? "Baixo (mais desempenho)" : preset == "Ultra" ? "Ultra (melhor gráfico)" : preset;
         SugProfileText.Text = $"Perfil: {perfilNome} · Upscaling: {upLabel} · Resolução: {res}";
@@ -338,6 +340,45 @@ public partial class GamesPage : UserControl
         SugBottleneckTip.Text = tip;
     }
 
+
+    private void BtnCopySug_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedGame == null) return;
+        string preset = CheckedTag(GamePresetPanel) ?? "Alto";
+        string up = CheckedTag(GameUpscalePanel) ?? "Native";
+        string res = CheckedTag(GameResPanel) ?? "1920x1080";
+        string upLabel = up switch { "Quality" => "Qualidade (DLSS/FSR/XeSS)", "Performance" => "Desempenho (DLSS/FSR/XeSS)", _ => "Nativo (desligado)" };
+        var lines = new System.Collections.Generic.List<string>
+        {
+            $"Jogo: {_selectedGame.Name}",
+            $"Resolução: {res}",
+            $"Gráficos: {preset}",
+            $"Upscaling: {upLabel}",
+            "",
+            "Configurações sugeridas (dentro do jogo):",
+            $"- Sombras: {SugSombras.Text}",
+            $"- Texturas: {SugTexturas.Text}",
+            $"- Pós-processamento: {SugPos.Text}",
+            $"- Reflexos: {SugReflexos.Text}",
+            $"- Efeitos: {SugEfeitos.Text}",
+            $"- Vegetação/folhagem: {SugVegetacao.Text}",
+            $"- Distância de visão: {SugDistancia.Text}",
+            $"- Oclusão de ambiente: {SugAO.Text}",
+            $"- Anti-serrilhado: {SugAA.Text}",
+            $"- Upscaling (DLSS/FSR/XeSS): {SugUpscaling.Text}",
+            "",
+            "Guia geral (cada jogo tem nomes diferentes). Ajuste primeiro sombras, reflexos e pós-processamento para ganhar FPS."
+        };
+        try
+        {
+            Clipboard.SetText(string.Join(Environment.NewLine, lines));
+            if (BtnCopySug != null) BtnCopySug.Content = "COPIADO!";
+            var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            t.Tick += (_, _) => { t.Stop(); if (BtnCopySug != null) BtnCopySug.Content = "COPIAR SUGESTÕES"; };
+            t.Start();
+        }
+        catch { }
+    }
     private void UpdateDetailStats()
     {
         if (_selectedGame == null || DetailFps == null) return;
