@@ -265,7 +265,7 @@
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="16,14">
                     <StackPanel>
                         <TextBlock Text="COMPARAR PERFIS (FPS ESTIMADO)" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock Text="Compara??o r?pida para este jogo na resolu??o e upscaling escolhidos." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                        <TextBlock Text="Comparação rápida para este jogo na resolução e upscaling escolhidos." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10" TextWrapping="Wrap"/>
                         <WrapPanel>
                             <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,8" MinWidth="120">
                                 <StackPanel><TextBlock Text="Baixo" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="CmpBaixo" FontFamily="{StaticResource Mono}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Success}"/></StackPanel>

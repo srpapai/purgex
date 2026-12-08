@@ -139,7 +139,7 @@ public partial class GamesPage : UserControl
         string res = CheckedTag(GameResPanel) ?? "1920x1080";
         string up = CheckedTag(GameUpscalePanel) ?? "Native";
         (string preset, System.Windows.Controls.TextBlock tb)[] items = {
-            ("Baixo", CmpBaixo), ("M?dio", CmpMedio), ("Alto", CmpAlto), ("Ultra", CmpUltra)
+            ("Baixo", CmpBaixo), ("Médio", CmpMedio), ("Alto", CmpAlto), ("Ultra", CmpUltra)
         };
         foreach (var (preset, tb) in items)
         {
@@ -285,7 +285,7 @@ public partial class GamesPage : UserControl
 
     private System.Windows.Media.Brush SugBrush(string level)
     {
-        // Verde = mais desempenho / menor carga; ?mbar = m?dio; Laranja/Vermelho = alto/ultra
+        // Verde = mais desempenho / menor carga; Âmbar = médio; Laranja/Vermelho = alto/ultra
         string key = level switch
         {
             "low" => "Success",
