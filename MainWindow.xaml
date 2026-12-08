@@ -263,10 +263,10 @@
                                         <TextBlock Text="Biblioteca" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
-                                <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}" Tag="PageGames" Checked="Nav_Checked" ToolTip="Estimativa de FPS nos jogos" auto:AutomationProperties.Name="FPS nos jogos (estimativa)">
+                                <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}" Tag="PageGames" Checked="Nav_Checked" ToolTip="Média FPS" auto:AutomationProperties.Name="Média FPS">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xEC49;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                        <TextBlock Text="FPS nos jogos (estimativa)" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Média FPS" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavBottleneck" Style="{StaticResource NavItem}" Tag="PageBottleneck" Checked="Nav_Checked" ToolTip="Descubra o que está limitando o PC" auto:AutomationProperties.Name="Gargalo do PC">

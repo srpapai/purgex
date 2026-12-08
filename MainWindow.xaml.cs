@@ -1363,7 +1363,7 @@ public partial class MainWindow : Window
         new("Drivers", "Drivers e dispositivos", "PageDriver"),
         new("Overlay", "OSD em jogos", "PageOverlay"),
         new("Gargalo", "CPU/GPU bottleneck", "PageBottleneck"),
-        new("Jogos", "FPS em jogos", "PageGames"),
+        new("Média FPS", "Média de FPS em jogos", "PageGames"),
         new("Benchmark", "Teste de desempenho", "PageBench"),
         new("Stress test", "Estabilidade CPU/GPU", "PageStress"),
         new("Overclock", "Análise e recomendações", "PageOc"),
