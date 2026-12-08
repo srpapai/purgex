@@ -174,7 +174,7 @@
                                     </Border>
                                 </Grid>
                                 <Grid>
-                                    <TextBlock Text="{Binding LowText}" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                                    <TextBlock Text="{Binding LowText}" Foreground="{DynamicResource Muted}" FontSize="11" ToolTip="1% low: FPS nos piores momentos. Quanto mais perto da média, mais estável."/>
                                     <TextBlock Text="{Binding Source}" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,3,0,0"
@@ -216,8 +216,17 @@
                                     <TextBlock x:Name="DetailFps" FontFamily="{StaticResource Mono}" FontSize="56" FontWeight="SemiBold" Foreground="{DynamicResource Success}"/>
                                     <TextBlock Text=" FPS" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Bottom" Margin="4,0,0,10"/>
                                 </StackPanel>
-                                <TextBlock x:Name="DetailLow" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="DetailLow" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right" ToolTip="1% low: FPS nos piores momentos. Quanto mais perto da média, mais estável."/>
                                 <TextBlock x:Name="DetailSource" Foreground="{DynamicResource Faint}" FontSize="11" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <TextBlock Text="Meta:" Foreground="{DynamicResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <ComboBox x:Name="FpsGoalCombo" Width="72" SelectionChanged="FpsGoal_Changed" auto:AutomationProperties.Name="Meta de FPS">
+                                        <ComboBoxItem Content="60" Tag="60"/>
+                                        <ComboBoxItem Content="120" Tag="120" IsSelected="True"/>
+                                        <ComboBoxItem Content="144" Tag="144"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <TextBlock x:Name="FpsGoalStatus" FontSize="11" HorizontalAlignment="Right" Margin="0,4,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -251,6 +260,27 @@
                             </StackPanel>
                         </StackPanel>
                     </WrapPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="16,14">
+                    <StackPanel>
+                        <TextBlock Text="COMPARAR PERFIS (FPS ESTIMADO)" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="Compara??o r?pida para este jogo na resolu??o e upscaling escolhidos." Foreground="{DynamicResource Faint}" FontSize="11" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                        <WrapPanel>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,8" MinWidth="120">
+                                <StackPanel><TextBlock Text="Baixo" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="CmpBaixo" FontFamily="{StaticResource Mono}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Success}"/></StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,8" MinWidth="120">
+                                <StackPanel><TextBlock Text="Médio" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="CmpMedio" FontFamily="{StaticResource Mono}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Info}"/></StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,8" MinWidth="120">
+                                <StackPanel><TextBlock Text="Alto" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="CmpAlto" FontFamily="{StaticResource Mono}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/></StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,8,8" MinWidth="120">
+                                <StackPanel><TextBlock Text="Ultra" Foreground="{DynamicResource Faint}" FontSize="11"/><TextBlock x:Name="CmpUltra" FontFamily="{StaticResource Mono}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/></StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="20,16">

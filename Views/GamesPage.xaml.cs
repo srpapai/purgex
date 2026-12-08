@@ -109,6 +109,45 @@ public partial class GamesPage : UserControl
         ApplyGameSort();
     }
 
+    private void FpsGoal_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateFpsGoalStatus();
+    }
+
+    private void UpdateFpsGoalStatus()
+    {
+        if (FpsGoalStatus == null || FpsGoalCombo == null) return;
+        if (_selectedGame == null) { FpsGoalStatus.Text = ""; return; }
+        int goal = int.TryParse((FpsGoalCombo.SelectedItem as ComboBoxItem)?.Tag as string, out var g) ? g : 120;
+        double fps = _selectedGame.Fps;
+        if (fps <= 0) { FpsGoalStatus.Text = ""; return; }
+        if (fps >= goal)
+        {
+            FpsGoalStatus.Text = $"Atinge {goal} FPS (estimado: {fps:0})";
+            FpsGoalStatus.Foreground = (TryFindResource("Success") as System.Windows.Media.Brush) ?? System.Windows.Media.Brushes.LightGreen;
+        }
+        else
+        {
+            FpsGoalStatus.Text = $"Abaixo de {goal} FPS (estimado: {fps:0})";
+            FpsGoalStatus.Foreground = (TryFindResource("Warn") as System.Windows.Media.Brush) ?? System.Windows.Media.Brushes.Orange;
+        }
+    }
+
+    private void UpdateCompare()
+    {
+        if (CmpBaixo == null || _selectedGame == null) return;
+        string res = CheckedTag(GameResPanel) ?? "1920x1080";
+        string up = CheckedTag(GameUpscalePanel) ?? "Native";
+        (string preset, System.Windows.Controls.TextBlock tb)[] items = {
+            ("Baixo", CmpBaixo), ("M?dio", CmpMedio), ("Alto", CmpAlto), ("Ultra", CmpUltra)
+        };
+        foreach (var (preset, tb) in items)
+        {
+            var est = GameCatalog.Estimate(_selectedGame.Game, _gpuIdx, _cpuIdx, res, preset, up);
+            tb.Text = est.Avg > 0 ? $"{est.Avg:0}" : "?";
+        }
+    }
+
     private void ApplyGameSort()
     {
         if (_gameView == null) return;
@@ -413,6 +452,11 @@ public partial class GamesPage : UserControl
         DetailGameFpsNote.Text = string.IsNullOrWhiteSpace(_selectedGame.Detail)
             ? "Ajuste Resolução, Gráficos e Upscaling para ver o FPS estimado e as configurações sugeridas para este jogo."
             : _selectedGame.Detail;
+        DetailGameFpsNote.ToolTip = DetailGameFpsNote.Text.Contains("gargalo", StringComparison.OrdinalIgnoreCase)
+            ? "Gargalo: componente que mais limita o FPS (CPU ou GPU). 1% low = FPS nos piores momentos."
+            : "1% low = FPS nos piores momentos (estabilidade).";
+        UpdateFpsGoalStatus();
+        UpdateCompare();
     }
 
     private static string? CheckedTag(Panel panel)
