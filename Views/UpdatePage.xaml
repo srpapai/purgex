@@ -221,11 +221,15 @@
                                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="APARÊNCIA E COMPORTAMENTO" Style="{StaticResource SectionLabel}"/>
-                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos animações e efeitos visuais)"
+                                        <CheckBox x:Name="ChkPerformanceMode" Content="Modo Desempenho (menos anima??es e efeitos visuais)"
                                                   Checked="PerformanceMode_Changed" Unchecked="PerformanceMode_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo Desempenho"/>
-                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap">
-                                            Deixa o PurgeX mais leve ao reduzir animações e transições. Você pode desligar quando quiser.
+                                        <TextBlock Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10">
+                                            Deixa o PurgeX mais leve ao reduzir anima??es e transi??es. Voc? pode desligar quando quiser.
                                         </TextBlock>
+                                        <CheckBox x:Name="ChkLightModeMinimized" Content="Modo leve quando minimizado (reduz atualiza??es em segundo plano)"
+                                                  Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,8" auto:AutomationProperties.Name="Modo leve quando minimizado"/>
+                                        <CheckBox x:Name="ChkAlertHighCpu" Content="Alertar quando o PurgeX estiver usando CPU alto"
+                                                  Checked="AppBehaviorPref_Changed" Unchecked="AppBehaviorPref_Changed" Margin="0,0,0,0" auto:AutomationProperties.Name="Alertar CPU alta do PurgeX"/>
                                     </StackPanel>
                                 </Border>
 

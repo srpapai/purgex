@@ -135,6 +135,10 @@ public sealed class AppSettings
     public DateTime? LastScheduledCleanupUtc { get; set; }
 
     // Modo Jogo automático
+    // Modo leve / alertas do pr?prio app
+    public bool LightModeWhenMinimized { get; set; } = true;
+    public bool AlertHighCpuUsage { get; set; } = true;
+
     public bool AutoGameModeEnabled { get; set; } = false;
     public List<string> AutoGameModeProcesses { get; set; } = new();
     public int TempAlertC { get; set; } = 90;

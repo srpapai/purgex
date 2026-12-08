@@ -332,7 +332,7 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyContentFrame);
             if (WindowState == WindowState.Minimized)
             {
-                if (_timer != null) _timer.Interval = TimeSpan.FromSeconds(10); // modo leve: menos wakeups
+                if (_timer != null && (_settings?.LightModeWhenMinimized ?? true)) _timer.Interval = TimeSpan.FromSeconds(10); // modo leve: menos wakeups
                 Hide();
                 ShowInTaskbar = false;
             }
@@ -517,6 +517,15 @@ public partial class MainWindow : Window
         ContentFrame.HorizontalAlignment = HorizontalAlignment.Stretch;
     }
 
+
+    public void ApplyAppBehaviorSettings()
+    {
+        if (_timer == null) return;
+        if (WindowState == WindowState.Minimized)
+            _timer.Interval = TimeSpan.FromSeconds((_settings?.LightModeWhenMinimized ?? true) ? 10 : 1);
+        else
+            _timer.Interval = TimeSpan.FromSeconds(1);
+    }
 
     public void ApplyPerformanceMode()
     {
@@ -1218,7 +1227,7 @@ public partial class MainWindow : Window
                 {
                     double cpuPct = (cpuMs / (elapsedMs * Environment.ProcessorCount)) * 100.0;
                     if (cpuPct >= 25.0) _highSelfCpuStreak++; else _highSelfCpuStreak = 0;
-                    if (_highSelfCpuStreak >= 6 && (now - _lastHighSelfCpuAlert).TotalMinutes >= 10)
+                    if ((_settings?.AlertHighCpuUsage ?? true) && _highSelfCpuStreak >= 6 && (now - _lastHighSelfCpuAlert).TotalMinutes >= 10)
                     {
                         _lastHighSelfCpuAlert = now;
                         _highSelfCpuStreak = 0;

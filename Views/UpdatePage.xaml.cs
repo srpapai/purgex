@@ -187,6 +187,8 @@ public partial class UpdatePage : UserControl
             ChkAutoUpdate.IsChecked = Settings.AutoCheckUpdates;
             ChkUpdateNotify.IsChecked = Settings.UpdateNotify;
             ChkHardwareAlerts.IsChecked = Settings.HardwareAlerts;
+            if (ChkLightModeMinimized != null) ChkLightModeMinimized.IsChecked = Settings.LightModeWhenMinimized;
+            if (ChkAlertHighCpu != null) ChkAlertHighCpu.IsChecked = Settings.AlertHighCpuUsage;
             if (ChkNotifyActionResults != null) ChkNotifyActionResults.IsChecked = Settings.NotifyActionResults;
             if (ChkNotifyDevices != null) ChkNotifyDevices.IsChecked = Settings.NotifyDevices;
             if (ChkWeeklyReport != null) ChkWeeklyReport.IsChecked = Settings.WeeklyReportEnabled;
@@ -680,6 +682,15 @@ public partial class UpdatePage : UserControl
         Settings.PerformanceMode = ChkPerformanceMode.IsChecked == true;
         Settings.Save();
         (Window.GetWindow(this) as MainWindow)?.ApplyPerformanceMode();
+    }
+
+    private void AppBehaviorPref_Changed(object sender, RoutedEventArgs e)
+    {
+        if (Settings is null || _refreshingUpdateUi) return;
+        if (ChkLightModeMinimized != null) Settings.LightModeWhenMinimized = ChkLightModeMinimized.IsChecked == true;
+        if (ChkAlertHighCpu != null) Settings.AlertHighCpuUsage = ChkAlertHighCpu.IsChecked == true;
+        Settings.Save();
+        (Window.GetWindow(this) as MainWindow)?.ApplyAppBehaviorSettings();
     }
 
     private void TempAlert_LostFocus(object sender, RoutedEventArgs e) => AlertLimit_LostFocus(sender, e);
