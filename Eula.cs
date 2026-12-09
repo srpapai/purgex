@@ -48,7 +48,7 @@ Titular: Srpapai
 3. PERMISSÕES. Você pode usar o app para inspecionar hardware, limpar arquivos temporários, ajustar configurações
    do Windows e receber recomendações de overclock. Toda alteração é precedida de confirmação.
 
-4. RESTRIÇÕES. É proibido engenheira reversa, redistribuir o executável, remover a tranca de licença, ou usar o
+4. RESTRIÇÕES. É proibida a engenharia reversa, redistribuir o executável, remover a tranca de licença, ou usar o
    programa para danificar sistemas de terceiros. O código-fonte é disponibilizado sob licença MIT separada;
    os termos desta seção valem para o executável distribuído.
 

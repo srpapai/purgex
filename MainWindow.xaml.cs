@@ -1346,7 +1346,7 @@ public partial class MainWindow : Window
                 _autoGameModeProcess = name;
                 AddEvent("?", "MODO JOGO", "Ativado automaticamente", $"Detectado: {name} (tela cheia).");
                 if (_settings.NotifyActionResults)
-                    Toast("Modo Jogo automático", $"Ativado para {name}. Ao sair, o estado anterior ser? restaurado.", "\uE7FC");
+                    Toast("Modo Jogo automático", $"Ativado para {name}. Ao sair, o estado anterior ser\xc3\xa1 restaurado.", "\uE7FC");
             }
             else
             {
