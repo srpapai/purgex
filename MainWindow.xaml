@@ -1,4 +1,4 @@
-<Window x:Class="PurgeX.MainWindow"
+﻿<Window x:Class="PurgeX.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:PurgeX"
@@ -269,16 +269,16 @@
                                         <TextBlock Text="Média FPS" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
-                                <RadioButton x:Name="NavBottleneck" Style="{StaticResource NavItem}" Tag="PageBottleneck" Checked="Nav_Checked" ToolTip="Descubra o que está limitando o PC" auto:AutomationProperties.Name="Gargalo do PC">
+                                <RadioButton x:Name="NavBottleneck" Style="{StaticResource NavItem}" Tag="PageBottleneck" Checked="Nav_Checked" ToolTip="Descubra o que está limitando o PC" auto:AutomationProperties.Name="Detector de gargalo">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE9D2;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
                                         <TextBlock Text="Gargalo do PC" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
-                                <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="PageOverlay" Checked="Nav_Checked" ToolTip="Mostrar informações por cima do jogo" auto:AutomationProperties.Name="Overlay em jogos">
+                                <RadioButton x:Name="NavOverlay" Style="{StaticResource NavItem}" Tag="PageOverlay" Checked="Nav_Checked" ToolTip="Mostrar informações por cima do jogo" auto:AutomationProperties.Name="Sobreposição (overlay)">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE81E;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Overlay em jogos" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Sobreposição (overlay)" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
@@ -288,7 +288,7 @@
                                 <RadioButton x:Name="NavBench" Style="{StaticResource NavItem}" Tag="PageBench" Checked="Nav_Checked" ToolTip="Teste de desempenho do PC" auto:AutomationProperties.Name="Benchmark">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE8B9;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Benchmark" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Testes de desempenho" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="NavStress" Style="{StaticResource NavItem}" Tag="PageStress" Checked="Nav_Checked" ToolTip="Teste de estresse para verificar estabilidade" auto:AutomationProperties.Name="Teste de estresse">
@@ -314,10 +314,10 @@
                                         <TextBlock x:Name="UpdateNavDot" auto:AutomationProperties.Name="Nova versão disponível" Text="&#x2022;" Foreground="{DynamicResource Fg}" FontSize="10" Margin="6,0,0,0" Visibility="Collapsed"/>
                                     </StackPanel>
                                 </RadioButton>
-                                <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked" ToolTip="Instalar aplicativos essenciais" auto:AutomationProperties.Name="Instalar App">
+                                <RadioButton x:Name="NavApps" Style="{StaticResource NavItem}" Tag="PageApps" Checked="Nav_Checked" ToolTip="Instalar aplicativos essenciais" auto:AutomationProperties.Name="Instalar aplicativos">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE71D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Instalar App" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Instalar aplicativos" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
@@ -390,3 +390,4 @@
         </Grid>
     </Border>
 </Window>
+

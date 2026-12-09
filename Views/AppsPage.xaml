@@ -8,7 +8,7 @@
             <Grid Margin="0,0,0,20">
                 <StackPanel Margin="0,0,250,0">
                     <TextBlock Text="PURGEX" Style="{StaticResource BrandTag}" Margin="0,0,0,6"/>
-                    <TextBlock Text="Instalar App" Style="{StaticResource H1}"/>
+                    <TextBlock Text="Instalar aplicativos" Style="{StaticResource H1}"/>
                     <TextBlock Text="Escolha os programas essenciais para deixar o PC pronto depois de formatar." Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                     <TextBlock Text="Sele&#231;&#227;o r&#225;pida dos recomendados ou marque s&#243; o que voc&#234; quiser." Style="{StaticResource Hint}"/>
                 </StackPanel>
@@ -117,3 +117,4 @@
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+
